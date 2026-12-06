@@ -6,7 +6,7 @@ import type { NativeTools } from '../native-tools.ts'
 import { isAsciiPath, isReadableFile } from '../paths.ts'
 import type { enginePaths, WhisperModel } from '../paths.ts'
 import type { Span } from './audio.ts'
-import { analysisParams } from './cut-params.ts'
+import { analysisParams, whisperSignoffs } from './cut-params.ts'
 import { rmsCurve, sampleRate, withPcm, writePcm } from './wav.ts'
 
 const maxChunkSamples = analysisParams.chunkMaxSec * sampleRate
@@ -65,11 +65,15 @@ export function parseWhisper(data: WhisperOutput, chunk: Chunk, id: string): Tra
   }
 }
 
-export function correctWordEnds(transcript: Transcript, rms: number[]): Transcript {
-  if (!rms.length) return transcript
-  const { rmsWindowSec, quietPercentile, quietMarginDb, minCorrectedWordSec } = analysisParams
+function quietThreshold(rms: number[]) {
+  const { quietPercentile, quietMarginDb } = analysisParams
   const sorted = rms.slice().sort((a, b) => a - b)
-  const threshold = sorted[Math.floor(sorted.length * quietPercentile)] * 10 ** (quietMarginDb / 20)
+  return sorted[Math.floor(sorted.length * quietPercentile)] * 10 ** (quietMarginDb / 20)
+}
+
+export function correctWordEnds(transcript: Transcript, rms: number[], threshold = quietThreshold(rms)): Transcript {
+  if (!rms.length) return transcript
+  const { rmsWindowSec, minCorrectedWordSec } = analysisParams
   const words = transcript.segments.flatMap((segment) => segment.words)
   const corrected = words.map((word, index) => {
     const limit = words[index + 1]?.start ?? transcript.durationSec
@@ -92,6 +96,43 @@ export function correctWordEnds(transcript: Transcript, rms: number[]): Transcri
       return { ...segment, words, end: words[words.length - 1]?.end ?? segment.end }
     }),
   }
+}
+
+export function cleanTranscript(raw: Transcript, rms: number[]): Transcript {
+  if (!rms.length) return raw
+  const { rmsWindowSec, quietWordRatio, quietWordProbability, signoffProbability, signoffTailSec } = analysisParams
+  const threshold = quietThreshold(rms)
+  const corrected = correctWordEnds(raw, rms, threshold)
+  const firstVoice = rms.findIndex((value) => value > threshold)
+  let lastVoice = rms.length - 1
+  while (lastVoice >= 0 && rms[lastVoice] <= threshold) lastVoice--
+  const lastVoiceEnd = (lastVoice + 1) * rmsWindowSec
+
+  function dropQuietWord({ start, end, p }: TranscriptWord) {
+    const insideSpeech = firstVoice >= 0 && end > firstVoice * rmsWindowSec && start < lastVoiceEnd
+    if (end <= start || (insideSpeech && p >= quietWordProbability)) return false
+    let quiet = 0
+    const last = Math.min(rms.length, Math.ceil(end / rmsWindowSec))
+    for (let index = Math.floor(start / rmsWindowSec); index < last; index++) {
+      if (rms[index] <= threshold) {
+        quiet += Math.min(end, (index + 1) * rmsWindowSec) - Math.max(start, index * rmsWindowSec)
+      }
+    }
+    return quiet + 1e-9 >= (end - start) * quietWordRatio
+  }
+
+  const segments = corrected.segments.flatMap((segment, index) => {
+    const original = raw.segments[index]
+    const normalized = original.text.normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    const probability = original.words.reduce((sum, word) => sum + word.p, 0) / original.words.length
+    if (whisperSignoffs.some((pattern) => pattern.test(normalized)) &&
+        (probability < signoffProbability || original.start >= raw.durationSec - signoffTailSec || original.start >= lastVoiceEnd)) return []
+    const words = segment.words.filter((_, wordIndex) => !dropQuietWord(original.words[wordIndex]))
+    if (!words.length) return []
+    if (words.length === segment.words.length) return [segment]
+    return [{ ...segment, words, start: words[0].start, end: words.at(-1)!.end, text: words.map(({ text }) => text).join(' ') }]
+  })
+  return { ...corrected, segments }
 }
 
 export async function transcribeAudio(
@@ -153,7 +194,7 @@ export async function transcribeAudio(
     const raw: Transcript = {
       schemaVersion: 1, language: 'ko', model, durationSec: pcm.samples / sampleRate, segments,
     }
-    return segments.length ? correctWordEnds(raw, await rmsCurve(pcm, signal)) : raw
+    return segments.length ? cleanTranscript(raw, await rmsCurve(pcm, signal)) : raw
   })
   signal.throwIfAborted()
   await writeFile(target, JSON.stringify(transcript))

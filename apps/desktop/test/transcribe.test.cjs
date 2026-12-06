@@ -47,3 +47,32 @@ test('RMS는 6 dB 기준과 다음 단어 시작을 적용하고 50 ms 미만 �
   assert.deepEqual(corrected.segments[1].words, [second])
   assert.equal(transcript.segments[0].end, 0.24)
 })
+
+const { cleanTranscript } = require('../src/main/engine/analysis/transcribe.ts')
+
+test('70% 무음인 양끝과 낮은 확률 단어만 지우고 발화 중의 높은 확률은 남긴다', () => {
+  const words = [
+    { start: 0, end: 0.1, p: 0.9, text: '앞' },
+    { start: 0.2, end: 0.29, p: 0.9, text: '첫째' },
+    { start: 0.3, end: 0.4, p: 0.49, text: '오인식' },
+    { start: 0.4, end: 0.51, p: 0.5, text: '둘째' },
+    { start: 0.62, end: 0.75, p: 0.9, text: '셋째' },
+    { start: 0.8, end: 0.98, p: 0.9, text: '뒤' },
+  ]
+  const rms = Array.from({ length: 50 }, (_, i) => (i >= 10 && i <= 14 || i >= 31 && i <= 36) ? 0.03 : 0.01)
+  const transcript = { schemaVersion: 1, language: 'ko', model: 'small', durationSec: 1,
+    segments: [{ id: 's0', start: 0, end: 0.98, text: words.map((word) => word.text).join(' '), words }] }
+  const [{ text, start }] = cleanTranscript(transcript, rms).segments
+  assert.equal(text, '첫째 둘째 셋째')
+  assert.equal(start, 0.2)
+})
+
+test('마지막 1.5초의 방송 인사는 지우고 뉴스가 들어간 실제 문장은 그대로 둔다', () => {
+  const segment = (id, text, start) => ({ id, text, start, end: start + 0.2,
+    words: [{ text, start, end: start + 0.2, p: 0.95 }] })
+  const news = segment('s0', '동네 뉴스에서 도서관을 소개했어요.', 0.5)
+  const signoff = segment('s1', 'KNN 뉴스 이서준입니다.', 3)
+  const rms = Array.from({ length: 200 }, (_, i) => i % 4 === 0 ? 0.01 : 0.03)
+  const transcript = { schemaVersion: 1, language: 'ko', model: 'small', durationSec: 4, segments: [news, signoff] }
+  assert.deepEqual(cleanTranscript(transcript, rms).segments.map(({ text }) => text), [news.text])
+})

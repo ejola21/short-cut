@@ -6,7 +6,18 @@ export const analysisParams = {
   quietPercentile: 0.2,
   quietMarginDb: 6,
   minCorrectedWordSec: 0.05,
+  quietWordRatio: 0.7,
+  quietWordProbability: 0.5,
+  signoffProbability: 0.6,
+  signoffTailSec: 1.5,
 } as const
+
+export const whisperSignoffs = [
+  /^(?:[A-Z]{2,5}|[가-힣]{2,8}) 뉴스 [가-힣]{2,5}입니다$/iu,
+  /^시청해 ?주셔서 감사합니다$/u,
+  /^구독과 좋아요$/u,
+  /^다음 영상에서 만나요$/u,
+]
 
 export const cutDefaults = {
   longSilenceSec: 0.6,
