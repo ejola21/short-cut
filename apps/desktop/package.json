@@ -7,8 +7,8 @@
   "scripts": {
     "postinstall": "install-electron",
     "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "package:local": "electron-builder --config electron-builder.cjs --publish never",
+    "build": "electron-vite build && node ../../tools/release/notices.cjs",
+    "package:local": "node ../../tools/release/notices.cjs && electron-builder --config electron-builder.cjs --publish never",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "electron-vite build && node --experimental-strip-types --test"

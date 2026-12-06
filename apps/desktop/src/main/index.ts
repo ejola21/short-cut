@@ -1,4 +1,4 @@
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
 import { createTrackingWindow } from './electron/tracker.ts'
@@ -13,6 +13,7 @@ import { dirname, extname } from 'node:path'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { desktopChannel, requestChannel, updateChannel } from '../shared/api.ts'
+import { problemReport } from './engine/install/problem-report.ts'
 import { createSetup, emptySetup } from './engine/install/setup.ts'
 import { selectStorage, writeTest } from './engine/install/storage.ts'
 import { readJson, writeJson } from './engine/files.ts'
@@ -92,6 +93,10 @@ async function startEngineHost(): Promise<void> {
   protocol.handle('sc-media', projectMedia(paths.projects))
   protocol.handle('sc-assets', bundledAssets(compositorAssetsPath(resourcesDirectory, app.isPackaged)))
   const nativeEnvironment = app.isPackaged ? {} : process.env
+  if (app.isPackaged && process.platform === 'win32') {
+    await mkdir(profile, { recursive: true })
+    await writeFile(join(profile, 'model-directory.txt'), dirname(nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment).model('medium')), { mode: 0o600 })
+  }
   setup = createSetup(paths, nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment), resourcesDirectory,
     () => settings.current.model, process.argv.find((arg) => arg.startsWith('--model-mirror='))?.slice(15), !app.isPackaged)
   const installation = setup
@@ -145,6 +150,22 @@ if (process.argv.includes('--shortcut-render-worker')) {
       return result.filePaths[0] ?? null
     }
     if (action === 'logs') return shell.openPath(enginePaths(storage ?? app.getPath('userData')).logs)
+    if (action === 'notices') {
+      const notices = new BrowserWindow({ parent: window, title: ko.noticesTitle, width: 700, height: 640,
+        webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
+      notices.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+      notices.webContents.on('will-navigate', (event) => event.preventDefault())
+      return notices.loadFile(join(app.getAppPath(), 'out', 'notices.html')).then(() => true, () => { notices.close(); return false })
+    }
+    if (action === 'report') {
+      const result = await dialog.showSaveDialog(window, { title: ko.report, defaultPath: 'short-cut-report.zip',
+        filters: [{ name: 'ZIP', extensions: ['zip'] }] })
+      if (!result.filePath) return null
+      try {
+        await problemReport(enginePaths(storage ?? app.getPath('userData')).logs, result.filePath, app.getVersion())
+        return true
+      } catch { return false }
+    }
     if (typeof value !== 'string' || !isId(value)) return null
     const engine = await startup
     if (!engine) return null

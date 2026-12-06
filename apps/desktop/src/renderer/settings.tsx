@@ -14,6 +14,11 @@ type Props = {
 export function Preferences({ value, catalog, api, busy, change, setKey }: Props) {
   const [providers, setProviders] = useState<ProviderStatus[]>([])
   const [health, setHealth] = useState<Health>()
+  const [diagnostics, setDiagnostics] = useState('')
+  async function openDiagnostic(action: 'notices' | 'report') {
+    const result = await window.shortcut.desktop.act(action).catch(() => false)
+    setDiagnostics(result === false ? ko.reportFailed : result && action === 'report' ? ko.reportSaved : '')
+  }
   const [refresh, setRefresh] = useState(0)
   useEffect(() => {
     let live = true
@@ -72,6 +77,10 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     {health && health.runtime.models[value.model === 'medium' ? 'whisperMedium' : 'whisperSmall'] !== 'ready' && <p>{ko.errors.runtime_missing}</p>}
   </section>
   <section className="panel"><h2>{ko.about}</h2><p>{ko.version} {health?.engineVersion}</p><p>{ko.notices}</p>
-    <div><button onClick={() => void window.shortcut.desktop.act('logs')}>{ko.logs}</button></div>
+    <div className="row">
+      <button onClick={() => void openDiagnostic('notices')}>{ko.openNotices}</button>
+      <button onClick={() => void openDiagnostic('report')}>{ko.report}</button>
+      <button onClick={() => void window.shortcut.desktop.act('logs')}>{ko.logs}</button>
+    </div>{diagnostics && <p role="status">{diagnostics}</p>}
   </section></section>
 }

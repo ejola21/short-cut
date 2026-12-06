@@ -21,6 +21,6 @@ export interface ShortcutBridge {
   desktop: {
     filePath(file: File): string
     choose(action: 'video' | 'directory'): Promise<string | null>
-    act(action: 'logs' | 'result' | 'copy', jobId?: string): Promise<string | boolean | null>
+    act(action: 'logs' | 'result' | 'copy' | 'notices' | 'report', jobId?: string): Promise<string | boolean | null>
   }
 }
