@@ -154,7 +154,9 @@ test('카메라 확대를 적용한 격자의 간격은 계획 배율과 1% 이�
 
 test('같은 크기와 시각의 미리보기 PNG와 렌더 프레임은 장면 픽셀 해시가 같다', { timeout: 90_000 }, async (t) => {
   const hashes = {}
+  const previewOrder = []
   const f = await fixture(t, (job, time, layer, pixels) => {
+    if (job.type === 'preview' && job.input.mode === 'stills' && layer === 'front') previewOrder.push(time)
     if (time === 0.8 && layer === 'front') hashes[job.type] = createHash('sha256').update(pixels).digest('hex')
   })
   if (!f) return
@@ -169,8 +171,10 @@ test('같은 크기와 시각의 미리보기 PNG와 렌더 프레임은 장면 
   }
   const rendered = await job('render', { plan: content, outputName: '비교 영상' })
   assert.ok(rendered.warnings.includes('사람 뒤 효과를 쓰려면 분석의 추적 단계가 필요해요'))
-  const still = await job('preview', { plan: content, mode: 'stills', times: [0.3, 0.8, 1.2, 1.5], width: 1080 })
+  const still = await job('preview', { plan: content, mode: 'stills', times: [1.5, 0.8, 0.3, 1.2], width: 1080 })
   assert.deepEqual(still.artifacts.map(({ label }) => label), ['미리보기 1', '미리보기 2', '미리보기 3', '미리보기 4', '한눈에보기'])
+  assert.deepEqual(previewOrder.splice(0), [0.3, 0.8, 1.2, 1.5])
+  assert.deepEqual(still.artifacts.map(({ timeSec }) => timeSec), [0.3, 0.8, 1.2, 1.5, undefined])
   const stillPng = await readFile(still.artifacts[0].path)
   assert.equal(stillPng.toString('ascii', 1, 4), 'PNG')
   assert.equal(stillPng.readUInt32BE(16), 1080)
@@ -192,6 +196,13 @@ test('같은 크기와 시각의 미리보기 PNG와 렌더 프레임은 장면 
   const { stdout } = await tools.ffprobe(['-v', 'error', '-select_streams', 'v:0',
     '-show_entries', 'stream=width,height,avg_frame_rate', '-of', 'json', video.artifacts[0].path], nativeCtx)
   assert.deepEqual(JSON.parse(stdout).streams[0], { width: 540, height: 960, avg_frame_rate: '15/1' })
+
+  const inferred = await job('preview', { plan: { ...plan, items: [
+    { ...content.items[0], id: 'late', start: 1, end: 2 },
+    { ...content.items[0], id: 'early', start: 0, end: 1 },
+  ] }, mode: 'stills' })
+  assert.deepEqual(previewOrder.splice(0), [0.5, 1.5])
+  assert.deepEqual(inferred.artifacts.map(({ timeSec }) => timeSec), [0.5, 1.5, undefined])
 
   const fallback = await job('preview', { plan, mode: 'stills' })
   assert.deepEqual(fallback.artifacts.map(({ label }) => label), ['미리보기 1', '한눈에보기'])

@@ -31,6 +31,8 @@ export interface Artifact {
   path: string
   bytes: number
   label: string
+  /** Timeline position for a still in a preview contact sheet. */
+  timeSec?: number
 }
 
 export interface JobStart {

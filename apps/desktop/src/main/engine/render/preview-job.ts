@@ -1,3 +1,4 @@
+import type { Artifact } from '@short-cut/schema'
 import { dirname } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
@@ -86,7 +87,7 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
 
       const explicit = ctx.input.times as number[] | undefined
       const midpoints = plan.items.slice(0, 12).map(({ start, end }) => (start + end) / 2)
-      const times = explicit ?? (midpoints.length ? midpoints : [preparation.duration / 2])
+      const times = [...(explicit ?? (midpoints.length ? midpoints : [preparation.duration / 2]))].sort((a, b) => a - b)
       checkTimes(times, preparation.duration)
       const files = times.map((_, index) => artifact(`stills/still-${String(index + 1).padStart(2, '0')}.png`))
       await mkdir(dirname(files[0]), { recursive: true })
@@ -105,7 +106,9 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       await tools.ffmpeg(['-y', '-v', 'error', '-start_number', '1', '-i', artifact('stills/still-%02d.png'),
         '-vf', sheetFilter, '-frames:v', '1', '-c:v', 'mjpeg',
         '-update', '1', contact], native)
-      const artifacts = await Promise.all(files.map((file, index) => fileArtifact(file, 'image', `미리보기 ${index + 1}`)))
+      const artifacts: Artifact[] = await Promise.all(files.map(async (file, index) => ({
+        ...await fileArtifact(file, 'image', `미리보기 ${index + 1}`), timeSec: times[index],
+      })))
       artifacts.push(await fileArtifact(contact, 'image', '한눈에보기'))
       timings.finalize = (performance.now() - phase) / 1000
       return { artifacts, timings }
