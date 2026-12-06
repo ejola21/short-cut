@@ -1,10 +1,10 @@
 :host .caption {
   position: absolute;
-  left: calc(50% - var(--sc-safe-right) / 2);
+  left: 50%;
   transform: translate(-50%, -50%);
   will-change: transform;
   width: max-content;
-  max-width: calc(96% - var(--sc-safe-right));
+  max-width: calc(100% - var(--sc-safe-left) - var(--sc-safe-right));
   box-sizing: border-box;
   padding: .14em .36em;
   border-radius: var(--sc-radius);

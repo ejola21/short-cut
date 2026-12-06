@@ -3,12 +3,13 @@ import { canvasMeasure, fitText } from './text-fit.mjs'
 
 const unit = (ctx) => ctx.size.width / 1080
 
-export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed = false, center = 0.44 } = {}) {
+export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed = false, center = 0.5 } = {}) {
+  const fallbackWidth = center === 0.5 ? Math.min(width, 1 - safeArea.left - safeArea.right) : width
   let scale = unit(ctx)
-  let available = ctx.size.width * width - 36 * scale
+  let available = ctx.size.width * fallbackWidth - 36 * scale
   const element = document.createElement('div')
   Object.assign(element.style, {
-    position: 'absolute', left: `${center * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`,
+    position: 'absolute', left: `${center * 100}%`, top: `${y * 100}%`, width: `${fallbackWidth * 100}%`,
     height: `${height * scale}px`, transform: 'translate(-50%, -50%)', boxSizing: 'border-box',
     display: 'grid', alignContent: 'center', gap: `${16 * scale}px`, textAlign: 'center',
     fontSize: `${80 * scale}px`, padding: `${18 * scale}px`,

@@ -14,7 +14,7 @@ export type FaceBox = NonNullable<Track['frames'][number]['face']>
 
 const refHeight = 1920
 const boxGap = { x: 24 / 1080, y: 24 / refHeight }
-export const safe = { x: 0.03, y: safeArea.top, width: 0.82, height: 1 - safeArea.top - safeArea.bottom }
+export const safe = { x: safeArea.left, y: safeArea.top, width: 1 - safeArea.left - safeArea.right, height: 1 - safeArea.top - safeArea.bottom }
 const bottom = (box: Rect) => box.y + box.height
 const right = (box: Rect) => box.x + box.width
 const overlaps = (a: Range, b: Range) => a.start < b.end && b.start < a.end

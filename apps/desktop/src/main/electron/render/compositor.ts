@@ -10,7 +10,7 @@ import { compositorAssetsPath } from '../../engine/paths.ts'
 import page from './compositor-page.mjs?asset'
 import faceModule from '../../../shared/scene-face.mjs?asset'
 
-const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><link rel="stylesheet" href="/scenes/_fonts/fonts.css"><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#behind{--sc-safe-top:0%;--sc-safe-bottom:0%;--sc-safe-right:0%}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
+const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><link rel="stylesheet" href="/scenes/_fonts/fonts.css"><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#behind{--sc-safe-top:0%;--sc-safe-bottom:0%;--sc-safe-right:0%;--sc-safe-left:0%}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'"
 const types: Record<string, string> = {
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',

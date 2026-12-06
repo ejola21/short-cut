@@ -1,1 +1,1 @@
-export const safeArea: Readonly<{ top: number; bottom: number; right: number }>
+export const safeArea: Readonly<{ top: number; bottom: number; left: number; right: number }>

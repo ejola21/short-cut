@@ -147,6 +147,8 @@ test('움직이며 커지는 얼굴과 다른 장면을 피하고 항목과 자�
     assert.ok(result.layouts[0].length, scene.id)
     assert.deepEqual(resolveLayouts(plan, { scenes }, transcript, faces, 30), result)
     for (const span of result.layouts[0]) {
+      assert.ok(Math.abs((span.box.x + span.box.width / 2) * 1080 - 540) <= 4, scene.id)
+      assert.ok(span.box.x >= 0.12 && span.box.x + span.box.width <= 0.88 + 1e-9, scene.id)
       const union = faceUnion(faces, span, 30)
       assert.equal(intersects(span.box, union), false, scene.id)
       assert.ok(span.box.y >= 0.08 && span.box.y + span.box.height <= 0.8 + 1e-9)

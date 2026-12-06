@@ -1,4 +1,4 @@
-export const safeArea = Object.freeze({ top: 0.08, bottom: 0.20, right: 0.12 })
+export const safeArea = Object.freeze({ top: 0.08, bottom: 0.20, left: 0.12, right: 0.12 })
 
 export function applySafeArea(style) {
   for (const [side, ratio] of Object.entries(safeArea)) style.setProperty(`--sc-safe-${side}`, `${ratio * 100}%`)

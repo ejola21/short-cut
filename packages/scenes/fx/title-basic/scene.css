@@ -1,8 +1,8 @@
 :host strong {
   position: absolute;
   top: 25%;
-  left: calc(50% - var(--sc-safe-right) / 2);
-  width: min(82%, calc(96% - var(--sc-safe-right)));
+  left: 50%;
+  width: min(82%, calc(100% - var(--sc-safe-left) - var(--sc-safe-right)));
   color: var(--sc-text-on-video);
   -webkit-text-stroke: .045em var(--sc-stroke);
   paint-order: stroke fill;
