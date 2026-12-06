@@ -304,7 +304,11 @@ erDiagram
 | 분석 결과 파일(대본·컷 목록·추적) | 구현됨 | E2 | [E2 설계 — 분석 결과 파일](../arch-epic-e2-analysis/arch-epic-e2-analysis.md#분석-결과-파일-다른-묶음이-읽는-계약), 스키마는 `packages/schema` |
 | 장면 모듈과 매니페스트(scene.schema.json) | 구현됨 | E3 | [E3 설계 — 장면 모듈](../arch-epic-e3-render/arch-epic-e3-render.md#장면-모듈-e4e5-가-지킬-규칙) |
 | 계획 v1 보강(층 front/behind, source.kind) | 구현됨 | E3 | [E3 설계 — 계획 v1 보강](../arch-epic-e3-render/arch-epic-e3-render.md#계획-v1-보강-planschemajson) |
-| 장면 도구 모음·룩·효과음 신호·grade 종류 | 확정(구현 전) | E4 | [E4 설계 — 이야기 사이 계약](../arch-epic-e4-scenes/arch-epic-e4-scenes.md#이야기-사이-계약) |
+| 장면 도구 모음·룩·효과음 신호·grade 종류·자리 계산 | 구현됨 | E4 | [E4 설계 — 이야기 사이 계약](../arch-epic-e4-scenes/arch-epic-e4-scenes.md#이야기-사이-계약) |
+| 덱 형식(deck.schema.json) | 확정(구현 전) | E5 | [E5 설계](../arch-epic-e5-cardnews/arch-epic-e5-cardnews.md#덱-형식-packagesschemadeckschemajson) |
+| compose 작업 입력·결과 | 확정(구현 전) | E6 | [E6 설계](../arch-epic-e6-compose/arch-epic-e6-compose.md#compose-작업-차선-ai) |
+| 화면용 작업 API 추가 요청·sc-media 프로토콜 | 확정(구현 전) | E7 | [E7 설계](../arch-epic-e7-ui/arch-epic-e7-ui.md#화면이-쓰는-작업-api) |
+| MCP 도구 목록 | 확정(구현 전) | E9 | [E9 설계](../arch-epic-e9-mcp/arch-epic-e9-mcp.md#도구-목록) |
 
 ## 기능 지도
 
