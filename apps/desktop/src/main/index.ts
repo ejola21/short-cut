@@ -1,9 +1,14 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron'
+import { startEngine } from './engine/service.ts'
 import trayIconPath from './tray.png?asset'
 
 let window: BrowserWindow | undefined
 let tray: Tray
+const background = process.argv.includes('--background')
+let startup: ReturnType<typeof startEngine> | undefined
+let shuttingDown = false
+let cleanedUp = false
 
 function openWindow(): void {
   if (window) {
@@ -13,7 +18,12 @@ function openWindow(): void {
     return
   }
 
-  window = new BrowserWindow({ width: 640, height: 400 })
+  void app.dock?.show()
+  window = new BrowserWindow({
+    width: 640,
+    height: 400,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  })
   window.on('closed', () => { window = undefined })
 
   const devUrl = process.env.ELECTRON_RENDERER_URL
@@ -24,7 +34,16 @@ function openWindow(): void {
   }
 }
 
-function startEngineHost(): void {
+async function startEngineHost(): Promise<void> {
+  startup = startEngine({ dataDirectory: app.getPath('userData'), engineVersion: app.getVersion() })
+  try {
+    await startup
+  } catch {
+    console.error('엔진을 시작하지 못했습니다.')
+    app.quit()
+    return
+  }
+  if (shuttingDown) return
   Menu.setApplicationMenu(null)
   const icon = nativeImage.createFromPath(trayIconPath)
   if (process.platform === 'darwin') icon.setTemplateImage(true)
@@ -34,16 +53,33 @@ function startEngineHost(): void {
     { label: '창 열기', click: openWindow },
     { label: '종료', click: () => app.quit() },
   ]))
-  openWindow()
+  if (background) app.dock?.hide()
+  else openWindow()
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', openWindow)
-  app.on('activate', openWindow)
+  app.on('second-instance', (_event, argv) => {
+    if (!shuttingDown && !argv.includes('--background')) openWindow()
+  })
+  app.on('activate', () => {
+    if (!shuttingDown && !background) openWindow()
+  })
   app.on('window-all-closed', () => {
     // 창을 닫아도 트레이와 엔진 호스트는 계속 실행된다.
+  })
+  app.on('before-quit', (event) => {
+    if (!startup || cleanedUp) return
+    event.preventDefault()
+    if (shuttingDown) return
+    shuttingDown = true
+    void startup.then((engine) => engine.stop()).catch(() => {
+      console.error('엔진 종료 중 오류가 발생했습니다.')
+    }).finally(() => {
+      cleanedUp = true
+      app.quit()
+    })
   })
   void app.whenReady().then(startEngineHost)
 }

@@ -51,7 +51,8 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | Electron 메인과 렌더러 빌드 | `pnpm build` |
 | 타입 검사 | `pnpm typecheck` |
 | 린트 | `pnpm lint` |
-| 앱 수명 주기 테스트 | `pnpm test` |
+| 앱 수명 주기·엔진 API 테스트 | `pnpm test` |
+| 빌드된 앱을 트레이로 시작 | `pnpm build && pnpm --filter @short-cut/desktop exec electron . --background` |
 | Python 3.12 환경 설치 | `PYTHONUTF8=1 uv --directory engine-py sync --python 3.12` |
 
 개발 앱 창을 닫으면 트레이에 남는다. 트레이 메뉴에서 `창 열기` 또는 `종료`를 선택한다.

@@ -10,11 +10,13 @@
     "build": "electron-vite build",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
-    "test": "electron-vite build && node --test"
+    "test": "electron-vite build && node --experimental-strip-types --test"
   },
   "dependencies": {
+    "ajv": "8.20.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "ulid": "3.0.2"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
