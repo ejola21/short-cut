@@ -6,7 +6,7 @@ version: 1.1.0
 category: delivery
 status: final
 created: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-output/arch-epic-e3-render/arch-epic-e3-render.md", "packages/scenes/", "docs/spike-s6-real-render.md", "https://openfontlicense.org/ofl-faq/", "https://github.com/orioncactus/pretendard", "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/OFL.txt", "https://seed.line.me/index_en.html", "https://kenney.nl/support", "https://freesound.org/help/faq/", "https://github.com/chr15m/jsfxr"]
 ---
 
@@ -223,6 +223,29 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
   - 하위 집합을 만들거나 WOFF2 로 변환하지 않는다.
   - 필요한 굵기만 넣는다.
   - 앱 정보 화면에 글꼴 저작권을 표시한다(E8).
+
+### AD-51 — 글자 장면의 자리는 렌더 전에 얼굴 범위를 피해 정하고, 장면 동안 고정한다 (2026-12-07 사용자 검토 후 추가)
+- **Binds:** E3, E4, E5
+- **Prevents:** 표현 카드·큰 숫자·형광펜이 화면 가운데에 고정돼 얼굴을 가리는 문제. 글자가 얼굴을 따라 흔들리는 문제.
+- **Rule:**
+  - 렌더 전에 자리 계산기(Node, 순수 함수)가 `front` 층 글자 장면마다 자리를 정한다. 입력은 항목 구간 동안의 얼굴 상자(카메라 변환 반영, `track.json`)를 모두 합친 범위에 여유 8% 를 더한 영역과 인스타 가림 영역(AD-45)이다.
+  - 자리 계산기는 장면이 매니페스트에 적은 크기(`layout.preferredHeight`, `layout.minScale`)가 들어가는 빈 띠를 찾는다. 순서는 위쪽 띠, 아래쪽 띠다.
+  - 빈 띠가 없으면 장면을 `minScale` 까지 줄여 가장 넓은 빈 띠에 놓고 `Job.warnings` 에 "얼굴이 커서 ○○ 장면이 얼굴과 겹칠 수 있어요" 를 남긴다.
+  - 자리 계산기는 결과를 `ctx.layout = { x, y, width, height, scale }` 으로 장면에 넘긴다. 장면은 이 상자 안에만 그리고, 항목 동안 자리를 바꾸지 않는다.
+  - 자막 장면은 묶음(2~3단어)마다 같은 계산을 하고, 한 묶음이 보이는 동안 자리를 고정한다.
+  - 전체 화면 장면과 카메라·색 보정 장면은 자리 계산에서 빠진다.
+  - 계획 항목의 `params.position` 으로 사용자가 자리를 고정하면 자리 계산기는 그 값을 쓰고 겹침만 경고한다.
+
+### AD-52 — 사람 뒤 글자는 70% 이상 보여야 한다 (2026-12-07 사용자 결정)
+- **Binds:** E3, E4
+- **Prevents:** 머리가 글자 대부분을 가려 제목을 읽을 수 없는 문제.
+- **Rule:**
+  - 자리 계산기는 `behind` 층 글자 장면의 후보 자리마다 항목 구간의 `mask.mkv` 를 표본 추출(초당 5프레임)해, 글자 영역 중 사람 마스크에 가려지지 않는 비율의 최솟값을 구한다.
+  - 자리 계산기는 그 값이 0.7 이상인 후보 중 가장 큰 자리를 고른다. 후보는 화면 위쪽 띠, 머리 양옆, 어깨 위다.
+  - 0.7 이상인 후보가 없으면 그 항목을 `front` 층으로 옮기고 "사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요" 경고를 남긴다.
+
+### 룩 이름 정리 (2026-12-07)
+- 룩 `mono` 의 화면 표시 이름은 "화이트"로 한다. 영상을 흑백으로 바꾸는 것은 색 보정 장면 `grade.mono`("흑백")다. 계획의 id 는 `mono` 그대로 둔다.
 
 ## 기술 스택과 자원
 
