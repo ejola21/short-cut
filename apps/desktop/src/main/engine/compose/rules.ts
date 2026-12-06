@@ -127,6 +127,23 @@ export function emphasisWords(lines: ScriptLine[]) {
   return [...new Set(words.filter((word) => !generic.has(word)))].slice(0, 24)
 }
 
+export function reelSceneBounds(duration: number) {
+  return { min: Math.ceil(duration * 0.3 - epsilon), max: Math.floor(duration * 0.4 + epsilon) }
+}
+
+export function englishFocus(lines: ScriptLine[]) {
+  const english = lines.filter(({ language, text }) => language === 'en' && text.trim())
+  const seen = new Set<string>()
+  const repeat = english.find(({ text }) => {
+    const key = text.toLowerCase().replace(/[^a-z0-9]+/gu, ' ').trim()
+    if (!key) return false
+    if (seen.has(key)) return true
+    seen.add(key)
+    return false
+  })
+  return [english[0], repeat]
+}
+
 export function checkReelRules(plan: Plan, catalog: SceneCatalog, input: Pick<ComposeInput, 'duration' | 'hasTrack' | 'brief' | 'lines'>) {
   const findings: RuleFinding[] = []
   const add = (code: string, message: string) => findings.push({ code, message })
@@ -146,8 +163,9 @@ export function checkReelRules(plan: Plan, catalog: SceneCatalog, input: Pick<Co
   if (hooks.length !== 1 || !close(hooks[0].start, 0) || hooks[0].end < Math.min(duration, 2) || hooks[0].end > 3 + epsilon) {
     add('hook', '처음 2~3초에 훅 제목 하나를 놓아 주세요.')
   }
-  const density = items.filter((item) => !caption(item) && scenes.get(item.sceneId)?.kind !== 'grade').length * 10 / duration
-  if (density < 3 - epsilon || density > 4 + epsilon) add('density', '10초당 장면 수를 3~4개로 맞춰 주세요.')
+  const count = items.filter((item) => !caption(item) && scenes.get(item.sceneId)?.kind !== 'grade').length
+  const bounds = reelSceneBounds(duration)
+  if (count < bounds.min || count > bounds.max) add('density', '10초당 장면 수를 3~4개로 맞춰 주세요.')
   const cameras = items.filter((item) => scenes.get(item.sceneId)?.kind === 'camera').sort((a, b) => a.start - b.start)
   if (cameras.some((item, index) => item.end - item.start > 3 + epsilon ||
       (index > 0 && item.start - cameras[index - 1].end < 2 - epsilon))) {
@@ -172,18 +190,10 @@ export function checkReelRules(plan: Plan, catalog: SceneCatalog, input: Pick<Co
   if (items.some((item) => item.start < 0 || item.start >= item.end || item.end > duration + epsilon)) {
     add('time', '장면 시간은 영상 길이 안에 있어야 해요.')
   }
-  const english = input.lines.filter(({ language, text }) => language === 'en' && text.trim())
-  if (english.length && !items.some((item) => ['expr.card', 'caption.dual'].includes(item.sceneId) && intersects(item, english[0]))) {
+  const [first, repeat] = englishFocus(input.lines)
+  if (first && !items.some((item) => ['expr.card', 'caption.dual'].includes(item.sceneId) && intersects(item, first))) {
     add('expression', '첫 영어 표현 구간에 표현 카드나 두 줄 자막을 놓아 주세요.')
   }
-  const seen = new Set<string>()
-  const repeat = english.find(({ text }) => {
-    const key = text.toLowerCase().replace(/[^a-z0-9]+/gu, ' ').trim()
-    if (!key) return false
-    if (seen.has(key)) return true
-    seen.add(key)
-    return false
-  })
   if (repeat && !items.some((item) => ['expr.compare', 'expr.quiz'].includes(item.sceneId) && intersects(item, repeat))) {
     add('repeat', '같은 표현을 다시 설명할 때 비교나 퀴즈 장면을 놓아 주세요.')
   }

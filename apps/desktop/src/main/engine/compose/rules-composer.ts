@@ -1,33 +1,85 @@
 import type { Deck, Plan, PlanItem } from '@short-cut/schema'
-import type { ComposeInput } from './rules.ts'
-import { emphasisWords } from './rules.ts'
+import type { ComposeInput, ScriptLine } from './rules.ts'
+import { emphasisWords, englishFocus, reelSceneBounds } from './rules.ts'
 
 const text = (value: string, max: number) => Array.from(value.replace(/[^\t\r\n\x20-\x7E\u3131-\u3163\uac00-\ud7a3‘’“”…「」·–—]/gu, ' ').replace(/[{}]/gu, '').trim()).slice(0, max).join('')
 const mark = (value: string, max: number) => `{${text(value, max - 2)}}`
 
+type Range = { start: number; end: number }
+
+function openRanges(body: Range, occupied: Range[]) {
+  const gaps: Range[] = []
+  let start = body.start
+  for (const item of [...occupied].sort((a, b) => a.start - b.start)) {
+    if (item.start > start) gaps.push({ start, end: item.start })
+    start = Math.max(start, item.end)
+  }
+  if (start < body.end) gaps.push({ start, end: body.end })
+  return gaps
+}
+
 export function composeReelByRules({ lines, brief, duration }: ComposeInput): Plan {
   const items: PlanItem[] = []
+  const texts: Range[] = []
   function add(sceneId: string, start: number, end: number, params: PlanItem['params'] = {}) {
-    if (end - start + 1e-9 < 0.15) return
+    if (end - start + 1e-9 < 0.15) return false
     items.push({ id: `item-${items.length + 1}`, sceneId, start, end, layer: 'front', params })
+    return true
   }
   const hookEnd = Math.min(duration, 2.5)
+  const body = { start: hookEnd, end: Math.max(hookEnd, duration - 3) }
   const keyword = text(brief.keyword ?? '', 60)
-  const ctaStart = keyword ? Math.max(hookEnd, duration - 3) : duration
+  const topic = text(brief.topic || lines.find(({ text }) => text.trim())?.text || '오늘의 영어 표현', 120) || '오늘의 영어 표현'
   add('caption.basic', 0, duration, { emphasis: emphasisWords(lines) })
-  add('title.hook', 0, hookEnd, { text: text(lines.find(({ text }) => text.trim())?.text || brief.topic || '오늘의 영어 표현', 20) })
-  let cards = 0, nextStart = hookEnd
-  for (let index = 0; index + 1 < lines.length && cards < 3; index++) {
-    const first = lines[index], second = lines[index + 1]
-    if (first.language !== 'en' || second.language !== 'ko' || !first.text.trim() || !second.text.trim()) continue
-    const start = Math.max(nextStart, first.start), end = Math.min(ctaStart, second.end)
-    if (end - start < 0.15) continue
-    add('expr.card', start, end, { expression: text(first.text, 200), meaning: text(second.text, 200) })
-    cards++
-    nextStart = end
+  add('title.hook', 0, hookEnd, { text: text(lines.find(({ text }) => text.trim())?.text || topic, 20) || topic })
+  const english = lines.filter(({ language, text }) => language === 'en' && text.trim())
+  const [first, repeat] = englishFocus(lines)
+  function expression(line: ScriptLine, repeatScene: boolean) {
+    const next = lines[lines.indexOf(line) + 1]
+    const meaning = next?.language === 'ko' ? text(next.text, 200) : ''
+    const gap = openRanges(body, texts).find(({ start, end }) =>
+      Math.min(end, line.end) - Math.max(start, line.start) >= 0.15)
+    if (!gap) return false
+    const start = Math.max(gap.start, line.start)
+    const end = Math.min(gap.end, Math.max(line.end, meaning ? next.end : line.end, start + 1.2), start + 3)
+    const phrase = text(line.text, 200) || topic
+    const params = repeatScene
+      ? { question: meaning || '방금 표현을 떠올려 보세요.', answer: phrase, revealAt: Math.min(1, (end - start) / 2) }
+      : { expression: phrase, meaning: meaning || '한 번 소리 내어 읽어 보세요.' }
+    if (!add(repeatScene ? 'expr.quiz' : 'expr.card', start, end, params)) return false
+    texts.push({ start, end })
+    return true
   }
-  if (keyword) add('cta.comment', ctaStart, duration, { keyword })
-  for (let start = 7; start + 3 <= ctaStart + 1e-9; start += 7) add('camera.zoom-in', start, start + 3)
+  // 필수 영어 표현과 재등장을 일반 표현 카드보다 먼저 배치한다.
+  if (repeat) expression(repeat, true)
+  if (first) expression(first, false)
+  for (const line of english.filter((line) => line !== first && line !== repeat)) {
+    if (texts.length >= 3 || items.length >= reelSceneBounds(duration).max - 1) break
+    if (lines[lines.indexOf(line) + 1]?.language === 'ko') expression(line, false)
+  }
+  const free = openRanges(body, texts).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]
+  if (free && free.end - free.start >= 0.15) {
+    const length = Math.min(2, (free.end - free.start) * 0.65)
+    const start = free.start + (free.end - free.start - length) / 2
+    if (add('full.title-card', start, start + length, { title: topic, subtitle: '오늘 기억할 한 문장' })) {
+      texts.push({ start, end: start + length })
+    }
+  }
+  if (keyword) add('cta.comment', body.end, duration, { keyword })
+  else add('cta.follow', body.end, duration)
+  const { min, max } = reelSceneBounds(duration)
+  for (let start = 7; start + 3 <= body.end + 1e-9 && items.length - 1 < max; start += 7) {
+    add('camera.zoom-in', start, start + 3)
+  }
+  while (items.length - 1 < min) {
+    const gap = openRanges(body, texts).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]
+    if (!gap || gap.end - gap.start < 0.45) break
+    const length = Math.min(2, (gap.end - gap.start) / 2)
+    const start = gap.start + (gap.end - gap.start - length) / 2
+    const line = lines.find((line) => line.start <= start && start < line.end)
+    if (!add('fx.highlight', start, start + length, { text: text(line?.text ?? topic, 80) || topic })) break
+    texts.push({ start, end: start + length })
+  }
   return {
     schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
     source: { kind: 'analysis', path: '', durationSec: duration },
