@@ -53,7 +53,8 @@
 
 - [x] **E1-S1 — 엔진 서비스 띄우기:** `engine/paths.ts`, `engine.json` 쓰기·지우기(AD-17), `node:http` 서버(AD-15), 인증 검사(AD-16), `GET /v1/health`, `--background` 실행
   - 검증: 상태·인증·본문 제한·파일 권한·트레이 수명 주기 테스트 통과.
-- [ ] **E1-S2 — 프로젝트·작업 저장소:** ULID, `project.json`·`job.json` 원자적 쓰기, 시작 시 색인 재구성, `engine_restarted` 처리(AD-18)
+- [x] **E1-S2 — 프로젝트·작업 저장소:** ULID, `project.json`·`job.json` 원자적 쓰기, 시작 시 색인 재구성, `engine_restarted` 처리(AD-18)
+  - 검증: 프로젝트 계약, 디스크 색인 복구, 진행률 쓰기 제한 테스트 통과.
 - [ ] **E1-S3 — 대기열과 처리기:** 세 차선(AD-19), 처리기 등록, ajv 입력 검증, 진행률, 취소, 시간 제한, `selftest`, 결과 API, 200ms 응답 테스트(AD-23)
 - [ ] **E1-S4 — 분석 워커 감독기:** `engine-py` JSON-RPC 진입점(`ping`, `shutdown`), Node 감독기(AD-20)
 - [ ] **E1-S5 — 화면 연결:** preload IPC 다리(AD-21), 임시 화면에 엔진 상태와 selftest 진행률

@@ -1,42 +1,36 @@
 import { randomBytes } from 'node:crypto'
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
-import { notFound } from './errors.ts'
+import { rm } from 'node:fs/promises'
+import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
 import { enginePaths } from './paths.ts'
+import { createRouter } from './router.ts'
+import { Store } from './store.ts'
 
 export async function startEngine({ dataDirectory, engineVersion }: {
   dataDirectory: string
   engineVersion: string
 }) {
   const paths = enginePaths(dataDirectory)
-  await mkdir(paths.dataDirectory, { recursive: true })
+  const store = await Store.load(paths)
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
-  const server = await startHttp(token, ({ method, url }) => {
-    if (method === 'GET' && url.pathname === '/v1/health') {
-      return {
-        status: 200,
-        body: { apiVersion, engineVersion, runtime: { python: 'missing', models: 'missing' } },
-      }
-    }
-    throw notFound()
-  })
+  const route = createRouter(store, engineVersion)
+  const server = await startHttp(token, route)
 
   try {
     const info = {
       schemaVersion: 1, apiVersion, pid: process.pid, port: server.port, token,
       startedAt: new Date().toISOString(), engineVersion,
     }
-    await rm(paths.engineInfoTemp, { force: true })
-    await writeFile(paths.engineInfoTemp, JSON.stringify(info), { mode: 0o600, flag: 'wx' })
-    await rename(paths.engineInfoTemp, paths.engineInfo)
+    await writeJson(paths.engineInfo, info)
   } catch (error) {
-    await Promise.allSettled([server.close(), rm(paths.engineInfoTemp, { force: true })])
+    await server.close()
     throw error
   }
 
   let stopped: Promise<void> | undefined
   return {
-    stop: () => stopped ??= server.close().finally(() => rm(paths.engineInfo, { force: true })),
+    route,
+    stop: () => stopped ??= server.close().finally(() => rm(paths.engineInfo.file, { force: true })),
   }
 }
