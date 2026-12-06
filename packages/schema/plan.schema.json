@@ -30,12 +30,10 @@
       ],
       "properties": {
         "width": {
-          "type": "integer",
-          "minimum": 1
+          "const": 1080
         },
         "height": {
-          "type": "integer",
-          "minimum": 1
+          "const": 1920
         },
         "fps": {
           "enum": [

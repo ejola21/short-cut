@@ -1,0 +1,113 @@
+const assert = require('node:assert/strict')
+const { mkdtemp, mkdir, readFile, writeFile, rm } = require('node:fs/promises')
+const { tmpdir } = require('node:os')
+const { join, resolve } = require('node:path')
+const { setTimeout: delay } = require('node:timers/promises')
+const { test } = require('node:test')
+const { startEngine } = require('../src/main/engine/service.ts')
+const { createNativeTools } = require('../src/main/engine/native-tools.ts')
+const { nativePaths } = require('../src/main/engine/paths.ts')
+
+async function fixture(t) {
+  const root = resolve(__dirname, '../../..')
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-render-'))
+  const tools = createNativeTools(nativePaths(directory, root))
+  if ((await tools.status()).ffmpeg !== 'ready' || process.platform !== 'darwin') {
+    t.skip('macOS용 LGPL FFmpeg와 VideoToolbox가 있어야 영상 검사를 실행합니다.')
+    await rm(directory, { recursive: true, force: true })
+    return
+  }
+  const outputDir = join(directory, 'results')
+  const log = { error: () => {}, info: () => {} }
+  const nativeCtx = { cwd: directory, signal: t.signal, trackChild: () => () => {}, log }
+  let engine
+  t.after(async () => {
+    await engine?.stop()
+    await rm(directory, { recursive: true, force: true })
+  })
+  const catalog = JSON.parse(await readFile(join(root, 'packages/scenes/dist/catalog.json'), 'utf8'))
+  engine = await startEngine({ dataDirectory: directory, engineVersion: 'test', resourcesDirectory: root,
+    rendering: { catalog, outputDir, worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
+  const info = JSON.parse(await readFile(join(directory, 'engine.json'), 'utf8'))
+  async function call(path, body) {
+    const response = await fetch(`http://127.0.0.1:${info.port}/v1/${path}`, {
+      method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${info.token}`, 'content-type': 'application/json' },
+      body: body && JSON.stringify(body),
+    })
+    return { status: response.status, data: await response.json() }
+  }
+  const project = (await call('projects', { kind: 'reel' })).data
+  const analysis = join(directory, 'projects', project.id, 'analysis')
+  await mkdir(analysis)
+  const source = join(analysis, 'cut.mp4')
+  const mask = join(analysis, 'mask.mkv')
+  const plan = { schemaVersion: 1, kind: 'reel', seed: 1, output: { width: 1080, height: 1920 },
+    source: { kind: 'analysis', path: '', durationSec: 2 }, items: [] }
+  async function job(type, input) {
+    const result = await call('jobs', { type, input, projectId: project.id })
+    assert.equal(result.status, 202, JSON.stringify(result.data))
+    const id = result.data.id
+    for (let i = 0; i < 3000; i++) {
+      const current = (await call(`jobs/${id}`)).data
+      if (current.status !== 'working') {
+        assert.equal(current.status, 'completed', JSON.stringify(current))
+        return current
+      }
+      await delay(20)
+    }
+    assert.fail('렌더 작업 제한 시간을 넘었습니다.')
+  }
+  return { directory, tools, nativeCtx, outputDir, call, project, source, mask, plan, job }
+}
+
+test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출력 형식을 보존한다', { timeout: 80_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { directory, outputDir, tools, nativeCtx, source, mask, plan, call, project, job } = f
+  assert.equal((await call('jobs', { projectId: project.id, type: 'render', input: { plan, outputName: '시험' } })).status, 400)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=320x568:r=60:d=2',
+    '-f', 'lavfi', '-i', 'sine=f=420:d=2:r=48000', '-c:v', 'h264_videotoolbox', '-c:a', 'aac', '-b:a', '192k', source], nativeCtx)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=54x96:r=60:d=2,drawbox=x=0:y=0:w=27:h=96:color=white:t=fill',
+    '-c:v', 'ffv1', '-pix_fmt', 'gray', mask], nativeCtx)
+  assert.equal((await call('jobs', { projectId: project.id, type: 'render', input: {
+    plan: { ...plan, output: { width: 720, height: 1280 } }, outputName: '시험',
+  } })).status, 400)
+  await mkdir(outputDir)
+  await writeFile(join(outputDir, '시험.mp4'), '기존 파일')
+  const items = [
+    { id: 'behind', layer: 'behind', sceneId: 'fx.title-basic', start: 0, end: 1, params: { text: '아주 긴 제목 시험 장면' } },
+    { id: 'front', layer: 'front', sceneId: 'fx.title-basic', start: 1, end: 2, params: { text: '아주 긴 제목 시험 장면' } },
+  ]
+  const result = await job('render', { plan: { ...plan, items }, outputName: '시험' })
+  const byName = Object.fromEntries(result.artifacts.map(({ path, label }) => [label, path]))
+  const final = byName['완성 영상']
+  assert.ok((await readFile(byName['표지'])).length > 0)
+  assert.equal(await readFile(join(outputDir, '시험.mp4'), 'utf8'), '기존 파일')
+  assert.deepEqual(await readFile(join(outputDir, '시험 (2).mp4')), await readFile(final))
+  const { stdout } = await tools.ffprobe(['-v', 'error', '-show_streams', '-of', 'json', final], nativeCtx)
+  const [video, audio] = JSON.parse(stdout).streams
+  assert.deepEqual([video.width, video.height, video.avg_frame_rate, video.codec_name, video.pix_fmt],
+    [1080, 1920, '30/1', 'h264', 'yuv420p'])
+  assert.equal(audio.codec_name, 'aac')
+  const audioHash = (p) => tools.ffmpeg(['-v', 'error', '-i', p, '-map', '0:a:0', '-c', 'copy', '-f', 'hash', '-'], nativeCtx)
+  assert.equal((await audioHash(source)).stdout, (await audioHash(final)).stdout)
+
+  async function brightAt(time) {
+    const raw = join(directory, 'decoded.gray')
+    await tools.ffmpeg(['-y', '-v', 'error', '-ss', time, '-i', final, '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', raw], nativeCtx)
+    const pixels = await readFile(raw)
+    const counts = [0, 0]
+    for (let y = 360; y < 710; y++) {
+      for (let x = 0; x < 1080; x++) {
+        if (Math.abs(x - 540) > 24 && pixels[y * 1080 + x] > 180) counts[Number(x >= 540)]++
+      }
+    }
+    return counts
+  }
+  const behind = await brightAt('0.75')
+  const front = await brightAt('1.75')
+  assert.equal(behind[0], 0)
+  assert.ok(behind[1] > 500)
+  assert.ok(front[0] > 500 && front[1] > 500)
+  t.diagnostic(JSON.stringify({ behind, front, timings: result.timings }))
+})

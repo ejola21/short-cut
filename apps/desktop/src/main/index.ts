@@ -1,8 +1,10 @@
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
-import { devResourcesPath } from './engine/paths.ts'
+import type { SceneCatalog } from '@short-cut/schema'
+import { compositorAssetsPath, devResourcesPath } from './engine/paths.ts'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { requestChannel, updateChannel } from '../shared/api.ts'
@@ -47,9 +49,15 @@ function openWindow(): void {
 
 async function startEngineHost(): Promise<void> {
   const resourcesDirectory = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
+  const catalog: SceneCatalog | undefined = await readFile(join(compositorAssetsPath(resourcesDirectory, app.isPackaged), 'catalog.json'), 'utf8')
+    .then((data) => JSON.parse(data)).catch(() => undefined)
   startup = startEngine({
     dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(),
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
+    rendering: catalog && {
+      catalog, outputDir: join(app.getPath('videos'), 'short-cut'),
+      worker: { executable: process.execPath, appPath: app.isPackaged ? undefined : app.getAppPath() },
+    },
   })
   try {
     const engine = await startup

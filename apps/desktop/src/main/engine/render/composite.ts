@@ -1,0 +1,128 @@
+import { once } from 'node:events'
+import { writeFile } from 'node:fs/promises'
+import { PassThrough } from 'node:stream'
+import type { JobContext } from '../handlers.ts'
+import type { NativeTools } from '../native-tools.ts'
+import { renderFrames } from './frame-worker.ts'
+import type { FrameSetup } from './frame-protocol.ts'
+
+type WorkerCommand = Parameters<typeof renderFrames>[0]
+type CompositeOptions = {
+  setup: FrameSetup
+  source: string
+  mask?: string
+  filterFile: string
+  count: number
+  fps: number
+  start?: number
+  camera?: boolean
+  encoder?: string
+  output: string
+  poster?: string
+  duration?: number
+}
+
+const seconds = (value: number) => value.toFixed(9)
+
+function graph(options: CompositeOptions, behind: boolean) {
+  const { width, height } = options.setup.plan.output
+  const size = `${width}:${height}`
+  const start = options.start ?? 0
+  const fps = options.fps
+  const sync = (input: string, out: string, cameraTarget: string) => {
+    const camera = options.camera
+      ? `sendcmd=f=camera.cmd,crop@${cameraTarget}=iw:ih:0:0,`
+      : ''
+    // 업스트림 타임스탬프를 유지하는 동안 카메라 명령을 적용한다.
+    return `${input}fps=${fps},scale=${size},setsar=1,${camera}${options.camera ? `scale=${size},setsar=1,` : ''}` +
+      `tpad=stop_mode=clone:stop=1,trim=start=${seconds(start)}:end_frame=${Math.ceil(start * fps - 1e-7) + options.count},setpts=PTS-STARTPTS${out}`
+  }
+
+  const filters = [sync('[0:v:0]', '[base]', 'video')]
+  if (behind) {
+    // 한 RGBA 스트림의 위쪽은 front, 아래쪽은 behind다.
+    filters.push(
+      `[1:v:0]format=rgba,split[f0][b0]`,
+      `[f0]crop=${width}:${height}:0:0[front]`,
+      `[b0]crop=${width}:${height}:0:${height},split[behind][bAlpha]`,
+      sync('[2:v:0]', '[mask]', 'mask'),
+      '[mask]format=gray,gblur=sigma=1,negate[outside]',
+      '[bAlpha]alphaextract[alpha]',
+      '[alpha][outside]blend=all_mode=multiply[visible]',
+      '[behind][visible]alphamerge[masked]',
+      '[base][masked]overlay=alpha=straight:format=auto:shortest=1[under]',
+    )
+  } else {
+    filters.push('[1:v:0]format=rgba[front]')
+  }
+  const overlay = `[${behind ? 'under' : 'base'}][front]overlay=alpha=straight:format=auto:shortest=1`
+  if (options.poster) {
+    const posterFrame = Math.min(options.count - 1, Math.floor((options.duration ?? 0) * fps * 0.3))
+    filters.push(`${overlay},split[video][poster0]`, `[poster0]select=eq(n\\,${posterFrame})[poster]`)
+  } else {
+    filters.push(`${overlay}[video]`)
+  }
+  return filters.join(';\n')
+}
+
+export async function composite(
+  tools: NativeTools, worker: WorkerCommand, ctx: JobContext<unknown>, options: CompositeOptions,
+  onLoad: () => void, onFrame: (frame: number, layer: string) => void,
+) {
+  const { width, height } = options.setup.plan.output
+  const controller = new AbortController()
+  const signal = AbortSignal.any([ctx.signal, controller.signal])
+  const pixels = new PassThrough()
+  let encoder: Promise<unknown> | undefined
+  let failure: unknown
+
+  async function start(behind: boolean) {
+    try {
+      await writeFile(options.filterFile, graph(options, behind))
+      const args = [
+        '-nostdin', '-y', '-v', 'error', '-filter_complex_threads', '2',
+        '-i', options.source,
+        '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${width}x${height * (behind ? 2 : 1)}`,
+        '-framerate', String(options.fps), '-i', 'pipe:0',
+        ...(behind ? ['-i', options.mask!] : []),
+        '-/filter_complex', options.filterFile, '-map', '[video]',
+      ]
+      if (options.encoder) {
+        args.push('-map', '0:a:0?', '-map_metadata', '-1', '-map_chapters', '-1',
+          '-c:v', options.encoder, '-b:v', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy',
+          '-t', seconds(options.duration ?? options.count / options.fps), '-movflags', '+faststart', options.output)
+      } else {
+        args.push('-frames:v', '1', '-c:v', 'png', '-update', '1', options.output)
+      }
+      if (options.poster) {
+        args.push('-map', '[poster]', '-frames:v', '1', '-c:v', 'mjpeg', '-update', '1', options.poster)
+      }
+      await tools.ffmpeg(args, { ...ctx, signal, cwd: ctx.jobDir, stdinFrom: pixels })
+    } catch (error) {
+      failure = error
+      controller.abort(error)
+    }
+  }
+
+  try {
+    await renderFrames(worker, { ...ctx, signal }, options.setup, {
+      count: options.count, fps: options.fps, start: options.start,
+      onReady(layers) {
+        onLoad()
+        encoder = start(layers.includes('behind'))
+      },
+    }, async ({ frame, layer, rgba }) => {
+      signal.throwIfAborted()
+      if (!pixels.write(rgba)) await once(pixels, 'drain', { signal })
+      onFrame(frame, layer)
+    })
+    pixels.end()
+    await encoder
+    if (failure) throw failure
+  } catch (error) {
+    controller.abort(error)
+    pixels.destroy()
+    await encoder
+    throw failure ?? error
+  }
+}

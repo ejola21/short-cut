@@ -11,14 +11,17 @@ import { JobQueue } from './queue.ts'
 import type { QueueOptions } from './queue.ts'
 import { createRouter } from './router.ts'
 import { selftestHandler } from './selftest.ts'
+import { renderHandler } from './render/render-job.ts'
+import type { RenderDependencies } from './render/render-job.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering }: {
   dataDirectory: string
   engineVersion: string
   resourcesDirectory?: string
   nativeEnvironment?: NodeJS.ProcessEnv
   openTrackingWindow?: OpenTrackingWindow
+  rendering?: RenderDependencies
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const updates = new JobUpdates()
@@ -27,7 +30,8 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const native = nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment)
   const tools = createNativeTools(native)
   const analyze = handlers.some((handler) => handler.type === 'analyze') ? [] : [analyzeHandler(store, tools, native.model, openTrackingWindow)]
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...handlers], timing })
+  const render = rendering && !handlers.some(({ type }) => type === 'render') ? [renderHandler(paths, tools, rendering)] : []
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, tools.runtimeStatus)

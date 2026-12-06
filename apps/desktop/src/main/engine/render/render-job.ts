@@ -1,0 +1,121 @@
+import { constants } from 'node:fs'
+import { copyFile, mkdir, stat } from 'node:fs/promises'
+import type { Artifact, SceneCatalog, Track, Transcript } from '@short-cut/schema'
+import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
+import { invalidInput } from '../errors.ts'
+import { readJson, writeJson } from '../files.ts'
+import type { JobContext, JobHandler, JobOutput } from '../handlers.ts'
+import type { NativeTools } from '../native-tools.ts'
+import { isReadableFile, resultVideoPath } from '../paths.ts'
+import type { enginePaths } from '../paths.ts'
+import { composite } from './composite.ts'
+import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
+import { parsePlan } from './validate-plan.ts'
+
+type Paths = ReturnType<typeof enginePaths>
+export type RenderDependencies = {
+  worker: Parameters<typeof composite>[1]
+  catalog: SceneCatalog
+  outputDir: string
+}
+
+export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>) {
+  const cut = paths.analysisFile(projectId, 'cut.mp4').file
+  if (!await isReadableFile(cut)) throw invalidInput('먼저 분석을 끝내 주세요')
+  const raw = typeof input.planId === 'string' ? (await readPlan(paths, projectId, input.planId)).plan : input.plan
+  parsePlan(raw)
+}
+
+export async function prepareComposite(
+  type: 'render' | 'preview', paths: Paths, tools: NativeTools, dependencies: RenderDependencies, ctx: JobContext<Record<string, unknown>>,
+) {
+  const { projectId } = ctx.job
+  const source = paths.analysisFile(projectId, 'cut.mp4').file
+  const media = await probeVideo(tools, source, { ...ctx, cwd: ctx.jobDir })
+  const maskFile = paths.analysisFile(projectId, 'mask.mkv').file
+  const [transcript, track, hasMask] = await Promise.all([
+    readJson<Transcript>(paths.analysisFile(projectId, 'transcript.json')),
+    readJson<Track>(paths.analysisFile(projectId, 'track.json')),
+    isReadableFile(maskFile),
+  ])
+  const { plan } = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
+    durationSec: media.duration, transcript: Boolean(transcript), track: Boolean(track), mask: hasMask,
+  })
+  return { setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration }
+}
+
+function outputName(value: unknown) {
+  const name = typeof value === 'string' ? value.trim().replace(/\.mp4$/i, '') : ''
+  if (!name || /[<>:"/\\|?*]/.test(name) || [...name].some((char) => char.charCodeAt(0) < 32) || /[. ]$/.test(name) ||
+      /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) {
+    throw invalidInput('저장할 영상 이름을 확인해 주세요.')
+  }
+  return name
+}
+
+async function exportVideo(source: string, directory: string, name: string, signal: AbortSignal) {
+  await mkdir(directory, { recursive: true })
+  for (let index = 1; ; index++) {
+    signal.throwIfAborted()
+    const destination = resultVideoPath(directory, name, index)
+    try {
+      await copyFile(source, destination, constants.COPYFILE_EXCL)
+      return
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+    }
+  }
+}
+
+export async function fileArtifact(path: string, kind: Artifact['kind'], label: string): Promise<Artifact> {
+  return { kind, path, label, bytes: (await stat(path)).size }
+}
+
+export function renderHandler(paths: Paths, tools: NativeTools, dependencies: RenderDependencies): JobHandler {
+  return {
+    type: 'render', lane: 'render', inputSchema: renderInputSchema,
+    async preflight(input, project) {
+      await checkRenderSource(paths, project.id, input)
+      outputName(input.outputName)
+    },
+    async run(ctx) {
+      const { projectId, id } = ctx.job
+      const timings: Record<string, number> = {}
+      let phase = performance.now()
+      ctx.progress('validate', 0, '계획을 확인하는 중입니다.')
+      const preparation = await prepareComposite('render', paths, tools, dependencies, ctx)
+      const [encoder] = await availableH264Encoders(tools, { ...ctx, cwd: ctx.jobDir })
+      const fps = preparation.setup.plan.output.fps
+      const count = Math.ceil(preparation.duration * fps - 1e-7)
+      const final = paths.artifact(projectId, id, 'final.mp4').file
+      const poster = paths.artifact(projectId, id, 'poster.jpg').file
+      const plan = paths.artifact(projectId, id, 'plan.json')
+      timings.validate = (performance.now() - phase) / 1000
+      phase = performance.now()
+      ctx.progress('load', 2, '장면을 준비하는 중입니다.')
+      await composite(tools, dependencies.worker, ctx, {
+        ...preparation, count, fps, encoder, output: final, poster,
+        filterFile: paths.jobFile(projectId, id, 'composite.filter'),
+      }, () => {
+        timings.load = (performance.now() - phase) / 1000
+        phase = performance.now()
+        ctx.progress('frames', 5, '영상과 장면을 합치는 중입니다.')
+      }, (frame) => ctx.progress('frames', 5 + 90 * (frame + 1) / count, '영상과 장면을 합치는 중입니다.'))
+      timings.frames = (performance.now() - phase) / 1000
+      phase = performance.now()
+      ctx.progress('finalize', 95, '완성 영상을 보관하는 중입니다.')
+      await writeJson(plan, preparation.setup.plan)
+      try {
+        await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
+      } catch {
+        ctx.signal.throwIfAborted()
+        await ctx.warn(['결과 폴더에 영상을 복사하지 못했습니다. 완성 영상은 작업 폴더에 남겼습니다.'])
+      }
+      const artifacts = await Promise.all([
+        fileArtifact(final, 'video', '완성 영상'), fileArtifact(poster, 'image', '표지'), fileArtifact(plan.file, 'json', '사용한 계획'),
+      ])
+      timings.finalize = (performance.now() - phase) / 1000
+      return { artifacts, timings } satisfies JobOutput
+    },
+  }
+}

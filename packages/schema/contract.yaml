@@ -321,6 +321,10 @@ components:
           type: array
           description: status=completed 일 때만. job.json 에 영속
           items: { $ref: "#/components/schemas/Artifact" }
+        warnings:
+          type: array
+          items: { type: string }
+          description: 한국어 경고(계획 검증 등). 없으면 생략
         timings:
           type: object
           additionalProperties: { type: number }

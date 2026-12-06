@@ -7,7 +7,7 @@ const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDef
 const checkPlan = ajv.compile<Plan>(schema)
 const minDuration = 0.15
 const tooShort = ({ start, end }: PlanItem) => end <= start || end - start + 1e-9 < minDuration
-export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean }
+export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean; mask?: boolean }
 
 export function parsePlan(raw: unknown): Plan {
   const plan = structuredClone(raw)
@@ -83,6 +83,10 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       return false
     }
     item.layer ??= scene.layerHint
+    if (item.layer === 'behind' && analysis.mask === false) {
+      item.layer = 'front'
+      warnings.push('사람 뒤 효과를 쓰려면 분석의 추적 단계가 필요해요')
+    }
     return true
   })
 

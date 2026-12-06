@@ -43,6 +43,14 @@ const encoderOrder = (platform: NodeJS.Platform) => [
   'libopenh264',
 ]
 
+export async function availableH264Encoders(tools: NativeTools, ctx: ToolContext, platform = process.platform) {
+  const { stdout } = await tools.ffmpeg(['-hide_banner', '-encoders'], ctx)
+  const names = new Set(stdout.split('\n').map((line) => /^\s*V\S*\s+(\S+)/.exec(line)?.[1]))
+  const encoders = encoderOrder(platform).filter((encoder) => names.has(encoder))
+  if (!encoders.length) throw new ApiError(503, 'runtime_missing', 'H.264 영상 인코더를 준비해 주세요.', true)
+  return encoders
+}
+
 const time = (seconds: number) => seconds.toFixed(9)
 
 export async function applyCuts(
@@ -52,9 +60,7 @@ export async function applyCuts(
   if (duration && cutlist.sourceDurationSec > duration + 1 / fps) {
     throw invalidInput('컷 목록이 원본 영상 길이를 벗어납니다.')
   }
-  const { stdout } = await tools.ffmpeg(['-hide_banner', '-encoders'], ctx)
-  const encoders = encoderOrder(process.platform).filter((encoder) => new RegExp(`^\\s*V\\S*\\s+${encoder}\\s`, 'm').test(stdout))
-  if (!encoders.length) throw new ApiError(503, 'runtime_missing', 'H.264 영상 인코더를 준비해 주세요.', true)
+  const encoders = await availableH264Encoders(tools, ctx)
 
   const graph: string[] = []
   const video: string[] = []

@@ -11,7 +11,7 @@ export type CapturedFrame = { frame: number; layer: SceneLayer; rgba: Buffer; re
 
 
 export async function renderFrames(
-  command: Command, context: Context, setup: FrameSetup, range: { count: number; fps: number; start?: number },
+  command: Command, context: Context, setup: FrameSetup, range: { count: number; fps: number; start?: number; onReady?: (layers: SceneLayer[]) => void },
   consume: (frame: CapturedFrame) => Promise<void> | void,
 ) {
   const { jobDir, signal } = context
@@ -112,6 +112,7 @@ export async function renderFrames(
     const { response } = await send({ id: ++requestId, type: 'setup', data: setup }, 0, 35_000)
     await context.warn(response.warnings ?? [])
     const layers: SceneLayer[] = response.hasBehind ? ['front', 'behind'] : ['front']
+    range.onReady?.(layers)
     for (let frame = 0; frame < range.count; frame++) {
       const time = (range.start ?? 0) + frame / range.fps
       for (const layer of layers) {

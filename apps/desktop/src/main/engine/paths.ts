@@ -38,6 +38,10 @@ export function compositorAssetsPath(resources: string, packaged = false) {
   return packaged ? join(resources, 'scenes') : join(resources, 'packages', 'scenes', 'dist')
 }
 
+export function resultVideoPath(directory: string, name: string, index: number) {
+  return join(directory, `${name}${index > 1 ? ` (${index})` : ''}.mp4`)
+}
+
 export function renderProfilePath(jobDirectory: string) {
   return join(jobDirectory, 'compositor-profile')
 }
