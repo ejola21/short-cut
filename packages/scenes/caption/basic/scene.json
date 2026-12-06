@@ -21,7 +21,7 @@
     "additionalProperties": false
   },
   "license": "own",
-  "layout": {"preferredHeight": 132, "minScale": 0.55},
+  "layout": {"preferredHeight": 132, "minScale": 0.55, "bandOrder": ["bottom", "top"]},
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",

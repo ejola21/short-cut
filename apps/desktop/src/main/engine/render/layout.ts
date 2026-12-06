@@ -1,4 +1,4 @@
-import type { Plan, PlanItem, SceneCatalog, Track, Transcript } from '@short-cut/schema'
+import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry, Track, Transcript } from '@short-cut/schema'
 import { makeChunks, transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
 import { safeArea } from '../../../../../../packages/scenes/_kit/safe-area.mjs'
 import type { cameraCrop } from './camera.ts'
@@ -82,7 +82,7 @@ function freeBands(start: number, end: number, obstacles: Rect[]) {
   return bands.length ? bands : [{ start, end: start }]
 }
 
-function locate(face: Rect | undefined, obstacles: Rect[], size: { preferredHeight: number; minScale: number }, override: unknown) {
+function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<SceneCatalogEntry['layout']>, override: unknown) {
   const preferred = size.preferredHeight / refHeight
   if (face && (right(face) <= safe.x || face.x >= right(safe))) face = undefined
   if (override === 'top' || override === 'bottom') {
@@ -95,10 +95,12 @@ function locate(face: Rect | undefined, obstacles: Rect[], size: { preferredHeig
   const topEnd = face ? Math.max(safe.y, Math.min(bottom(safe), face.y)) : bottom(safe)
   const bottomStart = face ? Math.min(bottom(safe), Math.max(safe.y, bottom(face))) : safe.y
   const relevant = obstacles.filter((box) => box.x < right(safe) && right(box) > safe.x)
-  const candidates = [
-    ...freeBands(safe.y, topEnd, relevant).map((band) => ({ ...band, side: 'top' })),
-    ...freeBands(bottomStart, bottom(safe), relevant).reverse().map((band) => ({ ...band, side: 'bottom' })),
-  ]
+  const bands = {
+    top: freeBands(safe.y, topEnd, relevant),
+    bottom: freeBands(bottomStart, bottom(safe), relevant).reverse(),
+  }
+  const candidates = (size.bandOrder ?? ['top', 'bottom']).flatMap((side) =>
+    bands[side].map((band) => ({ ...band, side })))
   const fit = candidates.find((band) => band.end - band.start + 1e-9 >= preferred)
   const band = fit ?? candidates.reduce((a, b) => b.end - b.start > a.end - a.start ? b : a)
   const scale = fit ? 1 : Math.max(size.minScale, (band.end - band.start) / preferred)

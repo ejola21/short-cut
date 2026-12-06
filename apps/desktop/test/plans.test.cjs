@@ -156,7 +156,7 @@ test('움직이며 커지는 얼굴과 다른 장면을 피하고 항목과 자�
   const title = { sceneId: 'title.pill', layer: 'front', start: 0, end: 2, params: {} }
   const { layouts } = resolveLayouts({ items: [title, caption] }, { scenes }, transcript, [], 30)
   assert.equal(layouts[1].length, 2)
-  assert.ok(layouts[0][0].box.y >= layouts[1][0].box.y + layouts[1][0].box.height - 1e-9)
+  assert.ok(layouts[0][0].box.y + layouts[0][0].box.height <= layouts[1][0].box.y + 1e-9)
 })
 
 test('클로즈업이면 최소 배율과 경고를 적용하고 수동 위치는 지정한 띠에 유지한다', () => {
@@ -190,4 +190,20 @@ test('카메라 확대와 잘라내기를 반영한 얼굴 상자에 양쪽 8% �
     { width: 100, height: 200 }, { x: 10, y: 20, w: 75, h: 150, angle: '0' })
   const expected = { x: (55 - 11.6 - 10) / 75, y: (130 - 11.6 - 20) / 150, width: 23.2 / 75, height: 23.2 / 150 }
   for (const key of Object.keys(expected)) assert.ok(Math.abs(box[key] - expected[key]) < 1e-9)
+})
+
+test('자막은 아래에 공간이 있으면 아래를 쓰고 좁을 때만 위로 옮긴다', () => {
+  const { resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const scene = overlay('caption.basic', undefined, { layout: {
+    preferredHeight: 192, minScale: 0.55, bandOrder: ['bottom', 'top'],
+  } })
+  const title = overlay('title.pill', undefined, { layout: { preferredHeight: 150, minScale: 0.55 } })
+  const transcript = { segments: [{ start: 0, end: 1, words: [{ text: '한 문장', start: 0, end: 1 }] }] }
+  const plan = { items: [item(scene.id, { layer: 'front' }), item(title.id, { layer: 'front' })] }
+  const face = { x: 0.3, y: 0.35, width: 0.4, height: 0.2 }
+  const result = resolveLayouts(plan, { scenes: [scene, title] }, transcript, [face], 1)
+  assert.ok(Math.abs(result.layouts[0][0].box.y - 0.7) < 1e-9)
+  assert.equal(result.layouts[1][0].box.y, 0.08)
+  const close = resolveLayouts(plan, { scenes: [scene, title] }, transcript, [{ ...face, height: 0.4 }], 1)
+  assert.equal(close.layouts[0][0].box.y, 0.08)
 })
