@@ -142,8 +142,9 @@ export interface SceneCatalogEntry {
   css?: string
   sfx?: SceneSoundCue[]
   filterNames?: string[]
-  sample?: Plan
-  sampleAt?: number
+  sample: Plan
+  sampleAt: number
+  preview?: { still: string; motion: string }
 }
 export interface SceneCatalog {
   schemaVersion: 1

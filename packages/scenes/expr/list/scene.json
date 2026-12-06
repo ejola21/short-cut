@@ -68,7 +68,14 @@
         "start": 0,
         "end": 2.6,
         "layer": "front",
-        "params": {}
+        "params": {
+          "heading": "연습 순서",
+          "items": [
+            "듣기",
+            "따라 말하기",
+            "응용하기"
+          ]
+        }
       }
     ]
   },

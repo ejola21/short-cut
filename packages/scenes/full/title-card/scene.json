@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "full.title-card",
+  "name": "전체 화면 제목 카드",
+  "kind": "overlay",
+  "category": "full",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "subtitle"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "오늘의 한 문장"
+      },
+      "subtitle": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "일상에서 바로 쓰는 영어"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "swipe",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "full.title-card",
+        "start": 0,
+        "end": 3.2,
+        "layer": "front",
+        "params": {
+          "title": "오늘의 한 문장",
+          "subtitle": "일상에서 바로 쓰는 영어"
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.75
+}

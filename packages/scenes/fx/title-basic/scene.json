@@ -15,5 +15,15 @@
     "additionalProperties": false
   },
   "sfx": [{ "at": "start", "sound": "whoosh-soft", "gain": 0.6 }],
-  "license": "own"
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {"width": 1080, "height": 1920},
+    "source": {"kind": "analysis", "path": "sample.mp4", "durationSec": 2.5},
+    "seed": 42,
+    "sfx": false,
+    "items": [{"id": "sample", "sceneId": "fx.title-basic", "start": 0, "end": 2.5, "layer": "front", "params": {"text": "오늘의 이야기"}}]
+  },
+  "sampleAt": 0.53
 }

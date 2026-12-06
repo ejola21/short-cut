@@ -26,5 +26,15 @@
     },
     "additionalProperties": false
   },
-  "license": "own"
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {"width": 1080, "height": 1920},
+    "source": {"kind": "analysis", "path": "sample.mp4", "durationSec": 3.4},
+    "seed": 42,
+    "sfx": false,
+    "items": [{"id": "sample", "sceneId": "camera.follow-face", "start": 0, "end": 3.4, "layer": "front", "params": {"scale": 1.5, "rampSec": 0.6}}]
+  },
+  "sampleAt": 1.65
 }

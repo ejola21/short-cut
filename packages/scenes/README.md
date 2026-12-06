@@ -5,7 +5,7 @@
 ## 실행 규칙
 
 - HTML 장면은 `scene.js`에서 `create(root, ctx)` 하나를 내보내고 `{ ready, seek(t), dispose? }`를 돌려준다. `ready`는 글꼴과 그림처럼 그리기에 필요한 자원이 준비되었을 때 완료된다.
-- `seek(t)`의 초 단위 시각은 장면 시작 기준이다. 같은 계획과 시각은 호출 순서와 관계없이 같은 픽셀을 그려야 한다. 카메라 장면은 `camera.js`의 `keyframes(params, ctx)`를 쓴다.
+- `seek(t)`의 초 단위 시각은 장면 시작 기준이다. 같은 계획과 시각은 호출 순서와 관계없이 같은 픽셀을 그려야 한다. 카메라 장면은 `camera.js`의 `keyframes(params, ctx)`를 쓴다. 색 보정 장면은 `grade.js`에서 `filters(params)`를 내보내고 매니페스트에 `filterNames`를 선언한다.
 - 받아쓰기가 필요한 장면의 `ctx.transcript`는 항목 시작을 0초로 삼는 `words`와 `segments`를 제공한다. 세그먼트에 언어가 있으면 `language`에 남고, 장면 옵션의 구조화된 텍스트는 `meanings[].text`처럼 `textSlots`에 표시한다.
 - 날짜·경과 시간, `Math.random()`, 타이머, `requestAnimationFrame`, CSS 애니메이션·트랜지션, 네트워크 호출을 사용하지 않는다. 장면 안의 자원은 `ctx.assetUrl()`로 읽는다.
 
@@ -17,6 +17,8 @@
 - CSS에서 `--sc-font-body`, `--sc-font-display`, `--sc-text`(상자 위), `--sc-text-on-video`(영상 위), `--sc-accent`, `--sc-surface`, `--sc-surface-opacity`, `--sc-stroke`, `--sc-radius`를 쓴다. 명시한 장면 옵션이 룩보다 우선한다.
 
 ## 견본 계획
+
+각 `scene.json`의 `sample`은 해당 장면을 그리는 계획이다. `sampleAt`에 그릴 만한 대표 시각을 초 단위로 적는다. 카탈로그 빌드가 두 값을 검사한다. 저작권을 직접 보유한 장면은 `license`에 `own`을 쓴다.
 
 ```json
 {
@@ -32,4 +34,6 @@
 }
 ```
 
-장면에서 효과음을 직접 재생하지 않는다. 매니페스트의 `sfx` 신호로 시작·종료 또는 장면 시작 기준 초를 지정하면 렌더가 소리를 합성한다. 새 장면은 `pnpm --filter @short-cut/scenes test`로 매니페스트와 결정성 규칙을 확인한다.
+장면에서 효과음을 직접 재생하지 않는다. 매니페스트의 `sfx` 신호로 시작·종료 또는 장면 시작 기준 초를 지정하면 렌더가 소리를 합성한다. 새 장면은 `pnpm --filter @short-cut/scenes test`로 매니페스트와 금지 API를 검사한다. `pnpm test`는 Electron에서 같은 시각을 다시 그려 픽셀을 비교한다.
+
+루트의 `pnpm build`는 같은 렌더 워커로 합성 배경 위에 견본을 그려 `dist/_previews/`에 540px PNG와 1초 WebP를 만든다. 카탈로그의 `preview.still`과 `preview.motion`은 카탈로그 파일 기준의 상대 경로다. 모델과 사용자 영상은 필요 없다.

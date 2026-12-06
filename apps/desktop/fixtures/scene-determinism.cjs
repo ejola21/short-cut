@@ -27,7 +27,7 @@ app.whenReady().then(async () => {
   try {
     const overlays = compositor.catalog.scenes.filter(({ kind }) => kind === 'overlay')
     assert.ok(overlays.length)
-    async function capture(scene, time, checkBounds = false) {
+    async function capture(scene, time, checkBounds = false, bitmapOnly = false) {
       await compositor.seek(time, scene.layerHint)
       await compositor.window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
       const image = await compositor.window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })
@@ -50,6 +50,7 @@ app.whenReady().then(async () => {
         }
         if (/^caption\.(box|pop|dual)$/u.test(scene.id)) assert.ok(maxY < output.height * 0.73, `${scene.id} 얼굴 가림`)
       }
+      if (bitmapOnly) return bitmap
       return createHash('sha256').update(bitmap).digest('hex')
     }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
@@ -75,6 +76,23 @@ app.whenReady().then(async () => {
         const longPlan = { ...plan, items: [{ ...item, params }] }
         assert.deepEqual((await compositor.setup(longPlan, transcript, track)).warnings, [])
         assert.notEqual(await capture(scene, time, true), hashes[0], scene.id)
+      }
+      if (scene.id.startsWith('full.')) {
+        const base = await capture(scene, 0, false, true)
+        const active = await capture(scene, time, false, true)
+        let changes = 0
+        for (let i = 0; i < base.length; i += 4) {
+          if (base.subarray(i, i + 4).equals(active.subarray(i, i + 4))) continue
+          changes++
+          const x = (i / 4) % output.width
+          const y = Math.floor(i / 4 / output.width)
+          assert.ok(x < Math.ceil(output.width * 0.88) && y >= Math.floor(output.height * 0.08) && y < output.height * 0.8,
+            `${scene.id} 전체 화면 글자 가림 영역: ${x}, ${y}`)
+        }
+        assert.ok(changes > 100, scene.id)
+        if (scene.id === 'full.chat') {
+          assert.notEqual(await capture(scene, 0.71), await capture(scene, 0.73), '지정한 시각에 답장 표시')
+        }
       }
       if (scene.id === 'expr.quiz') {
         assert.deepEqual((await compositor.setup(plan, transcript, track)).warnings, [])

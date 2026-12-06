@@ -67,7 +67,12 @@
         "start": 0,
         "end": 2,
         "layer": "front",
-        "params": {}
+        "params": {
+          "wordsPerChunk": 3,
+          "emphasis": [],
+          "autoEmphasis": "latin",
+          "emphasisColor": "#FFE14D"
+        }
       }
     ]
   },

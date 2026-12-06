@@ -48,7 +48,9 @@
         "start": 0,
         "end": 2,
         "layer": "front",
-        "params": {}
+        "params": {
+          "wordsPerChunk": 3
+        }
       }
     ]
   },

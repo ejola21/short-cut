@@ -59,7 +59,10 @@
         "start": 0,
         "end": 2.6,
         "layer": "front",
-        "params": {}
+        "params": {
+          "correct": "I agree.",
+          "incorrect": "I am agree."
+        }
       }
     ]
   },

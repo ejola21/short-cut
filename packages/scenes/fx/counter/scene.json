@@ -61,7 +61,11 @@
         "start": 0,
         "end": 2.6,
         "layer": "front",
-        "params": {}
+        "params": {
+          "label": "연습 횟수",
+          "from": 0,
+          "to": 12
+        }
       }
     ]
   },

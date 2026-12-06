@@ -7,9 +7,10 @@
   },
   "scripts": {
     "dev": "node packages/sounds/build.mjs && pnpm --filter @short-cut/scenes build && pnpm --filter @short-cut/desktop dev",
-    "build": "node packages/sounds/build.mjs && pnpm --filter @short-cut/scenes build && pnpm --filter @short-cut/desktop build",
+    "build": "node packages/sounds/build.mjs && pnpm --filter @short-cut/scenes build && pnpm --filter @short-cut/desktop build && pnpm build:previews",
     "lint": "pnpm --filter @short-cut/desktop lint",
     "typecheck": "pnpm --filter @short-cut/desktop typecheck",
-    "test": "node packages/sounds/build.mjs && pnpm --filter @short-cut/scenes test && pnpm --filter @short-cut/schema test && pnpm --filter @short-cut/desktop test"
+    "test": "node packages/sounds/build.mjs && pnpm --filter @short-cut/scenes test && pnpm --filter @short-cut/schema test && pnpm --filter @short-cut/desktop test",
+    "build:previews": "node --experimental-strip-types tools/scenes/build-previews.mjs"
   }
 }

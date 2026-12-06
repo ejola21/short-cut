@@ -3,7 +3,7 @@
   "title": "장면 매니페스트 v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "name", "kind", "category", "uses", "defaultDuration", "needs", "layerHint", "textSlots", "options", "license"],
+  "required": ["schemaVersion", "id", "name", "kind", "category", "uses", "defaultDuration", "needs", "layerHint", "textSlots", "options", "license", "sample", "sampleAt"],
   "allOf": [{ "if": { "properties": { "kind": { "const": "grade" } } }, "then": { "required": ["filterNames"] } }],
   "properties": {
     "schemaVersion": { "const": 1 },

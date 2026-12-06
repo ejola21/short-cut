@@ -50,7 +50,12 @@ async function checkScene(root, category, name) {
   if (!validate(manifest) || manifest.id !== id || manifest.category !== category) {
     throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
   }
-  ajv.compile(manifest.options)
+  const optionsValid = ajv.compile(manifest.options)
+  const sampleItem = manifest.sample.items.find(({ sceneId }) => sceneId === id)
+  if (!sampleItem || !optionsValid(sampleItem.params) || manifest.sampleAt < sampleItem.start ||
+      manifest.sampleAt >= sampleItem.end || manifest.sampleAt >= manifest.sample.source.durationSec) {
+    throw new Error(`견본 계획의 장면, 옵션, 대표 시각을 확인해 주세요. ${id}`)
+  }
   for (const key of manifest.textSlots) {
     let field = manifest.options
     for (const part of key.split('.')) {
@@ -85,6 +90,10 @@ const grades = scenes.filter(({ kind }) => kind === 'grade')
 if (grades.length) {
   const ffmpeg = process.env.SHORTCUT_FFMPEG ?? resolve(import.meta.dirname, '../../native',
     `${process.platform}-${process.arch}`, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
+  const config = spawnSync(ffmpeg, ['-hide_banner', '-buildconf'], { encoding: 'utf8' })
+  if (config.status !== 0 || /--enable-(?:gpl|nonfree|libx264)\b/u.test(config.stderr + config.stdout)) {
+    throw new Error('색 보정 검사는 LGPL FFmpeg 빌드가 필요합니다.')
+  }
   const result = spawnSync(ffmpeg, ['-hide_banner', '-filters'], { encoding: 'utf8' })
   if (result.status !== 0) throw new Error('색 보정 필터를 확인하려면 LGPL FFmpeg가 필요합니다.')
   const enabled = new Set([...result.stdout.matchAll(/^\s*T[.SC]*\s+(\w+)\s+V->V/gm)].map((match) => match[1]))

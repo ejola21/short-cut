@@ -49,7 +49,8 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 개발 앱 실행 | `pnpm dev` |
 | 장면 카탈로그 생성 | `pnpm --filter @short-cut/scenes build` |
 | 동봉 글꼴 해시 확인 | `node tools/fonts/fetch.mjs --check` |
-| Electron 메인과 렌더러 빌드 | `pnpm build` |
+| Electron과 장면 미리보기 빌드 | `pnpm build` |
+| 빌드된 Electron으로 미리보기 다시 생성 | `pnpm build:previews` |
 | 타입 검사 | `pnpm typecheck` |
 | 린트 | `pnpm lint` |
 | 앱 수명 주기·엔진 API·스키마 테스트 | `pnpm test` |
@@ -57,6 +58,8 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 빌드된 앱을 트레이로 시작 | `pnpm build && pnpm --filter @short-cut/desktop exec electron . --background` |
 | macOS arm64 네이티브 도구 빌드 | `tools/native/build-macos.sh` |
 | 오프라인 추적 모델과 WASM 준비 | `tools/native/install-tracking-models.sh` |
+
+색 보정 필터와 미리보기를 빌드하려면 LGPL FFmpeg와 ffprobe가 필요하다. Windows 점검 키트는 한글 계정에서도 ASCII 임시 폴더를 지정한다.
 
 macOS 네이티브 빌드에는 Xcode 명령줄 도구와 CMake가 필요하다. 개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
 

@@ -5,7 +5,7 @@
   "kind": "camera",
   "category": "camera",
   "uses": [
-    "any"
+    "proof"
   ],
   "defaultDuration": 2.4,
   "needs": [],
@@ -58,9 +58,12 @@
         "start": 0,
         "end": 2.4,
         "layer": "front",
-        "params": {}
+        "params": {
+          "scale": 1.16,
+          "rampSec": 0.3
+        }
       }
     ]
   },
-  "sampleAt": 0.6
+  "sampleAt": 1.2
 }

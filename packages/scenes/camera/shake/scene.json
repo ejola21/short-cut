@@ -5,7 +5,7 @@
   "kind": "camera",
   "category": "camera",
   "uses": [
-    "any"
+    "hook"
   ],
   "defaultDuration": 2,
   "needs": [],
@@ -45,9 +45,11 @@
         "start": 0,
         "end": 2,
         "layer": "front",
-        "params": {}
+        "params": {
+          "amount": 0.012
+        }
       }
     ]
   },
-  "sampleAt": 0.6
+  "sampleAt": 1
 }

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "full.chat",
+  "name": "메신저 대화",
+  "kind": "overlay",
+  "category": "full",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "heading",
+    "messages[].text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "heading": {
+        "type": "string",
+        "maxLength": 90,
+        "default": "대화 연습"
+      },
+      "messages": {
+        "type": "array",
+        "default": [
+          {
+            "at": 0.2,
+            "side": "left",
+            "text": "Would you like some tea?"
+          },
+          {
+            "at": 0.72,
+            "side": "right",
+            "text": "Yes, please!"
+          },
+          {
+            "at": 1.22,
+            "side": "left",
+            "text": "여기 있어요. Here you go."
+          }
+        ],
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "side",
+            "text"
+          ],
+          "properties": {
+            "at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "swipe",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "full.chat",
+        "start": 0,
+        "end": 3.2,
+        "layer": "front",
+        "params": {
+          "messages": [
+            {
+              "at": 0.2,
+              "side": "left",
+              "text": "Would you like some tea?"
+            },
+            {
+              "at": 0.72,
+              "side": "right",
+              "text": "Yes, please!"
+            },
+            {
+              "at": 1.22,
+              "side": "left",
+              "text": "여기 있어요. Here you go."
+            }
+          ],
+          "heading": "대화 연습"
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.9
+}

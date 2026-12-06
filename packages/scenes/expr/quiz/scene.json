@@ -65,7 +65,11 @@
         "start": 0,
         "end": 2.6,
         "layer": "front",
-        "params": {}
+        "params": {
+          "question": "“천천히 하세요”를 영어로?",
+          "answer": "Take your time.",
+          "revealAt": 1.3
+        }
       }
     ]
   },
