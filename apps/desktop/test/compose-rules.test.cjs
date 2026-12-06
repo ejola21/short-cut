@@ -29,3 +29,25 @@ test('녹화 응답의 구성 오류를 찾아낸다', () => {
   const deck = extractJsonObject('{"slides":[{"id":"s1","cardId":"card.unknown","params":{"text":"연습"}}]}')
   assert.deepEqual(checkDeckRules(deck, { scenes }).map(({ code }) => code), ['deck_count', 'deck_order', 'deck_emphasis', 'deck_card'])
 })
+
+test('릴스 요청에는 영상별 목표와 규칙을 통과한 20초 예시를 담는다', () => {
+  const { reelExample } = require('../src/main/engine/compose/rules.ts')
+  const { parsePlan } = require('../src/main/engine/render/validate-plan.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const example = {
+    duration: 20, hasTrack: true, target: 'reel', brief: { keyword: '표현' },
+    lines: [{ start: 3, end: 5, language: 'en', text: 'Count on me.' }],
+  }
+  assert.deepEqual(checkReelRules(parsePlan(reelExample), catalog, example), [])
+  const request = composePrompt(catalog, { ...example, duration: 23.4500625 })
+  assert.match(request.user, /목표는 자막·색 보정을 뺀 8개이며 허용 범위는 8~9개/u)
+  assert.match(request.user, /23.4500625초/u)
+  assert.match(request.user, /훅 start <= 0.5초/u)
+  assert.match(request.user, /공백은 2.0초 이상/u)
+  assert.match(request.system, /규칙을 통과한 20초 예시/u)
+  for (const [start, expected] of [[0.5, false], [0.51, true]]) {
+    const plan = structuredClone(reelExample)
+    plan.items.find(({ id }) => id === 'hook').start = start
+    assert.equal(checkReelRules(plan, catalog, example).some(({ code }) => code === 'hook'), expected)
+  }
+})

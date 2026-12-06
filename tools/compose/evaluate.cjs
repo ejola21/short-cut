@@ -13,13 +13,15 @@ const context = () => ({ signal: AbortSignal.timeout(95_000), trackChild: () => 
 const runtime = makeProviders({}, { get: async () => undefined }, true)
 
 async function evaluate(id, entries, complete) {
-  let valid = 0, conforms = 0, inputTokens = 0, outputTokens = 0, errors = 0
+  let valid = 0, conforms = 0, inputTokens = 0, outputTokens = 0, violations = 0
   const started = performance.now()
   let next = 0
   const byRule = {}
+  const failures = { response: [], parsing: [], validation: [] }
   await Promise.all(Array.from({ length: complete ? 3 : 1 }, async () => {
     while (next < entries.length) {
       const input = entries[next++]
+      let phase = complete ? 'response' : 'validation'
       try {
         let raw = input.target === 'reel' ? composeReelByRules(input) : composeDeckByRules(input, template)
         if (complete) {
@@ -27,18 +29,21 @@ async function evaluate(id, entries, complete) {
           const result = await complete({ system, user, maxOutputTokens: 8000, tier: 'fast' }, context())
           inputTokens += result.usage?.input ?? 0
           outputTokens += result.usage?.output ?? 0
+          phase = 'parsing'
           raw = extractJsonObject(result.text)
         }
+        phase = 'validation'
         const { findings } = validateComposition(raw, catalog, input, input.hasTrack)
         valid++
+        violations += findings.length
         if (!findings.length) conforms++
         for (const { code } of findings) byRule[code] = (byRule[code] ?? 0) + 1
       } catch {
-        errors++
+        failures[phase].push(`${input.target}/${input.id}`)
       }
     }
   }))
-  return { id, total: entries.length, valid, conforms, errors, byRule, inputTokens, outputTokens, wallMs: Math.round(performance.now() - started) }
+  return { id, total: entries.length, valid, conforms, violations, averageViolations: valid ? violations / valid : null, failures, byRule, inputTokens, outputTokens, wallMs: Math.round(performance.now() - started) }
 }
 
 async function main() {

@@ -21,9 +21,9 @@ export const deckSequences = [
 
 const reelRules = [
   '영상 전체에 caption.* 하나. 영어 표현의 핵심 단어는 자막의 emphasis에 넣는다.',
-  '영상 처음 2~3초에 hook 용도의 글자 장면 하나.',
+  '훅 제목은 title.hook 하나로 시작은 0~0.5초, 끝은 2~3초다.',
   '자막과 색 보정을 빼고 10초당 장면 3~4개.',
-  '카메라 장면은 최대 3초씩 쓰고 서로 2초 이상 띄운다. 기본 완화를 유지한다.',
+  '카메라 장면은 최대 3초다. 다음 카메라 start - 이전 카메라 end >= 2.0초인지 확인한다. 짧은 영상은 카메라를 하나만 써도 된다. 카메라의 기본 완화를 유지한다.',
   '영어 표현이 처음 나오는 구간에 expr.card나 caption.dual, 다시 설명할 때는 expr.compare나 expr.quiz.',
   '전체 화면 장면 1~2개는 훅과 마지막 권유 시간을 피한다.',
   '마지막 3~5초에는 CTA 하나. 키워드가 있으면 cta.comment를 쓴다.',
@@ -36,9 +36,27 @@ const deckRules = [
   '카드는 5~8장이다. 표지부터 시작해 본문 카드로 이어가고 권유 카드로 끝낸다.',
   '다음 순서 중 하나를 사용한다.',
   ...deckSequences.map((ids) => ids.join(' → ')),
-  '장마다 핵심어 1~2개에만 중괄호 강조를 쓴다.',
+  '표지, 예문, 대화, 권유 등 모든 슬라이드에 핵심어 1~2개를 {표현} 형태로 강조한다. 출력 전 슬라이드마다 중괄호 쌍이 정확히 1~2개인지 센다.',
   '글자 칸 최대 길이를 넘지 않는다. 대본에 나온 표현과 예문을 우선하며 대본에 없는 사실을 꾸며내지 않는다.',
 ]
+
+// 문구는 테스트용 예문이며 실제 대본 내용에 맞게 꼭 바꾼다.
+export const reelExample: Plan = {
+  schemaVersion: 1, kind: 'reel', seed: 0,
+  output: { width: 1080, height: 1920, fps: 30 },
+  source: { kind: 'analysis', path: '', durationSec: 20 },
+  theme: { preset: 'clean' },
+  items: [
+    { id: 'caption', sceneId: 'caption.basic', start: 0, end: 20, params: { emphasis: ['count'] } },
+    { id: 'hook', sceneId: 'title.hook', start: 0, end: 2.5, params: { text: '든든한 한 문장' } },
+    { id: 'expression', sceneId: 'expr.card', start: 3, end: 5, params: { expression: 'Count on me.', meaning: '나만 믿어.' } },
+    { id: 'camera-1', sceneId: 'camera.zoom-in', start: 4, end: 6, params: {} },
+    { id: 'full', sceneId: 'full.title-card', start: 7, end: 9, params: { title: '나만 믿어', subtitle: '도움이 필요할 때' } },
+    { id: 'highlight', sceneId: 'fx.highlight', start: 10, end: 12, params: { text: '믿고 맡겨도 돼요.' } },
+    { id: 'camera-2', sceneId: 'camera.zoom-in', start: 12, end: 14, params: {} },
+    { id: 'cta', sceneId: 'cta.comment', start: 17, end: 20, params: { keyword: '표현' } },
+  ],
+}
 
 function summarizeOption(value: unknown): unknown {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value
@@ -84,11 +102,22 @@ export function composePrompt(catalog: SceneCatalog, input: ComposeInput, retryE
     rules.map((rule) => `- ${rule}`).join('\n'),
     '장면 목록', catalogSummary(catalog, input.target, input.hasTrack),
     '출력 JSON 스키마', JSON.stringify(schema),
+    ...(input.target === 'reel' ? [
+      '규칙을 통과한 20초 예시다. 실제 영상 길이, 대본의 발화 구간과 요청 메모를 반영해 장면의 시간과 문구를 다시 정한다.',
+      JSON.stringify(reelExample),
+    ] : []),
   ].join('\n\n')
   const { topic, keyword, look, notes } = input.brief
+  const { min, max } = reelSceneBounds(input.duration)
+  const targetCount = Math.floor((min + max) / 2)
   const user = [
     JSON.stringify({ topic, keyword, look, notes }),
-    ...(input.duration > 0 ? [`대본 타임라인 끝: ${input.duration.toFixed(3)}초`] : []),
+    ...(input.duration > 0 ? [`대본 타임라인 끝: ${input.duration}초`] : []),
+    ...(input.target === 'reel' ? [
+      `이번 영상의 장면 목표는 자막·색 보정을 뺀 ${targetCount}개이며 허용 범위는 ${min}~${max}개다.`,
+      `자막은 0초부터 ${input.duration}초까지 하나만 놓는다. 훅 start <= 0.5초, end는 2~3초다. 권유는 ${Math.max(0, input.duration - 5)}~${Math.max(0, input.duration - 3)}초 사이에 시작해 ${input.duration}초에 끝난다. 카메라는 한 번에 3.0초 이하, 카메라 사이 공백은 2.0초 이상이다.`,
+      ...(input.lines.some(({ language }) => language === 'en') ? ['첫 영어 발화와 시간상 겹치는 expr.card 구간을 반드시 둔다. 핵심 영어 단어를 자막 emphasis에 넣는다.'] : []),
+    ] : []),
     '대본 자료', lines.join('\n'),
     ...retryErrors.map((warning) => `이전 출력 오류: ${warning}`),
   ].join('\n')
@@ -160,7 +189,7 @@ export function checkReelRules(plan: Plan, catalog: SceneCatalog, input: Pick<Co
     const scene = scenes.get(item.sceneId)
     return scene?.kind === 'overlay' && scene.uses.includes('hook') && /^(?:title\.|fx\.title)/u.test(scene.id)
   })
-  if (hooks.length !== 1 || !close(hooks[0].start, 0) || hooks[0].end < Math.min(duration, 2) || hooks[0].end > 3 + epsilon) {
+  if (hooks.length !== 1 || hooks[0].start < 0 || hooks[0].start > 0.5 + epsilon || hooks[0].end < Math.min(duration, 2) || hooks[0].end > 3 + epsilon) {
     add('hook', '처음 2~3초에 훅 제목 하나를 놓아 주세요.')
   }
   const count = items.filter((item) => !caption(item) && scenes.get(item.sceneId)?.kind !== 'grade').length
