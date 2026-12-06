@@ -317,6 +317,7 @@ sequenceDiagram
 - 최상위 필드: `schemaVersion`(1), `kind`(`reel`), `output`(`width`, `height`, `fps`), `source`(`path`, `durationSec`), `seed`, `items[]`
 - `items[]` 필드: `id`, `sceneId`, `start`, `end`, `layer`, `params`
 - `params` 의 세부 필드는 장면 매니페스트(E4)가 정하므로 v1 에서는 `object` 로 둔다.
+- 자료형과 범위(E1-S6 에서 확정): 명시 필드는 모두 필수이고 `layer` 만 선택(정수, 기본 0)이다. `width`·`height` 는 1 이상 정수, `fps`·`durationSec` 은 0 초과 숫자, `start`·`end` 는 0 이상 숫자, `seed` 는 0~2147483647 정수다. `params` 외의 객체는 정해진 필드만 받는다. `start < end`, `end <= durationSec` 같은 시간 관계는 스키마가 아니라 계획 검증기(상위 AD-7)가 검사한다.
 
 **아래 단계로 미룬 것**
 - 작업 종류별 `input` 과 결과물 모양: 각 처리기를 맡은 묶음(E2, E3, E5, E6)
