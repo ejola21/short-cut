@@ -11,6 +11,7 @@ import { JobQueue } from './queue.ts'
 import type { QueueOptions } from './queue.ts'
 import { createRouter } from './router.ts'
 import { selftestHandler } from './selftest.ts'
+import { cardnewsHandler } from './render/cardnews-job.ts'
 import { previewHandler } from './render/preview-job.ts'
 import { renderHandler } from './render/render-job.ts'
 import type { RenderDependencies } from './render/render-job.ts'
@@ -33,7 +34,8 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const analyze = handlers.some((handler) => handler.type === 'analyze') ? [] : [analyzeHandler(store, tools, native.model, openTrackingWindow)]
   const render = rendering && !handlers.some(({ type }) => type === 'render') ? [renderHandler(paths, tools, rendering)] : []
   const preview = rendering && !handlers.some(({ type }) => type === 'preview') ? [previewHandler(paths, tools, rendering)] : []
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...handlers], timing })
+  const cardnews = rendering && !handlers.some(({ type }) => type === 'cardnews') ? [cardnewsHandler(paths, rendering)] : []
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, tools.runtimeStatus)

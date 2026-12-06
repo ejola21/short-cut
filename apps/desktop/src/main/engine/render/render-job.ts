@@ -75,11 +75,12 @@ export async function prepareVisualLayout(
   return { ...preparation.setup, plan: { ...plan, output, layouts } }
 }
 
-function outputName(value: unknown) {
-  const name = typeof value === 'string' ? value.trim().replace(/\.mp4$/i, '') : ''
+export function outputName(value: unknown, video = false) {
+  const raw = typeof value === 'string' ? value.trim() : ''
+  const name = video ? raw.replace(/\.mp4$/i, '') : raw
   if (!name || /[<>:"/\\|?*]/.test(name) || [...name].some((char) => char.charCodeAt(0) < 32) || /[. ]$/.test(name) ||
       /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) {
-    throw invalidInput('저장할 영상 이름을 확인해 주세요.')
+    throw invalidInput(video ? '저장할 영상 이름을 확인해 주세요.' : '저장할 카드뉴스 이름을 확인해 주세요.')
   }
   return name
 }
@@ -107,7 +108,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
     type: 'render', lane: 'render', inputSchema: renderInputSchema,
     async preflight(input, project) {
       await checkRenderSource(paths, project.id, input)
-      outputName(input.outputName)
+      outputName(input.outputName, true)
     },
     async run(ctx) {
       const { projectId, id } = ctx.job
@@ -145,7 +146,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       ctx.progress('finalize', 95, '완성 영상을 보관하는 중입니다.')
       await writeJson(plan, { ...preparation.setup.plan, items: setup.plan.items })
       try {
-        await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
+        await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName, true), ctx.signal)
       } catch {
         ctx.signal.throwIfAborted()
         await ctx.warn(['결과 폴더에 영상을 복사하지 못했습니다. 완성 영상은 작업 폴더에 남겼습니다.'])

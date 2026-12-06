@@ -140,7 +140,7 @@ export async function renderFrames(
   })
 }
 
-export async function renderCardStills(command: Command, ctx: Context, deck: Deck, files: string[]) {
+export async function renderCardStills(command: Command, ctx: Context, deck: Deck, files: string[], sheet?: string) {
   if (files.length !== deck.slides.length) throw invalidInput('카드 이미지 경로를 확인해 주세요.')
   await withFrameWorker(command, ctx, async (send) => {
     for (const [frame, slide] of deck.slides.entries()) {
@@ -154,5 +154,6 @@ export async function renderCardStills(command: Command, ctx: Context, deck: Dec
       if (captured.response.frame !== frame) throw new ApiError(503, 'renderer_unresponsive', '카드 그림을 받지 못했습니다.', true)
       await ctx.warn((captured.response.warnings ?? []).map((warning) => `카드 ${slide.id} ${warning}`))
     }
+    if (sheet) await send({ type: 'sheet', data: { files, output: sheet } }, 0, 30_000)
   })
 }

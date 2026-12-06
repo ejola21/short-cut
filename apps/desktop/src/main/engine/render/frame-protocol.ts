@@ -5,6 +5,7 @@ export type FrameSetup = { plan: CompositorPlan; transcript?: Transcript; track?
 export type FrameRequest =
   | { type: 'setup'; data: FrameSetup }
   | { type: 'capture'; data: { frame: number; time: number; layer: SceneLayer; png?: string } }
+  | { type: 'sheet'; data: { files: string[]; output: string } }
 export type FrameCommand = FrameRequest & { id: number }
 
 export type FrameResponse =

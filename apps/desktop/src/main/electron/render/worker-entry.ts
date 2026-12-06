@@ -4,6 +4,7 @@ import type { NativeImage } from 'electron'
 import { ApiError } from '../../engine/errors.ts'
 import { devResourcesPath } from '../../engine/paths.ts'
 import type { FrameCommand, FrameResponse } from '../../engine/render/frame-protocol.ts'
+import { writeCardSheet } from './card-sheet.ts'
 import { openCompositor } from './compositor.ts'
 
 const timeoutMs = 2_000
@@ -53,6 +54,11 @@ export function startRenderWorker() {
   const send = (response: FrameResponse) => { if (process.connected) process.send?.(response) }
   process.on('message', async (command: FrameCommand) => {
     try {
+      if (command.type === 'sheet') {
+        await writeCardSheet(command.data.files, command.data.output, controller.signal)
+        send({ id: command.id, ok: true })
+        return
+      }
       if (command.type === 'setup') {
         await app.whenReady()
         const resources = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
