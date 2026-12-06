@@ -145,6 +145,9 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 
 - `reason` 값: `retake`, `filler`, `silence`, `lead_trail`, `manual`
 - `keeps` 와 `cuts` 는 겹치지 않고, 합치면 원본 전체를 덮는다.
+- 자를 곳이 없으면(`cut.enabled=false`, 말소리 없음) `cuts=[]` 와 전체 길이 `keeps` 1개다. 자동 계획이 전부를 자르게 되면 원본 전체를 남기고 진행 메시지로 알린다.
+- `cutListOverride` 는 스키마, 원본을 겹침 없이 정확히 덮는지, 남는 길이 > 0 을 검사한다. 어기면 400 `invalid_input` 이다. `apply_cuts` 만 요청해도 적용하고 `cutlist.json` 으로 게시한다.
+- 컷 경계에 걸친 단어는 겹치는 길이가 가장 긴 남김 구간에 한 번만 남긴다. 같으면 앞쪽이다.
 
 **추적 형식** (`track.json`)
 
@@ -189,7 +192,7 @@ type ToolContext = Pick<JobContext<unknown>, 'signal' | 'trackChild' | 'log'> & 
 - 분석 창은 앱 리소스의 `@mediapipe/tasks-vision` WASM·모델만 불러온다. 외부 요청은 `session.webRequest` 로 모두 막는다.
 - 프레임 전달:
   1. 메인 프로세스가 ffmpeg 로 컷 영상을 폭 540px rgb24 로 디코딩한다.
-  2. 프레임 묶음(최대 30장)을 `MessagePort` 로 전달한다. `ArrayBuffer` 는 전송(transfer)한다.
+  2. 프레임 묶음(최대 8장, 동시 요청 1개)을 `MessagePort` 로 구조화 복사해 보낸다. Electron 45 의 `MessagePortMain` 은 `ArrayBuffer` 전송(transfer)을 지원하지 않는다. S-6 구현에서 복사·전송은 프레임당 약 0.56ms(전체의 약 3%)였다.
   3. 분석 창은 프레임마다 얼굴 상자와 마스크(Uint8, 0~255)를 돌려준다.
 - 마스크 영상: 메인 프로세스가 마스크를 ffmpeg 로 `mask.mkv`(FFV1, gray, 540px 폭, 컷 영상과 같은 fps)로 쓴다.
 
@@ -321,6 +324,9 @@ flowchart LR
   - `cut.mp4` 는 상위 AD-12 인코더를 쓴다. 맥은 VideoToolbox, 윈도우는 Media Foundation 이고, 없으면 OpenH264 다.
   - 비트레이트는 원본 비트레이트 이상, 최소 16 Mbps(1080×1920 기준)로 인코딩한다.
   - 소리는 AAC 192k 다.
+  - 자를 곳이 없어도 원본을 복사하지 않고 같은 형식으로 다시 인코딩한다.
+  - 회전 메타데이터는 화면 방향에 반영하고 남기지 않는다. 데이터 스트림은 버린다.
+  - 가변 프레임률 원본은 평균 프레임률을 반올림한 고정값(상한 60)으로 맞추고, 그 값을 `track.json` 의 `fps` 로 쓴다.
   - E3 는 `cut.mp4` 를 최종 렌더의 원본으로 쓴다.
 - [ASSUMPTION: 최종 화질 손실은 E3 에서 측정. 필요하면 E3 가 `cutlist.json` 으로 원본에서 직접 렌더하도록 바꾼다]
 
