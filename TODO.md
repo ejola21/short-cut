@@ -47,11 +47,22 @@
   - 결과: `docs/spike-s3-korean-path.md` 에 실패한 경로와 해결 방법을 적는다.
   - 검증: macOS 한글 경로 모의에서 PyAV 16.1.0 고정 후 8조합 통과. small 1.45%, medium 0.72% CER. Windows 실기 검증은 남아 있다.
 
+### Codex — E1 엔진 호스트와 작업 API
+
+기준 문서: [E1 기술 설계](_bmad-output/arch-epic-e1-engine-host/arch-epic-e1-engine-host.md), 계약: [contract.yaml](_bmad-output/arch-epic-e1-engine-host/contract.yaml). 순서대로 진행한다. 각 이야기의 완료 조건은 설계 문서 "뼈대 영향과 미룬 것"의 이야기 표를 따른다.
+
+- [ ] **E1-S1 — 엔진 서비스 띄우기:** `engine/paths.ts`, `engine.json` 쓰기·지우기(AD-17), `node:http` 서버(AD-15), 인증 검사(AD-16), `GET /v1/health`, `--background` 실행
+- [ ] **E1-S2 — 프로젝트·작업 저장소:** ULID, `project.json`·`job.json` 원자적 쓰기, 시작 시 색인 재구성, `engine_restarted` 처리(AD-18)
+- [ ] **E1-S3 — 대기열과 처리기:** 세 차선(AD-19), 처리기 등록, ajv 입력 검증, 진행률, 취소, 시간 제한, `selftest`, 결과 API, 200ms 응답 테스트(AD-23)
+- [ ] **E1-S4 — 분석 워커 감독기:** `engine-py` JSON-RPC 진입점(`ping`, `shutdown`), Node 감독기(AD-20)
+- [ ] **E1-S5 — 화면 연결:** preload IPC 다리(AD-21), 임시 화면에 엔진 상태와 selftest 진행률
+- [ ] **E1-S6 — 계약 파일:** `packages/schema` 에 계약 타입, `plan.schema.json` v1 초안
+
 ### Claude Code — 설계
 
-- [ ] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
+- [x] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
   - 작업 API 경로와 필드, 작업 상태 저장 방식, `engine.json` 형식, 계획 스키마 초안을 정한다. 기준은 AD-1, AD-2, AD-3, AD-7, AD-9 다.
-  - S-1 결과를 반영하므로 T-2 이후에 한다.
+  - 완료: 2026-12-06. AD-15 ~ AD-23, contract.yaml.
 - [ ] **D-2 — UX 설계** (E7)
   - Sally(`bmad-agent-ux-designer`)와 화면 흐름을 정한다. 영상 고르기 → 컷 확인 → 효과 → 미리보기 → 완성.
 - [ ] **D-3 — E2·E3·E4·E5·E6·E8 arch-epic**

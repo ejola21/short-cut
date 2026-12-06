@@ -1,0 +1,319 @@
+openapi: 3.1.0
+info:
+  title: short-cut 작업 API
+  version: v1
+  description: >-
+    엔진 호스트의 로컬 작업 API. 127.0.0.1 의 무작위 포트에서만 열린다.
+    포트와 토큰은 데이터 폴더의 engine.json 에 있다. 모든 요청은 2초 안에 응답한다(OKR-3).
+    설계 근거는 arch-epic-e1-engine-host.md 다.
+servers:
+  - url: http://127.0.0.1:{port}
+    variables:
+      port:
+        default: "0"
+        description: engine.json 의 port
+security:
+  - bearer: []
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          description: 엔진 상태
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/projects:
+    get:
+      operationId: listProjects
+      responses:
+        "200":
+          description: 최근 프로젝트(최대 50, 최근 수정 순)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Project" }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectCreate" }
+      responses:
+        "201":
+          description: 만든 프로젝트
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/projects/{projectId}:
+    get:
+      operationId: getProject
+      parameters:
+        - { $ref: "#/components/parameters/projectId" }
+      responses:
+        "200":
+          description: 프로젝트
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/jobs:
+    get:
+      operationId: listJobs
+      parameters:
+        - name: projectId
+          in: query
+          schema: { $ref: "#/components/schemas/Ulid" }
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/JobStatus" }
+      responses:
+        "200":
+          description: 작업 목록(최근 순, 최대 100)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Job" }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: startJob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobStart" }
+      responses:
+        "202":
+          description: 대기열에 넣은 작업(status=working, progress.stage=queued)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}:
+    get:
+      operationId: getJob
+      parameters:
+        - { $ref: "#/components/parameters/jobId" }
+      responses:
+        "200":
+          description: 작업 상태
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/result:
+    get:
+      operationId: getJobResult
+      parameters:
+        - { $ref: "#/components/parameters/jobId" }
+      responses:
+        "200":
+          description: 결과물(status=completed 일 때만)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [artifacts]
+                properties:
+                  artifacts:
+                    type: array
+                    items: { $ref: "#/components/schemas/Artifact" }
+        "409":
+          description: 아직 completed 가 아님 (code=job_not_completed)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/cancel:
+    post:
+      operationId: cancelJob
+      parameters:
+        - { $ref: "#/components/parameters/jobId" }
+      responses:
+        "202":
+          description: 취소 요청을 받음. 5초 안에 cancelled 가 된다
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "409":
+          description: 이미 끝난 작업 (code=job_already_finished)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/input:
+    post:
+      operationId: answerJob
+      parameters:
+        - { $ref: "#/components/parameters/jobId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answer]
+              properties:
+                answer:
+                  description: job.question.schema 에 맞는 값
+      responses:
+        "202":
+          description: 답을 받고 working 으로 돌아감
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "409":
+          description: input_required 상태가 아님 (code=job_not_waiting)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+        default: { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: engine.json 의 token. Host 는 127.0.0.1:<port> 여야 하고 Origin 헤더가 있으면 거부한다.
+  parameters:
+    projectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Ulid" }
+    jobId:
+      name: jobId
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Ulid" }
+  responses:
+    Error:
+      description: 오류 (400 잘못된 입력, 401 토큰, 403 Host/Origin, 404 없음, 413 본문 1 MiB 초과, 500 내부 오류)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+  schemas:
+    Ulid:
+      type: string
+      pattern: "^[0-9A-HJKMNP-TV-Z]{26}$"
+    Timestamp:
+      type: string
+      format: date-time
+      description: ISO 8601 UTC
+    JobStatus:
+      type: string
+      enum: [working, input_required, completed, failed, cancelled]
+    JobType:
+      type: string
+      enum: [analyze, compose, preview, render, cardnews, selftest]
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, retryable]
+          properties:
+            code:
+              type: string
+              description: >-
+                영문 코드. 예: unauthorized, forbidden_host, forbidden_origin, not_found, invalid_input,
+                job_type_unavailable, job_not_completed, job_already_finished, job_not_waiting,
+                job_timeout, worker_crashed, engine_restarted, runtime_missing, internal
+            message:
+              type: string
+              description: 사용자에게 보여 줄 수 있는 한국어 문장
+            retryable:
+              type: boolean
+    Health:
+      type: object
+      required: [apiVersion, engineVersion, runtime]
+      properties:
+        apiVersion: { type: string, const: v1 }
+        engineVersion: { type: string }
+        runtime:
+          type: object
+          required: [python, models]
+          properties:
+            python: { type: string, enum: [ready, missing, installing] }
+            models: { type: string, enum: [ready, missing, installing] }
+    ProjectCreate:
+      type: object
+      required: [kind]
+      additionalProperties: false
+      properties:
+        kind: { type: string, enum: [reel, cardnews] }
+        title: { type: string, maxLength: 100 }
+        sourcePath:
+          type: string
+          description: 원본 영상의 절대 경로(reel 일 때). 한글 경로 허용, 엔진이 ASCII 작업 경로로 옮긴다
+    Project:
+      type: object
+      required: [id, kind, title, createdAt, updatedAt]
+      properties:
+        id: { $ref: "#/components/schemas/Ulid" }
+        kind: { type: string, enum: [reel, cardnews] }
+        title: { type: string }
+        sourcePath: { type: string }
+        createdAt: { $ref: "#/components/schemas/Timestamp" }
+        updatedAt: { $ref: "#/components/schemas/Timestamp" }
+    JobStart:
+      type: object
+      required: [projectId, type, input]
+      additionalProperties: false
+      properties:
+        projectId: { $ref: "#/components/schemas/Ulid" }
+        type: { $ref: "#/components/schemas/JobType" }
+        input:
+          type: object
+          description: 작업 종류별 입력. 스키마는 각 처리기(E2·E3·E5·E6)가 등록한다
+    Job:
+      type: object
+      required: [id, projectId, type, status, input, progress, createdAt, updatedAt]
+      properties:
+        id: { $ref: "#/components/schemas/Ulid" }
+        projectId: { $ref: "#/components/schemas/Ulid" }
+        type: { $ref: "#/components/schemas/JobType" }
+        status: { $ref: "#/components/schemas/JobStatus" }
+        input: { type: object }
+        progress:
+          type: object
+          required: [stage, percent, message]
+          properties:
+            stage: { type: string, description: "예: queued, transcribe, render, encode" }
+            percent: { type: [number, "null"], minimum: 0, maximum: 100 }
+            message: { type: string, description: 한국어 }
+        error:
+          type: object
+          required: [code, message, retryable]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            retryable: { type: boolean }
+        question:
+          type: object
+          description: status=input_required 일 때만
+          required: [prompt, schema]
+          properties:
+            prompt: { type: string, description: 한국어 }
+            schema: { type: object, description: 답의 JSON Schema }
+        timings:
+          type: object
+          additionalProperties: { type: number }
+          description: 단계별 소요 초
+        createdAt: { $ref: "#/components/schemas/Timestamp" }
+        updatedAt: { $ref: "#/components/schemas/Timestamp" }
+    Artifact:
+      type: object
+      required: [kind, path, bytes, label]
+      properties:
+        kind: { type: string, enum: [video, image, json, text] }
+        path: { type: string, description: 절대 경로 }
+        bytes: { type: integer, minimum: 0 }
+        label: { type: string, description: 한국어 이름 }
