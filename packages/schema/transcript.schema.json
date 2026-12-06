@@ -13,9 +13,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "start", "end", "text", "words"],
+        "required": ["id", "language", "start", "end", "text", "words"],
         "properties": {
           "id": { "type": "string" },
+          "language": { "enum": ["ko", "en"] },
           "start": { "$ref": "#/definitions/time" },
           "end": { "$ref": "#/definitions/time" },
           "text": { "type": "string" },

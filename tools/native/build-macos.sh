@@ -20,6 +20,7 @@ curl --fail --location --retry 2 "$whisper_url" -o "$scratch/whisper.tar.gz"
 curl --fail --location --retry 2 "$ffmpeg_url" -o "$scratch/ffmpeg.tar.xz"
 tar -xf "$scratch/whisper.tar.gz" -C "$scratch"
 tar -xf "$scratch/ffmpeg.tar.xz" -C "$scratch"
+node "$root/tools/native/patch-whisper-languages.mjs" "$scratch/whisper.cpp-${whisper_tag#v}"
 
 whisper_flags=(
   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_METAL=ON

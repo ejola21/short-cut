@@ -128,7 +128,7 @@ export function remapTranscript(transcript: Transcript, cutlist: CutList): Trans
     const words = segment.words.flatMap((word) => remapWord(word) ?? [])
     if (!words.length) return []
     return [{
-      ...segment, words, start: words[0].start, end: Math.max(...words.map((word) => word.end)),
+      ...segment, language: segment.language ?? transcript.language, words, start: words[0].start, end: Math.max(...words.map((word) => word.end)),
       text: words.map((word) => word.text).join(' '),
     }]
   })

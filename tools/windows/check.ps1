@@ -310,6 +310,8 @@ try {
         $source = Receive-Asset $Step 'whisper-v1.9.6.tar.gz'
         Invoke-Tool $Step (Get-Command tar.exe).Source @('-xf', $source, '-C', $state.Native) | Out-Null
         $state.WhisperSource = Join-Path $state.Native 'whisper.cpp-1.9.6'
+        $languagePatch = Join-Path $state.Checkout 'tools\native\patch-whisper-languages.mjs'
+        Invoke-Tool $Step (Get-Command node.exe).Source @($languagePatch, $state.WhisperSource) | Out-Null
     }
 
     Invoke-Check -Name whisperCpu -Label 'whisper.cpp v1.9.6 CPU 빌드를 만듭니다.' -Requires compiler -Action {

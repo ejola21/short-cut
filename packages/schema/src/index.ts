@@ -67,8 +67,11 @@ export interface TranscriptWord {
   p: number
 }
 
+export type TranscriptLanguage = 'ko' | 'en'
+
 export interface TranscriptSegment {
   id: string
+  language: TranscriptLanguage
   start: number
   end: number
   text: string

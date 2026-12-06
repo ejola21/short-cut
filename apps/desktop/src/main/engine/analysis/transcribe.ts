@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import type { Transcript, TranscriptSegment, TranscriptWord } from '@short-cut/schema'
+import type { Transcript, TranscriptLanguage, TranscriptSegment, TranscriptWord } from '@short-cut/schema'
 import { ApiError } from '../errors.ts'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
@@ -43,14 +43,16 @@ type WhisperOutput = {
   }[]
 }
 
-export function parseWhisper(data: WhisperOutput, chunk: Chunk, id: string): TranscriptSegment | undefined {
+export function parseWhisper(data: WhisperOutput, chunk: Chunk, id: string, language: TranscriptLanguage): TranscriptSegment | undefined {
   // v1.9.6의 -ml 1 -sow 출력에서는 각 조각 내부의 JSON 항목이 단어 단위다.
   const words: TranscriptWord[] = []
+  const parts: string[] = []
   const originalTime = (milliseconds: number) =>
     Math.min(chunk.end / sampleRate, (chunk.start + Math.max(0, milliseconds) * sampleRate / 1000) / sampleRate)
   for (const entry of data.transcription) {
     const text = entry.text.trim()
-    if (!text) continue
+    if (!text || text === '[BLANK_AUDIO]') continue
+    parts.push(entry.text)
     const tokens = entry.tokens.filter((token) => !/^\[_.*\]$/.test(token.text) && token.text.trim())
     const start = originalTime(entry.offsets.from)
     const end = Math.max(start, originalTime(entry.offsets.to))
@@ -59,8 +61,8 @@ export function parseWhisper(data: WhisperOutput, chunk: Chunk, id: string): Tra
   }
   if (!words.length) return
   return {
-    id, start: words[0].start, end: words[words.length - 1].end,
-    text: data.transcription.map((entry) => entry.text).join('').trim(),
+    id, language, start: words[0].start, end: words[words.length - 1].end,
+    text: parts.join('').trim(),
     words,
   }
 }
@@ -135,6 +137,13 @@ export function cleanTranscript(raw: Transcript, rms: number[]): Transcript {
   return { ...corrected, segments }
 }
 
+export function collectWhisperLanguage(line: string, choices: (TranscriptLanguage | undefined)[]) {
+  const detected = /auto-detected language: ([a-z]+) \(p = /.exec(line)?.[1]
+  if (detected) choices.push(detected === 'ko' || detected === 'en' ? detected : undefined)
+  const pair = /^shortcut_languages: ko=([\d.]+) en=([\d.]+)/.exec(line)
+  if (pair && choices.length) choices[choices.length - 1] = Number(pair[2]) > Number(pair[1]) ? 'en' : 'ko'
+}
+
 export async function transcribeAudio(
   tools: NativeTools,
   paths: ReturnType<typeof enginePaths>,
@@ -162,32 +171,51 @@ export async function transcribeAudio(
         inputs.push(`${stem}.wav`)
         outputs.push(stem)
       }
-      let current = -1
-      let processed = 0
-      const total = chunks.reduce((sum, chunk) => sum + chunk.end - chunk.start, 0)
-      await tools.whisper([
-        '-m', modelPath, '-l', 'ko', '-mc', '0', '-ml', '1', '-sow', '-ojf', '-pp',
-        ...inputs.flatMap((input, index) => ['-f', input, '-of', outputs[index]]),
-      ], {
-        cwd: jobDir, signal, log, trackChild,
+      const native = { cwd: jobDir, signal, log, trackChild }
+      const choices: (TranscriptLanguage | undefined)[] = []
+      const detectionShare = 0.35
+      await tools.whisper(['-m', modelPath, '-dl', ...inputs.flatMap((input) => ['-f', input])], {
+        ...native,
         onStderrLine(line) {
-          if (line.startsWith("main: processing '")) {
-            const finished = chunks[current]
-            current++
-            if (finished) processed += finished.end - finished.start
-            progress(processed / total)
-          }
-          const percent = /whisper_print_progress_callback: progress =\s*(\d+)%/.exec(line)
-          if (percent && chunks[current]) {
-            const { start, end } = chunks[current]
-            progress((processed + (end - start) * Number(percent[1]) / 100) / total)
-          }
+          collectWhisperLanguage(line, choices)
+          if (line.includes('auto-detected language:')) progress(detectionShare * choices.length / chunks.length)
         },
       })
+      if (choices.length !== chunks.length || choices.some((language) => language === undefined)) {
+        throw new ApiError(503, 'runtime_missing', '한국어·영어를 비교할 수 있는 받아쓰기 도구를 다시 빌드해 주세요.', true)
+      }
+
+      let processed = 0
+      const total = chunks.reduce((sum, chunk) => sum + chunk.end - chunk.start, 0)
+      const reportDecode = (samples: number) => progress(detectionShare + (1 - detectionShare) * samples / total)
+      for (const language of ['ko', 'en'] as const) {
+        const indices = choices.flatMap((selected, index) => selected === language ? [index] : [])
+        if (!indices.length) continue
+        let current = -1
+        await tools.whisper([
+          '-m', modelPath, '-l', language, '-mc', '0', '-ml', '1', '-sow', '-ojf', '-pp',
+          ...indices.flatMap((index) => ['-f', inputs[index], '-of', outputs[index]]),
+        ], {
+          ...native,
+          onStderrLine(line) {
+            if (line.startsWith("main: processing '")) {
+              const finished = chunks[indices[current++]]
+              if (finished) processed += finished.end - finished.start
+              reportDecode(processed)
+            }
+            const percent = /whisper_print_progress_callback: progress =\s*(\d+)%/.exec(line)
+            const chunk = chunks[indices[current]]
+            if (percent && chunk) reportDecode(processed + (chunk.end - chunk.start) * Number(percent[1]) / 100)
+          },
+        })
+        const last = chunks[indices[current]]
+        if (last) processed += last.end - last.start
+        reportDecode(processed)
+      }
       for (const [index, output] of outputs.entries()) {
         signal.throwIfAborted()
         const data = JSON.parse(await readFile(paths.jobFile(job.projectId, job.id, `${output}.json`), 'utf8')) as WhisperOutput
-        const segment = parseWhisper(data, chunks[index], `s${segments.length}`)
+        const segment = parseWhisper(data, chunks[index], `s${segments.length}`, choices[index]!)
         if (segment) segments.push(segment)
       }
     }

@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
 const { mkdir, mkdtemp, readFile, rm, writeFile } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
@@ -123,7 +124,7 @@ test('모델이 없으면 받아쓰기 작업이 runtime_missing으로 끝난다
   assert.equal(done.error.retryable, true)
 })
 
-test('whisper-cli 한 번으로 두 조각을 처리하고 프로젝트에 대본을 저장한다', async (t) => {
+test('whisper-cli로 두 조각을 처리하고 프로젝트에 대본을 저장한다', async (t) => {
   const { directory, create, submit, wait } = await fixture(t)
   const paths = nativePaths(directory)
   if (!process.env.SHORTCUT_WHISPER || !await isReadableFile(paths.model('medium'))) {
@@ -166,6 +167,36 @@ test('whisper-cli 한 번으로 두 조각을 처리하고 프로젝트에 대�
   const empty = JSON.parse(await readFile(join(analysis, 'transcript.source.json'), 'utf8'))
   assert.ok(validate(empty), JSON.stringify(validate.errors))
   assert.deepEqual(empty.segments, [])
+})
+
+test('실제 도구가 섞인 한국어와 영어 음성을 각각 원어로 받아쓴다', async (t) => {
+  const resourcesDirectory = join(__dirname, '..', '..', '..')
+  const { directory, create, submit, wait } = await fixture(t, { resourcesDirectory })
+  const paths = nativePaths(directory, resourcesDirectory)
+  const tools = createNativeTools(paths)
+  if (process.platform !== 'darwin' || !process.env.SHORTCUT_WHISPER ||
+      (await tools.status()).ffmpeg === 'missing' || !await isReadableFile(paths.model('medium'))) {
+    return t.skip('macOS 음성 합성과 실제 받아쓰기 도구·medium 모델이 필요합니다.')
+  }
+  const voices = execFileSync('/usr/bin/say', ['-v', '?'], { encoding: 'utf8' })
+  if (!/^Yuna\s/m.test(voices) || !/^Samantha\s/m.test(voices)) return t.skip('Yuna와 Samantha 음성이 필요합니다.')
+  const ctx = { cwd: directory, signal: t.signal, trackChild: () => () => {}, log: { info() {}, error() {} } }
+  for (const [name, voice, text] of [
+    ['ko', 'Yuna', '오늘은 짧은 대화를 함께 연습할 거예요.'],
+    ['en', 'Samantha', 'The library closes at seven on Fridays.'],
+  ]) execFileSync('/usr/bin/say', ['-v', voice, '-r', '150', '-o', join(directory, `${name}.aiff`), text])
+  const original = join(directory, 'mixed.wav')
+  await tools.ffmpeg(['-v', 'error', '-i', 'ko.aiff', '-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono:d=0.8',
+    '-i', 'en.aiff', '-filter_complex', '[0:a]aresample=16000[ko];[2:a]aresample=16000[en];[ko][1:a][en]concat=n=3:v=0:a=1',
+    '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', original], ctx)
+  const project = await create(original)
+  const started = await submit(project, { steps: ['audio', 'silences', 'transcribe'] })
+  const done = await wait(started.body.id)
+  assert.equal(done.status, 'completed', JSON.stringify(done.error))
+  const transcript = JSON.parse(await readFile(join(directory, 'projects', project, 'analysis', 'transcript.source.json'), 'utf8'))
+  assert.deepEqual(transcript.segments.map(({ language }) => language), ['ko', 'en'])
+  assert.match(transcript.segments[0].text, /대화/u)
+  assert.match(transcript.segments[1].text, /library closes at (?:seven|7) on Fridays/i)
 })
 
 test('수동 컷으로 프레임 번호, 톤, 대본과 영상 길이를 한 프레임 안에 맞춘다', async (t) => {
@@ -238,6 +269,7 @@ test('수동 컷으로 프레임 번호, 톤, 대본과 영상 길이를 한 프
   }
   assert.equal(starts.has(45), false)
   assert.equal(decoded.length / pixels, 90)
+  assert.equal(actual.segments[0].language, 'ko')
   const remapped = actual.segments[0].words
   assert.deepEqual(remapped.map(({ text }) => text), ['하나', '앞 경계', '뒤 경계', '둘'])
   let maxError = 0

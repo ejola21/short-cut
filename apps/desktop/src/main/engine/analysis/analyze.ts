@@ -53,7 +53,7 @@ const implemented = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts
 type Available = typeof implemented[number]
 const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json', apply_cuts: 'cut.mp4', track: 'track.json' }
 const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1, apply_cuts: 20, track: 24 }
-const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '한국어 음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.', track: '얼굴과 사람 영역을 추적하는 중입니다.' }
+const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.', track: '얼굴과 사람 영역을 추적하는 중입니다.' }
 
 async function hashInputs(file: string, signal: AbortSignal, options?: unknown) {
   const hash = createHash('sha256')
