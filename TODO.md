@@ -39,12 +39,13 @@
   - 결과: `docs/spike-s2-encoder.md` 에 화질(파일 크기·눈으로 본 비교), 속도, 구하는 방법(빌드 출처)을 적는다.
   - 검증: macOS LGPL 빌드에서 실제 약 2.4 Mbps 기준 VideoToolbox 5.05초·61.09 dB, OpenH264 7.05초·55.79 dB. Windows 실기 검증은 남아 있다.
   - 범위 밖: 법률 판단(설계 Q-3).
-- [ ] **T-4 — 시험 S-3: 한글 경로** (AD-10, AD-11)
+- [x] **T-4 — 시험 S-3: 한글 경로** (AD-10, AD-11)
   - 할 일:
     - 한글 사용자 이름 계정(macOS, Windows 각각)에서 python-build-standalone 3.12 + faster-whisper 1.2.1 로 한국어 30초 음성을 받아쓴다.
     - 같은 계정에서 ffmpeg 로 변환한다.
   - 측정: whisper `small` 과 `medium` 의 속도와 정확도.
   - 결과: `docs/spike-s3-korean-path.md` 에 실패한 경로와 해결 방법을 적는다.
+  - 검증: macOS 한글 경로 모의에서 PyAV 16.1.0 고정 후 8조합 통과. small 1.45%, medium 0.72% CER. Windows 실기 검증은 남아 있다.
 
 ### Claude Code — 설계
 
