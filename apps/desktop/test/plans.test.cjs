@@ -207,3 +207,17 @@ test('자막은 아래에 공간이 있으면 아래를 쓰고 좁을 때만 위
   const close = resolveLayouts(plan, { scenes: [scene, title] }, transcript, [{ ...face, height: 0.4 }], 1)
   assert.equal(close.layouts[0][0].box.y, 0.08)
 })
+
+test('같은 띠에 배치된 두 상자는 1080 기준 24픽셀 이상 떨어진다', () => {
+  const { occupiedBoxes, intersectBoxes, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const scene = overlay('title.pill', undefined, { layout: { preferredHeight: 150, minScale: 0.55 } })
+  const a = item(scene.id, { id: 'first', layer: 'front', params: { position: 'top' } })
+  const b = { ...a, id: 'second' }
+  const { layouts } = resolveLayouts({ items: [a, b] }, { scenes: [scene] }, undefined, [], 30)
+  const first = layouts[0][0].box, second = layouts[1][0].box
+  assert.ok(Math.abs((second.y - first.y - first.height) * 1920 - 24) < 1e-7)
+  const [occupied] = occupiedBoxes(layouts[0], a)
+  const adjacent = { ...first, x: first.x + first.width + 23 / 1080 }
+  assert.ok(intersectBoxes(adjacent, occupied))
+  assert.equal(intersectBoxes({ ...adjacent, x: adjacent.x + 1 / 1080 }, occupied), false)
+})

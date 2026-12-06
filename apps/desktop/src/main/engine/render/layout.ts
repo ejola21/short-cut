@@ -13,6 +13,7 @@ type Size = { width: number; height: number }
 export type FaceBox = NonNullable<Track['frames'][number]['face']>
 
 const refHeight = 1920
+const boxGap = { x: 24 / 1080, y: 24 / refHeight }
 export const safe = { x: 0.03, y: safeArea.top, width: 0.82, height: 1 - safeArea.top - safeArea.bottom }
 const bottom = (box: Rect) => box.y + box.height
 const right = (box: Rect) => box.x + box.width
@@ -24,7 +25,10 @@ export function intersectBoxes(a: Rect, b: Rect) {
 }
 
 export function occupiedBoxes(placed: LayoutSpan[], range: Range) {
-  return placed.filter((other) => overlaps(other, range)).map(({ box }) => box)
+  return placed.filter((other) => overlaps(other, range)).map(({ box }) => ({
+    x: box.x - boxGap.x, y: box.y - boxGap.y,
+    width: box.width + boxGap.x * 2, height: box.height + boxGap.y * 2,
+  }))
 }
 
 export function faceOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
@@ -85,28 +89,24 @@ function freeBands(start: number, end: number, obstacles: Rect[]) {
 function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<SceneCatalogEntry['layout']>, override: unknown) {
   const preferred = size.preferredHeight / refHeight
   if (face && (right(face) <= safe.x || face.x >= right(safe))) face = undefined
-  if (override === 'top' || override === 'bottom') {
-    const y = override === 'top' ? safe.y : bottom(safe) - preferred
-    const box = { x: safe.x, y, width: safe.width, height: preferred, scale: 1 }
-    const warning = [...obstacles, ...(face ? [face] : [])].some((other) =>
-      other.x < right(box) && right(other) > box.x && other.y < bottom(box) && bottom(other) > box.y)
-    return { box, warning }
-  }
-  const topEnd = face ? Math.max(safe.y, Math.min(bottom(safe), face.y)) : bottom(safe)
-  const bottomStart = face ? Math.min(bottom(safe), Math.max(safe.y, bottom(face))) : safe.y
+  const fixed = override === 'top' || override === 'bottom' ? override : undefined
+  const topEnd = face && !fixed ? Math.max(safe.y, Math.min(bottom(safe), face.y)) : bottom(safe)
+  const bottomStart = face && !fixed ? Math.min(bottom(safe), Math.max(safe.y, bottom(face))) : safe.y
   const relevant = obstacles.filter((box) => box.x < right(safe) && right(box) > safe.x)
   const bands = {
     top: freeBands(safe.y, topEnd, relevant),
     bottom: freeBands(bottomStart, bottom(safe), relevant).reverse(),
   }
-  const candidates = (size.bandOrder ?? ['top', 'bottom']).flatMap((side) =>
+  const order: readonly ('top' | 'bottom')[] = fixed ? [fixed] : size.bandOrder ?? ['top', 'bottom']
+  const candidates = order.flatMap((side) =>
     bands[side].map((band) => ({ ...band, side })))
   const fit = candidates.find((band) => band.end - band.start + 1e-9 >= preferred)
   const band = fit ?? candidates.reduce((a, b) => b.end - b.start > a.end - a.start ? b : a)
   const scale = fit ? 1 : Math.max(size.minScale, (band.end - band.start) / preferred)
   const height = preferred * scale
   const y = Math.max(safe.y, Math.min(bottom(safe) - height, band.side === 'top' ? band.start : band.end - height))
-  return { box: { x: safe.x, y, width: safe.width, height, scale }, warning: !fit }
+  const box = { x: safe.x, y, width: safe.width, height, scale }
+  return { box, warning: !fit || Boolean(fixed && face && intersectBoxes(box, face)) }
 }
 
 function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
