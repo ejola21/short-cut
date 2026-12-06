@@ -4,6 +4,7 @@ import { PassThrough } from 'node:stream'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { renderFrames } from './frame-worker.ts'
+import type { CapturedFrame } from './frame-worker.ts'
 import type { FrameSetup } from './frame-protocol.ts'
 
 type WorkerCommand = Parameters<typeof renderFrames>[0]
@@ -27,15 +28,15 @@ const seconds = (value: number) => value.toFixed(9)
 function graph(options: CompositeOptions, behind: boolean) {
   const { width, height } = options.setup.plan.output
   const size = `${width}:${height}`
-  const start = options.start ?? 0
   const fps = options.fps
+  const start = Math.floor((options.start ?? 0) * fps + 1e-7)
   const sync = (input: string, out: string, cameraTarget: string) => {
     const camera = options.camera
       ? `sendcmd=f=${cameraTarget === 'mask' ? 'camera-mask.cmd' : 'camera.cmd'},rotate@${cameraTarget}=0:ow=iw:oh=ih,crop@${cameraTarget}=iw:ih:0:0:exact=1,`
       : ''
     // 업스트림 타임스탬프를 유지하는 동안 카메라 명령을 적용한다.
     return `${input}fps=${fps},scale=${size},setsar=1,${camera}${options.camera ? `scale=${size},setsar=1,` : ''}` +
-      `tpad=stop_mode=clone:stop=1,trim=start=${seconds(start)}:end_frame=${Math.ceil(start * fps - 1e-7) + options.count},setpts=PTS-STARTPTS${out}`
+      `tpad=stop_mode=clone:stop=1,trim=start_frame=${start}:end_frame=${start + options.count},setpts=PTS-STARTPTS${out}`
   }
 
   const filters = [sync('[0:v:0]', '[base]', 'video')]
@@ -67,7 +68,7 @@ function graph(options: CompositeOptions, behind: boolean) {
 
 export async function composite(
   tools: NativeTools, worker: WorkerCommand, ctx: JobContext<unknown>, options: CompositeOptions,
-  onLoad: () => void, onFrame: (frame: number, layer: string) => void,
+  onLoad: () => void, onFrame: (frame: CapturedFrame) => void,
 ) {
   const { width, height } = options.setup.plan.output
   const controller = new AbortController()
@@ -92,7 +93,7 @@ export async function composite(
           '-c:v', options.encoder, '-b:v', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy',
           '-t', seconds(options.duration ?? options.count / options.fps), '-movflags', '+faststart', options.output)
       } else {
-        args.push('-frames:v', '1', '-c:v', 'png', '-update', '1', options.output)
+        args.push('-c:v', 'png', '-update', '1', options.output)
       }
       if (options.poster) {
         args.push('-map', '[poster]', '-frames:v', '1', '-c:v', 'mjpeg', '-update', '1', options.poster)
@@ -111,10 +112,10 @@ export async function composite(
         onLoad()
         encoder = start(layers.includes('behind'))
       },
-    }, async ({ frame, layer, rgba }) => {
+    }, async (frame) => {
       signal.throwIfAborted()
-      if (!pixels.write(rgba)) await once(pixels, 'drain', { signal })
-      onFrame(frame, layer)
+      if (!pixels.write(frame.rgba)) await once(pixels, 'drain', { signal })
+      onFrame(frame)
     })
     pixels.end()
     await encoder

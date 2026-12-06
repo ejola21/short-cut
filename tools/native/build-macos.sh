@@ -25,10 +25,11 @@ whisper_flags=(
   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_METAL=ON
   -DGGML_METAL_EMBED_LIBRARY=ON -DWHISPER_COREML=OFF -DWHISPER_BUILD_TESTS=OFF
 )
+# 자동 탐지를 끄므로 정지 미리보기 PNG에 필요한 시스템 zlib를 명시한다.
 ffmpeg_flags=(
   --disable-autodetect --disable-network --disable-doc --disable-ffplay
   --enable-shared --disable-static --disable-gpl --disable-version3 --disable-nonfree
-  --install-name-dir=@loader_path --enable-videotoolbox
+  --install-name-dir=@loader_path --enable-videotoolbox --enable-zlib
 )
 jobs=${SHORTCUT_BUILD_JOBS:-8}
 cmake -S "$scratch/whisper.cpp-${whisper_tag#v}" -B "$scratch/whisper" "${whisper_flags[@]}"

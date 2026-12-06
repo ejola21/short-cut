@@ -28,7 +28,7 @@ function inputSchema(extra: Record<string, unknown>, required: string[]) {
 
 export const previewInputSchema = inputSchema({
   mode: { enum: ['stills', 'video'] },
-  times: { type: 'array', items: { type: 'number', minimum: 0 } },
+  times: { type: 'array', minItems: 1, maxItems: 12, items: { type: 'number', minimum: 0 } },
   width: { type: 'integer', minimum: 1, default: 540 },
 }, ['mode'])
 export const renderInputSchema = inputSchema({ outputName: { type: 'string', minLength: 1 } }, ['outputName'])

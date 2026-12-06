@@ -1,6 +1,6 @@
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
-import type { Artifact, SceneCatalog, Track, Transcript } from '@short-cut/schema'
+import type { Artifact, Job, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
 import { readJson, writeJson } from '../files.ts'
@@ -19,6 +19,7 @@ export type RenderDependencies = {
   catalog: SceneCatalog
   outputDir: string
   sceneDirectory: string
+  onLayerFrame?: (job: Job, time: number, layer: SceneLayer, rgba: Buffer) => void
 }
 
 export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>) {
@@ -105,7 +106,10 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
         timings.load = (performance.now() - phase) / 1000
         phase = performance.now()
         ctx.progress('frames', 5, '영상과 장면을 합치는 중입니다.')
-      }, (frame) => ctx.progress('frames', 5 + 90 * (frame + 1) / count, '영상과 장면을 합치는 중입니다.'))
+      }, ({ frame, layer, rgba }) => {
+        dependencies.onLayerFrame?.(ctx.job, frame / fps, layer, rgba)
+        ctx.progress('frames', 5 + 90 * (frame + 1) / count, '영상과 장면을 합치는 중입니다.')
+      })
       timings.frames = (performance.now() - phase) / 1000
       phase = performance.now()
       ctx.progress('finalize', 95, '완성 영상을 보관하는 중입니다.')

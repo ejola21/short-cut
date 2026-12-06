@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const { createHash } = require('node:crypto')
 const { mkdtemp, mkdir, readFile, writeFile, rm } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join, resolve } = require('node:path')
@@ -8,7 +9,7 @@ const { startEngine } = require('../src/main/engine/service.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { nativePaths } = require('../src/main/engine/paths.ts')
 
-async function fixture(t) {
+async function fixture(t, onLayerFrame) {
   const root = resolve(__dirname, '../../..')
   const directory = await mkdtemp(join(tmpdir(), 'shortcut-render-'))
   const tools = createNativeTools(nativePaths(directory, root))
@@ -27,7 +28,7 @@ async function fixture(t) {
   })
   const catalog = JSON.parse(await readFile(join(root, 'packages/scenes/dist/catalog.json'), 'utf8'))
   engine = await startEngine({ dataDirectory: directory, engineVersion: 'test', resourcesDirectory: root,
-    rendering: { catalog, outputDir, sceneDirectory: join(root, 'packages/scenes/dist'), worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
+    rendering: { catalog, outputDir, onLayerFrame, sceneDirectory: join(root, 'packages/scenes/dist'), worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
   const info = JSON.parse(await readFile(join(directory, 'engine.json'), 'utf8'))
   async function call(path, body) {
     const response = await fetch(`http://127.0.0.1:${info.port}/v1/${path}`, {
@@ -146,4 +147,67 @@ test('카메라 확대를 적용한 격자의 간격은 계획 배율과 1% 이�
     measurements.push({ at, measured, expected })
   }
   t.diagnostic(JSON.stringify(measurements))
+})
+
+test('같은 크기와 시각의 미리보기 PNG와 렌더 프레임은 장면 픽셀 해시가 같다', { timeout: 90_000 }, async (t) => {
+  const hashes = {}
+  const f = await fixture(t, (job, time, layer, pixels) => {
+    if (time === 0.8 && layer === 'front') hashes[job.type] = createHash('sha256').update(pixels).digest('hex')
+  })
+  if (!f) return
+  const { tools, nativeCtx, source, plan, project, call, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x568:r=60:d=2',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  const content = { ...plan, items: [{ id: 'title', sceneId: 'fx.title-basic', layer: 'behind',
+    start: 0, end: 2, params: { text: '같은 장면' } }] }
+  for (const times of [[2], Array(13).fill(0.8)]) {
+    const invalid = await call('jobs', { projectId: project.id, type: 'preview', input: { plan: content, mode: 'stills', times } })
+    assert.equal(invalid.status, 400, JSON.stringify(invalid.data))
+  }
+  const rendered = await job('render', { plan: content, outputName: '비교 영상' })
+  assert.ok(rendered.warnings.includes('사람 뒤 효과를 쓰려면 분석의 추적 단계가 필요해요'))
+  const still = await job('preview', { plan: content, mode: 'stills', times: [0.8, 1.5], width: 1080 })
+  assert.deepEqual(still.artifacts.map(({ label }) => label), ['미리보기 1', '미리보기 2', '한눈에보기'])
+  const stillPng = await readFile(still.artifacts[0].path)
+  assert.equal(stillPng.toString('ascii', 1, 4), 'PNG')
+  assert.equal(stillPng.readUInt32BE(16), 1080)
+  assert.equal(stillPng.readUInt32BE(20), 1920)
+  const contact = await readFile(still.artifacts[2].path)
+  assert.equal(contact.readUInt16BE(0), 0xffd8)
+  assert.ok(hashes.render)
+  assert.equal(hashes.preview, hashes.render)
+  t.diagnostic(`t=0.8s 장면 SHA-256 ${hashes.preview}`)
+
+  const video = await job('preview', { plan: content, mode: 'video' })
+  const { stdout } = await tools.ffprobe(['-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=width,height,avg_frame_rate', '-of', 'json', video.artifacts[0].path], nativeCtx)
+  assert.deepEqual(JSON.parse(stdout).streams[0], { width: 540, height: 960, avg_frame_rate: '15/1' })
+
+  const fallback = await job('preview', { plan, mode: 'stills' })
+  assert.deepEqual(fallback.artifacts.map(({ label }) => label), ['미리보기 1', '한눈에보기'])
+})
+
+test('20초 합성 원본을 작업 API로 렌더해 단계별 경과 시간을 기록한다', { timeout: 180_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { tools, nativeCtx, source, mask, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=540x960:r=30:d=20',
+    '-f', 'lavfi', '-i', 'sine=f=500:d=20:r=48000', '-c:v', 'h264_videotoolbox',
+    '-c:a', 'aac', '-b:a', '192k', source], nativeCtx)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
+    'color=black:s=54x96:r=30:d=20,drawbox=x=0:y=0:w=27:h=96:color=white:t=fill',
+    '-c:v', 'ffv1', '-pix_fmt', 'gray', mask], nativeCtx)
+  const benchmark = await job('render', { outputName: '20초 합성 렌더', plan: { ...plan, source: { ...plan.source, durationSec: 20 },
+    items: [
+      { id: 'title', sceneId: 'fx.title-basic', start: 0, end: 20, params: { text: '합성 영상' } },
+      { id: 'behind', sceneId: 'fx.title-basic', layer: 'behind', start: 0, end: 20, params: { text: '사람 뒤 제목' } },
+      { id: 'zoom', sceneId: 'camera.zoom-in', start: 3, end: 10, params: { scale: 1.5 } },
+    ],
+  } })
+  const final = benchmark.artifacts[0].path
+  const { stdout } = await tools.ffprobe(['-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=nb_frames,duration', '-of', 'json', final], nativeCtx)
+  assert.equal(JSON.parse(stdout).streams[0].nb_frames, '600')
+  assert.ok(Math.abs(Number(JSON.parse(stdout).streams[0].duration) - 20) <= 1 / 30)
+  t.diagnostic(JSON.stringify({ benchmark: benchmark.timings, frames: 600 }))
 })
