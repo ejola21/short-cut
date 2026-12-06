@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { Deck, Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
 import type { AnalysisSummary, DeckSnapshot, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import { Preferences } from './settings.tsx'
 import { Cardnews } from './cardnews.tsx'
 import { ReelDone, ReelReview } from './reel-review.tsx'
 import { Reels, Progress } from './reels.tsx'
@@ -20,6 +21,7 @@ export function StepBar({ labels, step }: { labels: readonly string[]; step: num
 const api = workflowApi(window.shortcut)
 const emptyCatalog: SceneCatalog = { schemaVersion: 1, scenes: [], looks: [] }
 export function App() {
+  const backView = useRef<'home' | 'guide'>('home')
   const [view, setView] = useState<'home' | 'settings' | 'guide'>('home')
   const [projects, setProjects] = useState<Project[]>([])
   const [settings, setSettings] = useState<Settings>()
@@ -269,7 +271,10 @@ export function App() {
   const message = error && (ko.errors[error as keyof typeof ko.errors] ?? ko.errors.internal)
   return <div onDragOver={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}>
     <header><nav><button className="brand" aria-label={ko.home} disabled={busy} onClick={() => { setView('home'); setError(undefined) }}>{ko.app}</button>
-      <button disabled={busy} onClick={() => setView(view === 'settings' && project ? 'guide' : 'settings')}>{view === 'settings' && project ? ko.back : ko.settings}</button></nav></header>
+      <button disabled={busy} onClick={() => {
+        if (view === 'settings') setView(backView.current)
+        else { backView.current = view; setView('settings') }
+      }}>{view === 'settings' ? ko.back : ko.settings}</button></nav></header>
     <main>{message && <div className="error row" role="alert"><span>{message}</span><button onClick={() => retry.current()}>{ko.retry}</button>
       {error === 'runtime_missing' && <button onClick={() => setView('settings')}>{ko.settings}</button>}</div>}
       {view === 'home' ? <section><h1>{ko.homeTitle}</h1><div className="grid">
@@ -279,7 +284,18 @@ export function App() {
         <button className="tile" disabled={busy} key={record.id} onClick={() => resume(record)}>
           {posters[record.id] && <img className="recent-cover" alt="" src={window.shortcut.media.url(posters[record.id])}/>}
           {record.title}<small>{new Date(record.updatedAt).toLocaleDateString('ko-KR')}</small></button>) : <p>{ko.noRecent}</p>}</div></section>
-      : view === 'settings' ? <section className="panel"><h1>{ko.settings}</h1><p>{ko.settingsIntro}</p></section>
+      : view === 'settings' ? settings
+        ? <Preferences value={settings} catalog={catalog} api={api} busy={busy}
+          change={(patch) => task(async () => setSettings(await api.request('PUT', '/v1/settings', patch)))}
+          setKey={(id, key, changed) => {
+            // 키를 재시도 콜백이나 화면 상태에 보관하지 않는다.
+            setError(undefined)
+            void api.request('PUT', `/v1/secrets/${id}`, { key }).then(changed).catch((cause) => {
+              retry.current = () => setError(undefined)
+              setError(cause instanceof RequestError ? cause.code : 'internal')
+            })
+          }}/>
+        : <p>{ko.loading}</p>
       : <><StepBar labels={state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
         {state.kind === 'reel' ? state.step === 6
           ? render ? <ReelDone job={render} again={() => newProject('reel')} cardnews={handoffToCards}/> : <Progress job={progress}/>

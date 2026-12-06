@@ -79,10 +79,11 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
       try { await credentials.set(id, body.key?.trim() || undefined) } catch {
         throw new ApiError(503, 'storage_unavailable', '키를 저장할 수 없습니다.')
       }
-      if (detecting) await detecting
       checked = 0
-      providers = providers.map((item) => item.id === id ? { id, status: 'checking' } : item)
-      refresh()
+      const masked = await credentials.masked(id)
+      providers = providers.map((item) => item.id === id ? { id, status: masked ? 'ready' : 'key', masked } : item)
+      if (detecting) void detecting.finally(() => { checked = 0; refresh() })
+      else refresh()
       return { status: 200, body: { saved: Boolean(body.key?.trim()) } }
     }
     throw notFound()

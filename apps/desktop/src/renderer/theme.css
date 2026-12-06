@@ -56,3 +56,5 @@ dialog::backdrop{background:#1522388c}
 [data-look=friendly] .swatch{background:#fff1fa;color:#752ab9;border-radius:1rem}
 [data-look=mono] .swatch{background:#f5f5f5;color:#17202b}
 .recent-cover{width:50px;height:62px;object-fit:cover;border-radius:.3rem}
+.providers{margin:0;padding-left:1.5rem}.providers li{padding:.6rem 0;border-bottom:1px solid var(--line)}
+.path{overflow-wrap:anywhere}

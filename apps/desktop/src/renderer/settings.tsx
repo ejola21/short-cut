@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import type { Health, SceneCatalog } from '@short-cut/schema'
+import type { ProviderStatus, Settings } from '../shared/workflow.ts'
+import { LookPicker } from './reel-review.tsx'
+import { ko } from './strings.ko.ts'
+import type { WorkflowApi } from './workflow.ts'
+
+type Props = {
+  value: Settings; catalog: SceneCatalog; api: WorkflowApi; busy: boolean;
+  change: (patch: Omit<Partial<Settings>, 'consentAt'> & { consentAt?: 'accepted' | null }) => void;
+  setKey: (id: string, key: string | null, changed: () => void) => void;
+}
+export function Preferences({ value, catalog, api, busy, change, setKey }: Props) {
+  const [providers, setProviders] = useState<ProviderStatus[]>([])
+  const [health, setHealth] = useState<Health>()
+  const [refresh, setRefresh] = useState(0)
+  useEffect(() => {
+    let live = true
+    const load = () => { void api.request<ProviderStatus[]>('GET', '/v1/providers')
+      .then((data) => { if (live) setProviders(data) }).catch(() => undefined) }
+    load()
+    const timer = setInterval(load, 1000)
+    void api.request<Health>('GET', '/v1/health').then((data) => { if (live) setHealth(data) }).catch(() => undefined)
+    return () => { live = false; clearInterval(timer) }
+  }, [api, refresh])
+  function swap(index: number, offset: -1 | 1) {
+    const other = index + offset
+    if (other < 0 || other >= value.priority.length) return
+    const next = value.priority.slice()
+    ;[next[index], next[other]] = [next[other], next[index]]
+    change({ priority: next })
+  }
+  function submit(id: string, event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const input = event.currentTarget.elements.namedItem('credential') as HTMLInputElement
+    const key = input.value.trim()
+    input.value = ''
+    if (key) setKey(id, key, () => setRefresh((current) => current + 1))
+  }
+  return <section><h1>{ko.settings}</h1><section className="panel"><h2>{ko.ai}</h2><h3>{ko.priority}</h3>
+    <ol className="providers stack">{value.priority.map((id, index) => {
+      const provider = providers.find((entry) => entry.id === id)
+      const name = ko.providers[id as keyof typeof ko.providers] ?? id
+      return <li key={id} className="stack">
+        <div className="row"><strong>{name}</strong><small>{ko.statuses[provider?.status ?? 'checking']}</small>
+          <button disabled={busy || !index} aria-label={`${name} ${ko.priorityUp}`} onClick={() => swap(index, -1)}>{ko.priorityUp}</button>
+          <button disabled={busy || index === value.priority.length - 1} aria-label={`${name} ${ko.priorityDown}`} onClick={() => swap(index, 1)}>{ko.priorityDown}</button></div>
+        {id.endsWith('-api') && <form className="row" onSubmit={(event) => submit(id, event)}>
+          <label>{name} {ko.key}<input type="password" name="credential" maxLength={1024} autoComplete="off"
+            placeholder={provider?.masked ?? ko.keyPlaceholder}/></label>
+          <button type="submit" disabled={busy}>{ko.storeKey}</button>
+          <button type="button" disabled={busy || !provider?.masked} onClick={() => setKey(id, null, () => setRefresh((current) => current + 1))}>{ko.removeKey}</button>
+        </form>}
+      </li>
+    })}</ol>
+    <div className="row"><strong>{ko.consent}</strong><span>{value.consentAt ? new Date(value.consentAt).toLocaleString('ko-KR') : ko.noConsent}</span>
+      <button disabled={busy || !value.consentAt} onClick={() => change({ consentAt: null })}>{ko.revoke}</button></div>
+  </section>
+  <section className="panel"><h2>{ko.result}</h2><div className="row"><strong>{ko.outputDir}</strong><span className="path">{value.outputDir}</span>
+    <button disabled={busy} onClick={() => void window.shortcut.desktop.choose('directory').then((path) => { if (path) change({ outputDir: path }) })}>
+      {ko.directory}</button></div>
+    <fieldset><legend>{ko.fps}</legend><div className="row">{([30, 60] as const).map((fps) =>
+      <button key={fps} disabled={busy} aria-pressed={value.fps === fps} onClick={() => change({ fps })}>{fps} fps</button>)}</div></fieldset>
+    <fieldset><legend>{ko.look}</legend><LookPicker catalog={catalog} current={value.look} select={(look) => { if (!busy) change({ look }) }}/></fieldset>
+    <label className="row"><input type="checkbox" checked={value.sfx} disabled={busy} onChange={(event) => change({ sfx: event.target.checked })}/>{ko.sfx}</label>
+  </section>
+  <section className="panel"><h2>{ko.transcription}</h2>
+    <label>{ko.model}<select disabled={busy} value={value.model} onChange={(event) => change({ model: event.target.value as Settings['model'] })}>
+      <option value="medium">{ko.models.medium}</option><option value="small">{ko.models.small}</option>
+    </select></label>
+    {health && health.runtime.models[value.model === 'medium' ? 'whisperMedium' : 'whisperSmall'] !== 'ready' && <p>{ko.errors.runtime_missing}</p>}
+  </section>
+  <section className="panel"><h2>{ko.about}</h2><p>{ko.version} {health?.engineVersion}</p><p>{ko.notices}</p>
+    <div><button onClick={() => void window.shortcut.desktop.act('logs')}>{ko.logs}</button></div>
+  </section></section>
+}

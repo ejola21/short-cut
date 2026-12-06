@@ -68,3 +68,29 @@ test('자막 수정은 기존 단어의 시간과 미수정 구간을 보존한�
   assert.deepEqual(revised.segments[0].words, [{ ...segment.words[0], text: '새' }, segment.words[1]])
   assert.equal(original.segments[0].text, '한 문장')
 })
+
+test('설정 응답과 파일에는 키가 들어가지 않고 공급자 응답에는 가린 값만 있다', async (t) => {
+  const { readFile } = require('node:fs/promises')
+  const { createDesktopSettings } = require('../src/main/engine/settings-ui.ts')
+  const { composeCredentials } = require('../src/main/engine/compose/credentials.ts')
+  const root = await mkdtemp(join(tmpdir(), 'shortcut-preferences-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const paths = enginePaths(root)
+  const key = 'test-credential-should-never-appear'
+  const credentials = composeCredentials(paths.composeCredentials, {
+    usable: () => true, encrypt: (str) => Buffer.from(str).map((byte) => byte ^ 42),
+    decrypt: (bytes) => Buffer.from(bytes).map((byte) => byte ^ 42).toString(),
+  })
+  const settings = await createDesktopSettings(paths, root, credentials, false)
+  const call = (method, path, body) => invokeEngineRoute(settings.route, method, path, body)
+  assert.equal((await call('PUT', '/v1/settings', { consentAt: 'accepted', fps: 60 })).body.fps, 60)
+  assert.equal((await call('PUT', '/v1/settings', { key })).status, 400)
+  for (const output of [
+    await call('PUT', '/v1/secrets/openai-api', { key }),
+    await call('GET', '/v1/settings'), await call('GET', '/v1/providers'),
+    await readFile(paths.uiSettings.file, 'utf8'), await readFile(paths.composeCredentials.file, 'utf8'),
+  ]) assert.doesNotMatch(JSON.stringify(output), /test-credential-should-never-appear/u)
+  assert.equal(await credentials.masked('openai-api'), 'test…pear')
+  assert.equal((await call('PUT', '/v1/secrets/openai-api', { key: null })).body.saved, false)
+  assert.equal(await credentials.get('openai-api'), undefined)
+})
