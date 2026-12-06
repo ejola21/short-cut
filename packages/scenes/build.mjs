@@ -1,13 +1,15 @@
 import { spawnSync } from 'node:child_process'
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import Ajv from 'ajv'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 
-const ajv = new Ajv()
+import planSchema from '../schema/plan.schema.json' with { type: 'json' }
+
+const ajv = new Ajv().addSchema(planSchema, 'plan.schema.json')
 const validate = ajv.compile(schema)
 const identifier = /^[a-z][a-z\d-]*$/
 const forbiddenJs = [
@@ -52,11 +54,11 @@ async function checkScene(root, category, name) {
   for (const key of manifest.textSlots) {
     if (manifest.options.properties?.[key]?.type !== 'string') throw new Error(`텍스트 옵션이 없습니다. ${id}/${key}`)
   }
-  const module = manifest.kind === 'overlay' ? 'scene.js' : 'camera.js'
+  const module = { overlay: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
   const js = (await readFile(join(directory, module), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
   const syntax = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: js, encoding: 'utf8' })
   if (syntax.status !== 0) throw new Error(`장면 모듈의 문법을 확인해 주세요. ${id}\n${syntax.stderr}`)
-  const entrypoint = manifest.kind === 'overlay' ? 'create' : 'keyframes'
+  const entrypoint = { overlay: 'create', camera: 'keyframes', grade: 'filters' }[manifest.kind]
   if (!new RegExp(`\\bexport\\s+function\\s+${entrypoint}\\s*\\(`).test(js) ||
       (js.match(/\bexport\s+(?:default\b|function\b|(?:const|let|var|class)\b|[{*])/g) ?? []).length !== 1) {
     throw new Error(`장면은 ${entrypoint} 함수 하나를 내보내야 합니다. ${id}`)
@@ -72,6 +74,25 @@ const root = process.argv[2] ?? import.meta.dirname
 const scenes = []
 for (const category of await names(root)) {
   for (const name of await names(join(root, category))) scenes.push(await checkScene(root, category, name))
+}
+const grades = scenes.filter(({ kind }) => kind === 'grade')
+if (grades.length) {
+  const ffmpeg = process.env.SHORTCUT_FFMPEG ?? resolve(import.meta.dirname, '../../native',
+    `${process.platform}-${process.arch}`, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
+  const result = spawnSync(ffmpeg, ['-hide_banner', '-filters'], { encoding: 'utf8' })
+  if (result.status !== 0) throw new Error('색 보정 필터를 확인하려면 LGPL FFmpeg가 필요합니다.')
+  const enabled = new Set([...result.stdout.matchAll(/^\s*T[.SC]*\s+(\w+)\s+V->V/gm)].map((match) => match[1]))
+  for (const scene of grades) {
+    const module = await import(pathToFileURL(resolve(root, scene.directory, scene.module)))
+    const params = Object.fromEntries(Object.entries(scene.options.properties ?? {}).filter(([, value]) =>
+      Object.hasOwn(value, 'default')).map(([key, value]) => [key, value.default]))
+    if (!module.filters(params).every(({ name }) => scene.filterNames.includes(name))) {
+      throw new Error(`매니페스트에 등록하지 않은 색 보정 필터입니다. ${scene.id}`)
+    }
+    for (const name of scene.filterNames) {
+      if (!enabled.has(name)) throw new Error(`구간 적용을 지원하는 FFmpeg 필터가 없습니다. ${scene.id}/${name}`)
+    }
+  }
 }
 const output = join(root, 'dist')
 await rm(output, { recursive: true, force: true })

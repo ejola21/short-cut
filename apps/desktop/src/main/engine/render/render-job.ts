@@ -9,6 +9,7 @@ import type { NativeTools } from '../native-tools.ts'
 import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
+import { buildGradeFilters } from './grade.ts'
 import { composite } from './composite.ts'
 import { collectSoundCues } from './sound-effects.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
@@ -48,6 +49,7 @@ export async function prepareComposite(
   })
   return {
     setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration,
+    gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal),
     soundDirectory: dependencies.soundDirectory, cues: collectSoundCues(plan, dependencies.catalog, media.duration),
   }
 }

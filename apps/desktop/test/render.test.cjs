@@ -270,3 +270,32 @@ test('효과음이 한 프레임 안에 시작하고 음성 크기를 유지한�
   assert.ok(Math.abs(voiceBefore - voiceAfter) <= 0.5)
   t.diagnostic(JSON.stringify({ onset, effectLufs, voiceBefore, voiceAfter }))
 })
+
+test('색 보정 세 가지가 지정 구간의 픽셀만 바꾼다', async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { directory, tools, nativeCtx, source, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x907060:s=320x568:r=30:d=4',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  const items = ['warm', 'mono', 'vivid'].map((effect, index) => ({
+    id: effect, sceneId: `grade.${effect}`, start: index + 0.5, end: index + 1.3, params: {},
+  }))
+  const result = await job('render', { plan: { ...plan, items }, outputName: '색 보정 시험' })
+  const file = result.artifacts.find(({ kind }) => kind === 'video').path
+  async function pixel(time) {
+    await tools.ffmpeg(['-y', '-v', 'error', '-ss', String(time), '-i', file, '-frames:v', '1',
+      '-vf', 'scale=2:2', '-f', 'rawvideo', '-pix_fmt', 'rgb24', join(directory, 'grade.rgb')], nativeCtx)
+    return [...(await readFile(join(directory, 'grade.rgb'))).subarray(0, 3)]
+  }
+  const regular = await pixel(0.2)
+  const warm = await pixel(0.8)
+  const mono = await pixel(1.8)
+  const vivid = await pixel(2.8)
+  const after = await pixel(3.7)
+  const range = (rgb) => Math.max(...rgb) - Math.min(...rgb)
+  t.diagnostic(JSON.stringify({ regular, warm, mono, vivid, after }))
+  assert.ok(warm[0] - warm[2] > regular[0] - regular[2] + 5)
+  assert.ok(range(mono) <= 3)
+  assert.ok(range(vivid) > range(regular) + 8)
+  assert.ok(after.every((value, i) => Math.abs(value - regular[i]) <= 3))
+})

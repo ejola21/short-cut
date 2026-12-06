@@ -128,7 +128,7 @@ export interface SceneCatalogEntry {
   schemaVersion: 1
   id: string
   name: string
-  kind: 'overlay' | 'camera'
+  kind: 'overlay' | 'camera' | 'grade'
   category: string
   uses: ('hook' | 'body' | 'proof' | 'cta' | 'any')[]
   defaultDuration: number | null
@@ -141,6 +141,9 @@ export interface SceneCatalogEntry {
   module: string
   css?: string
   sfx?: SceneSoundCue[]
+  filterNames?: string[]
+  sample?: Plan
+  sampleAt?: number
 }
 export interface SceneCatalog {
   schemaVersion: 1

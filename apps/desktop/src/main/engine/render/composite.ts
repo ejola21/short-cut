@@ -20,6 +20,7 @@ type CompositeOptions = {
   fps: number
   start?: number
   camera?: boolean
+  gradeFilters?: string[]
   encoder?: string
   output: string
   poster?: string
@@ -40,7 +41,8 @@ function graph(options: CompositeOptions, behind: boolean) {
       ? `sendcmd=f=${cameraTarget === 'mask' ? 'camera-mask.cmd' : 'camera.cmd'},rotate@${cameraTarget}=0:ow=iw:oh=ih,crop@${cameraTarget}=iw:ih:0:0:exact=1,`
       : ''
     // 업스트림 타임스탬프를 유지하는 동안 카메라 명령을 적용한다.
-    return `${input}fps=${fps},scale=${size},setsar=1,${camera}${options.camera ? `scale=${size},setsar=1,` : ''}` +
+    const grade = cameraTarget === 'video' && options.gradeFilters?.length ? options.gradeFilters.join(',') + ',' : ''
+    return `${input}fps=${fps},scale=${size},setsar=1,${grade}${camera}${options.camera ? `scale=${size},setsar=1,` : ''}` +
       `tpad=stop_mode=clone:stop=1,trim=start_frame=${start}:end_frame=${start + options.count},setpts=PTS-STARTPTS${out}`
   }
 

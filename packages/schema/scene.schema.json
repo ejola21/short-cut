@@ -4,11 +4,12 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "id", "name", "kind", "category", "uses", "defaultDuration", "needs", "layerHint", "textSlots", "options", "license"],
+  "allOf": [{ "if": { "properties": { "kind": { "const": "grade" } } }, "then": { "required": ["filterNames"] } }],
   "properties": {
     "schemaVersion": { "const": 1 },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$" },
     "name": { "type": "string", "minLength": 1 },
-    "kind": { "enum": ["overlay", "camera"] },
+    "kind": { "enum": ["overlay", "camera", "grade"] },
     "category": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["hook", "body", "proof", "cta", "any"] } },
     "defaultDuration": { "anyOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0 }] },
@@ -16,6 +17,9 @@
     "layerHint": { "enum": ["front", "behind"] },
     "textSlots": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
     "options": { "type": "object", "required": ["type"], "properties": { "type": { "const": "object" } } },
+    "filterNames": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+    "sample": { "$ref": "plan.schema.json" },
+    "sampleAt": { "type": "number", "minimum": 0 },
     "sfx": {
       "type": "array",
       "items": {

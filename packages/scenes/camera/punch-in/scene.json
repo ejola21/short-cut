@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "camera.punch-in",
+  "name": "짧은 확대",
+  "kind": "camera",
+  "category": "camera",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 2.4,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "scale": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 2,
+        "default": 1.16
+      },
+      "rampSec": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 5,
+        "default": 0.3
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "whoosh-fast",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "camera.punch-in",
+        "start": 0,
+        "end": 2.4,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.6
+}

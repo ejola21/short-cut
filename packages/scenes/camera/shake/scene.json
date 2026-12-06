@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "camera.shake",
+  "name": "가벼운 흔들림",
+  "kind": "camera",
+  "category": "camera",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.025,
+        "default": 0.012
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "camera.shake",
+        "start": 0,
+        "end": 2,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.6
+}

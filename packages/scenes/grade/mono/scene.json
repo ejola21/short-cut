@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.mono",
+  "name": "흑백",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 3,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "license": "own",
+  "filterNames": [
+    "hue"
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.mono",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.6
+}
