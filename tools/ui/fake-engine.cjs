@@ -59,7 +59,12 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
       if (job.input.target === 'cardnews') job.deckId = 'saved-deck'
       else job.planId = 'saved-plan'
     } else if (job.type === 'preview') {
-      job.artifacts = job.input.mode === 'stills' ? [artifact('image', '/contact.jpg')] : [artifact('video', '/preview.mp4')]
+      const legacy = globalThis.nextLegacyContact
+      if (job.input.mode === 'stills') globalThis.nextLegacyContact = false
+      job.artifacts = job.input.mode === 'stills' ? [
+        ...[3, 8].map((timeSec, index) => ({ ...artifact('image', `/still-${index}.png`), ...(!legacy && { timeSec }) })),
+        artifact('image', '/contact.jpg'),
+      ] : [artifact('video', '/preview.mp4')]
     } else if (job.type === 'render') {
       job.artifacts = [artifact('video', '/final.mp4'), artifact('image', '/poster.jpg')]
     } else if (job.type === 'cardnews') {
@@ -75,8 +80,34 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
   }
   return fail('not_found', 404)
 })
+function silentPreview() {
+  const size = 12 * 8000 * 2
+  const wav = Buffer.alloc(44 + size)
+  wav.write('RIFF')
+  wav.writeUInt32LE(36 + size, 4)
+  wav.write('WAVEfmt ', 8)
+  wav.writeUInt32LE(16, 16)
+  wav.writeUInt16LE(1, 20)
+  wav.writeUInt16LE(1, 22)
+  wav.writeUInt32LE(8000, 24)
+  wav.writeUInt32LE(16000, 28)
+  wav.writeUInt16LE(2, 32)
+  wav.writeUInt16LE(16, 34)
+  wav.write('data', 36)
+  wav.writeUInt32LE(size, 40)
+  return wav
+}
+
 app.whenReady().then(async () => {
-  protocol.handle('sc-media', () => new Response(null, { status: 404 }))
+  const clip = silentPreview()
+  protocol.handle('sc-media', (request) => {
+    const path = new URL(request.url).searchParams.get('path')
+    if (path === '/contact.jpg') return new Response(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="540" height="480"><rect width="540" height="480" fill="#f0f0f0"/></svg>',
+      { headers: { 'Content-Type': 'image/svg+xml' } })
+    if (path === '/preview.mp4') return new Response(clip, { headers: { 'Content-Type': 'audio/wav', 'Content-Length': String(clip.length) } })
+    return new Response(null, { status: 404 })
+  })
   const window = new BrowserWindow({ width: 980, height: 760, show: false, webPreferences: {
     sandbox: true, contextIsolation: true, preload: resolve(desktop, 'out/preload/index.js'),
   } })

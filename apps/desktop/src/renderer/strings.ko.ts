@@ -19,6 +19,8 @@ export const ko = {
   material: '나눠 줄 자료가 있나요?', keywordQuestion: '댓글로 받을 키워드가 있나요?', topic: '주제',
   optional: '선택', noKeyword: '없음', make: '만들기', working: '만드는 중이에요.', waiting: '작업을 준비하는 중이에요.',
   check: '이렇게 보일 거예요', contact: '장면 한눈에보기', quick: '빠른 미리보기', finalVideo: '완성 영상',
+  contactTimes: '미리보기 시각 선택', refreshContact: '한눈에보기 갱신',
+  goToPreviewTime: (seconds: number) => `${Number(seconds.toFixed(3))}초로 이동`,
   edit: '고칠 곳이 있어요', approve: '이대로 만들기', captions: '자막 고치기', sceneEdit: '장면 바꾸기',
   cutEdit: '컷 고치기', looks: '룩 바꾸기', updated: '고친 내용을 미리보기에 반영했어요.',
   sceneAdd: '장면 추가', sceneReplace: '이 장면으로 바꾸기', sceneDelete: '장면 지우기', sceneList: '장면 목록',

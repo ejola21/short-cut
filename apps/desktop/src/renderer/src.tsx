@@ -308,7 +308,8 @@ export function App() {
           ? render ? <ReelDone job={render} again={() => newProject('reel')} cardnews={handoffToCards}/> : <Progress job={progress}/>
           : state.step === 5 && plan && project
             ? <ReelReview plan={plan} analysis={analysis} catalog={catalog} stills={stills} video={video} busy={busy}
-              showScenes={!state.choices.auto} onPreview={openQuickPreview} onPublish={publishReel}
+              showScenes={!state.choices.auto} onPreview={openQuickPreview}
+              onRefreshStills={() => task(() => refreshReel(project, state))} onPublish={publishReel}
               onPlan={(draft) => task(() => refreshReel(project, state, draft))}
               onCaptions={(segments) => task(async () => {
                 await api.request('PUT', api.projectPath(project.id) + '/transcript', { segments })

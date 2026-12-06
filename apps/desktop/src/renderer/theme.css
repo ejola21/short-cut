@@ -58,3 +58,10 @@ dialog::backdrop{background:#1522388c}
 .recent-cover{width:50px;height:62px;object-fit:cover;border-radius:.3rem}
 .providers{margin:0;padding-left:1.5rem}.providers li{padding:.6rem 0;border-bottom:1px solid var(--line)}
 .path{overflow-wrap:anywhere}
+main:has(.reel-review){max-width:none}
+.reel-contact{position:relative;min-width:0}
+.reel-contact img{display:block;width:100%;height:auto;border-radius:.6rem}
+.reel-contact-targets{position:absolute;inset:0;display:grid}
+.reel-contact-targets button{min-height:0;padding:0;border:0;background:transparent;border-radius:0}
+.reel-contact-targets button:hover:not(:disabled){background:#184a9e33}
+.reel-contact-targets button:focus-visible{outline-offset:-3px}

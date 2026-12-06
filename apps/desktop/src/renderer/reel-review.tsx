@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Job, Plan, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import type { AnalysisSummary } from '../shared/workflow.ts'
 import { ko } from './strings.ko.ts'
@@ -6,7 +6,7 @@ import { editTextField, replaceScene, textFields } from './workflow.ts'
 
 type Props = {
   plan: Plan; analysis: AnalysisSummary; catalog: SceneCatalog; stills?: Job; video?: Job; busy: boolean; showScenes: boolean;
-  onPreview: () => void; onPublish: () => void; onPlan: (plan: Plan) => void;
+  onPreview: () => void; onRefreshStills: () => void; onPublish: () => void; onPlan: (plan: Plan) => void;
   onCaptions: (segments: { id: string; text: string }[]) => void; onCuts: (restored: Set<number>) => void;
 }
 const imageUrl = (path: string) => `sc-assets://bundle/${path}`
@@ -16,7 +16,7 @@ export function LookPicker({ catalog, current, select }: { catalog: SceneCatalog
     aria-pressed={current === id} onClick={() => select(id)}>
     <span className="swatch" aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
 }
-export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onPublish, onPlan, onCaptions, onCuts }: Props) {
+export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onRefreshStills, onPublish, onPlan, onCaptions, onCuts }: Props) {
   const [panel, setPanel] = useState<'captions' | 'scenes' | 'cuts' | 'looks' | null>(showScenes ? 'scenes' : null)
   const [selected, setSelected] = useState<string>()
   const [adding, setAdding] = useState(false)
@@ -30,6 +30,11 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
   const item = draft.items.find(({ id }) => id === selected)
   const scene = catalog.scenes.find(({ id }) => id === item?.sceneId)
   const contact = stills?.artifacts?.find(({ path }) => path.endsWith('contact.jpg'))
+  const frames = stills?.artifacts?.filter(({ kind, path }) => kind === 'image' && path !== contact?.path) ?? []
+  const columns = Math.min(3, frames.length)
+  const hasTimes = frames.length > 0 && frames.every(({ timeSec }) => timeSec !== undefined)
+  const player = useRef<HTMLVideoElement>(null)
+  const pendingTime = useRef<number | undefined>(undefined)
   const fast = video?.artifacts?.find(({ kind }) => kind === 'video')
   const numeric = (value: string) => Number(value)
   function setItem(update: Partial<NonNullable<typeof item>>) {
@@ -41,10 +46,31 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
     setPick(false); setAdding(false)
   }
   function percent(time: number, duration: number) { return `${Math.min(100, 100 * time / Math.max(0.01, duration))}%` }
-  return <section><h1>{ko.check}</h1>
-    <div className="preview-grid">{contact && <img alt={ko.contact} src={window.shortcut.media.url(contact.path)}/>}
-      {fast && <video key={fast.path} aria-label={ko.quick} controls preload="metadata" src={window.shortcut.media.url(fast.path)}/>}</div>
+  function seekSelected(element: HTMLVideoElement) {
+    const time = pendingTime.current
+    if (time === undefined || element.readyState < 1) return
+    element.currentTime = Math.min(time, element.duration)
+    pendingTime.current = undefined
+    element.scrollIntoView({ block: 'nearest' })
+  }
+  function chooseTime(time: number) {
+    pendingTime.current = time
+    if (player.current) seekSelected(player.current)
+    else if (!fast) onPreview()
+  }
+  return <section className="reel-review"><h1>{ko.check}</h1>
+    {contact && <div className="reel-contact">
+      <img alt={ko.contact} src={window.shortcut.media.url(contact.path)}/>
+      {hasTimes && <div className="reel-contact-targets" role="group" aria-label={ko.contactTimes}
+        style={{ gridTemplateColumns: `repeat(${columns}, 1fr)`, gridTemplateRows: `repeat(${Math.ceil(frames.length / columns)}, 1fr)` }}>
+        {frames.map(({ path, timeSec }) => <button key={path} type="button" disabled={busy}
+          aria-label={ko.goToPreviewTime(timeSec!)} onClick={() => chooseTime(timeSec!)} />)}
+      </div>}
+    </div>}
+    {fast && <video key={fast.path} className="media" ref={player} aria-label={ko.quick} controls preload="metadata"
+      onLoadedMetadata={(event) => seekSelected(event.currentTarget)} src={window.shortcut.media.url(fast.path)}/>}
     <div className="row">
+      {contact && !hasTimes && <button disabled={busy} onClick={onRefreshStills}>{ko.refreshContact}</button>}
       {!fast && <button disabled={busy} onClick={onPreview}>{ko.quick}</button>}
       <button aria-expanded={editing} disabled={busy} onClick={() => setEditing(!editing)}>{ko.edit}</button>
       <button className="primary" disabled={busy} onClick={onPublish}>{ko.approve}</button>

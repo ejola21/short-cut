@@ -95,3 +95,32 @@ test('엔진 오류 코드는 사용자용 한국어 설명으로 표시하고 �
     await page.getByRole('alert').waitFor({ state: 'hidden' })
   }
 })
+
+test('한눈에보기는 확인 화면 너비를 채우고 누른 칸의 시각으로 미리보기를 옮긴다', { timeout: 40_000 }, async (t) => {
+  const { app, page, button, heading } = await setup(t)
+  await app.evaluate(() => { globalThis.nextLegacyContact = true })
+  await button(/^릴스 만들기/u).click()
+  await button('영상 고르기').click()
+  await heading('어떤 릴스를 만들까요?')
+  await button('직접 고를게요').click()
+  await button('다음').click()
+  await button('만들기').click()
+  await heading('이렇게 보일 거예요')
+  const sheet = page.getByRole('img', { name: '장면 한눈에보기' })
+  await sheet.waitFor()
+  const width = await sheet.evaluate((image) => ({
+    image: image.getBoundingClientRect().width,
+    review: image.closest('.reel-review').getBoundingClientRect().width,
+  }))
+  assert.equal(width.image, width.review)
+  assert.ok(width.image > 800)
+  assert.equal(await button('3초로 이동').count(), 0)
+  await button('한눈에보기 갱신').click()
+  await button('3초로 이동').click()
+  await page.waitForFunction(() => Math.abs(document.querySelector('video')?.currentTime - 3) < 0.1)
+  await button('8초로 이동').press('Enter')
+  await page.waitForFunction(() => Math.abs(document.querySelector('video')?.currentTime - 8) < 0.1)
+  const jobs = await page.evaluate(async () => (await window.shortcut.api.request('GET', '/v1/jobs')).body)
+  assert.equal(jobs.filter(({ type, input }) => type === 'preview' && input.mode === 'stills').length, 2)
+  assert.equal(jobs.filter(({ type, input }) => type === 'preview' && input.mode === 'video').length, 1)
+})
