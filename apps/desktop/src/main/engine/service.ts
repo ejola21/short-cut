@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
+import { analyzeHandler } from './analysis/analyze.ts'
 import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
 import { JobUpdates } from './job-updates.ts'
@@ -22,7 +23,8 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const store = await Store.load(paths, (job) => updates.publish(job))
   await mkdir(paths.logs, { recursive: true })
   const tools = createNativeTools(nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment))
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...handlers], timing })
+  const analyze = handlers.some((handler) => handler.type === 'analyze') ? [] : [analyzeHandler(store, tools)]
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, tools.runtimeStatus)

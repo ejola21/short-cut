@@ -1,7 +1,8 @@
-import { mkdir } from 'node:fs/promises'
+import { copyFile, link, mkdir, realpath, rm } from 'node:fs/promises'
 import { monotonicFactory } from 'ulid'
 import { directories, readJson, writeJson } from './files.ts'
-import { notFound } from './errors.ts'
+import { invalidInput, notFound } from './errors.ts'
+import { isReadableFile } from './paths.ts'
 import type { enginePaths } from './paths.ts'
 import { isId } from './types.ts'
 import type { Job, JobStart, JobStatus, Project, ProjectCreate } from '@short-cut/schema'
@@ -61,8 +62,22 @@ export class Store {
     const now = new Date().toISOString()
     const project = { ...input, id: nextId(), title: input.title ?? '제목 없는 프로젝트', createdAt: now, updatedAt: now }
     const paths = this.paths.project(project.id)
-    await Promise.all([mkdir(paths.inputs, { recursive: true }), mkdir(paths.jobs, { recursive: true })])
-    await writeJson(paths.info, { schemaVersion: 1, ...project })
+    const original = input.sourcePath && await realpath(input.sourcePath).catch(() => undefined)
+    if (input.sourcePath !== undefined && !await isReadableFile(original || undefined)) {
+      throw invalidInput('원본 영상을 읽을 수 없습니다.')
+    }
+    try {
+      await mkdir(paths.inputs, { recursive: true })
+      await mkdir(paths.jobs, { recursive: true })
+      if (original && input.sourcePath) {
+        const destination = this.paths.source(project.id, input.sourcePath)
+        await link(original, destination).catch(() => copyFile(original, destination))
+      }
+      await writeJson(paths.info, { schemaVersion: 1, ...project })
+    } catch (error) {
+      await rm(paths.directory, { recursive: true, force: true })
+      throw error
+    }
     this.projects.set(project.id, project)
     return project
   }

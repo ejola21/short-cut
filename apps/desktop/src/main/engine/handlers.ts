@@ -1,5 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
-import type { Artifact, Job, JobType } from '@short-cut/schema'
+import type { Artifact, Job, JobType, Project } from '@short-cut/schema'
 
 export type Lane = 'analysis' | 'render' | 'ai'
 export type JSONSchema = Record<string, unknown>
@@ -29,5 +29,6 @@ export interface JobHandler<I = Record<string, unknown>, O extends JobOutput = J
   type: JobType
   lane: Lane
   inputSchema: JSONSchema
+  preflight?(input: I, project: Project): Promise<void>
   run(ctx: JobContext<I>): Promise<O>
 }

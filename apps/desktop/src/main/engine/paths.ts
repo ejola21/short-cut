@@ -1,6 +1,6 @@
 import { constants } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { extname, join, resolve } from 'node:path'
 
 export type NativeTool = 'ffmpeg' | 'ffprobe' | 'whisper'
 export type WhisperModel = 'small' | 'medium'
@@ -47,7 +47,25 @@ export function enginePaths(dataDirectory: string) {
   const logs = join(dataDirectory, 'logs')
   function project(projectId: string) {
     const directory = join(projects, projectId)
-    return { directory, inputs: join(directory, 'inputs'), jobs: join(directory, 'jobs'), info: jsonFile(directory, 'project.json') }
+    const analysis = join(directory, 'analysis')
+    return {
+      directory, inputs: join(directory, 'inputs'), jobs: join(directory, 'jobs'), info: jsonFile(directory, 'project.json'),
+      analysis, analysisInfo: jsonFile(analysis, 'analysis.json'),
+    }
+  }
+
+  function source(projectId: string, original: string) {
+    const extension = extname(original).toLowerCase()
+    return join(project(projectId).inputs, `source${/^\.[a-z0-9]+$/.test(extension) ? extension : '.bin'}`)
+  }
+
+  function analysisFile(projectId: string, name: string) {
+    const file = join(project(projectId).analysis, name)
+    return { file, temp: `${file}.part` }
+  }
+
+  function jobFile(projectId: string, jobId: string, name: string) {
+    return join(job(projectId, jobId).directory, name)
   }
 
   function job(projectId: string, jobId: string) {
@@ -62,7 +80,7 @@ export function enginePaths(dataDirectory: string) {
   }
 
   return {
-    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'), projects, project, job, artifact,
+    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'), projects, project, source, job, jobFile, artifact, analysisFile,
     logs, engineLog: (date: string) => join(logs, `engine-${date}.jsonl`),
   }
 }

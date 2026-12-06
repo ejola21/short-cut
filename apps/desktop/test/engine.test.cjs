@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { mkdtemp, readFile, rm, stat } = require('node:fs/promises')
+const { mkdtemp, readFile, rm, stat, writeFile } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 const { request } = require('node:http')
@@ -100,16 +100,21 @@ test('본문 1 MiB 초과를 413으로 거절한다', async (t) => {
 test('프로젝트 생성과 조회, 최근 목록, 입력 검증', async (t) => {
   const { call, directory } = await fixture(t)
   assert.deepEqual((await call('/v1/projects')).body, [])
-  const created = await call('/v1/projects', { method: 'POST', json: { kind: 'reel', sourcePath: join(directory, '한글 원본.mp4') } })
+  const sourcePath = join(directory, '한글 원본.mp4')
+  await writeFile(sourcePath, '원본 파일')
+  const created = await call('/v1/projects', { method: 'POST', json: { kind: 'reel', sourcePath } })
   assert.equal(created.status, 201)
   assert.match(created.body.id, /^[0-9A-HJKMNP-TV-Z]{26}$/)
   assert.equal(created.body.title, '제목 없는 프로젝트')
   assert.deepEqual((await call(`/v1/projects/${created.body.id}`)).body, created.body)
   const persisted = JSON.parse(await readFile(join(directory, 'projects', created.body.id, 'project.json'), 'utf8'))
   assert.deepEqual(persisted, { schemaVersion: 1, ...created.body })
+  const imported = join(directory, 'projects', created.body.id, 'inputs', 'source.mp4')
+  assert.equal(await readFile(imported, 'utf8'), '원본 파일')
+  if (process.platform !== 'win32') assert.equal((await stat(imported)).ino, (await stat(sourcePath)).ino)
   for (const json of [
     { kind: 'other' }, { kind: 'reel', sourcePath: 'relative.mp4' }, { kind: 'reel', title: '가'.repeat(101) },
-    { kind: 'cardnews', extra: 1 }, null,
+    { kind: 'reel', sourcePath: join(directory, 'missing.mp4') }, { kind: 'cardnews', extra: 1 }, null,
   ]) {
     expectError(await call('/v1/projects', { method: 'POST', json }), 400, 'invalid_input')
   }

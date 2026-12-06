@@ -57,6 +57,7 @@ export class JobQueue {
     const lane = this.lanes[entry.handler.lane]
     const insertion = lane.accepting.then(async () => {
       if (this.closed) throw new ApiError(503, 'internal', '엔진을 종료하는 중입니다.', true)
+      await entry.handler.preflight?.(input.input, this.store.getProject(input.projectId))
       const job = await this.store.createJob(input)
       lane.pending.push(job.id)
       this.schedule(lane)
