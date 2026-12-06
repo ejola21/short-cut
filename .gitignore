@@ -4,7 +4,7 @@ dist/
 out/
 .venv/
 __pycache__/
-release/
+/release/
 *.dmg
 *.exe
 *.blockmap

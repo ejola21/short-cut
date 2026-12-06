@@ -81,6 +81,7 @@ export function createSetup(paths: ReturnType<typeof enginePaths>, native: Retur
     const destination = native.model(selected)
     const ready = await readJson<{ sha256: string; checks?: SetupStatus['checks'] }>(paths.readyModel(selected)).catch(() => undefined)
     const bytes = await fileSize(destination)
+    if (active) return status
     if (ready?.sha256 === item.sha256 && bytes === item.bytes || development && bytes > 0) {
       status = { ...emptySetup(selected, 'ready'), bytes: item.bytes, checks: ready?.checks }
     } else {
