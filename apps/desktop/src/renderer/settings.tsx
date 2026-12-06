@@ -79,7 +79,7 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     <button disabled={busy} onClick={() => void window.shortcut.desktop.choose('directory').then((path) => { if (path) change({ outputDir: path }) })}>
       {ko.directory}</button></div>
     <fieldset><legend>{ko.fps}</legend><div className="row">{([30, 60] as const).map((fps) =>
-      <button key={fps} disabled={busy} aria-pressed={value.fps === fps} onClick={() => change({ fps })}>{fps} fps</button>)}</div></fieldset>
+      <button key={fps} disabled={busy} aria-pressed={value.fps === fps} onClick={() => change({ fps })}>{ko.frameRate(fps)}</button>)}</div></fieldset>
     <fieldset><legend>{ko.look}</legend><LookPicker catalog={catalog} current={value.look} select={(look) => { if (!busy) change({ look }) }}/></fieldset>
     <label className="row"><input type="checkbox" checked={value.sfx} disabled={busy} onChange={(event) => change({ sfx: event.target.checked })}/>{ko.sfx}</label>
   </section>
@@ -89,7 +89,7 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     </select></label>
     {health && health.runtime.models[value.model === 'medium' ? 'whisperMedium' : 'whisperSmall'] !== 'ready' && <p>{ko.errors.runtime_missing}</p>}
   </section>
-  <section className="panel"><h2>{ko.about}</h2><p>{ko.version} {health?.engineVersion}</p><p>{ko.notices}</p>
+  <section className="panel"><h2>{ko.about}</h2><p>{ko.productIntro}</p><p>{ko.version} {health?.engineVersion}</p><p>{ko.notices}</p>
     <div className="row">
       <button onClick={() => void openDiagnostic('notices')}>{ko.openNotices}</button>
       <button onClick={() => void openDiagnostic('report')}>{ko.report}</button>

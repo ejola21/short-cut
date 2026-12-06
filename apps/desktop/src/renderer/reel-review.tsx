@@ -105,7 +105,8 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
         </div>}
         {pick && <section aria-label={ko.sceneList}><h3>{ko.chooseScene}</h3><div className="grid catalog">
           {catalog.scenes.filter(({ kind }) => kind !== 'card').map((entry) => <button key={entry.id} disabled={busy} onClick={() => choose(entry)}>
-            {entry.preview && <img loading="lazy" alt="" src={imageUrl(entry.preview.still)}/>}<span>{entry.name}</span></button>)}
+            {entry.preview && <img loading="lazy" alt="" src={imageUrl(entry.preview.still)}/>}<span>{entry.name}</span>
+            {entry.description && <small>{entry.description}</small>}</button>)}
         </div></section>}
       </section>}
       {panel === 'cuts' && <section><h2>{ko.cutEdit}</h2>{analysis.cuts?.cuts.length ? analysis.cuts.cuts.map((cut, index) =>

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.expression",
-  "name": "표현",
+  "name": "영어 표현과 뜻 카드",
+  "description": "영어 한마디와 한국어 뜻을 함께 보여 줘요.",
   "kind": "card",
   "category": "card",
   "uses": [

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "caption.pop",
-  "name": "강조 자막",
+  "name": "핵심 단어가 커지는 자막",
+  "description": "강조한 단어가 나올 때 잠깐 커져요.",
   "kind": "overlay",
   "category": "caption",
   "uses": [

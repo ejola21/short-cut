@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "expr.quiz",
-  "name": "표현 퀴즈",
+  "name": "질문 뒤에 공개하는 정답",
+  "description": "질문을 먼저 띄우고 잠시 뒤 정답을 보여 줘요.",
   "kind": "overlay",
   "category": "expr",
   "uses": [

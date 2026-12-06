@@ -45,7 +45,7 @@ async function cleanRun(installed, work, url, unicode = false, checkUse) {
     await page.getByRole('heading', { name: '처음 사용을 준비해요' }).waitFor()
     assert.equal((await call('GET', '/v1/setup')).body.phase, 'missing')
     const started = performance.now()
-    await page.getByRole('button', { name: '모델 내려받기' }).click()
+    await page.getByRole('button', { name: '받아쓰기 준비 시작' }).click()
     async function waitForPhase(allowed) {
       const until = performance.now() + 180_000
       while (performance.now() < until) {

@@ -31,6 +31,7 @@ export function SetupPanel({ api, status, change, browse }: { api: WorkflowApi; 
   }
   return <section className="panel">
     <h1>{ko.setupTitle}</h1>
+    <p>{ko.productIntro}</p>
     <p role="status">{status.error ? ko.setupErrors[status.error] : ko.setupPhases[status.phase]}</p>
     {status.phase !== 'path' && <>
       <label>{ko.setupDownload(status.bytes, status.total)}<progress max={status.total} value={status.bytes}/></label>

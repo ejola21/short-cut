@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.answer",
-  "name": "정답과 해설",
+  "name": "정답을 알려 주는 카드",
+  "description": "정답과 왜 맞는지 짧게 보여 줘요.",
   "kind": "card",
   "category": "card",
   "uses": [

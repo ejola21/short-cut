@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "caption.box",
-  "name": "상자 자막",
+  "name": "바탕 상자가 있는 자막",
+  "description": "글자 뒤에 상자를 깔아 밝은 영상에서도 쉽게 읽혀요.",
   "kind": "overlay",
   "category": "caption",
   "uses": [

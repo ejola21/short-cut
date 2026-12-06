@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.examples",
-  "name": "예문 모음",
+  "name": "여러 예문을 담은 카드",
+  "description": "한 표현을 여러 문장에서 쓰는 법을 보여 줘요.",
   "kind": "card",
   "category": "card",
   "uses": [

@@ -292,7 +292,7 @@ export function App() {
       {view === 'home' && requireSetup && (!browsing || setup.phase === 'path')
       ? <SetupPanel api={api} status={setup} change={(next) => { if (setup.phase === 'path' && next.phase !== 'path') setLoadingAgain((value) => value + 1); setSetup(next) }}
         browse={() => setBrowsing(true)}/>
-      : view === 'home' ? <section><h1>{ko.homeTitle}</h1><div className="grid">
+      : view === 'home' ? <section><h1>{ko.homeTitle}</h1><p>{ko.productIntro}</p><div className="grid">
         {requireSetup && <button onClick={() => setBrowsing(false)}>{ko.setupTitle}</button>}
         <button className="tile" disabled={!settings || requireSetup} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>

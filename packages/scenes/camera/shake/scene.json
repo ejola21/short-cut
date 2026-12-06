@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "camera.shake",
-  "name": "가벼운 흔들림",
+  "name": "살짝 흔들리는 화면",
+  "description": "강조할 때 화면이 잠깐 흔들려요.",
   "kind": "camera",
   "category": "camera",
   "uses": [

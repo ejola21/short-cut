@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "title.pill",
-  "name": "알약 제목",
+  "name": "둥근 상자에 담긴 짧은 글",
+  "description": "둥글고 긴 상자에 한 줄 문구를 보여 줘요.",
   "kind": "overlay",
   "category": "title",
   "uses": [

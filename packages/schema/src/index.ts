@@ -137,6 +137,7 @@ export interface SceneCatalogEntry {
   schemaVersion: 1
   id: string
   name: string
+  description?: string
   kind: 'overlay' | 'camera' | 'grade' | 'card'
   category: string
   uses: ('hook' | 'body' | 'proof' | 'cta' | 'any')[]
@@ -162,7 +163,7 @@ export interface SceneCatalog {
   schemaVersion: 1
   looks: { id: NonNullable<PlanTheme['preset']>; name: string }[]
   scenes: SceneCatalogEntry[]
-  templates?: { id: string; name: string; path: string; deck?: Deck }[]
+  templates?: { id: string; name: string; description?: string; path: string; deck?: Deck }[]
 }
 
 export interface DeckSlide {
@@ -175,6 +176,7 @@ export interface Deck {
   schemaVersion: 1
   kind: 'cardnews'
   title: string
+  description?: string
   theme?: PlanTheme
   keyword?: string
   slides: DeckSlide[]

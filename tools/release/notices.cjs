@@ -52,9 +52,9 @@ function documentNotices({ fonts, sounds, native, downloads, packages }) {
     entry(pkg.name, [pkg.version, pkg.license, pkg.source ?? ''], pkg.text)
   }
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>라이선스 고지</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>사용한 글꼴과 소리 안내</title>
 <style>body{max-width:72ch;margin:3rem auto;padding:0 1rem;font:16px/1.65 system-ui;color:#162333}section{border-top:1px solid #dde2e8}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}p{overflow-wrap:anywhere}</style></head><body><h1>라이선스 고지</h1>${blocks.join('')}</body></html>`
+pre{white-space:pre-wrap;overflow-wrap:anywhere}p{overflow-wrap:anywhere}</style></head><body><h1>사용한 글꼴과 소리 안내</h1>${blocks.join('')}</body></html>`
 }
 
 async function generate() {

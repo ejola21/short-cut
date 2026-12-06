@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "fx.counter",
-  "name": "숫자 세기",
+  "name": "큰 숫자가 올라가는 화면",
+  "description": "영상 위에서 숫자가 처음 값부터 목표 값까지 올라가요.",
   "kind": "overlay",
   "category": "fx",
   "uses": [

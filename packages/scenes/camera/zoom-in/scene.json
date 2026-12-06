@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "camera.zoom-in",
-  "name": "확대",
+  "name": "천천히 가까워지는 화면",
+  "description": "화면이 부드럽게 커졌다 원래 크기로 돌아와요.",
   "kind": "camera",
   "category": "camera",
   "uses": [

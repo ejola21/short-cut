@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "expr.compare",
-  "name": "표현 비교",
+  "name": "맞는 말과 틀린 말",
+  "description": "빨간 X와 초록 체크로 틀린 문장과 맞는 문장을 구분해요.",
   "kind": "overlay",
   "category": "expr",
   "uses": [

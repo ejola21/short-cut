@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.quiz",
-  "name": "퀴즈",
+  "name": "정답을 맞히는 카드",
+  "description": "질문과 고를 답을 보여 줘요.",
   "kind": "card",
   "category": "card",
   "uses": [

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "cardnews",
-  "title": "bored와 boring, 주어부터 보세요",
+  "title": "헷갈리는 두 표현",
+  "description": "비슷해 보이는 영어 표현 두 개를 맞는 말과 틀린 말로 나눠 봐요.",
   "theme": {
     "preset": "clean"
   },

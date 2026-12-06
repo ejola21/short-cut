@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "grade.vivid",
-  "name": "선명한 색",
+  "name": "색이 더 선명한 화면",
+  "description": "영상의 색을 또렷하게 보여 줘요.",
   "kind": "grade",
   "category": "grade",
   "uses": [

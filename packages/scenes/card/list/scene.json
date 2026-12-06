@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.list",
-  "name": "목록",
+  "name": "번호를 붙인 목록 카드",
+  "description": "여러 내용을 번호가 붙은 줄로 정리해요.",
   "kind": "card",
   "category": "card",
   "uses": [

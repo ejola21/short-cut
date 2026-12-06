@@ -4,6 +4,7 @@ import { access, lstat, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { creatorCopy } from './creator-copy.mjs'
 
 const apiVersion = 'v1'
 const releases = 'https://github.com/ejola21/short-cut/releases'
@@ -46,7 +47,7 @@ export function createEngine({ env = process.env, home = homedir(), platform = p
     }
     const response = await fetch(`http://127.0.0.1:${info.port}${path}`, init)
     const value = await response.json()
-    if (!response.ok) throw new EngineError(value?.error?.message ?? '앱에서 요청을 처리하지 못했어요.')
+    if (!response.ok) throw new EngineError(creatorCopy(value?.error?.message ?? '쇼트컷에서 진행하지 못했어요. 다시 시도해 주세요.'))
     return value
   }
 

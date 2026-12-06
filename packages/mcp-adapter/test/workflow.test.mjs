@@ -119,5 +119,5 @@ test('짧은 도구가 느린 엔진에 2초 전에 응답하고 job_wait가 지
   const slow = await client.callTool({ name: 'scenes_list', arguments: {} })
   assert.equal(slow.isError, true)
   assert.ok(performance.now() - start < 2000)
-  assert.match(slow.content[0].text, /기다리는 중/u)
+  assert.match(slow.content[0].text, /잠시 뒤 만들기 진행을 다시 확인/u)
 })

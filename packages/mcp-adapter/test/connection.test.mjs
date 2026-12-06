@@ -39,7 +39,7 @@ printf '%s' '${info}' > "$SHORTCUT_ENGINE_FILE"
 `, { mode: 0o700 })
   const client = await connect(t, { SHORTCUT_ENGINE_FILE: file, SHORTCUT_APP_EXECUTABLE: executable })
   const status = await client.callTool({ name: 'shortcut_status', arguments: {} })
-  assert.match(status.content[0].text, /기본 모델은 준비 완료/u)
+  assert.match(status.content[0].text, /더 정확한 받아쓰기는 준비 완료/u)
   assert.equal(JSON.parse(await readFile(file, 'utf8')).port, fake.address().port)
   assert.ok(!JSON.stringify(status).includes(token))
   const { tools } = await client.listTools()

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "grade.mono",
   "name": "흑백",
+  "description": "영상의 색을 빼고 흑백으로 보여 줘요.",
   "kind": "grade",
   "category": "grade",
   "uses": [

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.cta",
-  "name": "마무리 권유",
+  "name": "댓글을 부탁하는 마지막 카드",
+  "description": "마지막 장에 댓글로 남길 단어나 다음에 할 일을 적어요.",
   "kind": "card",
   "category": "card",
   "uses": [

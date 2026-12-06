@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.compare",
-  "name": "O/X 비교",
+  "name": "맞는 말과 틀린 말 카드",
+  "description": "맞는 말에는 초록 체크, 틀린 말에는 빨간 X와 취소선을 표시해요.",
   "kind": "card",
   "category": "card",
   "uses": [

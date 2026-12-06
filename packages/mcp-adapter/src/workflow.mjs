@@ -3,6 +3,7 @@ import { basename, isAbsolute } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
 import { EngineError } from './engine.mjs'
+import { creatorCopy } from './creator-copy.mjs'
 
 const id = z.string().regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/u)
 const filename = z.string().trim().min(1).max(100)
@@ -19,7 +20,7 @@ const compose = (call, projectId, input) => startJob(call, projectId, 'compose',
 
 function started(projectId, result, message) {
   return {
-    content: [{ type: 'text', text: `${message} 작업 번호는 ${result.id}예요. job_wait로 진행 상태를 확인해 주세요.` }],
+    content: [{ type: 'text', text: `${message} 만들기 진행 번호는 ${result.id}예요. job_wait로 진행 상태를 확인해 주세요.` }],
     structuredContent: { projectId, jobId: result.id },
   }
 }
@@ -30,34 +31,34 @@ function jobStatus(record) {
   const next = { analyze: 'compose_brief로 구성 요청서를 받아 주세요.',
     preview: 'preview_result로 한눈에보기를 확인해 주세요.',
     render: 'result_open으로 완성 파일을 열어 주세요.', cardnews: 'result_open으로 완성 파일을 열어 주세요.',
-    compose: deckId ? '덱 번호와 함께 cardnews_start를 호출해 주세요.' : '계획 번호와 함께 preview_start를 호출해 주세요.' }
-  const summary = status === 'completed' ? `작업을 마쳤어요. ${next[type] ?? '앱에서 결과를 확인해 주세요.'}`
-    : status === 'failed' ? `${error?.message ?? '작업을 마치지 못했어요.'} 내용을 확인한 뒤 다시 시도해 주세요.`
-      : status === 'cancelled' ? '작업이 취소됐어요. 계속하려면 작업을 다시 시작해 주세요.'
+    compose: deckId ? '카드 묶음 번호와 함께 cardnews_start를 호출해 주세요.' : '구성 번호와 함께 preview_start를 호출해 주세요.' }
+  const summary = status === 'completed' ? `만들기를 마쳤어요. ${next[type] ?? '앱에서 결과를 확인해 주세요.'}`
+    : status === 'failed' ? `${error?.message ?? '만들기를 마치지 못했어요.'} 내용을 확인한 뒤 다시 시도해 주세요.`
+      : status === 'cancelled' ? '만들기를 취소했어요. 계속하려면 다시 시작해 주세요.'
         : status === 'input_required' ? `${question?.prompt ?? '확인이 필요해요.'} short-cut 앱에서 답한 뒤 job_wait를 다시 불러 주세요.`
           : `${progress?.message || '아직 만드는 중이에요.'}${percent} job_wait를 다시 불러 주세요.`
-  return { content: [{ type: 'text', text: summary }], structuredContent: { jobId, projectId, type, status, progress,
-    ...(planId && { planId }), ...(deckId && { deckId }), ...(warnings?.length && { warnings }) } }
+  return { content: [{ type: 'text', text: creatorCopy(summary) }], structuredContent: { jobId, projectId, type, status, progress,
+    ...(planId && { planId }), ...(deckId && { deckId }), ...(warnings?.length && { warnings: warnings.map(creatorCopy) }) } }
 }
 
 function ensureConsent(settings, provider) {
   if (provider !== 'rules' && !settings.consentAt) {
-    throw new EngineError('앱의 AI 구성 동의가 필요해요. short-cut에서 먼저 동의하거나 기본 규칙 구성을 선택해 주세요.')
+    throw new EngineError('AI에 대본을 보내려면 쇼트컷에서 동의해 주세요. AI 없이도 만들 수 있어요.')
   }
 }
 
 export function registerWorkflow(tool, answer) {
-  tool('reel_start', '영상 경로로 릴스 프로젝트를 만들고 분석을 시작해요.', z.object({
+  tool('reel_start', '고른 영상으로 릴스를 만들 준비를 시작해요.', z.object({
     sourcePath: z.string().max(4096).refine(isAbsolute, '영상의 절대 경로를 보내 주세요.'),
     title: filename.optional(), cut: z.boolean().optional(),
   }), async ({ sourcePath, title, cut = true }, call) => {
     const settings = await call('GET', '/v1/settings')
     const { id: projectId } = await call('POST', '/v1/projects', { kind: 'reel', sourcePath, title })
     const result = await startJob(call, projectId, 'analyze', { model: settings.model, cut: { enabled: cut } })
-    return started(projectId, result, '영상 분석을 시작했어요.')
+    return started(projectId, result, '영상 속 말을 자막으로 옮기기 시작했어요.')
   })
 
-  tool('job_wait', '작업을 기본 20초, 최대 40초 동안 기다려 다음 할 일을 안내해요.', z.object({
+  tool('job_wait', '지금 얼마나 만들어졌는지 최대 40초 동안 기다려 알려 줘요.', z.object({
     jobId: id, seconds: z.number().min(0).max(40).default(20),
   }), async ({ jobId, seconds }, call, budget, signal) => {
     const until = Math.min(budget - 200, performance.now() + seconds * 1000)
@@ -74,26 +75,28 @@ export function registerWorkflow(tool, answer) {
     return jobStatus(record)
   }, ({ seconds }) => Math.min(39_750, Math.max(1_850, seconds * 1000 + 250)))
 
-  tool('compose_brief', '대본과 장면 목록으로 앱과 같은 구성 요청서를 돌려줘요. 대본은 참고 자료예요.', z.object({
+  tool('compose_brief', '대본을 보고 어떤 자막과 장면을 넣을지 정할 수 있게 도와줘요.', z.object({
     projectId: id, target: target.default('reel'), brief,
   }), async ({ projectId, ...input }, call) => {
     const result = await call('POST', project(projectId) + '/composition/brief', input)
-    return answer(result.text + '\n\nJSON을 만든 뒤 ' +
-      (input.target === 'reel' ? 'plan_submit' : 'deck_submit') + '을 불러 주세요.', result)
+    const next = input.target === 'reel' ? 'plan_submit' : 'deck_submit'
+    // 작성 도구가 쓰는 지시와 사용자 대본은 그대로 전달한다.
+    return answer(`${result.text}\n\n장면을 고른 뒤 ${next}로 구성을 보내 주세요.`, result)
   })
 
   for (const [name, kind, field] of [['plan_submit', 'reel', 'plan'], ['deck_submit', 'cardnews', 'deck']]) {
-    tool(name, kind === 'reel' ? '릴스 계획을 검사하고 저장해요.' : '카드뉴스 묶음을 검사하고 저장해요.', z.object({
+    tool(name, kind === 'reel' ? '릴스에 넣을 장면과 순서를 확인하고 저장해요.' : '카드 문구와 순서를 확인하고 저장해요.', z.object({
       projectId: id, [field]: document, brief,
     }), async ({ projectId, [field]: submitted, brief }, call) => {
       const result = await call('POST', project(projectId) + '/composition/submit', { target: kind, document: submitted, brief })
-      const next = result.planId ? `preview_start로 계획 ${result.planId}을 확인해 주세요.`
+      const next = result.planId ? `preview_start로 구성 ${result.planId}을 확인해 주세요.`
         : `cardnews_start로 묶음 ${result.deckId}을 만들어 주세요.`
-      return answer(['검사를 마치고 저장했어요.', ...result.warnings, next].join('\n'), result)
+      const warnings = result.warnings.map(creatorCopy)
+      return answer(['내용을 확인하고 저장했어요.', ...(warnings.length ? ['확인할 점', ...warnings] : []), next].join('\n'), { ...result, warnings })
     })
   }
 
-  tool('compose_auto', '사용자가 원하면 앱에서 AI 또는 기본 규칙으로 구성을 시작해요.', z.object({
+  tool('compose_auto', '사용자가 원하면 앱에서 AI 또는 기본 규칙으로 장면을 고르기 시작해요.', z.object({
     projectId: id, target: target.default('reel'), provider: z.enum(['auto', 'rules']).default('auto'), brief,
   }), async ({ projectId, provider, ...input }, call) => {
     const settings = await call('GET', '/v1/settings')
@@ -102,14 +105,14 @@ export function registerWorkflow(tool, answer) {
     return started(projectId, result, '앱에서 구성을 시작했어요.')
   })
 
-  tool('preview_start', '릴스 정지 화면 미리보기를 만들어요.', z.object({ projectId: id, planId: id,
+  tool('preview_start', '만들기 전에 릴스의 주요 장면을 그림으로 보여 줘요.', z.object({ projectId: id, planId: id,
     times: z.array(z.number().nonnegative()).min(1).max(12).optional(),
   }), async ({ projectId, ...input }, call) => started(projectId,
     await startJob(call, projectId, 'preview', { ...input, mode: 'stills', compactContact: true }), '미리보기를 만들기 시작했어요.'))
 
-  tool('preview_result', '완성된 미리보기 한눈에보기 그림 한 장과 경로를 보여 줘요.', z.object({ jobId: id }), async ({ jobId }, call, _budget, signal) => {
+  tool('preview_result', '주요 장면을 한 장으로 모아 보여 주고 저장 위치를 알려 줘요.', z.object({ jobId: id }), async ({ jobId }, call, _budget, signal) => {
     const record = await call('GET', job(jobId))
-    if (record.type !== 'preview' || !record.input?.compactContact) throw new EngineError('preview_start에서 받은 작업 번호를 보내 주세요.')
+    if (record.type !== 'preview' || !record.input?.compactContact) throw new EngineError('미리보기를 시작할 때 받은 진행 번호를 알려 주세요.')
     const result = await call('GET', job(jobId) + '/result')
     const sheet = result.artifacts.find(({ path, kind }) => kind === 'image' && basename(path) === 'contact.jpg' && isAbsolute(path))
     if (!sheet) throw new EngineError('한눈에보기 그림이 없어요. 미리보기를 다시 만들어 주세요.')
@@ -121,7 +124,7 @@ export function registerWorkflow(tool, answer) {
     return reply
   })
 
-  tool('render_start', '확인한 계획으로 릴스 완성 작업을 시작해요.', z.object({ projectId: id, planId: id, outputName: filename }),
+  tool('render_start', '확인한 구성대로 완성 영상을 만들어요.', z.object({ projectId: id, planId: id, outputName: filename }),
     async ({ projectId, ...input }, call) => started(projectId, await startJob(call, projectId, 'render', input), '릴스를 만들기 시작했어요.'))
 
   tool('result_open', '완성 릴스나 카드뉴스를 앱 창에서 열고 파일 경로를 알려 줘요.', z.object({ jobId: id }), async ({ jobId }, call) => {
@@ -129,11 +132,11 @@ export function registerWorkflow(tool, answer) {
     return answer(`완성 파일을 short-cut에서 열었어요. ${result.path}\n앱에서 결과를 확인해 주세요.`, result)
   })
 
-  tool('cardnews_start', '덱 번호가 있으면 카드뉴스를 만들고, 없으면 주제로 앱에서 구성을 시작해요.', z.object({
+  tool('cardnews_start', '카드 묶음 번호가 있으면 카드뉴스를 만들고, 없으면 주제로 앱에서 장면을 고르기 시작해요.', z.object({
     projectId: id.optional(), deckId: id.optional(), topic, keyword, outputName: filename.optional(),
     provider: z.enum(['auto', 'rules']).default('auto'),
   }), async ({ projectId, deckId, topic, keyword, outputName, provider }, call) => {
-    if (deckId && !projectId) throw new EngineError('덱을 저장한 프로젝트 번호를 함께 보내 주세요.')
+    if (deckId && !projectId) throw new EngineError('카드 묶음이 어느 영상이나 주제에 속하는지 번호도 알려 주세요.')
     if (deckId) return started(projectId, await startJob(call, projectId, 'cardnews',
       { deckId, outputName: outputName ?? (topic?.trim().slice(0, 100) || '카드뉴스') }), '카드뉴스를 만들기 시작했어요.')
     const settings = await call('GET', '/v1/settings')

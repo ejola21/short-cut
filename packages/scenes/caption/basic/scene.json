@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "caption.basic",
-  "name": "기본 자막",
+  "name": "2~3단어씩 나오는 자막",
+  "description": "말을 몇 단어씩 보여 줘요. 얼굴 아래가 좁으면 위에 표시해요.",
   "kind": "overlay",
   "category": "caption",
   "uses": ["any"],

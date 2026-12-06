@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "title.behind",
-  "name": "사람 뒤 제목",
+  "name": "사람 뒤로 보이는 큰 글",
+  "description": "사람이 글자 앞에 있는 것처럼 제목을 뒤쪽에 띄워요.",
   "kind": "overlay",
   "category": "title",
   "uses": [

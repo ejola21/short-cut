@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "grade.warm",
-  "name": "따뜻한 색",
+  "name": "따뜻한 빛이 도는 화면",
+  "description": "화면에 따뜻한 붉은빛을 더해요.",
   "kind": "grade",
   "category": "grade",
   "uses": [

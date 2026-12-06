@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "camera.follow-face",
-  "name": "얼굴 따라가기",
+  "name": "얼굴을 따라 움직이는 화면",
+  "description": "얼굴이 움직여도 화면 가운데에 오도록 따라가요.",
   "kind": "camera",
   "category": "camera",
   "uses": [

@@ -14,6 +14,7 @@ export function Cardnews({ state, catalog, busy, fromReel, deck, cards, progress
   const [draft, setDraft] = useState(deck)
   const [copied, setCopied] = useState(false)
   useEffect(() => { setDraft(deck) }, [deck])
+  const example = catalog.templates?.find(({ id }) => id === state.template)
   if (state.step === 1) return <section><h1>{ko.cardTopic}</h1><div className="panel stack">
     {fromReel && <p>{ko.useTranscript}</p>}
     <label>{ko.topic}<input maxLength={100} value={state.topic} onChange={(event) => onChange({ ...state, topic: event.target.value })}/></label>
@@ -21,6 +22,7 @@ export function Cardnews({ state, catalog, busy, fromReel, deck, cards, progress
     <label>{ko.templates}<select value={state.template} onChange={(event) => onChange({ ...state, template: event.target.value })}>
       <option value="">{ko.chooseAutomatically}</option>{catalog.templates?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
     </select></label>
+    {example?.description && <p>{example.description}</p>}
     <div><button className="primary" disabled={busy || (!fromReel && !state.topic.trim())} onClick={onMake}>{ko.make}</button></div>
   </div></section>
   if (state.step === 2 || !cards) return <Progress job={progress}/>

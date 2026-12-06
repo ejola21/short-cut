@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "cta.comment",
-  "name": "댓글 키워드",
+  "name": "남길 댓글을 보여 주는 상자",
+  "description": "댓글에 적을 단어나 짧은 문구를 크게 띄워요.",
   "kind": "overlay",
   "category": "cta",
   "uses": [

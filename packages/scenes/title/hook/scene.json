@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "title.hook",
-  "name": "훅 제목",
+  "name": "첫 장면에 뜨는 큰 문구",
+  "description": "영상을 시작할 때 눈에 띄는 큰 문구를 띄워요.",
   "kind": "overlay",
   "category": "title",
   "uses": [

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "cardnews",
-  "title": "부탁할 때 you와 I, 무엇을 쓸까요",
+  "title": "질문 다음에 정답",
+  "description": "독자가 답을 고르고 다음 장에서 정답을 확인해요.",
   "theme": {
     "preset": "clean"
   },

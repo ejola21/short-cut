@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "expr.list",
-  "name": "표현 목록",
+  "name": "번호로 보여 주는 표현 목록",
+  "description": "여러 표현을 제목 아래에 번호 순서대로 띄워요.",
   "kind": "overlay",
   "category": "expr",
   "uses": [

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "fx.highlight",
-  "name": "형광펜 밑줄",
+  "name": "밑줄이 그어지는 글",
+  "description": "강조할 글 아래에 형광펜 밑줄이 그어져요.",
   "kind": "overlay",
   "category": "fx",
   "uses": [

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "cardnews",
-  "title": "카페에서 매장과 포장 구분하기",
+  "title": "상황에 맞는 영어 대화",
+  "description": "한 상황에서 주고받는 말을 말풍선으로 보여 줘요.",
   "theme": {
     "preset": "clean"
   },

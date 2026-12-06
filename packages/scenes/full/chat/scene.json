@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "full.chat",
-  "name": "메신저 대화",
+  "name": "화면을 채우는 대화 말풍선",
+  "description": "대화 화면이 영상 전체를 채우고 말풍선이 차례로 나와요.",
   "kind": "overlay",
   "category": "full",
   "uses": [

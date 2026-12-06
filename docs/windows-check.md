@@ -1,4 +1,6 @@
-# Windows 11에서 short-cut 검사하기
+# Windows 11에서 쇼트컷이 잘 되는지 확인하기
+
+쇼트컷은 릴리컷을 더 쉽고 좋게 업그레이드한 앱이에요. 이 안내는 Windows에서 앱이 열리고 영상을 만들 수 있는지 확인하는 방법이에요. 준비 과정에 나오는 프로그램 이름은 그대로 따라 설치하면 돼요. 확인에는 예시 영상이 쓰여요.
 
 1. 검사를 할 Windows 11 x64 PC에 로그인합니다. 한글 이름 계정이 있다면 그 계정으로 로그인합니다. 계정 이름과 실제 사용자 폴더 경로는 서로 다를 수 있으며, 검사에서 둘 다 확인합니다.
 2. Git for Windows와 Node.js **22 LTS(22.13 이상, x64)**를 설치합니다. Node 설치 화면에 **Corepack manager**가 있으면 포함합니다. 설치 후 새 Windows PowerShell 창에서 `corepack.cmd --version`으로 확인합니다. 검사 스크립트가 Corepack을 통해 저장소에 지정된 pnpm 11.28.2를 실행하므로 pnpm을 따로 설치할 필요는 없습니다. [Git for Windows](https://git-scm.com/install/windows) · [Node.js 22 공식 설치 파일](https://nodejs.org/download/release/latest-v22.x/) · [Corepack](https://github.com/nodejs/corepack)

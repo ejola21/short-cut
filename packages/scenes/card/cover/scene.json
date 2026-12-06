@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "card.cover",
-  "name": "표지",
+  "name": "첫 장 큰 제목 카드",
+  "description": "큰 제목과 짧은 설명으로 카드뉴스를 열어요.",
   "kind": "card",
   "category": "card",
   "uses": [

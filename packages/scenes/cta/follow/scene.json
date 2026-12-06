@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "cta.follow",
-  "name": "팔로우 권유",
+  "name": "팔로우를 가리키는 손",
+  "description": "작게 움직이는 손과 팔로우를 부탁하는 글이 나와요.",
   "kind": "overlay",
   "category": "cta",
   "uses": [

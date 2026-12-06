@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "expr.card",
-  "name": "표현 카드",
+  "name": "영어 표현을 띄우는 카드",
+  "description": "영상 위에 영어 표현과 한국어 뜻을 함께 띄워요.",
   "kind": "overlay",
   "category": "expr",
   "uses": [

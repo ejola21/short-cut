@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "cardnews",
-  "title": "서두르지 않아도 괜찮아요",
+  "title": "오늘의 표현 한마디",
+  "description": "영어 표현 하나를 뜻, 예문, 대화 카드로 풀어 봐요.",
   "theme": {
     "preset": "clean"
   },
