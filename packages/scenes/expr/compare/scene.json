@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "expr.compare",
+  "name": "표현 비교",
+  "kind": "overlay",
+  "category": "expr",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": 2.6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "correct",
+    "incorrect"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "correct": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "I agree."
+      },
+      "incorrect": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "I am agree."
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "correct",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "expr.compare",
+        "start": 0,
+        "end": 2.6,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.65
+}

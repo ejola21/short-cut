@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "cta.comment",
+  "name": "댓글 키워드",
+  "kind": "overlay",
+  "category": "cta",
+  "uses": [
+    "cta"
+  ],
+  "defaultDuration": 2.6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "prompt",
+    "keyword"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "댓글에 남겨 주세요"
+      },
+      "keyword": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "연습"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "pop",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "cta.comment",
+        "start": 0,
+        "end": 2.6,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.65
+}

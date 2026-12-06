@@ -69,6 +69,17 @@ app.whenReady().then(async () => {
         assert.deepEqual((await compositor.setup(longPlan, transcript, track)).warnings, [])
         assert.notEqual(await capture(scene, time, true), hashes[0], scene.id)
       }
+      if (/^(expr\.|cta\.|fx\.(counter|highlight))/u.test(scene.id)) {
+        const params = Object.fromEntries(scene.textSlots.map((key) =>
+          key.endsWith('[]') ? [key.slice(0, -2), [longText, longText]] : [key, longText]))
+        const longPlan = { ...plan, items: [{ ...item, params }] }
+        assert.deepEqual((await compositor.setup(longPlan, transcript, track)).warnings, [])
+        assert.notEqual(await capture(scene, time, true), hashes[0], scene.id)
+      }
+      if (scene.id === 'expr.quiz') {
+        assert.deepEqual((await compositor.setup(plan, transcript, track)).warnings, [])
+        assert.notEqual(await capture(scene, 1.29), await capture(scene, 1.31), '정해진 시각에 정답 공개')
+      }
       if (scene.id === 'caption.dual') {
         const withoutMeaning = { ...plan, items: [{ ...item, params: {} }] }
         assert.deepEqual((await compositor.setup(withoutMeaning, transcript, track)).warnings, [])

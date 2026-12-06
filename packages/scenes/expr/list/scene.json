@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "expr.list",
+  "name": "표현 목록",
+  "kind": "overlay",
+  "category": "expr",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 2.6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "heading",
+    "items[]"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "heading": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "연습 순서"
+      },
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "default": [
+          "듣기",
+          "따라 말하기",
+          "응용하기"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "click",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "expr.list",
+        "start": 0,
+        "end": 2.6,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.65
+}

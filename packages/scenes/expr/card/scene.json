@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "expr.card",
+  "name": "표현 카드",
+  "kind": "overlay",
+  "category": "expr",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 2.6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "expression",
+    "meaning"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "expression": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "Take your time."
+      },
+      "meaning": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "천천히 하세요."
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "swipe",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "expr.card",
+        "start": 0,
+        "end": 2.6,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.65
+}
