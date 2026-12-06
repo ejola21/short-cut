@@ -34,8 +34,9 @@ export function requireId(id: string) {
   return id
 }
 
-export function createRouter(store: Store, queue: JobQueue, engineVersion: string, runtimeStatus: () => Promise<Health['runtime']>): Route {
-  return async ({ method, url, body }) => {
+export function createRouter(store: Store, queue: JobQueue, engineVersion: string, runtimeStatus: () => Promise<Health['runtime']>, extension?: Route): Route {
+  return async (request) => {
+    const { method, url, body } = request
     const path = url.pathname
     if (method === 'GET' && path === '/v1/health') {
       const health: Health = { apiVersion: 'v1', engineVersion, runtime: await runtimeStatus() }
@@ -90,6 +91,7 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 202, body: await queue.answer(id, body.answer) }
       }
     }
+    if (extension) return extension(request)
     throw notFound()
   }
 }

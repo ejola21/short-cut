@@ -54,6 +54,7 @@ export interface Job extends JobStart {
   timings?: Record<string, number>
   warnings?: string[]
   artifacts?: Artifact[]
+  exportPath?: string
   planId?: Ulid
   deckId?: Ulid
 }

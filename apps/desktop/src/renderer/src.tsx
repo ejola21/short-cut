@@ -1,111 +1,41 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Artifact, ErrorBody, Health, Job, JobResult, JobStart, Project, ProjectCreate } from '@short-cut/schema'
-import type { ShortcutApi } from '../shared/api.ts'
+import type { Project } from '@short-cut/schema'
+import type { ShortcutBridge } from '../shared/api.ts'
+import { ko } from './strings.ko.ts'
+import './theme.css'
 
-declare global {
-  interface Window {
-    shortcut: { api: ShortcutApi }
-  }
+declare global { interface Window { shortcut: ShortcutBridge } }
+
+export function StepBar({ labels, step }: { labels: readonly string[]; step: number }) {
+  return <ol className="steps" aria-label={ko.stepLabel}>{labels.map((label, index) =>
+    <li key={label} aria-current={index + 1 === step ? 'step' : undefined}>{index + 1}. {label}</li>)}</ol>
 }
-
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const response = await window.shortcut.api.request(method, path, body)
-  if (response.status >= 400) {
-    throw new Error((response.body as Partial<ErrorBody>).error?.message ?? '엔진 요청이 실패했습니다.')
-  }
-  return response.body as T
-}
-
-function message(error: unknown) {
-  return error instanceof Error ? error.message : '엔진과 통신하지 못했습니다.'
-}
-
-function App() {
-  const [health, setHealth] = useState<Health>()
-  const [job, setJob] = useState<Job>()
-  const [artifacts, setArtifacts] = useState<Artifact[]>()
-  const [error, setError] = useState<string>()
-  const [busy, setBusy] = useState(false)
-  const projectId = useRef<string | undefined>(undefined)
-  const active = job?.status === 'working' || job?.status === 'input_required'
-  const jobId = job?.id
-  const status = job?.status
-
+export function App() {
+  const [view, setView] = useState<'home' | 'settings' | 'reel' | 'cardnews'>('home')
+  const [projects, setProjects] = useState<Project[]>([])
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
-    void request<Health>('GET', '/v1/health').then(setHealth, (failure) => setError(message(failure)))
-    return window.shortcut.api.onJobUpdate((update) => {
-      setJob((current) => current?.id === update.id ? update : current)
-    })
-  }, [])
-
-  useEffect(() => {
-    if (!jobId || status !== 'completed') return
-    let cancelled = false
-    void request<JobResult>('GET', `/v1/jobs/${jobId}/result`).then((result) => {
-      if (!cancelled) setArtifacts(result.artifacts)
-    }, (failure) => {
-      if (!cancelled) setError(message(failure))
-    })
-    return () => { cancelled = true }
-  }, [jobId, status])
-
-  async function start() {
-    setBusy(true)
-    setError(undefined)
-    setArtifacts(undefined)
-    try {
-      const project: ProjectCreate = { kind: 'reel', title: '엔진 자체 점검' }
-      projectId.current ??= (await request<Project>('POST', '/v1/projects', project)).id
-      const input: JobStart = { projectId: projectId.current, type: 'selftest', input: {} }
-      const created = await request<Job>('POST', '/v1/jobs', input)
-      setJob(created)
-      const current = await request<Job>('GET', `/v1/jobs/${created.id}`)
-      setJob((previous) => previous?.id === current.id && previous.updatedAt <= current.updatedAt ? current : previous)
-    } catch (failure) {
-      setError(message(failure))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function cancel() {
-    if (!jobId) return
-    setBusy(true)
-    setError(undefined)
-    try {
-      await request<Job>('POST', `/v1/jobs/${jobId}/cancel`)
-    } catch (failure) {
-      setError(message(failure))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const runtimeLabels = { ready: '준비됨', missing: '설치되지 않음', installing: '설치 중' }
-
-  return (
-    <main>
-      <h1>short-cut</h1>
-      <p>{health ? `엔진 연결됨 · FFmpeg ${runtimeLabels[health.runtime.tools.ffmpeg]} · 받아쓰기 ${runtimeLabels[health.runtime.tools.whisper]}` : '엔진 준비 중'}</p>
-      <button type="button" disabled={!health || busy || active} onClick={() => { void start() }}>자체 점검 시작</button>
-      {active && <button type="button" disabled={busy} onClick={() => { void cancel() }}>취소</button>}
-      {job && (
-        <section aria-label="자체 점검 상태">
-          <p role="status">{job.progress.message}</p>
-          <progress aria-label="작업 진행률" value={job.progress.percent ?? undefined} max={100} />
-          {job.progress.percent !== null && <span> {job.progress.percent}%</span>}
-          {job.error && <p role="alert">{job.error.message}</p>}
-        </section>
-      )}
-      {!!artifacts?.length && (
-        <ul aria-label="작업 결과">
-          {artifacts.map((artifact) => <li key={artifact.path}>{artifact.label} ({artifact.bytes}바이트)</li>)}
-        </ul>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </main>
-  )
+    if (view !== 'home') return
+    let live = true
+    void window.shortcut.api.request('GET', '/v1/projects').then(({ body, status }) => {
+      if (!live) return
+      if (status === 200) setProjects((body as Project[]).slice(0, 12))
+      else setFailed(true)
+    }).catch(() => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [view])
+  return <><header><nav><button className="brand" onClick={() => setView('home')}>{ko.app}</button>
+    <button onClick={() => setView('settings')}>{ko.settings}</button></nav></header>
+    <main>{failed && <p className="error" role="alert">{ko.errors.internal}</p>}
+      {view === 'home' ? <section><h1>{ko.homeTitle}</h1><div className="grid">
+        <button className="tile" onClick={() => setView('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
+        <button className="tile" onClick={() => setView('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>
+      </div><div className="panel stack"><h2>{ko.recent}</h2>{projects.length ? projects.map((project) =>
+        <button className="tile" key={project.id} onClick={() => setView(project.kind)}>
+          {project.title}<small>{new Date(project.updatedAt).toLocaleDateString('ko-KR')}</small></button>) : <p>{ko.noRecent}</p>}</div></section>
+      : view === 'settings' ? <section className="panel"><h1>{ko.settings}</h1><p>{ko.settingsIntro}</p></section>
+      : <section><StepBar labels={view === 'reel' ? ko.reelSteps : ko.cardSteps} step={1}/><h1>{view === 'reel' ? ko.videoTitle : ko.cardTopic}</h1></section>}
+    </main></>
 }
-
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<App/>)

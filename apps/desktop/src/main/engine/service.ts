@@ -1,3 +1,5 @@
+import { workflowRoute } from './workflow.ts'
+import type { Route } from './transport.ts'
 import { randomBytes } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import type { OpenTrackingWindow } from './analysis/track-video.ts'
@@ -19,7 +21,7 @@ import { renderHandler } from './render/render-job.ts'
 import type { RenderDependencies } from './render/render-job.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings }: {
   dataDirectory: string
   engineVersion: string
   resourcesDirectory?: string
@@ -27,6 +29,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   openTrackingWindow?: OpenTrackingWindow
   rendering?: RenderDependencies
   composition?: ProviderConfiguration
+  settings?: Route
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const updates = new JobUpdates()
@@ -43,7 +46,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
-  const route = createRouter(store, queue, engineVersion, tools.runtimeStatus)
+  const route = createRouter(store, queue, engineVersion, tools.runtimeStatus, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings))
   const server = await startHttp(token, route)
 
   try {

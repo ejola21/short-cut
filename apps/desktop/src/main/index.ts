@@ -1,15 +1,18 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, safeStorage, Tray } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import type { SceneCatalog } from '@short-cut/schema'
 import { compositorAssetsPath, devResourcesPath, enginePaths, soundAssetsPath } from './engine/paths.ts'
 import { composeCredentials } from './engine/compose/credentials.ts'
-import { loadComposeSettings, makeProviders } from './engine/compose/settings.ts'
+import { createDesktopSettings } from './engine/settings-ui.ts'
+import { bundledAssets, projectMedia } from './electron/media.ts'
+import { isId } from './engine/types.ts'
+import { dirname, extname } from 'node:path'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
-import { requestChannel, updateChannel } from '../shared/api.ts'
+import { desktopChannel, requestChannel, updateChannel } from '../shared/api.ts'
 import trayIconPath from './tray.png?asset'
 
 declare const __SHORTCUT_CLI_RELEASE_APPROVED__: boolean
@@ -20,6 +23,12 @@ let background = process.argv.includes('--background')
 let startup: ReturnType<typeof startEngine> | undefined
 let shuttingDown = false
 let cleanedUp = false
+let uiSettings: Awaited<ReturnType<typeof createDesktopSettings>> | undefined
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'sc-media', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
+  { scheme: 'sc-assets', privileges: { standard: true, secure: true, corsEnabled: true, supportFetchAPI: true } },
+])
 
 function openWindow(): void {
   background = false
@@ -32,8 +41,10 @@ function openWindow(): void {
 
   void app.dock?.show()
   window = new BrowserWindow({
-    width: 640,
-    height: 400,
+    width: 1040,
+    height: 780,
+    minWidth: 560,
+    minHeight: 540,
     webPreferences: {
       contextIsolation: true, nodeIntegration: false, sandbox: true,
       preload: join(__dirname, '../preload/index.js'),
@@ -63,13 +74,17 @@ async function startEngineHost(): Promise<void> {
     encrypt: (key) => safeStorage.encryptString(key),
     decrypt: (encrypted) => safeStorage.decryptString(encrypted),
   })
-  const settings = await loadComposeSettings(paths.composeSettings).catch(() => ({}))
+  uiSettings = await createDesktopSettings(paths, join(app.getPath('videos'), 'short-cut'), credentials,
+    !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__)
+  const settings = uiSettings
+  protocol.handle('sc-media', projectMedia(paths.projects))
+  protocol.handle('sc-assets', bundledAssets(compositorAssetsPath(resourcesDirectory, app.isPackaged)))
   startup = startEngine({
-    composition: makeProviders(settings, credentials, !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__),
+    composition: settings.composition, settings: settings.route,
     dataDirectory, engineVersion: app.getVersion(),
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
     rendering: catalog && {
-      catalog, sceneDirectory: compositorAssetsPath(resourcesDirectory, app.isPackaged), outputDir: join(app.getPath('videos'), 'short-cut'),
+      catalog, sceneDirectory: compositorAssetsPath(resourcesDirectory, app.isPackaged), get outputDir() { return settings.current.outputDir },
       soundDirectory: soundAssetsPath(resourcesDirectory, app.isPackaged),
       worker: { executable: process.execPath, appPath: app.isPackaged ? undefined : app.getAppPath() },
     },
@@ -104,6 +119,31 @@ if (process.argv.includes('--shortcut-render-worker')) {
 } else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  ipcMain.handle(desktopChannel, async (event, action, value) => {
+    if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) return null
+    if (action === 'video' || action === 'directory') {
+      const result = await dialog.showOpenDialog(window, action === 'video'
+        ? { properties: ['openFile'], filters: [{ name: '영상', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'] }] }
+        : { properties: ['openDirectory', 'createDirectory'] })
+      return result.filePaths[0] ?? null
+    }
+    if (action === 'logs') return shell.openPath(enginePaths(app.getPath('userData')).logs)
+    if (typeof value !== 'string' || !isId(value)) return null
+    const engine = await startup
+    if (!engine) return null
+    const reply = await invokeEngineRoute(engine.route, 'GET', `/v1/jobs/${value}`, undefined)
+    if (reply.status !== 200) return null
+    const job = reply.body as import('@short-cut/schema').Job
+    if (job.status !== 'completed' || !['render', 'cardnews'].includes(job.type)) return null
+    const artifact = job.artifacts?.find(({ kind }) => kind === (action === 'copy' ? 'text' : job.type === 'render' ? 'video' : 'image'))
+    if (!artifact) return null
+    if (action === 'result') return shell.openPath(job.exportPath ? job.type === 'render' ? dirname(job.exportPath) : job.exportPath : dirname(artifact.path))
+    if (action === 'copy' && job.type === 'cardnews' && extname(artifact.path) === '.txt') {
+      clipboard.writeText(await readFile(artifact.path, 'utf8'))
+      return true
+    }
+    return null
+  })
   ipcMain.handle(requestChannel, async (event, method, path, body) => {
     if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) {
       return errorResponse(new ApiError(403, 'forbidden_origin', '앱 화면에서 요청해 주세요.'))
@@ -111,6 +151,10 @@ if (process.argv.includes('--shortcut-render-worker')) {
     try {
       const engine = await startup
       if (!engine) throw new ApiError(503, 'internal', '엔진을 준비하는 중입니다.', true)
+      if (method === 'POST' && path === '/v1/jobs' && body?.type === 'compose' &&
+          body.input?.provider !== 'rules' && !uiSettings?.current.consentAt) {
+        return errorResponse(new ApiError(403, 'consent_required', 'AI 사용에 동의해 주세요.'))
+      }
       return await invokeEngineRoute(engine.route, method, path, body)
     } catch (cause) {
       return errorResponse(cause)

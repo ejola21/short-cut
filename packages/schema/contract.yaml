@@ -175,6 +175,246 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorBody" }
         default: { $ref: "#/components/responses/Error" }
+  # E7-PENDING-PATHS-START
+  /v1/catalog:
+    get:
+      operationId: getCatalog
+      summary: 장면과 룩, 카드 템플릿 목록
+      responses:
+        '200':
+          description: 장면과 룩, 카드 템플릿 목록
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/analysis:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAnalysis
+      summary: 분석 대본과 컷 목록, 단계 기록
+      responses:
+        '200':
+          description: 분석 대본과 컷 목록, 단계 기록
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/transcript:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: editTranscript
+      summary: 수정 대본
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranscriptEdit'
+      responses:
+        '200':
+          description: 수정 대본
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/plans/latest:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getLatestPlan
+      summary: 최신 계획 식별자와 본문
+      responses:
+        '200':
+          description: 최신 계획 식별자와 본문
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/decks/latest:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getLatestDeck
+      summary: 최신 덱 식별자와 본문
+      responses:
+        '200':
+          description: 최신 덱 식별자와 본문
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/plans:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: savePlan
+      summary: 새 계획 식별자
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Plan'
+      responses:
+        '201':
+          description: 새 계획 식별자
+          content:
+            application/json:
+              schema: { type: object, required: [id], properties: { id: { type: string } } }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/decks:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: saveDeck
+      summary: 새 덱 식별자
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deck'
+      responses:
+        '201':
+          description: 새 덱 식별자
+          content:
+            application/json:
+              schema: { type: object, required: [id], properties: { id: { type: string } } }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/ui-state:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getUiState
+      summary: 저장한 화면 단계와 답변 또는 null
+      responses:
+        '200':
+          description: 저장한 화면 단계와 답변 또는 null
+          content:
+            application/json:
+              schema: { type: [object, 'null'] }
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveUiState
+      summary: 저장한 화면 단계와 답변
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuideState'
+      responses:
+        '200':
+          description: 저장한 화면 단계와 답변
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/settings:
+    get:
+      operationId: getSettings
+      summary: 키를 제외한 설정
+      responses:
+        '200':
+          description: 키를 제외한 설정
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveSettings
+      summary: 갱신한 설정
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsPatch'
+      responses:
+        '200':
+          description: 갱신한 설정
+          content:
+            application/json:
+              schema: { type: object }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/secrets/{provider}:
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: saveProviderKey
+      summary: 저장 또는 제거 여부
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderKey'
+      responses:
+        '200':
+          description: 저장 또는 제거 여부
+          content:
+            application/json:
+              schema: { type: object, required: [saved], properties: { saved: { type: boolean } } }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/providers:
+    get:
+      operationId: getProviders
+      summary: 공급자 상태와 가린 키
+      responses:
+        '200':
+          description: 공급자 상태와 가린 키
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+        default:
+          $ref: '#/components/responses/Error'
+  # E7-PENDING-PATHS-END
 components:
   securitySchemes:
     bearer:
@@ -339,3 +579,69 @@ components:
         path: { type: string, description: 절대 경로 }
         bytes: { type: integer, minimum: 0 }
         label: { type: string, description: 한국어 이름 }
+    # E7-PENDING-SCHEMAS-START
+    TranscriptEdit:
+      type: object
+      required: [segments]
+      additionalProperties: false
+      properties:
+        segments:
+          type: array
+          items:
+            type: object
+            required: [id, text]
+            additionalProperties: false
+            properties:
+              id: { type: string }
+              text: { type: string, maxLength: 2000 }
+    Plan:
+      $ref: './plan.schema.json'
+    Deck:
+      $ref: './deck.schema.json'
+    GuideState:
+      type: object
+      required: [kind, step, choices, topic, keyword, template, jobs]
+      additionalProperties: false
+      properties:
+        kind: { enum: [reel, cardnews] }
+        step: { type: integer, minimum: 1, maximum: 6 }
+        choices:
+          type: object
+          required: [cut, auto, position, full]
+          additionalProperties: false
+          properties:
+            cut: { type: boolean }
+            auto: { type: boolean }
+            position: { enum: [auto, top, bottom] }
+            full: { type: boolean }
+        topic: { type: string, maxLength: 100 }
+        keyword: { type: string, maxLength: 60 }
+        template: { type: string, maxLength: 100 }
+        jobs:
+          type: object
+          additionalProperties: { type: string }
+        planId: { type: string }
+        deckId: { type: string }
+    SettingsPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        outputDir: { type: string }
+        fps: { enum: [30, 60] }
+        look: { enum: [clean, bold, friendly, mono] }
+        sfx: { type: boolean }
+        model: { enum: [small, medium] }
+        consentAt: { enum: ['accepted', null] }
+        priority:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          items: { enum: [claude-cli, codex-cli, anthropic-api, openai-api] }
+    ProviderKey:
+      type: object
+      required: [key]
+      additionalProperties: false
+      properties:
+        key: { type: [string, 'null'], minLength: 1, maxLength: 1024 }
+    # E7-PENDING-SCHEMAS-END

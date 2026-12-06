@@ -81,7 +81,7 @@ export function enginePaths(dataDirectory: string) {
     const analysis = join(directory, 'analysis')
     return {
       directory, inputs: join(directory, 'inputs'), jobs: join(directory, 'jobs'), info: jsonFile(directory, 'project.json'),
-      analysis, analysisInfo: jsonFile(analysis, 'analysis.json'),
+      uiState: jsonFile(directory, 'ui-state.json'), analysis, analysisInfo: jsonFile(analysis, 'analysis.json'),
     }
   }
 
@@ -120,6 +120,7 @@ export function enginePaths(dataDirectory: string) {
 
   return {
     dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'),
+    uiSettings: jsonFile(dataDirectory, 'ui-settings.json'),
     composeSettings: jsonFile(dataDirectory, 'compose-settings.json'),
     composeCredentials: jsonFile(dataDirectory, 'compose-credentials.json'), projects, project, plan, deck, source, job, jobFile, artifact, analysisFile,
     logs, engineLog: (date: string) => join(logs, `engine-${date}.jsonl`),

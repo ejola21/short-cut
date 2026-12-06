@@ -1,0 +1,19 @@
+import type { CutList, Deck, Job, Plan, PlanTheme, Transcript } from '@short-cut/schema'
+
+export type GuideState = {
+  kind: 'reel' | 'cardnews'
+  step: number
+  choices: { cut: boolean; auto: boolean; position: 'auto' | 'bottom' | 'top'; full: boolean }
+  topic: string
+  keyword: string
+  template: string
+  jobs: Partial<Record<'analysis' | 'recut' | 'compose' | 'stills' | 'video' | 'render' | 'cards', Job['id']>>
+  planId?: string
+  deckId?: string
+}
+export type AnalysisSummary = { transcript?: Transcript; cuts?: CutList; steps?: unknown }
+export type PlanSnapshot = { id: string; plan: Plan }
+export type DeckSnapshot = { id: string; deck: Deck }
+export type Settings = { outputDir: string; fps: 30 | 60; look: NonNullable<PlanTheme['preset']>; sfx: boolean;
+  model: 'medium' | 'small'; consentAt: string | null; priority: string[] }
+export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string }

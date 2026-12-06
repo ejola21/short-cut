@@ -23,6 +23,7 @@ export interface JobContext<I> {
 
 export interface JobOutput {
   artifacts: Artifact[]
+  exportPath?: string
   planId?: string
   deckId?: string
   completionMessage?: string

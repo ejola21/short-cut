@@ -58,7 +58,7 @@ async function exportDeck(files: string[], directory: string, name: string, sign
         copied.push(target)
       }
       signal.throwIfAborted()
-      return
+      return destination
     } catch (error) {
       await Promise.allSettled(copied.map((file) => rm(file, { force: true })))
       await rmdir(destination).catch(() => undefined)
@@ -93,8 +93,9 @@ export function cardnewsHandler(paths: ReturnType<typeof enginePaths>, dependenc
       await renderCardStills(dependencies.worker, ctx, deck, files, sheet)
       await writeFile(caption, formatDeckCaption(deck, dependencies.catalog), 'utf8')
       ctx.progress('finalize', 90, '카드뉴스 결과물을 보관하는 중입니다.')
+      let exportPath: string | undefined
       try {
-        await exportDeck([...files, sheet, caption], dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
+        exportPath = await exportDeck([...files, sheet, caption], dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
       } catch {
         ctx.signal.throwIfAborted()
         await ctx.warn(['결과 폴더에 카드뉴스를 복사하지 못했어요. 작업 폴더에 결과물을 남겼어요.'])
@@ -104,7 +105,7 @@ export function cardnewsHandler(paths: ReturnType<typeof enginePaths>, dependenc
         fileArtifact(sheet, 'image', '한눈에보기'),
         fileArtifact(caption, 'text', '게시 캡션'),
       ])
-      return { artifacts }
+      return { artifacts, exportPath }
     },
   }
 }

@@ -204,6 +204,7 @@ export class RunningJob {
       } else if ('output' in outcome && !this.pending) {
         await this.store.updateJob(this.id, (state) => ({
           ...state, status: 'completed', timings: { ...timings, ...outcome.output.timings }, artifacts: outcome.output.artifacts,
+          ...(outcome.output.exportPath && { exportPath: outcome.output.exportPath }),
           ...(outcome.output.planId && { planId: outcome.output.planId }),
           ...(outcome.output.deckId && { deckId: outcome.output.deckId }),
           progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ??

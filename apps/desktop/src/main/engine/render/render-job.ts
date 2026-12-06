@@ -92,7 +92,7 @@ async function exportVideo(source: string, directory: string, name: string, sign
     const destination = resultVideoPath(directory, name, index)
     try {
       await copyFile(source, destination, constants.COPYFILE_EXCL)
-      return
+      return destination
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
     }
@@ -145,8 +145,9 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       phase = performance.now()
       ctx.progress('finalize', 95, '완성 영상을 보관하는 중입니다.')
       await writeJson(plan, { ...preparation.setup.plan, items: setup.plan.items })
+      let exportPath: string | undefined
       try {
-        await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName, true), ctx.signal)
+        exportPath = await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName, true), ctx.signal)
       } catch {
         ctx.signal.throwIfAborted()
         await ctx.warn(['결과 폴더에 영상을 복사하지 못했습니다. 완성 영상은 작업 폴더에 남겼습니다.'])
@@ -155,7 +156,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
         fileArtifact(final, 'video', '완성 영상'), fileArtifact(poster, 'image', '표지'), fileArtifact(plan.file, 'json', '사용한 계획'),
       ])
       timings.finalize = (performance.now() - phase) / 1000
-      return { artifacts, timings } satisfies JobOutput
+      return { artifacts, timings, exportPath } satisfies JobOutput
     },
   }
 }

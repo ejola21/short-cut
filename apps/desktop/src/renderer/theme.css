@@ -1,0 +1,52 @@
+@font-face{font-family:Pretendard;src:url("sc-assets://bundle/_fonts/pretendard/Pretendard-Regular.otf") format("opentype");font-display:swap}
+@font-face{font-family:Pretendard;src:url("sc-assets://bundle/_fonts/pretendard/Pretendard-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+:root{font-family:Pretendard,system-ui,sans-serif;color:#161f2d;background:#f6f7f9;--paper:#fff;--ink:#161f2d;--muted:#506175;--line:#d5dce6;--accent:#184a9e;--tint:#eaf1ff;--error:#922828;line-height:1.55;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.85rem,4vw,2.65rem);line-height:1.15;letter-spacing:-.04em;margin-bottom:.65rem}
+h2{font-size:1.35rem;line-height:1.25;margin-bottom:.65rem}
+h3{font-size:1.05rem}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .95rem;font-weight:700;min-height:42px}
+button:hover{background:var(--tint)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:white}
+button.primary:hover{background:#123e87}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>nav{max-width:1000px;margin:auto;padding:.75rem 1.4rem;display:flex;justify-content:space-between;align-items:center}
+.brand{padding:.25rem 0;border:0;background:none;font-size:1.25rem;color:var(--accent)}
+main{max-width:1000px;margin:auto;padding:2.4rem 1.4rem 4rem}
+section,.stack{display:grid;gap:1.1rem}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:.9rem;padding:1.3rem}
+.row{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.tile{text-align:left;padding:1.4rem;display:grid;gap:.35rem}
+.tile strong{font-size:1.45rem}
+.muted,small{color:var(--muted)}
+.steps{display:flex;gap:.4rem;list-style:none;padding:0;margin:0 0 2rem;flex-wrap:wrap}
+.steps li{padding:.45rem .65rem;background:var(--paper);border:1px solid var(--line);border-radius:.55rem;color:var(--muted)}
+.steps li[aria-current=step]{background:var(--tint);font-weight:700;color:var(--accent);border-color:var(--accent)}
+label{display:grid;gap:.35rem}
+input:not([type=checkbox]),textarea,select{width:100%;min-height:42px;padding:.5rem .65rem;border:1px solid var(--line);border-radius:.55rem;background:var(--paper);color:var(--ink)}
+textarea{resize:vertical}
+fieldset{border:0;min-width:0;padding:0;margin:0}
+legend{font-weight:700;margin-bottom:.4rem}
+progress{width:100%;accent-color:var(--accent)}
+.drop{border:2px dashed var(--line);padding:2.5rem;text-align:center;justify-items:center}
+.drop[data-hover=true]{border-color:var(--accent);background:var(--tint)}
+.error{border-left:4px solid var(--error);color:var(--error);padding:.75rem 1rem;background:#fff4f3;margin-bottom:1rem}
+.media{max-width:100%;max-height:440px;object-fit:contain;justify-self:start;border-radius:.6rem}
+.preview-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.preview-grid img,.preview-grid video{max-width:100%;height:380px;object-fit:contain}
+.recent img{width:50px;height:62px;object-fit:cover;border-radius:.3rem}
+.timeline{position:relative;min-height:2.5rem;background:#edf1f7;border-radius:.5rem;overflow:hidden;margin:.35rem 0}
+.timeline button{position:absolute;height:100%;padding:0 .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#123e87;background:#d3e3ff;min-height:0}
+.timeline button.cut{background:#454f5e;color:white}
+.timeline button[aria-pressed=true]{background:#dbece2;color:#183a2b}
+.catalog button{display:grid;gap:.35rem;justify-items:start;text-align:left}
+.catalog img{max-height:115px;max-width:100%;object-fit:contain}
+dialog{color:var(--ink);border:1px solid var(--line);border-radius:.9rem;max-width:min(500px,88vw);padding:1.3rem}
+dialog::backdrop{background:#1522388c}
+@media(max-width:630px){main{padding:.9rem}.preview-grid{grid-template-columns:1fr}}
