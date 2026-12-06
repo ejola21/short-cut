@@ -65,6 +65,13 @@
 - [x] **E1-S6 — 계약 파일:** `packages/schema` 에 계약 타입, `plan.schema.json` v1 초안
   - 검증: 계약 사본 바이트 일치, OpenAPI 예제, 계획 정상·실패 예제와 기본 레이어 확인. Node 26개·Python 3개 테스트 통과.
 
+### Codex — E2 결정을 위한 시험
+
+- [ ] **T-5 — 시험 S-4: 분석 엔진 비교** (E2 설계 전, arch-spine AD-6·AD-10·AD-12 의 대안 검토)
+  - 받아쓰기: whisper.cpp(MIT, 직접 빌드) 와 faster-whisper 1.2.1 을 같은 한국어 음성으로 비교한다. 단어 시간 정확도, 속도, 설치 크기, 빌드 난이도.
+  - 추적: MediaPipe 웹(`@mediapipe/tasks-vision`, Electron 안, 오프라인 모델) 과 Python mediapipe·OpenCV YuNet 의 얼굴 검출·사람 마스크 속도와 결과.
+  - 결과: `docs/spike-s4-analysis-engine.md`. 사용자가 이 결과로 "Python 없이 / Python 유지" 를 고른다.
+
 ### Claude Code — 설계
 
 - [x] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
