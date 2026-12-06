@@ -180,7 +180,7 @@ if (files.length) {
       throw new Error(`카드뉴스 템플릿 형식이나 카드 옵션이 올바르지 않습니다. ${file}`)
     }
     const path = `card/templates/${file}`
-    templates.push({ id: basename(file, '.json'), name: deck.title, path })
+    templates.push({ id: basename(file, '.json'), name: deck.title, path, deck })
     await writeFile(join(output, path), source)
   }
 }

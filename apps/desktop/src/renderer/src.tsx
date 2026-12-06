@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
+import type { Deck, Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
-import type { AnalysisSummary, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import type { AnalysisSummary, DeckSnapshot, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import { Cardnews } from './cardnews.tsx'
 import { ReelDone, ReelReview } from './reel-review.tsx'
 import { Reels, Progress } from './reels.tsx'
 import { ko } from './strings.ko.ts'
@@ -29,6 +30,8 @@ export function App() {
   const [stills, setStills] = useState<Job>()
   const [video, setVideo] = useState<Job>()
   const [render, setRender] = useState<Job>()
+  const [cards, setCards] = useState<Job>()
+  const [deck, setDeck] = useState<Deck>()
   const [plan, setPlan] = useState<Plan>()
   const [analysis, setAnalysis] = useState<AnalysisSummary>({})
   const [posters, setPosters] = useState<Record<string, string>>({})
@@ -36,7 +39,7 @@ export function App() {
   const operation = useRef(false)
   const retry = useRef<() => void>(() => {})
   const [error, setError] = useState<string>()
-  const [consent, setConsent] = useState<{ guide: GuideState; project: Project }>()
+  const [consent, setConsent] = useState<{ guide: GuideState; project?: Project }>()
   const consentDialog = useRef<HTMLDialogElement>(null)
   const busyId = useRef<string | undefined>(undefined)
   const current = useRef({ project, state })
@@ -124,7 +127,8 @@ export function App() {
       const prefs = allow ? await api.request<Settings>('PUT', '/v1/settings', { consentAt: 'accepted' }) : settings
       setSettings(prefs)
       setConsent(undefined)
-      makeReel(project, guide, prefs, allow ? 'auto' : 'rules')
+      if (guide.kind === 'cardnews') makeCards(project, guide, prefs, allow ? 'auto' : 'rules')
+      else if (project) makeReel(project, guide, prefs, allow ? 'auto' : 'rules')
     } catch (cause) { setError(cause instanceof RequestError ? cause.code : 'internal'); setConsent(undefined) }
   }
   async function loadReview(id: string) {
@@ -168,13 +172,78 @@ export function App() {
       setRender(result.job)
     })
   }
+  async function loadDeck(id: string) {
+    const snapshot = await api.request<DeckSnapshot>('GET', api.projectPath(id) + '/decks/latest')
+    setDeck(snapshot.deck)
+    return snapshot
+  }
+  async function previewCards(record: Project, guide: GuideState, exportResult = false) {
+    const result = await startJob(record.id, guide, 'cards', 'cardnews', {
+      deckId: guide.deckId, outputName: safeOutputName(guide.topic || record.title, ko.cardnews), export: exportResult,
+    })
+    await save(record.id, { ...result.guide, step: exportResult ? 4 : 3 })
+    setCards(result.job)
+  }
+  function makeCards(record: Project | undefined, guide: GuideState, prefs: Settings, provider: 'auto' | 'rules') {
+    task(async () => {
+      const chosen = record ?? await api.project('cardnews', guide.topic || ko.cardnews)
+      setProject(chosen)
+      const running = { ...guide, step: 2 }
+      await save(chosen.id, running)
+      const previous = running.jobs.compose ? await api.currentJob(running.jobs.compose) : undefined
+      let ready = running
+      if (!running.deckId) {
+        let completed: Job
+        if (previous?.status === 'completed') completed = previous
+        else if (previous?.status === 'working') completed = await api.wait(previous.id, display)
+        else {
+          const composed = await startJob(chosen.id, running, 'compose', 'compose', {
+            target: 'cardnews', provider, ...(guide.template && { templateId: guide.template }),
+            brief: { topic: guide.topic || undefined, keyword: guide.keyword || undefined, look: prefs.look },
+          })
+          completed = composed.job
+          ready = composed.guide
+        }
+        if (!completed.deckId) throw new RequestError('not_found')
+        ready = { ...ready, deckId: completed.deckId }
+        await save(chosen.id, ready)
+      }
+      await loadDeck(chosen.id)
+      await previewCards(chosen, ready)
+    })
+  }
+  function startCards() {
+    if (!settings) return
+    const guide = { ...state, topic: state.topic.trim(), keyword: state.keyword.trim() }
+    if (!settings.consentAt) { setConsent({ project, guide }); return }
+    makeCards(project, guide, settings, 'auto')
+  }
+  function handoffToCards() {
+    if (!project) return
+    const next = { ...newGuide('cardnews'), topic: state.topic || analysis.transcript?.segments[0]?.text.slice(0, 100) || '',
+      keyword: state.keyword }
+    setCards(undefined); setDeck(undefined)
+    task(() => save(project.id, next))
+  }
   function newProject(kind: GuideState['kind']) {
-    setProject(undefined); setStills(undefined); setVideo(undefined); setRender(undefined); setPlan(undefined); setProgress(undefined); setError(undefined); setState(newGuide(kind)); setView('guide')
+    setProject(undefined); setStills(undefined); setVideo(undefined); setRender(undefined); setCards(undefined); setDeck(undefined); setPlan(undefined); setProgress(undefined); setError(undefined); setState(newGuide(kind)); setView('guide')
   }
   function resume(record: Project) {
     task(async () => {
       const loaded = await api.request<GuideState | null>('GET', api.projectPath(record.id) + '/ui-state')
       setProject(record); setState(loaded ?? newGuide(record.kind)); setView('guide'); setStills(undefined)
+      setCards(undefined); setDeck(undefined); setRender(undefined); setVideo(undefined)
+      if (loaded?.kind === 'cardnews') {
+        if (loaded.deckId) await loadDeck(record.id)
+        if (loaded.jobs.cards) {
+          const job = await api.currentJob(loaded.jobs.cards)
+          const finished = job.status === 'working' ? await api.wait(job.id, display) : job
+          if (finished.status === 'completed') {
+            setCards(finished)
+            if (loaded.step === 2) await save(record.id, { ...loaded, step: 3 })
+          }
+        }
+      }
       if (loaded?.kind === 'reel' && loaded.step >= 5) {
         if (loaded.planId) await loadReview(record.id)
         if (loaded.jobs.stills) setStills(await api.currentJob(loaded.jobs.stills))
@@ -189,6 +258,10 @@ export function App() {
     })
   }
   useEffect(() => {
+    if (view === 'guide' && state.kind === 'cardnews' && state.step === 2 && project && settings && !busy && !error && !consent) {
+      makeCards(project, state, settings, settings.consentAt ? 'auto' : 'rules')
+      return
+    }
     if (view !== 'guide' || state.step !== 4 || state.kind !== 'reel' || !project || !settings || busy || error || consent) return
     if (state.choices.auto && !settings.consentAt && !state.jobs.compose) setConsent({ project, guide: state })
     else makeReel(project, state, settings, settings.consentAt ? 'auto' : 'rules')
@@ -209,7 +282,7 @@ export function App() {
       : view === 'settings' ? <section className="panel"><h1>{ko.settings}</h1><p>{ko.settingsIntro}</p></section>
       : <><StepBar labels={state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
         {state.kind === 'reel' ? state.step === 6
-          ? render ? <ReelDone job={render} again={() => newProject('reel')} cardnews={() => newProject('cardnews')}/> : <Progress job={progress}/>
+          ? render ? <ReelDone job={render} again={() => newProject('reel')} cardnews={handoffToCards}/> : <Progress job={progress}/>
           : state.step === 5 && plan && project
             ? <ReelReview plan={plan} analysis={analysis} catalog={catalog} stills={stills} video={video} busy={busy}
               showScenes={!state.choices.auto} onPreview={openQuickPreview} onPublish={publishReel}
@@ -228,7 +301,16 @@ export function App() {
               })}/>
             : <Reels state={state} onChange={setState} selectVideo={chooseVideo}
               onNext={() => project && task(() => save(project.id, { ...state, step: 3 }))} onMake={startMake}
-              progress={progress} stills={stills} busy={busy}/> : <section><h1>{ko.cardTopic}</h1></section>}</>}
+              progress={progress} stills={stills} busy={busy}/> : <Cardnews state={state} catalog={catalog} busy={busy} fromReel={project?.kind === 'reel'}
+              deck={deck} cards={cards} progress={progress} onChange={setState} onMake={startCards}
+              onSave={(draft) => project && task(async () => {
+                const { id } = await api.request<{ id: string }>('POST', api.projectPath(project.id) + '/decks', draft)
+                const next = { ...state, deckId: id }
+                await loadDeck(project.id)
+                await previewCards(project, next)
+              })}
+              onPublish={() => project && task(() => previewCards(project, state, true))}
+              again={() => newProject('cardnews')}/>}</>}
       <dialog ref={consentDialog} onCancel={() => setConsent(undefined)}><section><h2>{ko.consentTitle}</h2><p>{ko.consentBody}</p>
         <div className="row"><button className="primary" onClick={() => void consentChoice(true)}>{ko.allow}</button>
           <button onClick={() => void consentChoice(false)}>{ko.local}</button><button onClick={() => setConsent(undefined)}>{ko.cancel}</button></div></section></dialog>

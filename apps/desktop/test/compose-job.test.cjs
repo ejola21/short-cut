@@ -168,3 +168,12 @@ test('릴스와 카드뉴스 결과의 룩은 요청을 따르며 모델 색상 
   const { saved } = await run({ brief: { topic: '연습', look: 'bold' } })
   assert.deepEqual(saved.theme, { preset: 'bold' })
 })
+
+test('직접 선택한 카드 템플릿은 규칙 대체에서도 장면 순서를 보존한다', async (t) => {
+  const { run } = await fixture(t)
+  const chosen = catalog.templates.find(({ id }) => id === 'tpl.quiz')
+  assert.ok(chosen?.deck)
+  const { saved } = await run({ provider: 'rules', templateId: chosen.id })
+  assert.deepEqual(saved.slides.map(({ cardId }) => cardId), chosen.deck.slides.map(({ cardId }) => cardId))
+  assert.ok(saved.title.includes('내부 시험 문구'))
+})

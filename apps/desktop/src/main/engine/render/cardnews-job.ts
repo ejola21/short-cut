@@ -14,9 +14,9 @@ import type { RenderDependencies } from './render-job.ts'
 const deckId = { type: 'string', pattern: ulidPattern }
 const inputSchema = {
   type: 'object', additionalProperties: false, required: ['outputName'],
-  properties: { deckId, deck: { type: ['object', 'null'] }, outputName: { type: 'string', minLength: 1 } },
+  properties: { export: { type: 'boolean' }, deckId, deck: { type: ['object', 'null'] }, outputName: { type: 'string', minLength: 1 } },
   oneOf: [
-    { required: ['deckId'], properties: { deckId, deck: { type: 'null' } } },
+    { required: ['deckId'], properties: { export: { type: 'boolean' }, deckId, deck: { type: 'null' } } },
     { required: ['deck'], properties: { deckId: false, deck: { type: 'object' } } },
   ],
 }
@@ -95,7 +95,7 @@ export function cardnewsHandler(paths: ReturnType<typeof enginePaths>, dependenc
       ctx.progress('finalize', 90, '카드뉴스 결과물을 보관하는 중입니다.')
       let exportPath: string | undefined
       try {
-        exportPath = await exportDeck([...files, sheet, caption], dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
+        if (ctx.input.export !== false) exportPath = await exportDeck([...files, sheet, caption], dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
       } catch {
         ctx.signal.throwIfAborted()
         await ctx.warn(['결과 폴더에 카드뉴스를 복사하지 못했어요. 작업 폴더에 결과물을 남겼어요.'])

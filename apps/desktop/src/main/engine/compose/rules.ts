@@ -5,7 +5,7 @@ import deckSchema from '../../../../../../packages/schema/deck.schema.json' with
 export type Target = 'reel' | 'cardnews'
 export type Brief = { topic?: string; keyword?: string; look?: PlanTheme['preset']; notes?: string }
 export type ScriptLine = Pick<TranscriptSegment, 'start' | 'end' | 'language' | 'text'>
-export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean }
+export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean; cardSequence?: string[] }
 export type RuleFinding = { code: string; message: string }
 const epsilon = 1e-6
 const intersects = (a: { start: number; end: number }, b: { start: number; end: number }) =>
@@ -119,6 +119,7 @@ export function composePrompt(catalog: SceneCatalog, input: ComposeInput, retryE
       `자막은 0초부터 ${input.duration}초까지 하나만 놓는다. 훅 start <= 0.5초, end는 2~3초다. 권유는 ${Math.max(0, input.duration - 5)}~${Math.max(0, input.duration - 3)}초 사이에 시작해 ${input.duration}초에 끝난다. 카메라는 한 번에 3.0초 이하, 카메라 사이 공백은 2.0초 이상이다.`,
       ...(input.lines.some(({ language }) => language === 'en') ? ['첫 영어 발화와 시간상 겹치는 expr.card 구간을 반드시 둔다. 핵심 영어 단어를 자막 emphasis에 넣는다.'] : []),
     ] : []),
+    ...(input.cardSequence ? [`선택한 카드 순서를 그대로 지킨다. ${input.cardSequence.join(' → ')}`] : []),
     '대본 자료', lines.join('\n'),
     ...retryErrors.map((warning) => `이전 출력 오류: ${warning}`),
   ].join('\n')

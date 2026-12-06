@@ -109,6 +109,10 @@ export function composeDeckByRules({ lines, brief }: ComposeInput, template: Dec
     'card.chat': { messages: [
       { side: 'left', text: '어떤 표현을 연습하고 있어요?' }, { side: 'right', text: mark(phrase, 140) },
     ] },
+    'card.compare': { good: mark(phrase, 140), bad: '문맥과 맞지 않는 표현', note: '말하는 상황과 어울리는 표현을 골라 보세요.' },
+    'card.quiz': { question: `어떤 문장이 ${mark(title, 80)}의 예일까요?`, choices: [phrase, '다른 상황의 표현'] },
+    'card.answer': { answer: mark(phrase, 140), explanation: pairs[0].meaning },
+    'card.list': { heading: mark(title, 100), items: ['표현을 읽어요.', '소리 내어 따라 해요.', '쓸 만한 상황을 떠올려요.'] },
     'card.cta': { headline: '한 문장 더 연습해요', keyword: mark(keyword || '영어 표현', 60), guide: '표현을 저장하고 소리 내어 읽어 보세요.' },
   }
   return {

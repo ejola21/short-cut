@@ -22,7 +22,7 @@ export type ProviderConfiguration = {
   providers: ComposeProvider[]
   model(id: ProviderId, tier: Tier): string | undefined
 }
-type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier }
+type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier; templateId?: string }
 const inputSchema = {
   type: 'object', additionalProperties: false, required: ['target'],
   properties: {
@@ -31,6 +31,7 @@ const inputSchema = {
       topic: { type: 'string', maxLength: 200 }, keyword: { type: 'string', maxLength: 60 },
       look: { enum: ['clean', 'bold', 'friendly', 'mono'] }, notes: { type: 'string', maxLength: 2000 },
     } },
+    templateId: { type: 'string', maxLength: 100 },
     provider: { enum: ['auto', ...providerIds, 'rules'] }, quality: { enum: ['fast', 'best'] },
   },
 }
@@ -49,6 +50,9 @@ export function validateComposition(raw: unknown, catalog: SceneCatalog, input: 
     return { target: 'reel' as const, value: plan, warnings, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
   }
   const { deck, warnings } = validateDeck(themed, catalog)
+  if (input.cardSequence && input.cardSequence.join() !== deck.slides.map(({ cardId }) => cardId).join()) {
+    throw invalidInput('선택한 카드 순서와 구성이 다릅니다.')
+  }
   return { target: 'cardnews' as const, value: deck, warnings, findings: checkDeckRules(deck, catalog) }
 }
 
@@ -59,12 +63,16 @@ const retryMessages = {
 }
 
 export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration): JobHandler {
-  const readTranscript = (id: string) => readJson<Transcript>(paths.analysisFile(id, 'transcript.json'))
+  const readTranscript = async (id: string) =>
+    await readJson<Transcript>(paths.analysisFile(id, 'transcript.edited.json')) ?? readJson<Transcript>(paths.analysisFile(id, 'transcript.json'))
   const today = join(sceneDirectory, 'card', 'templates', 'tpl.today-expression.json')
   return {
     type: 'compose', lane: 'ai', inputSchema,
     async preflight(raw, project) {
       const input = raw as Input
+      if (input.templateId && (input.target !== 'cardnews' || !catalog.templates?.some(({ id, deck }) => id === input.templateId && deck))) {
+        throw invalidInput('카드뉴스 템플릿을 확인해 주세요.')
+      }
       const script = await readTranscript(project.id)
       if (input.target === 'reel' && (!script || !(script.durationSec > 0))) throw invalidInput('먼저 대본 분석을 끝내 주세요.')
       if (input.target === 'cardnews' && !script?.segments.length && !input.brief?.topic?.trim()) {
@@ -73,14 +81,15 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
     },
     async run(ctx) {
       const started = performance.now()
-      const { target, brief = {}, quality = 'fast', provider = 'auto' } = ctx.input as Input
+      const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
       const { projectId, id } = ctx.job
       const [script, hasTrack, hasMask] = await Promise.all([
         readTranscript(projectId),
         isReadableFile(paths.analysisFile(projectId, 'track.json').file),
         isReadableFile(paths.analysisFile(projectId, 'mask.mkv').file),
       ])
-      const input: ComposeInput = { target, brief, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+      const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
+      const input: ComposeInput = { target, brief, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
       const available = new Map(config?.providers.map((item) => [item.id, item]))
       const warnings: string[] = []
       const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]
@@ -137,7 +146,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       if (fallback) warnings.push(selected ? '공급자 응답을 사용할 수 없어 규칙으로 구성했어요.' : '쓸 수 있는 공급자가 없어 규칙으로 구성했어요.')
       if (!validated) {
         const raw = target === 'reel' ? composeReelByRules(input) :
-          composeDeckByRules(input, parseDeck(await readJson({ file: today, temp: today })))
+          composeDeckByRules(input, template ?? parseDeck(await readJson({ file: today, temp: today })))
         validated = validateComposition(raw, catalog, input, hasMask)
       }
       ctx.progress('save', 90, '검증을 마친 구성을 저장하고 있어요.')
