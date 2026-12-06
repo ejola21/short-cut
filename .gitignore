@@ -9,3 +9,5 @@ release/
 *.exe
 *.blockmap
 /native/
+/windows-check-result.json
+/windows-check-result.txt
