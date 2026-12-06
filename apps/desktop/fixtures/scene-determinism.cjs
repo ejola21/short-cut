@@ -171,6 +171,23 @@ app.whenReady().then(async () => {
         assert.deepEqual((await compositor.setup(longMeaning, transcript, track)).warnings, [])
         await capture(scene, time, true)
       }
+      if (scene.layout && scene.layerHint === 'front') {
+        const box = { x: 0.04, y: 0.08, width: 0.79, height: 0.32, scale: 0.65 }
+        const fixed = { ...plan, layouts: [[{ start: item.start, end: item.end, box }]] }
+        assert.deepEqual((await compositor.setup(fixed, transcript, track)).warnings, [])
+        const pixels = await capture(scene, time, false, true)
+        let count = 0
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] < 100) continue
+          count++
+          const index = (i - 3) / 4
+          const x = index % output.width
+          const y = Math.floor(index / output.width)
+          assert.ok(x >= Math.floor(box.x * output.width) && x < Math.ceil((box.x + box.width) * output.width) &&
+            y >= Math.floor(box.y * output.height) && y < Math.ceil((box.y + box.height) * output.height), scene.id)
+        }
+        assert.ok(count > 0, scene.id)
+      }
       if (scene.id.startsWith('caption.')) await checkCaptionSpacing(scene)
       console.log(`${scene.id}: ${hashes[0]} ${hashes[1]}`)
     }

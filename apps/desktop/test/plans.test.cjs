@@ -183,3 +183,11 @@ test('연속 알약 제목은 새 제목 시작에서 교대해 두 문구의 �
   const { plan } = validatePlan(raw, catalog, analyze)
   assert.deepEqual(plan.items.map(({ start, end }) => [start, end]), [[0, 1.5], [1.5, 2.5], [2.5, 3]])
 })
+
+test('카메라 확대와 잘라내기를 반영한 얼굴 상자에 양쪽 8% 여유를 둔다', () => {
+  const { faceOnOutput } = require('../src/main/engine/render/layout.ts')
+  const box = faceOnOutput({ cx: 0.55, cy: 0.65, w: 0.2, h: 0.1, score: 1 },
+    { width: 100, height: 200 }, { x: 10, y: 20, w: 75, h: 150, angle: '0' })
+  const expected = { x: (55 - 11.6 - 10) / 75, y: (130 - 11.6 - 20) / 150, width: 23.2 / 75, height: 23.2 / 150 }
+  for (const key of Object.keys(expected)) assert.ok(Math.abs(box[key] - expected[key]) < 1e-9)
+})
