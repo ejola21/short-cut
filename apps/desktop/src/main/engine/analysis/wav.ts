@@ -1,6 +1,6 @@
 import { open, writeFile } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
-import { analysisParams } from './params.ts'
+import { analysisParams } from './cut-params.ts'
 
 export const sampleRate = 16000
 const sampleBytes = 2

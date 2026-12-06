@@ -197,7 +197,7 @@ export class RunningJob {
       } else if ('output' in outcome && !this.pending) {
         await this.store.updateJob(this.id, (state) => ({
           ...state, status: 'completed', timings, artifacts: outcome.output.artifacts,
-          progress: { stage: 'completed', percent: 100, message: '작업을 완료했습니다.' },
+          progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ?? '작업을 완료했습니다.' },
         }))
       } else {
         const error = 'failure' in outcome && outcome.failure instanceof ApiError

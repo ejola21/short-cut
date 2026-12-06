@@ -22,6 +22,7 @@ export interface JobContext<I> {
 
 export interface JobOutput {
   artifacts: Artifact[]
+  completionMessage?: string
 }
 
 

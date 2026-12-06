@@ -1,15 +1,18 @@
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { copyFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import type { Project } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobContext, JobHandler } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { isAsciiPath, isReadableFile } from '../paths.ts'
+import type { WhisperModel } from '../paths.ts'
 import type { Store } from '../store.ts'
 import { detectSilences, extractAudio } from './audio.ts'
-import { analysisParams } from './params.ts'
+import type { Span } from './audio.ts'
+import { analysisParams } from './cut-params.ts'
+import { transcribeAudio } from './transcribe.ts'
 
 const order = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts', 'track'] as const
 type Step = typeof order[number]
@@ -67,11 +70,11 @@ const inputSchema = {
   },
 }
 
-const available = ['audio', 'silences'] as const
+const available = ['audio', 'silences', 'transcribe'] as const
 type Available = typeof available[number]
-const files = { audio: 'audio.wav', silences: 'silences.json' }
-const weights = { audio: 5, silences: 5 }
-const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.' }
+const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json' }
+const weights = { audio: 5, silences: 5, transcribe: 45 }
+const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '한국어 음성을 받아쓰는 중입니다.' }
 
 async function hashInputs(file: string, signal: AbortSignal, options?: unknown) {
   const hash = createHash('sha256')
@@ -91,7 +94,7 @@ async function promote(source: string, target: { file: string; temp: string }, s
   }
 }
 
-export function analyzeHandler(store: Store, tools: NativeTools): JobHandler<AnalyzeInput> {
+export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (model: WhisperModel) => string): JobHandler<AnalyzeInput> {
   const { paths } = store
   function steps(input: AnalyzeInput): Available[] {
     return available.filter((step) => !input.steps || input.steps.includes(step))
@@ -113,9 +116,13 @@ export function analyzeHandler(store: Store, tools: NativeTools): JobHandler<Ana
       }
       const selected = steps(input)
       if (!await isReadableFile(sourceFile(project))) throw invalidInput('프로젝트에 원본 영상이 없습니다.')
-      if (selected.includes('silences') && !selected.includes('audio') &&
+      if ((selected.includes('silences') || selected.includes('transcribe')) && !selected.includes('audio') &&
           !await isReadableFile(paths.analysisFile(project.id, files.audio).file)) {
-        throw invalidInput('무음 분석에 필요한 오디오를 먼저 추출해 주세요.')
+        throw invalidInput('분석에 필요한 오디오를 먼저 추출해 주세요.')
+      }
+      if (selected.includes('transcribe') && !selected.includes('silences') &&
+          !await isReadableFile(paths.analysisFile(project.id, files.silences).file)) {
+        throw invalidInput('받아쓰기에 필요한 무음 구간을 먼저 분석해 주세요.')
       }
     },
 
@@ -130,21 +137,31 @@ export function analyzeHandler(store: Store, tools: NativeTools): JobHandler<Ana
       const total = selected.reduce((sum, step) => sum + weights[step], 0)
       const nativeCtx = { signal: ctx.signal, log: ctx.log, trackChild: ctx.trackChild, cwd: ctx.jobDir }
       const audio = paths.analysisFile(projectId, files.audio).file
+      const silenceFile = paths.analysisFile(projectId, files.silences).file
       let done = 0
+      let completionMessage: string | undefined
 
       for (const step of selected) {
         ctx.signal.throwIfAborted()
         ctx.progress(step, done / total * 100, messages[step])
         const name = files[step]
         const staged = paths.jobFile(projectId, jobId, name)
-        const inputsHash = step === 'audio'
-          ? await hashInputs(source, ctx.signal)
-          : await hashInputs(audio, ctx.signal, analysisParams)
+        let inputsHash: string
         if (step === 'audio') {
+          inputsHash = await hashInputs(source, ctx.signal)
           await extractAudio(tools, source, staged, nativeCtx)
-        } else {
+        } else if (step === 'silences') {
+          const { silenceDb, silenceMinSec } = analysisParams
+          inputsHash = await hashInputs(audio, ctx.signal, { silenceDb, silenceMinSec })
           const silences = await detectSilences(tools, audio, nativeCtx)
           await writeFile(staged, JSON.stringify(silences))
+        } else {
+          const model = ctx.input.model ?? 'small'
+          const silences: Span[] = JSON.parse(await readFile(silenceFile, 'utf8'))
+          inputsHash = await hashInputs(audio, ctx.signal, { model, silences, ...analysisParams })
+          const transcript = await transcribeAudio(tools, paths, ctx, audio, silences, model, modelFile(model), staged,
+            (fraction) => ctx.progress(step, (done + fraction * weights[step]) / total * 100, messages[step]))
+          if (!transcript.segments.length) completionMessage = '말소리를 찾지 못했어요'
         }
         await promote(staged, paths.analysisFile(projectId, name), ctx.signal)
         if (metadata.steps[step]?.inputsHash !== inputsHash) {
@@ -154,7 +171,7 @@ export function analyzeHandler(store: Store, tools: NativeTools): JobHandler<Ana
         await writeJson(project.analysisInfo, metadata)
         done += weights[step]
       }
-      return { artifacts: [] }
+      return { artifacts: [], completionMessage }
     },
   }
 }

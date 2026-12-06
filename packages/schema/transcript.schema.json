@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "language", "model", "durationSec", "segments"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "language": { "const": "ko" },
+    "model": { "enum": ["small", "medium"] },
+    "durationSec": { "$ref": "#/definitions/time" },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "start", "end", "text", "words"],
+        "properties": {
+          "id": { "type": "string" },
+          "start": { "$ref": "#/definitions/time" },
+          "end": { "$ref": "#/definitions/time" },
+          "text": { "type": "string" },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["start", "end", "text", "p"],
+              "properties": {
+                "start": { "$ref": "#/definitions/time" },
+                "end": { "$ref": "#/definitions/time" },
+                "text": { "type": "string" },
+                "p": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": { "time": { "type": "number", "minimum": 0 } }
+}

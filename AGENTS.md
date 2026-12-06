@@ -55,7 +55,9 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 빌드된 앱을 트레이로 시작 | `pnpm build && pnpm --filter @short-cut/desktop exec electron . --background` |
 | macOS arm64 네이티브 도구 빌드 | `tools/native/build-macos.sh` |
 
-개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
+macOS 네이티브 빌드에는 Xcode 명령줄 도구와 CMake가 필요하다. 개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
+
+실제 받아쓰기 통합 테스트는 `SHORTCUT_WHISPER`와 small 모델을 지정한 상태에서 `pnpm test`로 실행한다.
 
 개발 앱 창을 닫으면 트레이에 남는다. 트레이 메뉴에서 `창 열기` 또는 `종료`를 선택한다.
 

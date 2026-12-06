@@ -2,8 +2,9 @@
 
 ## 현황
 
-- pnpm 워크스페이스, Electron 앱 뼈대, Python 3.12 분석 워커용 패키지를 추가했다. BMad 7.2.0 설치·설정 완료(`_bmad/`).
+- pnpm 워크스페이스와 Electron 앱 뼈대를 추가했다. BMad 7.2.0 설치·설정 완료(`_bmad/`).
 - Electron 엔진 서비스, 프로젝트·작업 파일 저장소, 세 차선 대기열과 자체 점검 작업을 구현했다.
+- 분석은 LGPL FFmpeg와 whisper.cpp로 실행한다. 원본 가져오기, 오디오 추출, 무음 감지, 한국어 받아쓰기를 구현했다.
 - 조사 완료:
   - [릴리컷 내부 구조](_bmad-output/research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)
   - [Claude Desktop 과 Electron 비교](_bmad-output/research-claude-desktop-vs-electron-delivery-for/research-claude-desktop-vs-electron-delivery-for.md)
@@ -81,7 +82,8 @@
   - 검증: 도구·모델 준비 상태, 하위 프로세스 등록·해제, 작업 API 계약 일치와 E1 테스트를 확인했다.
 - [x] **E2-S2 — 오디오와 침묵** (AD-26)
   - 검증: 한글 원본을 ASCII 파일명으로 들인 뒤 합성 WAV의 무음 경계 4개를 ±50 ms 이내에서 찾았고, 오디오 트랙이 없는 영상의 오류도 확인했다.
-- [ ] **E2-S3 — 받아쓰기** (AD-27, AD-28)
+- [x] **E2-S3 — 받아쓰기** (AD-27, AD-28)
+  - 검증: macOS에서 small 모델로 61.92초 음성을 15조각으로 한 번에 처리했다(받아쓰기 3.56초, 문자 오류율 4.71%). 문구 끝 평균 오차는 RMS 보정 후 292.94 ms에서 14.04 ms로 줄었다.
 - [ ] **E2-S4 — 컷 계획기** (AD-29)
 - [ ] **E2-S5 — 컷 적용과 시간 재배치** (AD-30)
 - [ ] **E2-S6 — 추적** (AD-31)

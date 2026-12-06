@@ -1,6 +1,6 @@
 import { ApiError } from '../errors.ts'
 import type { NativeTools, ToolContext } from '../native-tools.ts'
-import { analysisParams } from './params.ts'
+import { analysisParams } from './cut-params.ts'
 
 export type Span = { start: number; end: number }
 

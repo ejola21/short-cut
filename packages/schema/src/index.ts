@@ -58,3 +58,26 @@ export interface Job extends JobStart {
 export interface JobResult {
   artifacts: Artifact[]
 }
+
+export interface TranscriptWord {
+  start: number
+  end: number
+  text: string
+  p: number
+}
+
+export interface TranscriptSegment {
+  id: string
+  start: number
+  end: number
+  text: string
+  words: TranscriptWord[]
+}
+
+export interface Transcript {
+  schemaVersion: 1
+  language: 'ko'
+  model: 'small' | 'medium'
+  durationSec: number
+  segments: TranscriptSegment[]
+}

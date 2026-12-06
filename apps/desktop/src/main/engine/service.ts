@@ -22,8 +22,9 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const updates = new JobUpdates()
   const store = await Store.load(paths, (job) => updates.publish(job))
   await mkdir(paths.logs, { recursive: true })
-  const tools = createNativeTools(nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment))
-  const analyze = handlers.some((handler) => handler.type === 'analyze') ? [] : [analyzeHandler(store, tools)]
+  const native = nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment)
+  const tools = createNativeTools(native)
+  const analyze = handlers.some((handler) => handler.type === 'analyze') ? [] : [analyzeHandler(store, tools, native.model)]
   const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
