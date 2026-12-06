@@ -34,6 +34,10 @@ export function trackingPaths(resourcesDirectory: string, env = process.env) {
   }
 }
 
+export function compositorAssetsPath(resources: string) {
+  return join(resources, 'packages', 'scenes', 'dist')
+}
+
 export function devResourcesPath(appDirectory: string) {
   return resolve(appDirectory, '..', '..')
 }

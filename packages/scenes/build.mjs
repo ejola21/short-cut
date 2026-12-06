@@ -1,0 +1,81 @@
+import { spawnSync } from 'node:child_process'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import Ajv from 'ajv'
+import schema from '../schema/scene.schema.json' with { type: 'json' }
+
+const ajv = new Ajv()
+const validate = ajv.compile(schema)
+const identifier = /^[a-z][a-z\d-]*$/
+const forbiddenJs = [
+  /\bDate\s*(?:\?\.)?\s*(?:\.\s*now\b|\[\s*['"]now['"]\s*\])/,
+  /\bperformance\s*(?:\?\.)?\s*(?:\.\s*now\b|\[\s*['"]now['"]\s*\])/,
+  /\bMath\s*(?:\?\.)?\s*(?:\.\s*random\b|\[\s*['"]random['"]\s*\])/,
+  /\b(?:setTimeout|setInterval|requestAnimationFrame|fetch|XMLHttpRequest)\b/,
+  /['"`]\s*(?:https?:)?\/\//i,
+]
+const forbiddenCss = /(?:^|[;{])\s*(?:-webkit-)?(?:animation|transition)(?:-[\w-]+)?\s*:|@(?:-webkit-)?keyframes\b|(?:https?:)?\/\//i
+
+async function readOptional(file) {
+  return readFile(file, 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+    return ''
+  })
+}
+
+async function names(path) {
+  return (await readdir(path, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && identifier.test(entry.name) && entry.name !== 'dist' &&
+      entry.name !== 'test' && entry.name !== 'node-modules')
+    .map((entry) => entry.name).sort()
+}
+
+async function noSymlinks(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (entry.isSymbolicLink()) throw new Error(`장면 파일에 심볼릭 링크를 쓸 수 없습니다. ${entry.name}`)
+    if (entry.isDirectory()) await noSymlinks(join(directory, entry.name))
+  }
+}
+
+async function checkScene(root, category, name) {
+  const id = `${category}.${name}`
+  const directory = join(root, category, name)
+  await noSymlinks(directory)
+  const manifest = JSON.parse(await readFile(join(directory, 'scene.json'), 'utf8'))
+  if (!validate(manifest) || manifest.id !== id || manifest.category !== category) {
+    throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
+  }
+  ajv.compile(manifest.options)
+  for (const key of manifest.textSlots) {
+    if (manifest.options.properties?.[key]?.type !== 'string') throw new Error(`텍스트 옵션이 없습니다. ${id}/${key}`)
+  }
+  const module = manifest.kind === 'overlay' ? 'scene.js' : 'camera.js'
+  const js = (await readFile(join(directory, module), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
+  const syntax = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: js, encoding: 'utf8' })
+  if (syntax.status !== 0) throw new Error(`장면 모듈의 문법을 확인해 주세요. ${id}\n${syntax.stderr}`)
+  const entrypoint = manifest.kind === 'overlay' ? 'create' : 'keyframes'
+  if (!new RegExp(`\\bexport\\s+function\\s+${entrypoint}\\s*\\(`).test(js) ||
+      (js.match(/\bexport\s+(?:default\b|function\b|(?:const|let|var|class)\b|[{*])/g) ?? []).length !== 1) {
+    throw new Error(`장면은 ${entrypoint} 함수 하나를 내보내야 합니다. ${id}`)
+  }
+  const forbidden = forbiddenJs.find((pattern) => pattern.test(js))
+  if (forbidden) throw new Error(`금지 API를 발견했습니다. ${id}/${module} (${js.match(forbidden)[0]})`)
+  const css = (await readOptional(join(directory, 'scene.css'))).replace(/\/\*[\s\S]*?\*\//g, '')
+  if (forbiddenCss.test(css)) throw new Error(`금지 CSS를 발견했습니다. ${id}/scene.css`)
+  return { ...manifest, directory: `${category}/${name}`, module, ...(css.trim() && { css: 'scene.css' }) }
+}
+
+const root = process.argv[2] ?? import.meta.dirname
+const scenes = []
+for (const category of await names(root)) {
+  for (const name of await names(join(root, category))) scenes.push(await checkScene(root, category, name))
+}
+const output = join(root, 'dist')
+await rm(output, { recursive: true, force: true })
+await mkdir(output, { recursive: true })
+for (const scene of scenes) await cp(join(root, scene.directory), join(output, scene.directory), { recursive: true })
+if ((await readdir(root)).includes('_fonts')) {
+  await noSymlinks(join(root, '_fonts'))
+  await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
+}
+await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, scenes }, null, 2) + '\n')

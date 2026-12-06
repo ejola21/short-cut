@@ -1,0 +1,11 @@
+{
+  "name": "@short-cut/scenes",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test"
+  },
+  "devDependencies": { "ajv": "8.20.0" }
+}

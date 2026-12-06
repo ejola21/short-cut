@@ -112,3 +112,27 @@ export interface Track {
   analysisWidth: 540
   frames: { t: number; face: FaceBox | null }[]
 }
+
+export type SceneLayer = 'front' | 'behind'
+export type SceneNeed = 'transcript' | 'track'
+export interface SceneCatalogEntry {
+  schemaVersion: 1
+  id: string
+  name: string
+  kind: 'overlay' | 'camera'
+  category: string
+  uses: ('hook' | 'body' | 'proof' | 'cta' | 'any')[]
+  defaultDuration: number | null
+  needs: SceneNeed[]
+  layerHint: SceneLayer
+  textSlots: string[]
+  options: Record<string, unknown>
+  license: string
+  directory: string
+  module: string
+  css?: string
+}
+export interface SceneCatalog {
+  schemaVersion: 1
+  scenes: SceneCatalogEntry[]
+}

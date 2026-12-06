@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "caption.basic",
+  "name": "기본 자막",
+  "kind": "overlay",
+  "category": "caption",
+  "uses": ["any"],
+  "defaultDuration": null,
+  "needs": ["transcript", "track"],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": { "size": { "type": "number", "minimum": 0.02, "maximum": 0.12, "default": 0.066 } },
+    "additionalProperties": false
+  },
+  "license": "own"
+}

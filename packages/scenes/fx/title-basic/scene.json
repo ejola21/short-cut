@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.title-basic",
+  "name": "기본 제목",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": ["hook", "body"],
+  "defaultDuration": 2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": ["text"],
+  "options": {
+    "type": "object",
+    "properties": { "text": { "type": "string", "maxLength": 120, "default": "오늘의 이야기" } },
+    "additionalProperties": false
+  },
+  "license": "own"
+}

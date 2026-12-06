@@ -1,0 +1,14 @@
+:host span {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  padding: .14em .36em;
+  border-radius: .16em;
+  color: white;
+  background: rgba(10, 13, 18, .84);
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
