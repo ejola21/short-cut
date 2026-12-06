@@ -1,0 +1,280 @@
+---
+title: "E4 장면 라이브러리·글꼴·효과음 기술 설계"
+template: arch-epic
+label: "Epic Technical Design"
+version: 1.1.0
+category: delivery
+status: draft
+created: "2026-12-06"
+updated: "2026-12-06"
+sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-output/arch-epic-e3-render/arch-epic-e3-render.md", "packages/scenes/", "docs/spike-s6-real-render.md", "https://openfontlicense.org/ofl-faq/", "https://github.com/orioncactus/pretendard", "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/OFL.txt", "https://seed.line.me/index_en.html", "https://kenney.nl/support", "https://freesound.org/help/faq/", "https://github.com/chr15m/jsfxr"]
+---
+
+# E4 장면 라이브러리·글꼴·효과음 기술 설계
+
+## 목차
+
+- [맥락과 물려받은 뼈대](#맥락과-물려받은-뼈대)
+- [현재 코드 기반](#현재-코드-기반)
+- [이야기 사이 계약](#이야기-사이-계약) — 장면 도구 모음, 룩, 효과음 신호, 색 보정, 장면 목록
+- [장면 목록 1차](#장면-목록-1차)
+- [불변 조건과 결정](#불변-조건과-결정) — AD-43 ~ AD-50
+- [기술 스택과 자원](#기술-스택과-자원) — 글꼴, 효과음 출처
+- [뼈대 영향과 미룬 것](#뼈대-영향과-미룬-것)
+- [남은 질문](#남은-질문)
+
+## 맥락과 물려받은 뼈대
+<!-- open -->
+
+상위 문서:
+- [아키텍처 뼈대](../arch-spine-short-cut/arch-spine-short-cut.md): AD-4 HTML 장면, AD-8 매니페스트, AD-12 LGPL ffmpeg, INV-5 남의 코드 미사용
+- [E3 설계](../arch-epic-e3-render/arch-epic-e3-render.md): AD-33 장면 모듈 규칙, AD-34 빌드 시 목록, AD-35 층, AD-39 카메라, AD-40 사람 뒤 효과, AD-41 결정성, "시험 장면 기본값"
+
+**사용자와 콘텐츠:** 주 사용자는 한국어로 영어 표현을 가르치는 숏폼 크리에이터다. 촬영본(2026-12-06)에는 한·영 혼합 발화, 퀴즈("정답은?"), 비교("I'm bored / I'm boring")가 있었다. 1차 장면 목록은 이 콘텐츠에 맞춘다.
+
+**릴리컷과의 관계:** 릴리컷의 효과 이름, 디자인, 템플릿, 효과음, 모션 에셋은 쓰지 않는다(INV-5). 같은 종류의 쓰임(훅 제목, 자막, 퀴즈 등)은 일반적인 숏폼 문법이며, 디자인과 코드는 새로 만든다.
+
+**이 묶음이 만드는 것**
+- 장면 도구 모음(`_kit`)
+- 룩(테마) 체계
+- 1차 장면 약 20개
+- 효과음 체계와 소리 묶음
+- 색 보정 장면 종류
+- 장면 미리보기 그림
+- 장면 작성 안내서
+
+**만들지 않는 것**
+- 카드뉴스: E5. 장면 도구 모음과 룩은 E5 도 쓴다.
+- 장면을 고르는 화면: E7
+- AI 자동 구성: E6
+
+## 현재 코드 기반
+<!-- open -->
+
+- `packages/scenes/`: 장면 4개가 있다(`caption.basic`, `fx.title-basic`, `camera.zoom-in`, `camera.follow-face`). `build.mjs` 가 매니페스트 검사, 금지 API 검사, `catalog.json` 생성을 한다. `camera/motion.mjs` 에 카메라 감속 함수가 있다.
+- 자막 묶음·강조 로직은 지금 `caption.basic` 안에 있다. 여러 자막 장면이 같은 규칙을 쓰도록 도구 모음으로 옮긴다(AD-43).
+- 글꼴은 운영체제 기본 글꼴을 쓰고 있다(E3 Q-E3-1).
+- 효과음과 색 보정은 아직 없다. E3 의 ffmpeg 합성 그래프에 소리 섞기와 색 필터 단계를 더한다(AD-47, AD-48).
+
+## 이야기 사이 계약
+<!-- open -->
+
+### 장면 도구 모음 (`packages/scenes/_kit/`)
+
+장면이 공통으로 쓰는 결정적 함수다. 모두 순수 함수이고 시계·난수 API 를 쓰지 않는다.
+
+| 모듈 | 내용 |
+|---|---|
+| `ease.mjs` | 감속 곡선(in/out/inOut, back, spring 근사). `camera/motion.mjs` 를 옮긴다 |
+| `rng.mjs` | seed 기반 난수 |
+| `text-fit.mjs` | 상자에 글자를 맞추는 크기 계산(캔버스 측정, 줄바꿈 규칙: 한국어는 어절, 영어는 단어) |
+| `captions.mjs` | 2~3단어 묶음, 문장부호 정리, 강조 단어 판정(목록, 라틴 문자 자동). E3 기본값 그대로 |
+| `safe-area.mjs` | 인스타 화면 가림 영역(AD-45)과 얼굴 피하기 배치 |
+| `theme.mjs` | 룩 값을 CSS 변수로 적용 |
+| `timeline.mjs` | 장면 안 구간 계산(등장·유지·퇴장) |
+
+### 룩(테마)
+
+계획 최상위에 `theme` 를 둔다(계획 v1 보강, AD-44).
+
+```json
+{ "theme": { "preset": "clean", "overrides": { "accent": "#FFE14D" } } }
+```
+
+| 토큰 | 뜻 |
+|---|---|
+| `fontBody` | 자막·본문 글꼴 |
+| `fontDisplay` | 제목 글꼴 |
+| `text` | 기본 글자색 |
+| `accent` | 강조색(자막 강조 단어 등) |
+| `surface` | 상자 배경색 |
+| `surfaceOpacity` | 상자 배경 투명도 |
+| `stroke` | 글자 테두리 색 |
+| `radius` | 상자 모서리 둥글기 |
+
+프리셋 4개:
+- `clean`: 기본. Pretendard, 흰 글자, 노란 강조, 반투명 검정 상자
+- `bold`: 제목에 Black Han Sans, 굵은 테두리
+- `friendly`: LINE Seed Sans KR, 둥근 상자, 밝은 색
+- `mono`: 흑백과 강조색 하나
+
+장면 매니페스트의 옵션이 룩 값보다 우선한다(옵션 > 룩 > 장면 기본값).
+
+### 효과음 신호
+
+장면 매니페스트에 `sfx` 를 둔다.
+
+```json
+{ "sfx": [ { "at": "start", "sound": "whoosh-soft", "gain": 0.6 }, { "at": 1.2, "sound": "pop" } ] }
+```
+
+- `at` 은 `"start"`, `"end"`, 또는 항목 시작 기준 초다.
+- 계획 항목의 `params.sfx: false` 는 그 항목의 효과음을 끈다. 계획 최상위 `sfx: false` 는 전부 끈다.
+- 소리 파일은 `packages/sounds/<id>.wav`(48 kHz 스테레오)이고, 출처·라이선스는 `packages/sounds/sources.json` 에 파일마다 적는다(AD-46).
+
+### 색 보정 장면 종류 `grade`
+
+`kind: "grade"` 장면은 HTML 이 아니라 ffmpeg 필터 목록을 만든다.
+
+```js
+// grade.js
+export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.05, bs: -0.05 } }] }
+```
+
+- 렌더는 항목 구간에만 필터를 켠다(`enable='between(t,s,e)'`).
+- 쓸 수 있는 필터는 우리 LGPL ffmpeg 빌드에 있는 것만이다. 빌드 단계가 이를 검사한다(AD-48).
+
+### 장면 미리보기 그림
+
+빌드 단계가 장면마다 대표 시각의 정지 화면(540px)과 1초 움직임 GIF 대신 WebP 를 만든다. `catalog.json` 에 경로를 넣는다. 화면(E7)과 MCP 모아보기가 쓴다(AD-49).
+
+## 장면 목록 1차
+
+영어 표현 숏폼 기준이다. [ASSUMPTION: 사용자 확인 필요]
+
+| 분류 | id | 이름 | 쓰임 | 층 |
+|---|---|---|---|---|
+| 자막 | `caption.basic` | 기본 자막(있음) | any | front |
+| 자막 | `caption.box` | 상자 자막 | any | front |
+| 자막 | `caption.pop` | 강조 단어 튀는 자막 | any | front |
+| 자막 | `caption.dual` | 영어 줄 + 한국어 뜻 두 줄 자막 | body | front |
+| 제목 | `title.hook` | 훅 제목(첫 2~3초) | hook | front |
+| 제목 | `title.pill` | 알약 모양 작은 제목 | any | front |
+| 제목 | `title.behind` | 사람 뒤 큰 글자 | hook | behind |
+| 표현 | `expr.card` | 표현 카드(큰 영어 + 작은 뜻) | body | front |
+| 표현 | `expr.compare` | 비교 O/X(맞는 표현 vs 틀린 표현) | proof | front |
+| 표현 | `expr.quiz` | 퀴즈(문제 → 정해진 시각에 정답) | hook | front |
+| 표현 | `expr.list` | 1-2-3 목록 | body | front |
+| 강조 | `fx.counter` | 큰 숫자 세기 | proof | front |
+| 강조 | `fx.highlight` | 형광펜 밑줄 문장 | body | front |
+| 권유 | `cta.comment` | 댓글 키워드 상자 | cta | front |
+| 권유 | `cta.follow` | 팔로우 누르기 손가락 | cta | front |
+| 카메라 | `camera.zoom-in`, `camera.follow-face` | (있음) | any | - |
+| 카메라 | `camera.punch-in` | 짧은 확대(0.3초 감속) | proof | - |
+| 카메라 | `camera.shake` | 작은 흔들림 | hook | - |
+| 색 | `grade.warm`, `grade.mono`, `grade.vivid` | 색 보정 | any | - |
+| 전체 화면 | `full.title-card` | 전체 화면 제목 카드 | body | front |
+| 전체 화면 | `full.chat` | 메신저 대화 장면(영어 대화 예문) | body | front |
+
+## 불변 조건과 결정
+<!-- open -->
+
+상위·형제 문서의 마지막 번호는 AD-42(E3)다. 그래서 AD-43 부터 쓴다.
+
+### AD-43 — 장면은 `_kit` 의 공통 함수를 쓰고, 같은 규칙을 다시 구현하지 않는다
+- **Binds:** E4, E5
+- **Prevents:** 자막 묶음, 강조, 글자 맞춤, 안전 영역이 장면마다 조금씩 달라지는 문제.
+- **Rule:**
+  - 자막 장면은 `_kit/captions.mjs` 로 묶음과 강조를 계산한다.
+  - 글자 상자는 `_kit/text-fit.mjs` 로 크기를 정한다.
+  - 빌드 단계는 `_kit` 를 장면마다 함께 묶는다. 장면은 상대 경로로 import 한다.
+
+### AD-44 — 룩은 계획 최상위 `theme` 이고 장면은 CSS 변수로만 읽는다
+- **Binds:** E3, E4, E5, E6
+- **Prevents:** 장면마다 색과 글꼴을 따로 받아 영상 전체 느낌이 흩어지는 문제.
+- **Rule:** 합성 페이지는 `theme` 프리셋과 덮어쓰기 값을 CSS 변수(`--sc-font-body` 등)로 루트에 건다. 장면은 색·글꼴을 CSS 변수로만 쓴다. 장면 옵션에 색이 있으면 그 옵션이 우선한다. 계획에 `theme` 이 없으면 `clean` 이다.
+
+### AD-45 — 글자는 인스타 화면 가림 영역을 피한다
+- **Binds:** E4, E5
+- **Prevents:** 릴스 화면의 계정 이름·설명·버튼에 자막과 제목이 가려지는 문제.
+- **Rule:** 1080×1920 기준 위 8%, 아래 20%, 오른쪽 12%(버튼 열)를 가림 영역으로 둔다. `front` 층의 글자 장면은 이 영역에 글자를 두지 않는다. 전체 화면 장면은 배경만 이 영역까지 칠할 수 있다. [ASSUMPTION: 비율은 E4-S1 에서 실제 인스타 화면으로 확인]
+
+### AD-46 — 소리 파일은 출처를 파일마다 기록하고 CC0 또는 자체 제작만 쓴다
+- **Binds:** E4, E8
+- **Prevents:** 배포 금지 조건이 있는 효과음이 설치 파일에 들어가는 문제.
+- **Rule:**
+  - 효과음은 세 출처에서만 가져온다.
+    - Kenney.nl(CC0)
+    - Freesound 의 CC0 파일
+    - 우리가 직접 합성한 소리(jsfxr 계열, Unlicense 도구)
+  - `sources.json` 에 파일마다 출처 URL, 라이선스, 원본 해시, 가공 방법을 적는다.
+  - 빌드 단계는 `sources.json` 에 없는 소리 파일이 있으면 실패한다.
+  - Pixabay, Mixkit, Sonniss, ZapSplat 은 쓰지 않는다(설치 파일 안 배포가 불확실).
+
+### AD-47 — 효과음은 렌더의 ffmpeg 그래프에서 원본 소리와 섞는다
+- **Binds:** E3, E4
+- **Prevents:** 장면이 소리를 직접 재생해 결정성과 동기가 깨지는 문제.
+- **Rule:**
+  - 렌더는 검증한 계획에서 효과음 신호를 모은다.
+  - 각 소리는 `adelay` 와 `volume` 을 거쳐 `amix` 로 원본 소리와 섞는다.
+  - 원본 말소리가 작아지지 않게 효과음 합계는 −18 LUFS 이하로 제한한다.
+  - 같은 소리가 0.08초 안에 겹치면 하나만 남긴다.
+  - 소리를 섞으면 소리는 AAC 192k 로 다시 인코딩한다. 효과음이 없으면 E3 대로 스트림을 복사한다.
+
+### AD-48 — 색 보정은 LGPL 빌드에 있는 ffmpeg 필터로만 한다
+- **Binds:** E3, E4
+- **Prevents:** GPL 전용 필터를 쓰는 장면 때문에 GPL ffmpeg 가 필요해지는 문제.
+- **Rule:**
+  - `grade` 장면은 `grade.js` 의 순수 함수 `filters(params)` 로 필터 목록만 돌려준다.
+  - 빌드 단계는 장면이 쓰는 필터 이름이 우리 ffmpeg 빌드의 `-filters` 목록에 있는지 확인한다.
+  - 렌더는 카메라 변환 전에 색 보정을 적용한다.
+
+### AD-49 — 장면 미리보기는 빌드할 때 렌더 파이프라인으로 만든다
+- **Binds:** E3, E4, E7, E9
+- **Prevents:** 고르기 화면의 그림과 실제 결과가 달라 보이는 문제.
+- **Rule:**
+  - 빌드 단계는 장면마다 견본 계획(`scene.json` 의 `sample`)을 E3 렌더 워커로 정지 화면 1장과 짧은 WebP 1개로 만든다.
+  - 배경은 앱에 든 시험 배경 영상(우리가 만든 것)이다.
+  - 결과는 `catalog.json` 에서 가리킨다.
+
+### AD-50 — 글꼴은 OFL 글꼴만, 원본 파일 그대로 넣는다
+- **Binds:** E3, E4, E5, E8
+- **Prevents:** 배포가 금지된 "무료" 글꼴을 넣는 문제. 하위 집합·변환으로 "수정본"이 되어 이름 규칙을 어기는 문제.
+- **Rule:**
+  - 글꼴은 SIL OFL 1.1 글꼴만 넣는다.
+  - 원본 OTF/TTF 파일을 수정 없이 `packages/scenes/_fonts/<글꼴>/` 에 두고 OFL 전문과 저작권 표시를 함께 둔다.
+  - 하위 집합을 만들거나 WOFF2 로 변환하지 않는다.
+  - 필요한 굵기만 넣는다.
+  - 앱 정보 화면에 글꼴 저작권을 표시한다(E8).
+
+## 기술 스택과 자원
+<!-- open -->
+
+**글꼴 후보** (모두 OFL, 2026-12-06 조사. 공식 라이선스 파일로 다시 확인하는 일은 E4-S1 첫 단계)
+
+| 글꼴 | 쓰임 | 굵기 | 확인 상태 |
+|---|---|---|---|
+| Pretendard | 자막·본문(기본) | Regular, SemiBold, Bold, ExtraBold | 공식 저장소 OFL 확인 |
+| Black Han Sans | 굵은 제목 | Regular 1종 | Google Fonts OFL.txt 확인 |
+| LINE Seed Sans KR | 친근한 굵은 글씨 | Regular, Bold, ExtraBold | 공식 페이지 OFL 1.1 확인 |
+| SUIT | 본문 대안 | Regular, Bold | 공식 저장소 OFL 1.1 확인 |
+| 여기어때 잘난체 | 귀여운 제목 | 1종 | 재배포처 정보만 있음. 공식 라이선스 확인 필요 |
+
+- Cafe24 글꼴, Gmarket Sans, 나눔, Paperlogy 는 공식 라이선스 파일을 읽기 전까지 넣지 않는다.
+- Noto Serif KR(명조)은 OFL 파일 확인 후 2차로 미룬다.
+
+**효과음:** Kenney.nl 오디오 묶음(CC0)과 Freesound CC0 를 고르고, 부족한 짧은 소리(팝, 딩, 클릭)는 직접 합성한다. 1차 소리는 약 12개다. 목록: whoosh-soft, whoosh-fast, pop, ding, click, tick, swipe, riser-short, impact-soft, correct, wrong, sparkle.
+
+## 뼈대 영향과 미룬 것
+<!-- open -->
+
+**상위 문서에 반영할 것**
+- 계획 v1 보강: 최상위 `theme`, `sfx`(전체 켜기/끄기)를 추가한다. 장면 매니페스트에 `sfx`, `sample`, `kind: "grade"` 를 추가한다(`scene.schema.json`).
+- E3 렌더 그래프에 효과음 섞기(AD-47)와 색 보정(AD-48) 단계를 더한다. E3 AD-38~AD-42 와 충돌하지 않는다.
+- arch-spine Q-5(한글 글꼴)를 AD-50 과 글꼴 표로 닫는다.
+
+**이 묶음의 이야기**
+
+| id | 이야기 | 완료 조건 |
+|---|---|---|
+| E4-S1 | **글꼴과 룩:** 글꼴 라이선스 원본 확인과 넣기(AD-50), `_kit/theme`, 룩 프리셋 4개, 계획 `theme`, 인스타 가림 영역 확인(AD-45) | 4개 룩으로 같은 계획을 렌더한 비교 그림. OFL 파일 동봉 확인 |
+| E4-S2 | **장면 도구 모음:** `_kit` 모듈, `caption.basic` 을 `_kit` 로 옮기기, 장면 작성 안내서 `packages/scenes/README.md` | 기존 결정성 시험 통과, 자막 결과 변화 없음 |
+| E4-S3 | **효과음 체계:** `packages/sounds`, `sources.json` 검사, 매니페스트 `sfx`, 렌더 소리 섞기(AD-47) | 효과음 시각 정확도(±1프레임), 말소리 크기 유지 측정 |
+| E4-S4 | **색 보정과 카메라 추가:** `grade` 종류(AD-48), `grade.*` 3개, `camera.punch-in`, `camera.shake` | 필터 검사, 색 변화 픽셀 검사 |
+| E4-S5 | **자막·제목 장면:** `caption.box`, `caption.pop`, `caption.dual`, `title.hook`, `title.pill`, `title.behind` | 결정성, 가림 영역, 얼굴 피하기 시험 |
+| E4-S6 | **표현·강조·권유 장면:** `expr.*` 4개, `fx.counter`, `fx.highlight`, `cta.*` 2개 | 결정성, 글자 맞춤(긴 문장) 시험 |
+| E4-S7 | **전체 화면 장면과 미리보기 그림:** `full.title-card`, `full.chat`, 장면 미리보기 생성(AD-49) | `catalog.json` 에 모든 장면의 그림 |
+| E4-S8 | **장면 모아보기와 사용자 검토:** 모든 장면을 촬영본 위에 한 번씩 올린 모아보기 영상 렌더 | 사용자가 보고 장면별 의견을 줌 |
+
+**미룬 것**
+- 카드뉴스 장면: E5
+- 장면 고르기 화면: E7
+- 장면을 고르는 AI 규칙: E6. 매니페스트의 `uses` 와 `textSlots` 를 쓴다.
+- 2차 장면(차트, 화면 시연, 폰 화면 등): 1차 검토 뒤에 정한다.
+
+## 남은 질문
+
+- **Q-E4-1 — 장면 목록 1차:** 위 표가 맞는지, 더하거나 뺄 장면이 있는지 사용자가 답한다.
+- **Q-E4-2 — 글꼴:** Pretendard(자막), Black Han Sans(제목), LINE Seed Sans KR(친근), SUIT(대안)로 시작하는지. 잘난체는 공식 확인 뒤에 넣는다.
+- **Q-E4-3 — 효과음 기본값:** 효과음을 기본으로 켤지, 끌지.
+- **Q-E4-4 — 기본 룩:** `clean` 을 기본으로 할지.
