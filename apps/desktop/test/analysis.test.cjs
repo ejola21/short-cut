@@ -126,8 +126,8 @@ test('모델이 없으면 받아쓰기 작업이 runtime_missing으로 끝난다
 test('whisper-cli 한 번으로 두 조각을 처리하고 프로젝트에 대본을 저장한다', async (t) => {
   const { directory, create, submit, wait } = await fixture(t)
   const paths = nativePaths(directory)
-  if (!process.env.SHORTCUT_WHISPER || !await isReadableFile(paths.model('small'))) {
-    return t.skip('SHORTCUT_WHISPER와 small 모델을 지정하면 실제 받아쓰기를 시험합니다.')
+  if (!process.env.SHORTCUT_WHISPER || !await isReadableFile(paths.model('medium'))) {
+    return t.skip('SHORTCUT_WHISPER와 medium 모델을 지정하면 실제 받아쓰기를 시험합니다.')
   }
   const original = join(directory, 'voice.wav')
   const samples = Buffer.alloc(16000 * 5 * 2)
@@ -156,6 +156,7 @@ test('whisper-cli 한 번으로 두 조각을 처리하고 프로젝트에 대�
   const transcript = JSON.parse(await readFile(join(analysis, 'transcript.source.json'), 'utf8'))
   assert.ok(validate(transcript), JSON.stringify(validate.errors))
   assert.equal(transcript.durationSec, 5)
+  assert.equal(transcript.model, 'medium')
 
   await writePcm(join(analysis, 'audio.wav'), Buffer.alloc(16000 * 2))
   await writeFile(join(analysis, 'silences.json'), JSON.stringify([{ start: 0, end: 1 }]))

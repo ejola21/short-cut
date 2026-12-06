@@ -60,7 +60,7 @@ macOS 네이티브 빌드에는 Xcode 명령줄 도구와 CMake가 필요하다.
 
 오프라인 추적 모델은 `native/models/`에 둔다. 개발할 때는 `SHORTCUT_TRACKING_MODELS_DIR`로 대체 폴더를 지정할 수 있다.
 
-실제 받아쓰기 통합 테스트는 `SHORTCUT_WHISPER`와 small 모델을 지정한 상태에서 `pnpm test`로 실행한다.
+실제 받아쓰기 통합 테스트는 `SHORTCUT_WHISPER`와 medium 모델을 지정한 상태에서 `pnpm test`로 실행한다.
 
 개발 앱 창을 닫으면 트레이에 남는다. 트레이 메뉴에서 `창 열기` 또는 `종료`를 선택한다.
 

@@ -184,7 +184,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           const silences = await detectSilences(tools, audio, nativeCtx)
           await writeFile(staged, JSON.stringify(silences))
         } else if (step === 'transcribe') {
-          const model = ctx.input.model ?? 'small'
+          const model = ctx.input.model ?? 'medium'
           const silences: Span[] = JSON.parse(await readFile(silenceFile, 'utf8'))
           inputsHash = await hashInputs(audio, ctx.signal, { model, silences, ...analysisParams })
           const transcript = await transcribeAudio(tools, paths, ctx, audio, silences, model, modelFile(model), staged,
