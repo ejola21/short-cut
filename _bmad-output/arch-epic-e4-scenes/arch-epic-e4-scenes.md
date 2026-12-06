@@ -82,7 +82,8 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 |---|---|
 | `fontBody` | 자막·본문 글꼴 |
 | `fontDisplay` | 제목 글꼴 |
-| `text` | 기본 글자색 |
+| `text` | 상자 위 글자색 |
+| `textOnVideo` | 영상 위에 바로 놓이는 글자색. 어떤 룩이든 영상 위에서 읽히는 밝은 색과 `stroke`·그림자를 함께 쓴다 |
 | `accent` | 강조색(자막 강조 단어 등) |
 | `surface` | 상자 배경색 |
 | `surfaceOpacity` | 상자 배경 투명도 |
@@ -218,7 +219,7 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 - **Prevents:** 배포가 금지된 "무료" 글꼴을 넣는 문제. 하위 집합·변환으로 "수정본"이 되어 이름 규칙을 어기는 문제.
 - **Rule:**
   - 글꼴은 SIL OFL 1.1 글꼴만 넣는다.
-  - 원본 OTF/TTF 파일을 수정 없이 `packages/scenes/_fonts/<글꼴>/` 에 두고 OFL 전문과 저작권 표시를 함께 둔다.
+  - 원본 OTF/TTF 파일을 수정 없이 `packages/scenes/_fonts/<글꼴>/` 에 두고 OFL 전문과 저작권 표시를 함께 둔다. 파일은 저장소에 넣는다(약 13.7 MiB, 인터넷 없이 빌드하기 위해). `sources.json` 의 SHA-256 을 테스트로 검사한다.
   - 하위 집합을 만들거나 WOFF2 로 변환하지 않는다.
   - 필요한 굵기만 넣는다.
   - 앱 정보 화면에 글꼴 저작권을 표시한다(E8).
@@ -231,9 +232,9 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 |---|---|---|---|
 | Pretendard | 자막·본문(기본) | Regular, SemiBold, Bold, ExtraBold | 공식 저장소 OFL 확인 |
 | Black Han Sans | 굵은 제목 | Regular 1종 | Google Fonts OFL.txt 확인 |
-| LINE Seed Sans KR | 친근한 굵은 글씨 | Regular, Bold, ExtraBold | 공식 페이지 OFL 1.1 확인 |
+| LINE Seed Sans KR | 친근한 굵은 글씨 | Regular, Bold (공식 ZIP 에 ExtraBold 없음) | 공식 페이지 OFL 1.1 확인. 별도 라이선스 파일이 없어 공식 페이지·글꼴 내부 저작권 표기와 OFL 전문을 함께 둠 |
 | SUIT | 본문 대안 | Regular, Bold | 공식 저장소 OFL 1.1 확인 |
-| 여기어때 잘난체 | 귀여운 제목 | 1종 | 재배포처 정보만 있음. 공식 라이선스 확인 필요 |
+| ~~여기어때 잘난체~~ | 제외 | - | 공식 가이드가 OFL 이 아닌 별도 라이선스라 제외(2026-12-06) |
 
 - Cafe24 글꼴, Gmarket Sans, 나눔, Paperlogy 는 공식 라이선스 파일을 읽기 전까지 넣지 않는다.
 - Noto Serif KR(명조)은 OFL 파일 확인 후 2차로 미룬다.
@@ -268,5 +269,4 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 
 ## 남은 질문
 
-- **Q-E4-1 — 잘난체:** 공식 라이선스 파일을 확인하면 귀여운 제목 글꼴로 넣는다. 확인 전에는 넣지 않는다.
-- **Q-E4-2 — 인스타 가림 영역:** AD-45 비율은 E4-S1 에서 실제 화면으로 확인한다.
+- **Q-E4-2 — 인스타 가림 영역:** 공식 좌표를 찾지 못해 설계 비율을 그대로 썼다(E4-S1). 실제 업로드 화면으로 사용자가 한 번 확인한다.
