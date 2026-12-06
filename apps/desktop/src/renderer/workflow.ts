@@ -1,0 +1,91 @@
+import type { Job, Plan, PlanItem, Project, SceneCatalog } from '@short-cut/schema'
+import type { ShortcutBridge } from '../shared/api.ts'
+import type { AnalysisSummary, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+
+export const newGuide = (kind: GuideState['kind']): GuideState => ({
+  kind, step: 1, choices: { cut: true, auto: true, position: 'auto', full: true }, topic: '', keyword: '', template: '', jobs: {},
+})
+export class RequestError extends Error {
+  code: string
+  constructor(code: string) { super(code); this.code = code }
+}
+export function workflowApi(bridge: ShortcutBridge) {
+  async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+    const response = await bridge.api.request(method, url, body)
+    if (response.status < 200 || response.status >= 300) {
+      throw new RequestError((response.body as { error?: { code?: string } })?.error?.code ?? 'internal')
+    }
+    return response.body as T
+  }
+  const projectPath = (id: string) => `/v1/projects/${id}`
+  const project = (kind: Project['kind'], title: string, sourcePath?: string) =>
+    request<Project>('POST', '/v1/projects', { kind, title, sourcePath })
+  const currentJob = (id: string) => request<Job>('GET', `/v1/jobs/${id}`)
+  const start = (id: string, type: Job['type'], input: Record<string, unknown>) =>
+    request<Job>('POST', '/v1/jobs', { projectId: id, type, input })
+  const saveGuide = (id: string, value: GuideState) => request<GuideState>('PUT', projectPath(id) + '/ui-state', value)
+  async function wait(id: string, update: (job: Job) => void, signal?: AbortSignal) {
+    for (;;) {
+      signal?.throwIfAborted()
+      const job = await currentJob(id)
+      update(job)
+      if (job.status === 'completed') return job
+      if (job.status !== 'working') throw new RequestError(job.error?.code ?? (job.status === 'cancelled' ? 'job_cancelled' : 'internal'))
+      await new Promise((resolve) => setTimeout(resolve, 350))
+    }
+  }
+  return { request, project, start, wait, currentJob, saveGuide, projectPath }
+}
+export type WorkflowApi = ReturnType<typeof workflowApi>
+
+export function manualPlan(analysis: AnalysisSummary, settings: Settings): Plan {
+  const durationSec = analysis.cuts?.outputDurationSec ?? analysis.transcript?.durationSec
+  if (durationSec === undefined) throw new RequestError('not_found')
+  return { schemaVersion: 1, kind: 'reel', source: { kind: 'analysis', path: '', durationSec },
+    output: { width: 1080, height: 1920, fps: settings.fps }, seed: 0, theme: { preset: settings.look }, sfx: settings.sfx,
+    items: analysis.transcript?.segments.length ? [{ id: 'caption', sceneId: 'caption.basic', params: {}, start: 0, end: durationSec, layer: 'front' }] : [],
+  }
+}
+export function applyChoices(plan: Plan, guide: GuideState, settings: Settings, catalog: SceneCatalog): Plan {
+  const kinds = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
+  return { ...plan, output: { ...plan.output, fps: settings.fps }, theme: { preset: settings.look }, sfx: settings.sfx,
+    items: plan.items.filter((item) => guide.choices.full || !item.sceneId.startsWith('full.')).map((item): PlanItem => {
+      if (guide.choices.position === 'auto' || !kinds.get(item.sceneId)?.layout) return item
+      return { ...item, params: { ...item.params, position: guide.choices.position } }
+    }),
+  }
+}
+export async function createReelPreview(api: WorkflowApi, id: string, initial: GuideState, settings: Settings, catalog: SceneCatalog,
+  display: (job: Job) => void, persist: (next: GuideState) => Promise<void>, provider?: 'auto' | 'rules', signal?: AbortSignal) {
+  let state = initial
+  const update = async (next: Partial<GuideState>) => { state = { ...state, ...next }; await persist(state) }
+  const run = async (slot: keyof GuideState['jobs'], kind: Job['type'], input: Record<string, unknown>) => {
+    const previous = state.jobs[slot]
+    const old = previous ? await api.currentJob(previous) : undefined
+    if (old?.status === 'completed') return old
+    if (old?.status === 'working') return api.wait(old.id, display, signal)
+    const job = await api.start(id, kind, input)
+    await update({ jobs: { ...state.jobs, [slot]: job.id } })
+    return api.wait(job.id, display, signal)
+  }
+  await run('analysis', 'analyze', { model: settings.model })
+  if (!state.choices.cut) await run('recut', 'analyze', { cut: { enabled: false }, steps: ['plan_cuts', 'apply_cuts', 'track'] })
+  if (!state.planId) {
+    const endpoint = api.projectPath(id)
+    const analysis = await api.request<AnalysisSummary>('GET', endpoint + '/analysis')
+    let plan: Plan
+    if (state.choices.auto) {
+      const composition = await run('compose', 'compose', { target: 'reel', provider: provider ?? 'auto',
+        brief: { topic: state.topic || undefined, keyword: state.keyword || undefined, look: settings.look } })
+      if (!composition.planId) throw new RequestError('not_found')
+      plan = (await api.request<PlanSnapshot>('GET', endpoint + '/plans/latest')).plan
+    } else {
+      plan = manualPlan(analysis, settings)
+    }
+    const { id: planId } = await api.request<{ id: string }>('POST', endpoint + '/plans', applyChoices(plan, state, settings, catalog))
+    await update({ planId })
+  }
+  const stills = await run('stills', 'preview', { mode: 'stills', planId: state.planId })
+  await update({ step: 5 })
+  return { state, stills }
+}
