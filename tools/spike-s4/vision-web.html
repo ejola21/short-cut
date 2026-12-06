@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>오프라인 얼굴·사람 마스크 시험</title>
+<script type="module">
+  import { FaceDetector, FilesetResolver, ImageSegmenter } from '/vision_bundle.mjs'
+
+  const width = 540
+  const height = 360
+  const count = 300
+  const pixels = width * height
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  const masks = new Uint8Array(pixels * count)
+  window.maskChunk = (offset, frames) => masks.slice(offset * pixels, (offset + frames) * pixels)
+
+  window.runBenchmark = async (delegate) => {
+    const bundle = await FilesetResolver.forVisionTasks('/wasm')
+    const face = await FaceDetector.createFromOptions(bundle, {
+      baseOptions: { modelAssetPath: '/face.tflite', delegate },
+      runningMode: 'VIDEO', minDetectionConfidence: 0.5,
+    })
+    const segmenter = await ImageSegmenter.createFromOptions(bundle, {
+      baseOptions: { modelAssetPath: '/selfie.tflite', delegate },
+      runningMode: 'VIDEO', outputCategoryMask: true, outputConfidenceMasks: false,
+    })
+    const frames = new Uint8Array(await (await fetch('/frames.rgb')).arrayBuffer())
+    if (frames.length !== pixels * 3 * count) throw new Error('RGB 프레임 수가 올바르지 않습니다.')
+    const image = new ImageData(width, height)
+    const records = []
+    try {
+      for (let index = -10; index < count; index++) {
+        const initial = Math.max(index, 0) * pixels * 3
+        for (let pixel = 0; pixel < pixels; pixel++) {
+          const rgb = initial + pixel * 3
+          const rgba = pixel * 4
+          image.data[rgba] = frames[rgb]
+          image.data[rgba + 1] = frames[rgb + 1]
+          image.data[rgba + 2] = frames[rgb + 2]
+          image.data[rgba + 3] = 255
+        }
+        context.putImageData(image, 0, 0)
+        const timestamp = Math.floor((index + 10) * 1000 / 30)
+        const faceStart = performance.now()
+        const { boundingBox } = face.detectForVideo(canvas, timestamp).detections[0] ?? {}
+        const faceMs = performance.now() - faceStart
+        const segmentStart = performance.now()
+        segmenter.segmentForVideo(canvas, timestamp, (result) => {
+          const mask = result.categoryMask.getAsUint8Array()
+          if (mask.length !== pixels) throw new Error('마스크 해상도가 올바르지 않습니다.')
+          if (index >= 0) masks.set(mask, index * pixels)
+        })
+        const segmentMs = performance.now() - segmentStart
+        const box = boundingBox ? [boundingBox.originX, boundingBox.originY, boundingBox.width, boundingBox.height] : null
+        if (index >= 0) records.push({ face_ms: faceMs, segment_ms: segmentMs, box })
+      }
+    } finally {
+      segmenter.close()
+      face.close()
+    }
+    return records
+  }
+</script>
