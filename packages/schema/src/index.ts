@@ -153,6 +153,7 @@ export interface SceneCatalog {
   schemaVersion: 1
   looks: { id: NonNullable<PlanTheme['preset']>; name: string }[]
   scenes: SceneCatalogEntry[]
+  templates?: { id: string; name: string; path: string }[]
 }
 
 export interface DeckSlide {

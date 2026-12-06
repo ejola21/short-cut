@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "card.chat",
+  "name": "대화 예문",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "messages[].text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "properties": {
+            "side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            }
+          },
+          "required": [
+            "side",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "default": [
+          {
+            "side": "left",
+            "text": "Do you need more time?"
+          },
+          {
+            "side": "right",
+            "text": "Yes, please."
+          },
+          {
+            "side": "left",
+            "text": "{Take your time.}"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "messages[0].text"
+}

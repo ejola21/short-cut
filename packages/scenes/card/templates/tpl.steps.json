@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "title": "새 소식이 있으면 알려 달라고 말하기",
+  "theme": {
+    "preset": "clean"
+  },
+  "keyword": "소식",
+  "slides": [
+    {
+      "cardId": "card.cover",
+      "params": {
+        "title": "{Keep me posted.}",
+        "subtitle": "나중에 바뀌는 소식을 자연스럽게 부탁하는 말",
+        "tag": "단계별 말하기 연습"
+      },
+      "id": "s1"
+    },
+    {
+      "cardId": "card.list",
+      "params": {
+        "heading": "세 단계로 말해 보세요",
+        "items": [
+          "아직 확정되지 않은 일을 떠올려요.",
+          "상대가 새 소식을 알게 되면 알려 달라고 말해요.",
+          "친한 상대라면 Thanks.를 덧붙여요."
+        ]
+      },
+      "id": "s2"
+    },
+    {
+      "cardId": "card.expression",
+      "params": {
+        "phrase": "{Keep me posted.}",
+        "meaning": "새 소식이 있으면 계속 알려 주세요.",
+        "example": "Keep me posted about the schedule.",
+        "exampleMeaning": "일정에 새 소식이 있으면 알려 주세요."
+      },
+      "id": "s3"
+    },
+    {
+      "cardId": "card.examples",
+      "params": {
+        "heading": "다른 주제로도 바꿔 보세요",
+        "sentences": [
+          {
+            "english": "Keep me posted on the delivery.",
+            "meaning": "배송에 변화가 있으면 알려 주세요."
+          },
+          {
+            "english": "Keep me posted if anything changes.",
+            "meaning": "달라지는 게 있으면 알려 주세요."
+          }
+        ]
+      },
+      "id": "s4"
+    },
+    {
+      "cardId": "card.cta",
+      "params": {
+        "headline": "지금 기다리는 소식이 있나요?",
+        "keyword": "소식",
+        "guide": "그 일에 맞춰 about 뒤에 들어갈 말을 바꾸고 문장 전체를 읽어 보세요."
+      },
+      "id": "s5"
+    }
+  ]
+}

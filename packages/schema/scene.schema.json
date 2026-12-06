@@ -10,7 +10,7 @@
       "if": { "properties": { "kind": { "const": "card" } } },
       "then": {
         "required": ["size", "summaryKey"],
-        "properties": { "category": { "const": "card" }, "needs": { "maxItems": 0 } }
+        "properties": { "category": { "const": "card" }, "needs": { "type": "array", "maxItems": 0 } }
       },
       "else": { "required": ["sample", "sampleAt"], "properties": { "size": false, "summaryKey": false } }
     }

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "card.cta",
+  "name": "마무리 권유",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "headline",
+    "keyword",
+    "guide"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "headline": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "다음에 쓸 한 문장을 골라 보세요."
+      },
+      "keyword": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "표현"
+      },
+      "guide": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "예문을 저장하고 댓글에 나만의 문장을 남겨 주세요."
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "headline"
+}

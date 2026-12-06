@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "title": "부탁할 때 you와 I, 무엇을 쓸까요",
+  "theme": {
+    "preset": "clean"
+  },
+  "keyword": "부탁",
+  "slides": [
+    {
+      "cardId": "card.cover",
+      "params": {
+        "title": "{Could you}와 {Could I}",
+        "subtitle": "두 장면에서 누가 행동하는지 골라 보세요.",
+        "tag": "두 문제 표현 퀴즈"
+      },
+      "id": "s1"
+    },
+    {
+      "cardId": "card.quiz",
+      "params": {
+        "question": "상대에게 문을 닫아 달라고 부탁하려면?",
+        "choices": [
+          "Could you close the door?",
+          "Could I close the door?",
+          "Could you open the door?"
+        ]
+      },
+      "id": "s2"
+    },
+    {
+      "cardId": "card.answer",
+      "params": {
+        "answer": "{Could you} close the door?",
+        "explanation": "문을 닫는 사람이 상대라서 you를 써요. I를 쓰면 내가 문을 닫아도 되는지 묻는 말이 됩니다."
+      },
+      "id": "s3"
+    },
+    {
+      "cardId": "card.quiz",
+      "params": {
+        "question": "내가 이 자리에 앉아도 되는지 묻는다면?",
+        "choices": [
+          "Could you sit here?",
+          "Could I sit here?",
+          "Could I sit there?"
+        ]
+      },
+      "id": "s4"
+    },
+    {
+      "cardId": "card.answer",
+      "params": {
+        "answer": "{Could I} sit here?",
+        "explanation": "앉는 사람이 나이므로 I가 맞아요. 지금 가리키는 자리는 here라고 말해요."
+      },
+      "id": "s5"
+    },
+    {
+      "cardId": "card.cta",
+      "params": {
+        "headline": "누가 행동하는지만 먼저 떠올려요",
+        "keyword": "부탁",
+        "guide": "다음에 부탁을 할 때 행동하는 사람이 나인지 상대인지 먼저 골라 보세요."
+      },
+      "id": "s6"
+    }
+  ]
+}

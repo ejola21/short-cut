@@ -8,6 +8,7 @@ import { checkSceneGlyphs, verifyFallbackGlyphs } from '../../tools/fonts/scene-
 import { lookNames } from './_kit/theme.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
+import deckSchema from '../schema/deck.schema.json' with { type: 'json' }
 
 import planSchema from '../schema/plan.schema.json' with { type: 'json' }
 
@@ -69,8 +70,7 @@ async function checkScene(root, category, name) {
     }
     if (field?.type !== 'string') throw new Error(`텍스트 옵션이 없습니다. ${id}/${key}`)
   }
-  if (manifest.kind === 'card' && (!manifest.textSlots.includes(manifest.summaryKey) ||
-      manifest.options.properties?.[manifest.summaryKey]?.type !== 'string')) {
+  if (manifest.kind === 'card' && !manifest.textSlots.includes(manifest.summaryKey.replace(/\[\d+\]/gu, '[]'))) {
     throw new Error(`카드 요약 칸이 없습니다. ${id}/${manifest.summaryKey}`)
   }
   const module = { overlay: 'scene.js', card: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
@@ -97,7 +97,10 @@ async function checkScene(root, category, name) {
 const root = process.argv[2] ?? import.meta.dirname
 const scenes = []
 for (const category of await names(root)) {
-  for (const name of await names(join(root, category))) scenes.push(await checkScene(root, category, name))
+  for (const name of await names(join(root, category))) {
+    if (category === 'card' && name === 'templates') continue
+    scenes.push(await checkScene(root, category, name))
+  }
 }
 const grades = scenes.filter(({ kind }) => kind === 'grade')
 if (grades.length) {
@@ -157,4 +160,28 @@ if ((await readdir(root)).includes('_fonts')) {
     `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))
   await writeFile(join(output, '_fonts', 'fonts.css'), css.join('\n') + '\n')
 }
-await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks: Object.entries(lookNames).map(([id, name]) => ({ id, name })), scenes }, null, 2) + '\n')
+const templates = []
+const templateDir = join(root, 'card', 'templates')
+const files = await readdir(templateDir).catch((error) => {
+  if (error.code !== 'ENOENT') throw error
+  return []
+})
+if (files.length) {
+  await noSymlinks(templateDir)
+  const checkDeck = ajv.compile(deckSchema)
+  const cards = new Map(scenes.filter(({ kind }) => kind === 'card').map((card) => [card.id, ajv.compile(card.options)]))
+  await mkdir(join(output, 'card', 'templates'), { recursive: true })
+  for (const file of files.sort()) {
+    if (!/^tpl\.[a-z][a-z0-9-]*\.json$/u.test(file)) throw new Error(`알 수 없는 카드뉴스 템플릿 파일입니다. ${file}`)
+    const source = await readFile(join(templateDir, file), 'utf8')
+    checkSceneGlyphs(source, file)
+    const deck = JSON.parse(source)
+    if (!checkDeck(deck) || deck.slides.some(({ cardId, params }) => !cards.get(cardId)?.(params))) {
+      throw new Error(`카드뉴스 템플릿 형식이나 카드 옵션이 올바르지 않습니다. ${file}`)
+    }
+    const path = `card/templates/${file}`
+    templates.push({ id: basename(file, '.json'), name: deck.title, path })
+    await writeFile(join(output, path), source)
+  }
+}
+await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks: Object.entries(lookNames).map(([id, name]) => ({ id, name })), scenes, templates }, null, 2) + '\n')

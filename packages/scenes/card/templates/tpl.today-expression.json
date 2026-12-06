@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "title": "서두르지 않아도 괜찮아요",
+  "theme": {
+    "preset": "clean"
+  },
+  "keyword": "천천히",
+  "slides": [
+    {
+      "cardId": "card.cover",
+      "params": {
+        "title": "서두르지 않아도 괜찮아요",
+        "subtitle": "{Take your time.}은 언제 쓰면 좋을까요?",
+        "tag": "오늘의 영어 표현"
+      },
+      "id": "s1"
+    },
+    {
+      "cardId": "card.expression",
+      "params": {
+        "phrase": "{Take your time.}",
+        "meaning": "천천히 하세요. 서두를 필요 없어요.",
+        "example": "Take your time. I can wait outside.",
+        "exampleMeaning": "천천히 하세요. 밖에서 기다릴게요."
+      },
+      "id": "s2"
+    },
+    {
+      "cardId": "card.examples",
+      "params": {
+        "heading": "기다려 줄 수 있을 때",
+        "sentences": [
+          {
+            "english": "Take your time with the form.",
+            "meaning": "서류는 천천히 작성하세요."
+          },
+          {
+            "english": "Take your time. We have plenty of time.",
+            "meaning": "서두르지 마세요. 시간은 넉넉해요."
+          }
+        ]
+      },
+      "id": "s3"
+    },
+    {
+      "cardId": "card.chat",
+      "params": {
+        "messages": [
+          {
+            "side": "left",
+            "text": "Sorry, I need a minute to choose."
+          },
+          {
+            "side": "right",
+            "text": "Of course. {Take your time.}"
+          },
+          {
+            "side": "left",
+            "text": "Thanks for waiting."
+          }
+        ]
+      },
+      "id": "s4"
+    },
+    {
+      "cardId": "card.cta",
+      "params": {
+        "headline": "급하지 않다고 말하고 싶은 순간",
+        "keyword": "천천히",
+        "guide": "다음에 기다려 줄 일이 생기면 Take your time.을 한 번 써 보세요."
+      },
+      "id": "s5"
+    }
+  ]
+}

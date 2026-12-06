@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "title": "카페에서 매장과 포장 구분하기",
+  "theme": {
+    "preset": "clean"
+  },
+  "keyword": "카페",
+  "slides": [
+    {
+      "cardId": "card.cover",
+      "params": {
+        "title": "{For here} or {to go}?",
+        "subtitle": "카페에서 주문이 막힐 때 필요한 두 가지 대답",
+        "tag": "상황별 대화"
+      },
+      "id": "s1"
+    },
+    {
+      "cardId": "card.chat",
+      "params": {
+        "messages": [
+          {
+            "side": "left",
+            "text": "For here or to go?"
+          },
+          {
+            "side": "right",
+            "text": "{For here, please.}"
+          },
+          {
+            "side": "left",
+            "text": "Sure. I’ll bring it to your table."
+          }
+        ]
+      },
+      "id": "s2"
+    },
+    {
+      "cardId": "card.chat",
+      "params": {
+        "messages": [
+          {
+            "side": "left",
+            "text": "Will that be for here or to go?"
+          },
+          {
+            "side": "right",
+            "text": "{To go, please.}"
+          },
+          {
+            "side": "left",
+            "text": "Sure. I’ll call your name when it’s ready."
+          }
+        ]
+      },
+      "id": "s3"
+    },
+    {
+      "cardId": "card.list",
+      "params": {
+        "heading": "두 대답을 상황에 맞춰 골라요",
+        "items": [
+          "매장에서 먹을 때: {For here, please.}",
+          "포장할 때: {To go, please.}",
+          "질문을 못 들었을 때: Could you say that again?"
+        ]
+      },
+      "id": "s4"
+    },
+    {
+      "cardId": "card.cta",
+      "params": {
+        "headline": "다음 주문에서 한 번 써 보세요",
+        "keyword": "카페",
+        "guide": "매장과 포장 중 하나를 고르고 짧게 답을 소리 내어 읽어 보세요."
+      },
+      "id": "s5"
+    }
+  ]
+}

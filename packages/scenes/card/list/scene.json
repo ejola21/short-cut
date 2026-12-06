@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "card.list",
+  "name": "목록",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "heading",
+    "items[]"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "heading": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "이렇게 연습해 보세요"
+      },
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250,
+          "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+        },
+        "default": [
+          "표현을 들어요.",
+          "천천히 따라 말해요.",
+          "내 상황에 맞춰 바꿔요."
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "heading"
+}

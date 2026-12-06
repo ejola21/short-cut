@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "title": "bored와 boring, 주어부터 보세요",
+  "theme": {
+    "preset": "clean"
+  },
+  "keyword": "기분",
+  "slides": [
+    {
+      "cardId": "card.cover",
+      "params": {
+        "title": "{bored} vs {boring}",
+        "subtitle": "지루함을 느끼는 쪽과 지루하게 만드는 쪽",
+        "tag": "헷갈리는 표현"
+      },
+      "id": "s1"
+    },
+    {
+      "cardId": "card.compare",
+      "params": {
+        "good": "I feel {bored}.",
+        "bad": "I feel {boring}.",
+        "note": "내가 지루하다는 기분을 말할 때는 bored가 맞아요."
+      },
+      "id": "s2"
+    },
+    {
+      "cardId": "card.examples",
+      "params": {
+        "heading": "두 표현 모두 쓸 수 있어요",
+        "sentences": [
+          {
+            "english": "I was bored during the lecture.",
+            "meaning": "강의 시간에 나는 지루했어요."
+          },
+          {
+            "english": "The lecture was boring.",
+            "meaning": "강의가 지루했어요."
+          }
+        ]
+      },
+      "id": "s3"
+    },
+    {
+      "cardId": "card.quiz",
+      "params": {
+        "question": "게임이 지루했다고 하려면?",
+        "choices": [
+          "The game was bored.",
+          "The game was boring."
+        ]
+      },
+      "id": "s4"
+    },
+    {
+      "cardId": "card.answer",
+      "params": {
+        "answer": "The game was {boring}.",
+        "explanation": "게임이 지루함을 일으켰으니 boring을 써요. 내가 느낀 기분은 I was bored.라고 말해요."
+      },
+      "id": "s5"
+    },
+    {
+      "cardId": "card.cta",
+      "params": {
+        "headline": "내 기분과 그 원인을 한 문장씩",
+        "keyword": "기분",
+        "guide": "오늘 지루했던 순간을 떠올리고 bored와 boring으로 각각 한 문장을 만들어 보세요."
+      },
+      "id": "s6"
+    }
+  ]
+}

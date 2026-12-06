@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "card.answer",
+  "name": "정답과 해설",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "answer",
+    "explanation"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "I feel {bored}."
+      },
+      "explanation": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "사람이 느끼는 기분에는 bored를 씁니다. 그 기분을 일으키는 대상에는 boring을 써요."
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "answer"
+}
