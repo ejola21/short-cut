@@ -1,0 +1,698 @@
+[
+  {
+    "id": "ko-01",
+    "target": "reel",
+    "duration": 15,
+    "hasTrack": true,
+    "brief": {
+      "topic": "반복해서 말하는 연습부터 시작해요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "반복해서 말하는 연습부터 시작해요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "첫 문장은 짧게 끊어서 읽어 보세요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "이제 눈을 감고 비슷한 상황을 떠올려 보세요."
+      }
+    ]
+  },
+  {
+    "id": "ko-02",
+    "target": "reel",
+    "duration": 18,
+    "hasTrack": true,
+    "brief": {
+      "topic": "마트에서 작은 종이 봉투를 부탁하는 상황이에요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "마트에서 작은 종이 봉투를 부탁하는 상황이에요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "처음에는 천천히 말해도 괜찮아요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "계산이 끝나면 감사 인사를 해 보세요."
+      }
+    ]
+  },
+  {
+    "id": "ko-03",
+    "target": "reel",
+    "duration": 22,
+    "hasTrack": true,
+    "brief": {
+      "topic": "친구가 추천해 준 책을 다 읽었어요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "친구가 추천해 준 책을 다 읽었어요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "어떤 장면이 기억에 남는지 이야기해 봐요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "주말에는 그 작가의 다른 책을 찾을 거예요."
+      },
+      {
+        "start": 16,
+        "end": 18,
+        "language": "ko",
+        "text": "친구가 추천해 준 책을 다 읽었어요."
+      }
+    ]
+  },
+  {
+    "id": "ko-04",
+    "target": "reel",
+    "duration": 29,
+    "hasTrack": true,
+    "brief": {
+      "topic": "버스를 놓쳤는데 다음 차가 금방 와요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "버스를 놓쳤는데 다음 차가 금방 와요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "정류장 안내판을 보면 출발 시각을 알 수 있어요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "급할수록 한 번 숨을 쉬고 이야기해요."
+      },
+      {
+        "start": 23,
+        "end": 25,
+        "language": "ko",
+        "text": "버스를 놓쳤는데 다음 차가 금방 와요."
+      }
+    ]
+  },
+  {
+    "id": "ko-05",
+    "target": "reel",
+    "duration": 36,
+    "hasTrack": true,
+    "brief": {
+      "topic": "퇴근하고 따뜻한 차를 한 잔 마셨어요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "퇴근하고 따뜻한 차를 한 잔 마셨어요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "오늘 해낸 일부터 차근차근 떠올려요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "쉬어 가면서 내일의 계획을 세워요."
+      },
+      {
+        "start": 30,
+        "end": 32,
+        "language": "ko",
+        "text": "퇴근하고 따뜻한 차를 한 잔 마셨어요."
+      }
+    ]
+  },
+  {
+    "id": "ko-06",
+    "target": "reel",
+    "duration": 48,
+    "hasTrack": true,
+    "brief": {
+      "topic": "처음 가는 동네에서는 길을 물어볼 수 있어요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "처음 가는 동네에서는 길을 물어볼 수 있어요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "먼저 상대의 눈을 보고 짧게 인사해요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "설명을 다 들으면 방향을 다시 확인해요."
+      },
+      {
+        "start": 42,
+        "end": 44,
+        "language": "ko",
+        "text": "처음 가는 동네에서는 길을 물어볼 수 있어요."
+      }
+    ]
+  },
+  {
+    "id": "ko-07",
+    "target": "reel",
+    "duration": 56,
+    "hasTrack": true,
+    "brief": {
+      "topic": "여행 준비물을 목록으로 적어 봤어요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "여행 준비물을 목록으로 적어 봤어요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "필요한 것과 있으면 좋은 것을 나눠요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "가방을 닫기 전에 신분증을 확인해요."
+      },
+      {
+        "start": 50,
+        "end": 52,
+        "language": "ko",
+        "text": "여행 준비물을 목록으로 적어 봤어요."
+      }
+    ]
+  },
+  {
+    "id": "ko-08",
+    "target": "reel",
+    "duration": 62,
+    "hasTrack": true,
+    "brief": {
+      "topic": "친구에게 늦는다고 미리 알려 주세요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "친구에게 늦는다고 미리 알려 주세요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "몇 분 뒤에 도착할지도 함께 말하면 좋아요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "기다려 준 친구에게 감사해요."
+      },
+      {
+        "start": 56,
+        "end": 58,
+        "language": "ko",
+        "text": "친구에게 늦는다고 미리 알려 주세요."
+      }
+    ]
+  },
+  {
+    "id": "ko-09",
+    "target": "reel",
+    "duration": 76,
+    "hasTrack": true,
+    "brief": {
+      "topic": "오늘 발표에서는 핵심만 짧게 이야기해요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "오늘 발표에서는 핵심만 짧게 이야기해요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "청중이 궁금해할 질문을 한 가지 적어 봐요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "마지막에는 그 질문에 다시 답해요."
+      },
+      {
+        "start": 70,
+        "end": 72,
+        "language": "ko",
+        "text": "오늘 발표에서는 핵심만 짧게 이야기해요."
+      }
+    ]
+  },
+  {
+    "id": "ko-10",
+    "target": "reel",
+    "duration": 90,
+    "hasTrack": true,
+    "brief": {
+      "topic": "사진을 찍기 전에 한 걸음 뒤로 물러나 봐요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "사진을 찍기 전에 한 걸음 뒤로 물러나 봐요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "ko",
+        "text": "빛이 어디서 들어오는지 확인해요."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "다음에는 같은 풍경을 저녁에도 찍어 봐요."
+      },
+      {
+        "start": 84,
+        "end": 86,
+        "language": "ko",
+        "text": "사진을 찍기 전에 한 걸음 뒤로 물러나 봐요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-01",
+    "target": "reel",
+    "duration": 15,
+    "hasTrack": true,
+    "brief": {
+      "topic": "잠깐 기다려 달라는 말이에요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "잠깐 기다려 달라는 말이에요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Give me a moment."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "생각을 정리할 시간이 필요하다는 뜻이에요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-02",
+    "target": "reel",
+    "duration": 18,
+    "hasTrack": true,
+    "brief": {
+      "topic": "약속을 확인할 때 이렇게 물어요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "약속을 확인할 때 이렇게 물어요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Are we still on for Friday?"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "금요일 약속이 그대로인지 묻는 말이에요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-03",
+    "target": "reel",
+    "duration": 22,
+    "hasTrack": true,
+    "brief": {
+      "topic": "새로 온 친구를 대화에 초대해요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "새로 온 친구를 대화에 초대해요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Would you like to join us?"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "우리와 함께할지 가볍게 묻는 표현이에요."
+      },
+      {
+        "start": 16,
+        "end": 18,
+        "language": "ko",
+        "text": "새로 온 친구를 대화에 초대해요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-04",
+    "target": "reel",
+    "duration": 29,
+    "hasTrack": true,
+    "brief": {
+      "topic": "다시 설명해 달라는 요청이에요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "다시 설명해 달라는 요청이에요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Could you go over that again?"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "그 내용을 한 번 더 알려 달라는 뜻이에요."
+      },
+      {
+        "start": 23,
+        "end": 25,
+        "language": "ko",
+        "text": "다시 설명해 달라는 요청이에요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-05",
+    "target": "reel",
+    "duration": 36,
+    "hasTrack": true,
+    "brief": {
+      "topic": "식당에서 포장해 달라고 말해요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "식당에서 포장해 달라고 말해요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Could I get this to go?"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "이 음식을 가져갈 수 있는지 물어요."
+      },
+      {
+        "start": 30,
+        "end": 32,
+        "language": "ko",
+        "text": "식당에서 포장해 달라고 말해요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-06",
+    "target": "reel",
+    "duration": 48,
+    "hasTrack": true,
+    "brief": {
+      "topic": "회의에 조금 늦을 때 쓰는 말이에요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "회의에 조금 늦을 때 쓰는 말이에요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "I am running a little late."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "예정보다 조금 늦는다는 뜻이에요."
+      },
+      {
+        "start": 42,
+        "end": 44,
+        "language": "ko",
+        "text": "회의에 조금 늦을 때 쓰는 말이에요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-07",
+    "target": "reel",
+    "duration": 56,
+    "hasTrack": true,
+    "brief": {
+      "topic": "뜻밖의 선물을 받고 감사를 전해요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "뜻밖의 선물을 받고 감사를 전해요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "That was very thoughtful of you."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "세심하게 챙겨 줘서 고맙다고 말해요."
+      },
+      {
+        "start": 50,
+        "end": 52,
+        "language": "ko",
+        "text": "뜻밖의 선물을 받고 감사를 전해요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-08",
+    "target": "reel",
+    "duration": 62,
+    "hasTrack": true,
+    "brief": {
+      "topic": "사람들을 소개할 때 쓰는 말이에요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "사람들을 소개할 때 쓰는 말이에요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Have you two met before?"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "두 사람이 전에 만난 적이 있는지 물어요."
+      },
+      {
+        "start": 56,
+        "end": 58,
+        "language": "ko",
+        "text": "사람들을 소개할 때 쓰는 말이에요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-09",
+    "target": "reel",
+    "duration": 76,
+    "hasTrack": true,
+    "brief": {
+      "topic": "잠시 후 다시 알려 주겠다고 말해요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "잠시 후 다시 알려 주겠다고 말해요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "I will get back to you soon."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "곧 확인하고 연락하겠다는 뜻이에요."
+      },
+      {
+        "start": 70,
+        "end": 72,
+        "language": "ko",
+        "text": "잠시 후 다시 알려 주겠다고 말해요."
+      }
+    ]
+  },
+  {
+    "id": "mixed-10",
+    "target": "reel",
+    "duration": 90,
+    "hasTrack": true,
+    "brief": {
+      "topic": "지금 결정하기 어려울 때 쓸 수 있어요.",
+      "keyword": "표현"
+    },
+    "lines": [
+      {
+        "start": 0,
+        "end": 2.5,
+        "language": "ko",
+        "text": "지금 결정하기 어려울 때 쓸 수 있어요."
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "language": "en",
+        "text": "Let me sleep on it."
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "language": "ko",
+        "text": "하루 더 생각해 보고 싶다는 뜻이에요."
+      },
+      {
+        "start": 84,
+        "end": 86,
+        "language": "ko",
+        "text": "지금 결정하기 어려울 때 쓸 수 있어요."
+      }
+    ]
+  }
+]
