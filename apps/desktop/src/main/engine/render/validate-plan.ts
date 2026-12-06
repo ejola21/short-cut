@@ -16,9 +16,10 @@ export function parsePlan(raw: unknown): Plan {
 }
 
 function normalizeOptions(item: PlanItem, scene: SceneCatalogEntry, warn: (message: string) => void) {
+  const manifestProperties = scene.options.properties as Record<string, { default?: unknown }> | undefined
+  const properties: Record<string, { type?: unknown; default?: unknown }> = { ...manifestProperties, sfx: { type: 'boolean' } }
   const validator = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
-    .compile(scene.options)
-  const properties = scene.options.properties as Record<string, { default?: unknown }> | undefined
+    .compile({ ...scene.options, properties })
   const patterns = Object.keys((scene.options.patternProperties ?? {}) as object).map((pattern) => new RegExp(pattern, 'u'))
   const keys = new Set(Object.keys(item.params))
   for (const key of keys) {

@@ -1,8 +1,11 @@
 import { once } from 'node:events'
-import { writeFile } from 'node:fs/promises'
+import { copyFile, writeFile } from 'node:fs/promises'
 import { PassThrough } from 'node:stream'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
+import { soundWavePath } from '../paths.ts'
+import { buildEffectBus } from './sound-effects.ts'
+import type { TimedSoundCue } from './sound-effects.ts'
 import { renderFrames } from './frame-worker.ts'
 import type { CapturedFrame } from './frame-worker.ts'
 import type { FrameSetup } from './frame-protocol.ts'
@@ -21,6 +24,8 @@ type CompositeOptions = {
   output: string
   poster?: string
   duration?: number
+  cues?: TimedSoundCue[]
+  soundDirectory?: string
 }
 
 const seconds = (value: number) => value.toFixed(9)
@@ -79,18 +84,39 @@ export async function composite(
 
   async function start(behind: boolean) {
     try {
-      await writeFile(options.filterFile, graph(options, behind))
+      const cues = options.encoder ? options.cues ?? [] : []
+      let filters = graph(options, behind)
+      let audioMap = '0:a:0?'
+      let audioArgs = ['-c:a', 'copy']
+      const soundInputs: string[] = []
+      if (cues.length) {
+        const bus = buildEffectBus(cues, behind ? 3 : 2)
+        for (const sound of bus.inputs) {
+          const work = soundWavePath(ctx.jobDir, `sfx-${sound}`)
+          await copyFile(soundWavePath(options.soundDirectory!, sound), work)
+          soundInputs.push('-i', work)
+        }
+        const probe = await tools.ffprobe(['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=index',
+          '-of', 'csv=p=0', options.source], { ...ctx, signal, cwd: ctx.jobDir })
+        const mix = probe.stdout.trim()
+          ? '[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad[scOriginal];[scOriginal][scFX]amix=inputs=2:normalize=0[audio]'
+          : '[scFX]anull[audio]'
+        filters += ';\n' + [...bus.filters, mix].join(';\n')
+        audioMap = '[audio]'
+        audioArgs = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2']
+      }
+      await writeFile(options.filterFile, filters)
       const args = [
         '-nostdin', '-y', '-v', 'error', '-filter_complex_threads', '2',
         '-i', options.source,
         '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${width}x${height * (behind ? 2 : 1)}`,
         '-framerate', String(options.fps), '-i', 'pipe:0',
-        ...(behind ? ['-i', options.mask!] : []),
+        ...(behind ? ['-i', options.mask!] : []), ...soundInputs,
         '-/filter_complex', options.filterFile, '-map', '[video]',
       ]
       if (options.encoder) {
-        args.push('-map', '0:a:0?', '-map_metadata', '-1', '-map_chapters', '-1',
-          '-c:v', options.encoder, '-b:v', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy',
+        args.push('-map', audioMap, '-map_metadata', '-1', '-map_chapters', '-1',
+          '-c:v', options.encoder, '-b:v', '12M', '-pix_fmt', 'yuv420p', ...audioArgs,
           '-t', seconds(options.duration ?? options.count / options.fps), '-movflags', '+faststart', options.output)
       } else {
         args.push('-c:v', 'png', '-update', '1', options.output)

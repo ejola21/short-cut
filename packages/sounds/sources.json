@@ -1,0 +1,122 @@
+{
+  "whoosh-soft": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "e6db031011a5f049faec9bc7a2697bf3bf2f19bb90bde6971d670a56c277d8ff",
+    "sha256": "e6db031011a5f049faec9bc7a2697bf3bf2f19bb90bde6971d670a56c277d8ff",
+    "bytes": 46124,
+    "durationSec": 0.24,
+    "seed": 42,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "whoosh-fast": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "8a8b83f48ae8d64dc5a428be3a6f81ec1fbaa120b360ff4e962b9589fcc41aab",
+    "sha256": "8a8b83f48ae8d64dc5a428be3a6f81ec1fbaa120b360ff4e962b9589fcc41aab",
+    "bytes": 30764,
+    "durationSec": 0.16,
+    "seed": 43,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "pop": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "797206b97f698cf8597daef59383645848c4578ec2d36d364ce1760feec69910",
+    "sha256": "797206b97f698cf8597daef59383645848c4578ec2d36d364ce1760feec69910",
+    "bytes": 21164,
+    "durationSec": 0.11,
+    "seed": 44,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "ding": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "68b82874a52733f791c0716ad6987b8254e3fb8c303e8d688156390f945104ca",
+    "sha256": "68b82874a52733f791c0716ad6987b8254e3fb8c303e8d688156390f945104ca",
+    "bytes": 38444,
+    "durationSec": 0.2,
+    "seed": 45,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "click": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "defd69b65247e9a3de51ccdc1a5a7943d82aca65f996d36dc1e50fd8053600ff",
+    "sha256": "defd69b65247e9a3de51ccdc1a5a7943d82aca65f996d36dc1e50fd8053600ff",
+    "bytes": 10604,
+    "durationSec": 0.055,
+    "seed": 46,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "tick": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "9d6f2e2bbeca3edf5cc7eef2f7042d7ff99d52af5a8342402d89a90c6fd84604",
+    "sha256": "9d6f2e2bbeca3edf5cc7eef2f7042d7ff99d52af5a8342402d89a90c6fd84604",
+    "bytes": 15404,
+    "durationSec": 0.08,
+    "seed": 47,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "swipe": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "67a2b6c2379b3763a04333bb50d20be8e5c45b812f21b75c23b8b09d8d6aae4f",
+    "sha256": "67a2b6c2379b3763a04333bb50d20be8e5c45b812f21b75c23b8b09d8d6aae4f",
+    "bytes": 34604,
+    "durationSec": 0.18,
+    "seed": 48,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "riser-short": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "fc7a85edbbaafc5bc2fca37c0ef6f1510806bb08f7f5225a0850622f3e49a3d7",
+    "sha256": "fc7a85edbbaafc5bc2fca37c0ef6f1510806bb08f7f5225a0850622f3e49a3d7",
+    "bytes": 80684,
+    "durationSec": 0.42,
+    "seed": 49,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "impact-soft": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "ca7a4cdd7c92f1e3b16a2d80175059dd8ae816286b4c6b22b5170daf58738d42",
+    "sha256": "ca7a4cdd7c92f1e3b16a2d80175059dd8ae816286b4c6b22b5170daf58738d42",
+    "bytes": 38444,
+    "durationSec": 0.2,
+    "seed": 50,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "correct": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "ed5de7385e0874a387ac508ff5d63fc46106197174e8f1d7ad1445ee77c0eca5",
+    "sha256": "ed5de7385e0874a387ac508ff5d63fc46106197174e8f1d7ad1445ee77c0eca5",
+    "bytes": 61484,
+    "durationSec": 0.32,
+    "seed": 51,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "wrong": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "c744281c287909663d4b1bd61af0359d77121eee16ce2bbdace4b55f5c86bd71",
+    "sha256": "c744281c287909663d4b1bd61af0359d77121eee16ce2bbdace4b55f5c86bd71",
+    "bytes": 53804,
+    "durationSec": 0.28,
+    "seed": 52,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "sparkle": {
+    "url": "../../tools/sounds/generate.mjs",
+    "license": "own",
+    "originalSha256": "ad8e09e7a441512066f188fca0daa5be8aac1c02abac4f98f173c719da6698c9",
+    "sha256": "ad8e09e7a441512066f188fca0daa5be8aac1c02abac4f98f173c719da6698c9",
+    "bytes": 69164,
+    "durationSec": 0.36,
+    "seed": 53,
+    "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  }
+}

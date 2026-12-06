@@ -16,6 +16,19 @@
     "layerHint": { "enum": ["front", "behind"] },
     "textSlots": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
     "options": { "type": "object", "required": ["type"], "properties": { "type": { "const": "object" } } },
+    "sfx": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at", "sound"],
+        "properties": {
+          "at": { "anyOf": [{ "enum": ["start", "end"] }, { "type": "number", "minimum": 0 }] },
+          "sound": { "enum": ["whoosh-soft", "whoosh-fast", "pop", "ding", "click", "tick", "swipe", "riser-short", "impact-soft", "correct", "wrong", "sparkle"] },
+          "gain": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
     "license": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$" }
   }
 }

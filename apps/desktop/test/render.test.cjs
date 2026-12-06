@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const { mkdtemp, mkdir, readFile, writeFile, rm } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
@@ -28,7 +29,7 @@ async function fixture(t, onLayerFrame) {
   })
   const catalog = JSON.parse(await readFile(join(root, 'packages/scenes/dist/catalog.json'), 'utf8'))
   engine = await startEngine({ dataDirectory: directory, engineVersion: 'test', resourcesDirectory: root,
-    rendering: { catalog, outputDir, onLayerFrame, sceneDirectory: join(root, 'packages/scenes/dist'), worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
+    rendering: { catalog, outputDir, onLayerFrame, sceneDirectory: join(root, 'packages/scenes/dist'), soundDirectory: join(root, 'packages/sounds'), worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
   const info = JSON.parse(await readFile(join(directory, 'engine.json'), 'utf8'))
   async function call(path, body) {
     const response = await fetch(`http://127.0.0.1:${info.port}/v1/${path}`, {
@@ -79,7 +80,7 @@ test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출
     { id: 'behind', layer: 'behind', sceneId: 'fx.title-basic', start: 0, end: 1, params: { text: '아주 긴 제목 시험 장면' } },
     { id: 'front', layer: 'front', sceneId: 'fx.title-basic', start: 1, end: 2, params: { text: '아주 긴 제목 시험 장면' } },
   ]
-  const result = await job('render', { plan: { ...plan, items }, outputName: '시험' })
+  const result = await job('render', { plan: { ...plan, items, sfx: false }, outputName: '시험' })
   const byName = Object.fromEntries(result.artifacts.map(({ path, label }) => [label, path]))
   const final = byName['완성 영상']
   assert.ok((await readFile(byName['표지'])).length > 0)
@@ -210,4 +211,62 @@ test('20초 합성 원본을 작업 API로 렌더해 단계별 경과 시간을 
   assert.equal(JSON.parse(stdout).streams[0].nb_frames, '600')
   assert.ok(Math.abs(Number(JSON.parse(stdout).streams[0].duration) - 20) <= 1 / 30)
   t.diagnostic(JSON.stringify({ benchmark: benchmark.timings, frames: 600 }))
+})
+
+test('효과음이 한 프레임 안에 시작하고 음성 크기를 유지한다', { timeout: 90_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { buildEffectBus } = require('../src/main/engine/render/sound-effects.ts')
+  const { directory, tools, nativeCtx, source, plan, job } = f
+  const speech = join(directory, 'speech.aiff')
+  execFileSync('/usr/bin/say', ['-o', speech, 'We are recording a short audio test.'])
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=320x568:r=30:d=5',
+    '-i', speech, '-af', 'volume=0.42,adelay=1400:all=1,apad',
+    '-t', '5', '-c:v', 'h264_videotoolbox', '-c:a', 'aac', '-ar', '48000', '-ac', '2', source], nativeCtx)
+  const cue = 0.6
+  const items = [
+    { id: 'title', sceneId: 'fx.title-basic', start: cue, end: 1, params: { text: '시작' } },
+    { id: 'second', sceneId: 'fx.title-basic', start: 0.65, end: 1.1, params: { text: '중복' } },
+    { id: 'muted', sceneId: 'fx.title-basic', start: 1, end: 1.3, params: { text: '무음', sfx: false } },
+  ]
+  const result = await job('render', { plan: { ...plan, items }, outputName: '효과음 시험' })
+  const output = result.artifacts.find(({ kind }) => kind === 'video').path
+  const used = JSON.parse(await readFile(result.artifacts.find(({ kind }) => kind === 'json').path, 'utf8'))
+  assert.equal(used.sfx, true)
+  assert.equal(used.items[2].params.sfx, false)
+  const check = await tools.ffprobe(['-v', 'error', '-select_streams', 'a:0', '-show_entries',
+    'stream=codec_name,sample_rate,channels', '-of', 'json', output], nativeCtx)
+  assert.deepEqual(JSON.parse(check.stdout).streams[0], { codec_name: 'aac', sample_rate: '48000', channels: 2 })
+  const decoded = join(directory, 'onset.pcm')
+  await tools.ffmpeg(['-y', '-v', 'error', '-i', output, '-t', '1.39', '-ar', '48000', '-ac', '1', '-f', 's16le', decoded], nativeCtx)
+  const audio = await readFile(decoded)
+  let onset = -1
+  let late = 0
+  for (let i = 0; i < audio.length; i += 2) {
+    const level = Math.abs(audio.readInt16LE(i))
+    if (onset < 0 && level > 32) onset = i / 2 / 48000
+    if (i / 2 / 48000 > 0.94) late = Math.max(late, level)
+  }
+  assert.ok(Math.abs(onset - cue) <= 1 / 30, `시작: ${onset}s`)
+  assert.ok(late < 32, `꺼 둔 신호 크기: ${late}`)
+
+  const bus = buildEffectBus(Array.from({ length: 5 }, (_, index) =>
+    ({ time: 0.5 + index * 0.18, sound: 'correct', gain: 1 })), 0)
+  const wet = join(directory, 'fx.wav')
+  const effectsSample = resolve(__dirname, '../../../packages/sounds/correct.wav')
+  await tools.ffmpeg(['-y', '-v', 'error', '-i', effectsSample, '-filter_complex', bus.filters.join(';'),
+    '-map', '[scFX]', '-t', '5', '-c:a', 'pcm_s16le', wet], nativeCtx)
+  async function loudness(path, speechOnly = false) {
+    const { stderr } = await tools.ffmpeg(['-hide_banner', '-i', path, '-af',
+      `${speechOnly ? 'atrim=start=1.35,' : ''}loudnorm=I=-18:print_format=json`, '-vn', '-f', 'null', '-'], nativeCtx)
+    const value = /"input_i"\s*:\s*"(-?[\d.]+)"/.exec(stderr)?.[1]
+    assert.ok(value, stderr)
+    return Number(value)
+  }
+  const [effectLufs, voiceBefore, voiceAfter] = await Promise.all([
+    loudness(wet), loudness(source, true), loudness(output, true),
+  ])
+  assert.ok(effectLufs <= -18)
+  assert.ok(Math.abs(voiceBefore - voiceAfter) <= 0.5)
+  t.diagnostic(JSON.stringify({ onset, effectLufs, voiceBefore, voiceAfter }))
 })

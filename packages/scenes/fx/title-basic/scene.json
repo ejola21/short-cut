@@ -14,5 +14,6 @@
     "properties": { "text": { "type": "string", "maxLength": 120, "default": "오늘의 이야기" }, "frameNumberFps": { "enum": [30, 60] } },
     "additionalProperties": false
   },
+  "sfx": [{ "at": "start", "sound": "whoosh-soft", "gain": 0.6 }],
   "license": "own"
 }

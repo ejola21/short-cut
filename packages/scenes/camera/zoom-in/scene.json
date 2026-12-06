@@ -24,5 +24,6 @@
     },
     "additionalProperties": false
   },
+  "sfx": [{ "at": "start", "sound": "whoosh-fast", "gain": 0.35 }],
   "license": "own"
 }

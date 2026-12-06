@@ -1,0 +1,46 @@
+import type { Plan, SceneCatalog } from '@short-cut/schema'
+
+export type TimedSoundCue = { time: number; sound: string; gain: number }
+const dedupeSeconds = 0.08
+const sampleRate = 48_000
+
+export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number): TimedSoundCue[] {
+  if (plan.sfx === false) return []
+  const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene.sfx ?? []]))
+  const candidates = plan.items.flatMap((item) => item.params.sfx === false ? [] :
+    (scenes.get(item.sceneId) ?? []).map(({ at, sound, gain = 1 }) =>
+      ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain }))
+      .filter(({ time, gain }) => time <= item.end && time < duration && gain > 0))
+    .sort((a, b) => a.time - b.time)
+  const last = new Map<string, number>()
+  return candidates.filter(({ time, sound }) => {
+    if ((last.get(sound) ?? -Infinity) + dedupeSeconds + 1e-9 >= time) return false
+    last.set(sound, time)
+    return true
+  })
+}
+
+export function buildEffectBus(cues: TimedSoundCue[], firstInput: number) {
+  const bySound = new Map<string, TimedSoundCue[]>()
+  for (const cue of cues) {
+    if (!bySound.has(cue.sound)) bySound.set(cue.sound, [])
+    bySound.get(cue.sound)!.push(cue)
+  }
+  const filters: string[] = []
+  const events: string[] = []
+  for (const [input, bucket] of [...bySound.values()].entries()) {
+    const base = `[${input + firstInput}:a:0]`
+    const branches = bucket.map((_, index) => `[scS${input}_${index}]`)
+    if (bucket.length > 1) filters.push(`${base}asplit=${bucket.length}${branches.join('')}`)
+    for (const [index, cue] of bucket.entries()) {
+      const label = `[scCue${input}_${index}]`
+      const source = bucket.length === 1 ? base : branches[index]
+      filters.push(`${source}adelay=${Math.round(cue.time * sampleRate)}S:all=1,volume=${cue.gain}${label}`)
+      events.push(label)
+    }
+  }
+  const summed = events.length > 1 ? `${events.join('')}amix=inputs=${events.length}:normalize=0,` : events[0]
+  // 효과음 버스만 채널 피크 0.04로 제한한다. 보정 이득을 끄고 지연을 보상한다.
+  filters.push(`${summed}apad,alimiter=limit=0.0625:level=0:level_out=0.64:attack=0.5:release=15:latency=1[scFX]`)
+  return { filters, inputs: [...bySound.keys()] }
+}

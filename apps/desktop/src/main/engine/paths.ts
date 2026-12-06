@@ -38,6 +38,14 @@ export function compositorAssetsPath(resources: string, packaged = false) {
   return packaged ? join(resources, 'scenes') : join(resources, 'packages', 'scenes', 'dist')
 }
 
+export function soundAssetsPath(resources: string, packaged = false) {
+  return packaged ? join(resources, 'sounds') : join(resources, 'packages', 'sounds')
+}
+
+export function soundWavePath(directory: string, sound: string) {
+  return join(directory, `${sound}.wav`)
+}
+
 export function resultVideoPath(directory: string, name: string, index: number) {
   return join(directory, `${name}${index > 1 ? ` (${index})` : ''}.mp4`)
 }

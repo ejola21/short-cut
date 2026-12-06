@@ -119,6 +119,11 @@ export interface Track {
 
 export type SceneLayer = 'front' | 'behind'
 export type SceneNeed = 'transcript' | 'track'
+export interface SceneSoundCue {
+  at: 'start' | 'end' | number
+  sound: string
+  gain?: number
+}
 export interface SceneCatalogEntry {
   schemaVersion: 1
   id: string
@@ -135,6 +140,7 @@ export interface SceneCatalogEntry {
   directory: string
   module: string
   css?: string
+  sfx?: SceneSoundCue[]
 }
 export interface SceneCatalog {
   schemaVersion: 1
@@ -164,5 +170,6 @@ export interface Plan {
   source: { kind: 'analysis'; path: string; durationSec: number }
   seed: number
   theme?: PlanTheme
+  sfx?: boolean
   items: PlanItem[]
 }

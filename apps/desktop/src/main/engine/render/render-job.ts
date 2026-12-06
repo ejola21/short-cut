@@ -10,6 +10,7 @@ import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
 import { composite } from './composite.ts'
+import { collectSoundCues } from './sound-effects.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
 
@@ -19,6 +20,7 @@ export type RenderDependencies = {
   catalog: SceneCatalog
   outputDir: string
   sceneDirectory: string
+  soundDirectory: string
   onLayerFrame?: (job: Job, time: number, layer: SceneLayer, rgba: Buffer) => void
 }
 
@@ -44,7 +46,10 @@ export async function prepareComposite(
   const { plan } = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
     durationSec: media.duration, transcript: Boolean(transcript), track: Boolean(track), mask: hasMask,
   })
-  return { setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration }
+  return {
+    setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration,
+    soundDirectory: dependencies.soundDirectory, cues: collectSoundCues(plan, dependencies.catalog, media.duration),
+  }
 }
 
 function outputName(value: unknown) {

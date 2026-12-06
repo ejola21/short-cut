@@ -4,7 +4,7 @@ import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import type { SceneCatalog } from '@short-cut/schema'
-import { compositorAssetsPath, devResourcesPath } from './engine/paths.ts'
+import { compositorAssetsPath, devResourcesPath, soundAssetsPath } from './engine/paths.ts'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { requestChannel, updateChannel } from '../shared/api.ts'
@@ -56,6 +56,7 @@ async function startEngineHost(): Promise<void> {
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
     rendering: catalog && {
       catalog, sceneDirectory: compositorAssetsPath(resourcesDirectory, app.isPackaged), outputDir: join(app.getPath('videos'), 'short-cut'),
+      soundDirectory: soundAssetsPath(resourcesDirectory, app.isPackaged),
       worker: { executable: process.execPath, appPath: app.isPackaged ? undefined : app.getAppPath() },
     },
   })
