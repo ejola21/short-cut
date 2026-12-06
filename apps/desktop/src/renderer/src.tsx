@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Job, Project, SceneCatalog } from '@short-cut/schema'
+import type { Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
-import type { GuideState, Settings } from '../shared/workflow.ts'
-import { Reels } from './reels.tsx'
+import type { AnalysisSummary, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import { ReelDone, ReelReview } from './reel-review.tsx'
+import { Reels, Progress } from './reels.tsx'
 import { ko } from './strings.ko.ts'
-import { createReelPreview, newGuide, RequestError, workflowApi } from './workflow.ts'
+import { createReelPreview, newGuide, planAfterRecut, RequestError, safeOutputName, withRestoredCuts, workflowApi } from './workflow.ts'
 import './theme.css'
 
 declare global { interface Window { shortcut: ShortcutBridge } }
@@ -26,6 +27,11 @@ export function App() {
   const [state, setState] = useState(newGuide('reel'))
   const [progress, setProgress] = useState<Job>()
   const [stills, setStills] = useState<Job>()
+  const [video, setVideo] = useState<Job>()
+  const [render, setRender] = useState<Job>()
+  const [plan, setPlan] = useState<Plan>()
+  const [analysis, setAnalysis] = useState<AnalysisSummary>({})
+  const [posters, setPosters] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const operation = useRef(false)
   const retry = useRef<() => void>(() => {})
@@ -44,11 +50,18 @@ export function App() {
     let live = true
     const load = async () => {
       try {
-        const [list, prefs, scenes] = await Promise.all([
+        const [list, prefs, scenes, jobs] = await Promise.all([
           api.request<Project[]>('GET', '/v1/projects'), api.request<Settings>('GET', '/v1/settings'),
-          api.request<SceneCatalog>('GET', '/v1/catalog'),
+          api.request<SceneCatalog>('GET', '/v1/catalog'), api.request<Job[]>('GET', '/v1/jobs?status=completed'),
         ])
-        if (live) { setProjects(list.slice(0, 12)); setSettings(prefs); setCatalog(scenes) }
+        if (live) {
+          const covers: Record<string, string> = {}
+          for (const job of jobs) {
+            const image = job.artifacts?.find(({ path }) => /(?:poster\.jpg|한눈에보기\.jpg)$/u.test(path))
+            if (image && !covers[job.projectId]) covers[job.projectId] = image.path
+          }
+          setPosters(covers); setProjects(list.slice(0, 12)); setSettings(prefs); setCatalog(scenes)
+        }
       } catch (cause) {
         if (live) { retry.current = () => { void load() }; setError(cause instanceof RequestError ? cause.code : 'internal') }
       }
@@ -95,6 +108,7 @@ export function App() {
       await save(record.id, running)
       const result = await createReelPreview(api, record.id, running, prefs, catalog, display, (next) => save(record.id, next), provider)
       setStills(result.stills)
+      await loadReview(record.id)
     })
   }
   function startMake(clearKeyword = false) {
@@ -113,14 +127,65 @@ export function App() {
       makeReel(project, guide, prefs, allow ? 'auto' : 'rules')
     } catch (cause) { setError(cause instanceof RequestError ? cause.code : 'internal'); setConsent(undefined) }
   }
+  async function loadReview(id: string) {
+    const [snapshot, data] = await Promise.all([
+      api.request<PlanSnapshot>('GET', api.projectPath(id) + '/plans/latest'),
+      api.request<AnalysisSummary>('GET', api.projectPath(id) + '/analysis'),
+    ])
+    setPlan(snapshot.plan)
+    setAnalysis(data)
+  }
+  async function startJob(id: string, guide: GuideState, slot: keyof GuideState['jobs'], type: Job['type'], input: Record<string, unknown>) {
+    const job = await api.start(id, type, input)
+    const active = { ...guide, jobs: { ...guide.jobs, [slot]: job.id } }
+    display(job)
+    await save(id, active)
+    return { job: await api.wait(job.id, display), guide: active }
+  }
+  async function refreshReel(record: Project, guide: GuideState, revised?: Plan) {
+    const next = { ...guide, jobs: { ...guide.jobs, video: undefined, stills: undefined } }
+    setVideo(undefined)
+    if (revised) {
+      next.planId = (await api.request<{ id: string }>('POST', api.projectPath(record.id) + '/plans', revised)).id
+    }
+    await save(record.id, next)
+    const result = await startJob(record.id, next, 'stills', 'preview', { mode: 'stills', planId: next.planId })
+    await loadReview(record.id)
+    setStills(result.job)
+  }
+  function openQuickPreview() {
+    if (project && state.planId) task(async () => {
+      const result = await startJob(project.id, state, 'video', 'preview', { mode: 'video', planId: state.planId })
+      setVideo(result.job)
+    })
+  }
+  function publishReel() {
+    if (project && state.planId) task(async () => {
+      const producing = { ...state, step: 6 }
+      const result = await startJob(project.id, producing, 'render', 'render', {
+        planId: state.planId, outputName: safeOutputName(state.topic || project.title, ko.reel),
+      })
+      setRender(result.job)
+    })
+  }
   function newProject(kind: GuideState['kind']) {
-    setProject(undefined); setStills(undefined); setProgress(undefined); setError(undefined); setState(newGuide(kind)); setView('guide')
+    setProject(undefined); setStills(undefined); setVideo(undefined); setRender(undefined); setPlan(undefined); setProgress(undefined); setError(undefined); setState(newGuide(kind)); setView('guide')
   }
   function resume(record: Project) {
     task(async () => {
       const loaded = await api.request<GuideState | null>('GET', api.projectPath(record.id) + '/ui-state')
       setProject(record); setState(loaded ?? newGuide(record.kind)); setView('guide'); setStills(undefined)
-      if (loaded?.jobs.stills) setStills(await api.currentJob(loaded.jobs.stills))
+      if (loaded?.kind === 'reel' && loaded.step >= 5) {
+        if (loaded.planId) await loadReview(record.id)
+        if (loaded.jobs.stills) setStills(await api.currentJob(loaded.jobs.stills))
+        if (loaded.jobs.video) setVideo(await api.currentJob(loaded.jobs.video))
+        if (loaded.jobs.render) {
+          const active = await api.currentJob(loaded.jobs.render)
+          if (active.status === 'working') setRender(await api.wait(active.id, display))
+          else if (active.status === 'completed') setRender(active)
+          else await save(record.id, { ...loaded, step: 5 })
+        }
+      }
     })
   }
   useEffect(() => {
@@ -139,12 +204,31 @@ export function App() {
         <button className="tile" disabled={!settings} onClick={() => newProject('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>
       </div><div className="panel stack"><h2>{ko.recent}</h2>{projects.length ? projects.map((record) =>
         <button className="tile" disabled={busy} key={record.id} onClick={() => resume(record)}>
+          {posters[record.id] && <img className="recent-cover" alt="" src={window.shortcut.media.url(posters[record.id])}/>}
           {record.title}<small>{new Date(record.updatedAt).toLocaleDateString('ko-KR')}</small></button>) : <p>{ko.noRecent}</p>}</div></section>
       : view === 'settings' ? <section className="panel"><h1>{ko.settings}</h1><p>{ko.settingsIntro}</p></section>
       : <><StepBar labels={state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
-        {state.kind === 'reel' ? <Reels state={state} onChange={setState} selectVideo={chooseVideo}
-          onNext={() => project && task(() => save(project.id, { ...state, step: 3 }))} onMake={startMake}
-          progress={progress} stills={stills} busy={busy}/> : <section><h1>{ko.cardTopic}</h1></section>}</>}
+        {state.kind === 'reel' ? state.step === 6
+          ? render ? <ReelDone job={render} again={() => newProject('reel')} cardnews={() => newProject('cardnews')}/> : <Progress job={progress}/>
+          : state.step === 5 && plan && project
+            ? <ReelReview plan={plan} analysis={analysis} catalog={catalog} stills={stills} video={video} busy={busy}
+              showScenes={!state.choices.auto} onPreview={openQuickPreview} onPublish={publishReel}
+              onPlan={(draft) => task(() => refreshReel(project, state, draft))}
+              onCaptions={(segments) => task(async () => {
+                await api.request('PUT', api.projectPath(project.id) + '/transcript', { segments })
+                await refreshReel(project, state)
+              })}
+              onCuts={(restored) => task(async () => {
+                if (!analysis.cuts) throw new RequestError('not_found')
+                const cuts = withRestoredCuts(analysis.cuts, restored)
+                const result = await startJob(project.id, state, 'recut', 'analyze', {
+                  steps: ['apply_cuts', 'track'], cutListOverride: cuts,
+                })
+                await refreshReel(project, result.guide, planAfterRecut(plan, analysis.cuts, cuts))
+              })}/>
+            : <Reels state={state} onChange={setState} selectVideo={chooseVideo}
+              onNext={() => project && task(() => save(project.id, { ...state, step: 3 }))} onMake={startMake}
+              progress={progress} stills={stills} busy={busy}/> : <section><h1>{ko.cardTopic}</h1></section>}</>}
       <dialog ref={consentDialog} onCancel={() => setConsent(undefined)}><section><h2>{ko.consentTitle}</h2><p>{ko.consentBody}</p>
         <div className="row"><button className="primary" onClick={() => void consentChoice(true)}>{ko.allow}</button>
           <button onClick={() => void consentChoice(false)}>{ko.local}</button><button onClick={() => setConsent(undefined)}>{ko.cancel}</button></div></section></dialog>

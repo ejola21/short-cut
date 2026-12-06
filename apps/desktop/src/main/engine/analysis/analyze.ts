@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import type { Artifact, CutList, Project, Transcript } from '@short-cut/schema'
-import { invalidInput } from '../errors.ts'
+import { ApiError, invalidInput } from '../errors.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobContext, JobHandler } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
@@ -13,6 +13,7 @@ import { detectSilences, extractAudio } from './audio.ts'
 import type { Span } from './audio.ts'
 import { analysisParams, cutParamSchema } from './cut-params.ts'
 import { applyCuts, remapTranscript } from './cut-video.ts'
+import { liftCaptionEdits } from './transcript-edits.ts'
 import { trackVideo } from './track-video.ts'
 import type { OpenTrackingWindow } from './track-video.ts'
 import { transcribeAudio } from './transcribe.ts'
@@ -30,6 +31,7 @@ type AnalyzeInput = {
   model?: 'small' | 'medium'
   cut?: { enabled?: boolean; params?: Partial<CutParams> }
   cutListOverride?: CutList | null
+  discardEditedTranscript?: boolean
 }
 type AnalysisInfo = {
   schemaVersion: 1
@@ -46,6 +48,7 @@ const inputSchema = {
       properties: { enabled: { type: 'boolean' }, params: cutParamSchema },
     },
     cutListOverride: { type: ['object', 'null'] },
+    discardEditedTranscript: { type: 'boolean' },
   },
 }
 
@@ -98,6 +101,10 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
         throw invalidInput('분석을 실행하려면 ASCII 작업 경로를 사용해 주세요.')
       }
       const selected = steps(input)
+      if (selected.includes('transcribe') && !input.discardEditedTranscript &&
+          await isReadableFile(paths.analysisFile(project.id, 'transcript.edited.json').file)) {
+        throw new ApiError(409, 'transcript_confirmation', '받아쓰기 전에 고친 자막을 지워도 되는지 확인해 주세요.')
+      }
       if (input.cutListOverride && (!validateCutList(input.cutListOverride) || !validPartition(input.cutListOverride))) {
         throw invalidInput('컷 목록이 원본 전체를 겹침 없이 덮고 남는 구간이 있는지 확인해 주세요.')
       }
@@ -144,6 +151,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
     async run(ctx: JobContext<AnalyzeInput>) {
       const { id: jobId, projectId } = ctx.job
       const project = paths.project(projectId)
+      const oldCuts = await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json'))
       const source = sourceFile(store.getProject(projectId))
       if (!source) throw invalidInput('프로젝트에 원본 영상이 없습니다.')
       await mkdir(project.analysis, { recursive: true })
@@ -226,6 +234,17 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           inputsHash = await hashInputs(source, ctx.signal, { transcript, cutlist })
           const filterFile = paths.jobFile(projectId, jobId, 'cut-filter.txt')
           await applyCuts(tools, source, staged, filterFile, cutlist, nativeCtx)
+          const edited = await readJson<Transcript>(paths.analysisFile(projectId, 'transcript.edited.json'))
+          if (edited) {
+            const [before, original] = await Promise.all([
+              oldCuts,
+              readJson<Transcript>(paths.analysisFile(projectId, 'transcript.json')),
+            ])
+            if (before && original) {
+              const editedSource = liftCaptionEdits(transcript, original, edited, before)
+              await writeFile(stage('transcript.edited.json'), JSON.stringify(remapTranscript(editedSource, cutlist)))
+            }
+          }
           const remappedName = 'transcript.json'
           const remapped = stage(remappedName)
           await writeFile(remapped, JSON.stringify(remapTranscript(transcript, cutlist)))
@@ -246,6 +265,9 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           timings.track_transfer = (stats.copyMs + stats.messageMs) / 1000
         }
         await promote(outputs, ctx.signal)
+        if (step === 'transcribe' && ctx.input.discardEditedTranscript) {
+          await rm(paths.analysisFile(projectId, 'transcript.edited.json').file, { force: true })
+        }
         if (step === 'plan_cuts') await addArtifact(name, 'json', '컷 목록')
         if (step === 'apply_cuts') {
           await addArtifact(name, 'video', '컷편집 영상')

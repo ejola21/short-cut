@@ -50,3 +50,9 @@ progress{width:100%;accent-color:var(--accent)}
 dialog{color:var(--ink);border:1px solid var(--line);border-radius:.9rem;max-width:min(500px,88vw);padding:1.3rem}
 dialog::backdrop{background:#1522388c}
 @media(max-width:630px){main{padding:.9rem}.preview-grid{grid-template-columns:1fr}}
+.looks button{display:grid;gap:.5rem;text-align:left}
+.swatch{display:grid;place-items:center;padding:.6rem;min-height:3.2rem;border-radius:.35rem;background:#0a0d12;color:#ffe14d}
+[data-look=bold] .swatch{background:#21131f;color:#fc9b24;font-weight:700}
+[data-look=friendly] .swatch{background:#fff1fa;color:#752ab9;border-radius:1rem}
+[data-look=mono] .swatch{background:#f5f5f5;color:#17202b}
+.recent-cover{width:50px;height:62px;object-fit:cover;border-radius:.3rem}

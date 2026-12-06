@@ -1,9 +1,10 @@
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Artifact, Job, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
+import type { Artifact, Job, SceneCatalog, SceneLayer, Track } from '@short-cut/schema'
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
+import { readTranscript } from '../workflow.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobContext, JobHandler, JobOutput } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
@@ -44,7 +45,7 @@ export async function prepareComposite(
   const media = await probeVideo(tools, source, { ...ctx, cwd: ctx.jobDir })
   const maskFile = paths.analysisFile(projectId, 'mask.mkv').file
   const [transcript, track, hasMask] = await Promise.all([
-    readJson<Transcript>(paths.analysisFile(projectId, 'transcript.json')),
+    readTranscript(paths, projectId),
     readJson<Track>(paths.analysisFile(projectId, 'track.json')),
     isReadableFile(maskFile),
   ])

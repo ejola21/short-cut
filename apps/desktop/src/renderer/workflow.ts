@@ -89,3 +89,79 @@ export async function createReelPreview(api: WorkflowApi, id: string, initial: G
   await update({ step: 5 })
   return { state, stills }
 }
+
+export function withRestoredCuts(cutlist: import('@short-cut/schema').CutList, restored: ReadonlySet<number>) {
+  const keeps = [...cutlist.keeps, ...cutlist.cuts.filter((_, index) => restored.has(index)).map(({ start, end }) => ({ start, end }))]
+    .sort((a, b) => a.start - b.start)
+    .reduce<typeof cutlist.keeps>((ranges, range) => {
+      const last = ranges.at(-1)
+      if (last && range.start <= last.end + 1e-6) last.end = Math.max(last.end, range.end)
+      else ranges.push({ ...range })
+      return ranges
+    }, [])
+  return { ...cutlist, keeps, cuts: cutlist.cuts.filter((_, index) => !restored.has(index)),
+    outputDurationSec: keeps.reduce((duration, { start, end }) => duration + end - start, 0) }
+}
+
+export function planAfterRecut(plan: Plan, before: import('@short-cut/schema').CutList, after: import('@short-cut/schema').CutList): Plan {
+  function shifted(time: number) {
+    if (time <= 0) return 0
+    if (time >= before.outputDurationSec - 1e-6) return after.outputDurationSec
+    let position = time
+    for (const keep of before.keeps) {
+      const length = keep.end - keep.start
+      if (position <= length) {
+        const source = keep.start + position
+        return after.keeps.reduce((out, range) => out + Math.max(0, Math.min(range.end, source) - range.start), 0)
+      }
+      position -= length
+    }
+    return after.outputDurationSec
+  }
+  return { ...plan, source: { ...plan.source, durationSec: after.outputDurationSec },
+    items: plan.items.flatMap((item) => {
+      const start = shifted(item.start), end = shifted(item.end)
+      return end - start < 0.15 - 1e-6 ? [] : [{ ...item, start, end }]
+    }),
+  }
+}
+
+export function replaceScene(plan: Plan, scene: SceneCatalog['scenes'][number], id?: string): Plan {
+  const original = plan.items.find((item) => item.id === id)
+  const params = Object.fromEntries(Object.entries((scene.options.properties ?? {}) as Record<string, { default?: unknown }>)
+    .filter(([, value]) => Object.hasOwn(value, 'default')).map(([key, value]) => [key, structuredClone(value.default)]))
+  const start = original?.start ?? 0
+  const item = { id: original?.id ?? crypto.randomUUID(), sceneId: scene.id, start,
+    end: original?.end ?? Math.min(plan.source.durationSec, start + (scene.defaultDuration ?? 2.5)), layer: scene.layerHint, params }
+  return { ...plan, items: original ? plan.items.map((entry) => entry.id === id ? item : entry) : [...plan.items, item] }
+}
+
+export function textFields(params: Record<string, unknown>, path: string) {
+  const slots: { keys: string[]; value: string }[] = []
+  function walk(value: unknown, parts: string[], keys: string[]) {
+    if (!parts.length) {
+      if (typeof value === 'string' || value === undefined) slots.push({ keys, value: typeof value === 'string' ? value : '' })
+      return
+    }
+    if (!value || typeof value !== 'object') return
+    const [next, ...rest] = parts
+    if (next.endsWith('[]')) {
+      const key = next.slice(0, -2)
+      const list = (value as Record<string, unknown>)[key]
+      if (Array.isArray(list)) list.forEach((entry, index) => walk(entry, rest, [...keys, key, String(index)]))
+    } else walk((value as Record<string, unknown>)[next], rest, [...keys, next])
+  }
+  walk(params, path.split('.'), [])
+  return slots
+}
+
+export function editTextField(params: Record<string, unknown>, keys: string[], value: string): Record<string, unknown> {
+  const changed = structuredClone(params)
+  let object = changed
+  for (const key of keys.slice(0, -1)) object = object[key] as Record<string, unknown>
+  object[keys.at(-1)!] = value
+  return changed
+}
+export const safeOutputName = (value: string, fallback: string) =>
+  Array.from(value, (char) => char.charCodeAt(0) < 32 || '<>:"/\\|?*'.includes(char) ? ' ' : char)
+    .join('').trim().replace(/[. ]+$/u, '') || fallback

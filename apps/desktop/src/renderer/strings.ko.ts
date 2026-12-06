@@ -25,6 +25,8 @@ export const ko = {
   sceneTime: '시작 시간(초)', sceneEnd: '끝나는 시간(초)', sceneText: '장면 글자', chooseScene: '장면을 골라 주세요.',
   applyCuts: '컷 변경 적용', keepCut: '자르지 않기', restoreCut: '다시 자르기', noCuts: '자른 구간이 없어요.',
   done: '완성했어요', showFolder: '폴더에서 보기', again: '다시 만들기', alsoCards: '이 영상으로 카드뉴스도 만들기',
+  lookSample: '오늘의 표현', sceneNumber: (index: number) => `${index}번째 장면`,
+  textField: (index: number) => `글자 칸 ${index}`,
   play: '재생', captionsPlaceholder: '자막 글자를 고쳐 주세요', noCaptions: '편집할 자막이 없어요.',
   cardTopic: '어떤 내용으로 만들까요?', templates: '템플릿', chooseAutomatically: '알아서 고르기', ownTemplate: '직접 고르기',
   useTranscript: '영상의 대본을 바탕으로 만들어요.', cardsOverview: '카드뉴스 한눈에보기', cardEditor: '카드 글자 고치기',

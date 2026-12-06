@@ -48,3 +48,28 @@ test('엔진 오류는 응답 코드로 전달하며 이미 시작한 분석을 
   await createReelPreview(api, 'project', guide, prefs, catalog, () => {}, async () => {})
   assert.equal(calls.filter(({ body }) => body?.type === 'analyze').length, 1)
 })
+
+test('컷 되살리기는 원본 구간을 빠짐없이 잇고 자막과 마지막 항목의 끝점을 옮긴다', () => {
+  const { planAfterRecut, withRestoredCuts } = require('../src/renderer/workflow.ts')
+  const original = { schemaVersion: 1, sourceDurationSec: 10, keeps: [{ start: 0, end: 3 }, { start: 5, end: 10 }],
+    cuts: [{ start: 3, end: 5, reason: 'silence', detail: '쉼' }], outputDurationSec: 8, params: {} }
+  const updated = withRestoredCuts(original, new Set([0]))
+  assert.deepEqual(updated.keeps, [{ start: 0, end: 10 }])
+  assert.deepEqual(updated.cuts, [])
+  assert.equal(updated.outputDurationSec, 10)
+  assert.deepEqual(planAfterRecut({ source: { durationSec: 8 }, items: [{ start: 0, end: 8 }, { start: 6, end: 8 }] },
+    original, updated).items, [{ start: 0, end: 10 }, { start: 8, end: 10 }])
+})
+
+test('장면 바꾸기는 시간과 식별자를 유지하고 새 장면의 옵션을 채운다', () => {
+  const { replaceScene, editTextField, textFields } = require('../src/renderer/workflow.ts')
+  const item = { id: 'hook', sceneId: 'title.hook', start: 0, end: 2.5, params: {} }
+  const scene = { id: 'title.pill', layerHint: 'front', options: { properties: { text: { default: '새 제목' } } } }
+  assert.deepEqual(replaceScene({ items: [item] }, scene, 'hook').items, [
+    { ...item, sceneId: 'title.pill', layer: 'front', params: { text: '새 제목' } },
+  ])
+  const params = { examples: [{ text: '영어' }] }
+  const [field] = textFields(params, 'examples[].text')
+  assert.deepEqual(editTextField(params, field.keys, '수정'), { examples: [{ text: '수정' }] })
+  assert.deepEqual(params, { examples: [{ text: '영어' }] })
+})
