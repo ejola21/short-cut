@@ -1,4 +1,9 @@
 export const ko = {
+  updateCheck: '업데이트 확인', updateInstall: '다시 시작해 업데이트', updateLabel: '앱 업데이트',
+  updateStates: { disabled: '업데이트 서버가 설정되지 않았어요.', idle: '업데이트를 확인할 수 있어요.', checking: '새 버전을 확인하는 중이에요.',
+    current: '최신 버전을 쓰고 있어요.', downloading: '업데이트를 내려받고 있어요.', ready: '다시 시작하면 업데이트해요.',
+    installing: '업데이트를 적용하는 중이에요.', failed: '업데이트를 확인하거나 준비하지 못했어요.',
+    busy: '작업이 끝난 뒤 다시 시작해 주세요.' },
   setupTitle: '처음 사용을 준비해요', setupStart: '모델 내려받기', setupPause: '일시 정지', setupResume: '이어받기', setupBrowse: '먼저 둘러보기',
   setupDownload: (bytes: number, total: number) => `${(bytes / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB`,
   setupRemaining: (seconds: number) => `예상 남은 시간 ${seconds}초`,

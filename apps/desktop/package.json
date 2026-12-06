@@ -8,7 +8,7 @@
     "postinstall": "install-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build && node ../../tools/release/notices.cjs",
-    "package:local": "node ../../tools/release/notices.cjs && electron-builder --config electron-builder.cjs --publish never",
+    "package:local": "node ../../tools/release/package.cjs",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "electron-vite build && node --experimental-strip-types --test"
@@ -16,6 +16,7 @@
   "dependencies": {
     "@mediapipe/tasks-vision": "1.3.0",
     "ajv": "8.20.0",
+    "electron-updater": "6.8.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "ulid": "3.0.2"

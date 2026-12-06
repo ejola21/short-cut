@@ -1,5 +1,5 @@
 const { execFileSync } = require('node:child_process')
-const { readFile, readdir, writeFile, mkdir } = require('node:fs/promises')
+const { readFile, readdir, writeFile, mkdir, rename } = require('node:fs/promises')
 const { join, resolve, dirname } = require('node:path')
 const root = resolve(__dirname, '../..')
 const read = async (file) => JSON.parse(await readFile(join(root, file), 'utf8'))
@@ -80,7 +80,9 @@ async function generate() {
     source: 'https://github.com/electron/electron (Chromium의 구성 요소 고지는 동봉 LICENSES.chromium.html 참조)' })
   const output = join(root, 'apps/desktop/out/notices.html')
   await mkdir(dirname(output), { recursive: true })
-  await writeFile(output, documentNotices({ fonts, sounds, native, downloads, packages: [...packages.values()] }))
+  const temporary = output + '.' + process.pid + '.tmp'
+  await writeFile(temporary, documentNotices({ fonts, sounds, native, downloads, packages: [...packages.values()] }))
+  await rename(temporary, output)
 }
 if (require.main === module) generate().catch((error) => { console.error(error.message); process.exitCode = 1 })
 module.exports = { documentNotices }

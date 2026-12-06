@@ -1,6 +1,7 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
+import { connectUpdates } from './electron/update.ts'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import type { SceneCatalog } from '@short-cut/schema'
@@ -28,6 +29,7 @@ let background = process.argv.includes('--background')
 let startup: ReturnType<typeof startEngine> | undefined
 let shuttingDown = false
 let cleanedUp = false
+let updater: ReturnType<typeof connectUpdates>
 let setup: ReturnType<typeof createSetup> | undefined
 let storage: string | undefined
 let waitingForPath = false
@@ -122,6 +124,7 @@ async function startEngineHost(): Promise<void> {
     return
   }
   if (shuttingDown) return
+  if (app.isPackaged) updater = connectUpdates(resourcesDirectory)
   Menu.setApplicationMenu(null)
   const icon = nativeImage.createFromPath(trayIconPath)
   if (process.platform === 'darwin') icon.setTemplateImage(true)
@@ -202,8 +205,20 @@ if (process.argv.includes('--shortcut-render-worker')) {
       if (path === '/v1/setup' && method === 'POST' && setup && (body?.action === 'start' || body?.action === 'pause')) {
         return { status: 200, body: body.action === 'start' ? setup.start() : setup.pause() }
       }
+      if (path === '/v1/update' && method === 'GET') return { status: 200, body: updater?.state() ?? { phase: 'disabled' } }
+      if (path === '/v1/update' && method === 'POST' && updater && body?.action === 'check') {
+        return { status: 200, body: updater.check() }
+      }
       const engine = await startup
       if (!engine) throw new ApiError(503, 'internal', '엔진을 준비하는 중입니다.', true)
+      if (path === '/v1/update' && method === 'POST' && updater && body?.action === 'install') {
+        const jobs = (await invokeEngineRoute(engine.route, 'GET', '/v1/jobs', undefined)).body as import('@short-cut/schema').Job[]
+        const phase = (await setup?.state())?.phase
+        if (phase === 'downloading' || phase === 'checking' || jobs.some((job) => ['working', 'input_required'].includes(job.status))) {
+          return { status: 200, body: { phase: 'busy' } }
+        }
+        return { status: 200, body: updater.install() }
+      }
       if (method === 'POST' && path === '/v1/jobs' && body?.type === 'compose' &&
           body.input?.provider !== 'rules' && !uiSettings?.current.consentAt) {
         return errorResponse(new ApiError(403, 'consent_required', 'AI 사용에 동의해 주세요.'))

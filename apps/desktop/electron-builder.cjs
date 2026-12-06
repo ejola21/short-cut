@@ -1,18 +1,23 @@
 const { join } = require('node:path')
 const { existsSync } = require('node:fs')
 const { requireEnv, signNative, verifyMac, notarize, verifyWindows } = require('../../tools/release/sign.cjs')
+const { feedUrl } = require('../../tools/release/updates.cjs')
 const production = process.env.SHORTCUT_RELEASE_SIGN === '1'
+const updateUrl = feedUrl(process.env.SHORTCUT_UPDATE_URL, production)
 const macIdentity = production && process.platform === 'darwin' ? requireEnv('SHORTCUT_MAC_IDENTITY') : '-'
 const { Arch } = require('electron-builder')
 
 module.exports = {
   appId: 'app.shortcut.desktop',
   productName: 'short-cut',
-  directories: { output: '../../release' },
+  directories: { output: process.env.SHORTCUT_PACKAGE_OUTPUT ?? '../../release' },
   artifactName: '${productName}-${version}-${arch}.${ext}',
   files: ['out/**/*', 'package.json', 'downloads.json'],
   asar: true,
   npmRebuild: false,
+  electronUpdaterCompatibility: '>= 2.16',
+  ...(updateUrl && { publish: { provider: 'generic', url: updateUrl, useMultipleRangeRequest: false } }),
+  ...(process.env.SHORTCUT_BUILD_VERSION && !production && { extraMetadata: { version: process.env.SHORTCUT_BUILD_VERSION } }),
   extraResources: [
     { from: '../../native/' + process.platform + '-${arch}', to: 'native/' + process.platform + '-${arch}', filter: ['**/*', '!**/*.bin'] },
     { from: '../../native/vision', to: 'native/vision' },

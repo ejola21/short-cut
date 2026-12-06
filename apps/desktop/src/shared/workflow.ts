@@ -27,3 +27,10 @@ export type SetupStatus = {
   error?: 'space' | 'hash' | 'network' | 'tools' | 'path'
   checks?: { selftestMs: number; analyzeMs: number }
 }
+
+export type UpdateStatus = {
+  phase: 'disabled' | 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'installing' | 'failed' | 'busy'
+  version?: string
+  percent?: number
+  code?: string | number
+}

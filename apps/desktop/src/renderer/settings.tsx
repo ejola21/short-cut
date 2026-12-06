@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Health, SceneCatalog } from '@short-cut/schema'
-import type { ProviderStatus, Settings } from '../shared/workflow.ts'
+import type { ProviderStatus, Settings, UpdateStatus } from '../shared/workflow.ts'
 import { LookPicker } from './reel-review.tsx'
 import { ko } from './strings.ko.ts'
 import type { WorkflowApi } from './workflow.ts'
@@ -19,15 +19,28 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     const result = await window.shortcut.desktop.act(action).catch(() => false)
     setDiagnostics(result === false ? ko.reportFailed : result && action === 'report' ? ko.reportSaved : '')
   }
+  const [update, setUpdate] = useState<UpdateStatus>()
+  const [updateBusy, setUpdateBusy] = useState(false)
+  async function requestUpdate(action: 'check' | 'install') {
+    try {
+      const next = await api.request<UpdateStatus>('POST', '/v1/update', { action })
+      setUpdateBusy(next.phase === 'busy')
+      if (next.phase !== 'busy') setUpdate(next)
+    } catch { setUpdate({ phase: 'failed' }) }
+  }
   const [refresh, setRefresh] = useState(0)
   useEffect(() => {
     let live = true
     const load = () => { void api.request<ProviderStatus[]>('GET', '/v1/providers')
       .then((data) => { if (live) setProviders(data) }).catch(() => undefined) }
+    const checkUpdate = () => void api.request<UpdateStatus>('GET', '/v1/update')
+      .then((data) => { if (live) setUpdate(data) }).catch(() => undefined)
     load()
+    checkUpdate()
+    const updates = setInterval(checkUpdate, 1000)
     const timer = setInterval(load, 1000)
     void api.request<Health>('GET', '/v1/health').then((data) => { if (live) setHealth(data) }).catch(() => undefined)
-    return () => { live = false; clearInterval(timer) }
+    return () => { live = false; clearInterval(timer); clearInterval(updates) }
   }, [api, refresh])
   function swap(index: number, offset: -1 | 1) {
     const other = index + offset
@@ -82,5 +95,13 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
       <button onClick={() => void openDiagnostic('report')}>{ko.report}</button>
       <button onClick={() => void window.shortcut.desktop.act('logs')}>{ko.logs}</button>
     </div>{diagnostics && <p role="status">{diagnostics}</p>}
+    {update && <section aria-label={ko.updateLabel}><h3>{ko.updateLabel}</h3>
+      <p role="status">{ko.updateStates[updateBusy ? 'busy' : update.phase]} {update.version}</p>
+      {update.phase === 'downloading' && <progress max={100} value={update.percent}/>}
+      {update.phase === 'ready'
+        ? <div><button onClick={() => void requestUpdate('install')}>{ko.updateInstall}</button></div>
+        : update.phase !== 'disabled' && <div><button disabled={['checking', 'downloading', 'installing'].includes(update.phase)}
+          onClick={() => void requestUpdate('check')}>{ko.updateCheck}</button></div>}
+    </section>}
   </section></section>
 }
