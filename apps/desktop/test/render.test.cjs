@@ -158,7 +158,7 @@ test('같은 크기와 시각의 미리보기 PNG와 렌더 프레임은 장면 
     if (time === 0.8 && layer === 'front') hashes[job.type] = createHash('sha256').update(pixels).digest('hex')
   })
   if (!f) return
-  const { tools, nativeCtx, source, plan, project, call, job } = f
+  const { directory, tools, nativeCtx, source, plan, project, call, job } = f
   await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x568:r=60:d=2',
     '-c:v', 'h264_videotoolbox', source], nativeCtx)
   const content = { ...plan, items: [{ id: 'title', sceneId: 'fx.title-basic', layer: 'behind',
@@ -169,14 +169,21 @@ test('같은 크기와 시각의 미리보기 PNG와 렌더 프레임은 장면 
   }
   const rendered = await job('render', { plan: content, outputName: '비교 영상' })
   assert.ok(rendered.warnings.includes('사람 뒤 효과를 쓰려면 분석의 추적 단계가 필요해요'))
-  const still = await job('preview', { plan: content, mode: 'stills', times: [0.8, 1.5], width: 1080 })
-  assert.deepEqual(still.artifacts.map(({ label }) => label), ['미리보기 1', '미리보기 2', '한눈에보기'])
+  const still = await job('preview', { plan: content, mode: 'stills', times: [0.3, 0.8, 1.2, 1.5], width: 1080 })
+  assert.deepEqual(still.artifacts.map(({ label }) => label), ['미리보기 1', '미리보기 2', '미리보기 3', '미리보기 4', '한눈에보기'])
   const stillPng = await readFile(still.artifacts[0].path)
   assert.equal(stillPng.toString('ascii', 1, 4), 'PNG')
   assert.equal(stillPng.readUInt32BE(16), 1080)
   assert.equal(stillPng.readUInt32BE(20), 1920)
-  const contact = await readFile(still.artifacts[2].path)
+  const sheet = still.artifacts.at(-1).path
+  const contact = await readFile(sheet)
   assert.equal(contact.readUInt16BE(0), 0xffd8)
+  const emptyTile = join(directory, 'empty-tile.rgb')
+  await tools.ffmpeg(['-y', '-v', 'error', '-i', sheet, '-vf', 'crop=2:2:405:720', '-frames:v', '1',
+    '-pix_fmt', 'rgb24', '-f', 'rawvideo', emptyTile], nativeCtx)
+  const rgb = await readFile(emptyTile)
+  assert.equal(rgb.length, 12)
+  assert.ok([...rgb].every((channel) => Math.abs(channel - 240) <= 2), `빈 칸 픽셀: ${[...rgb]}`)
   assert.ok(hashes.render)
   assert.equal(hashes.preview, hashes.render)
   t.diagnostic(`t=0.8s 장면 SHA-256 ${hashes.preview}`)

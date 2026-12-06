@@ -98,8 +98,12 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       const contact = artifact('contact.jpg')
       const cols = Math.min(3, times.length)
       const rows = Math.ceil(times.length / cols)
+      const emptyCells = cols * rows - times.length
+      const sheetFilter = ['scale=270:-1',
+        ...(emptyCells ? [`tpad=stop=${emptyCells}:color=0xF0F0F0`] : []),
+        `tile=${cols}x${rows}`].join(',')
       await tools.ffmpeg(['-y', '-v', 'error', '-start_number', '1', '-i', artifact('stills/still-%02d.png'),
-        '-vf', `scale=270:-1,tile=${cols}x${rows}:nb_frames=${times.length}`, '-frames:v', '1', '-c:v', 'mjpeg',
+        '-vf', sheetFilter, '-frames:v', '1', '-c:v', 'mjpeg',
         '-update', '1', contact], native)
       const artifacts = await Promise.all(files.map((file, index) => fileArtifact(file, 'image', `미리보기 ${index + 1}`)))
       artifacts.push(await fileArtifact(contact, 'image', '한눈에보기'))
