@@ -187,4 +187,4 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 
 **미룬 것**
 - 모델·런타임 내려받기 화면: E8
-- 영어 이외 화면 언어: 2차
+- 한국어 이외 화면 언어: 2차
