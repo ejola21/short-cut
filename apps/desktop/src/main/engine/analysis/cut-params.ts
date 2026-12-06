@@ -3,6 +3,8 @@ export const analysisParams = {
   silenceMinSec: 0.25,
   rmsWindowSec: 0.02,
   chunkMaxSec: 12,
+  minChunkSec: 1.5,
+  chunkMergeGapSec: 0.6,
   quietPercentile: 0.2,
   quietMarginDb: 6,
   minCorrectedWordSec: 0.05,

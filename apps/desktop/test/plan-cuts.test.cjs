@@ -4,6 +4,8 @@ const Ajv = require('ajv')
 const schema = require('../../../packages/schema/cutlist.schema.json')
 const { planCuts, planCutResult, validPartition } = require('../src/main/engine/analysis/plan-cuts.ts')
 
+const { splitMergedSegment } = require('../src/main/engine/analysis/transcribe.ts')
+
 function transcript(ranges, durationSec = 5) {
   return {
     schemaVersion: 1, language: 'ko', model: 'small', durationSec,
@@ -50,6 +52,17 @@ test('앞부분만 말한 시도 뒤에 같은 문장을 완성하면 앞 시도
   assert.equal(reason(plan([[0, 1, '새 운동화를 신고 걸어'], [2, 4, '새 운동화를 신고 걸어요.']]), 'retake').length, 0)
   assert.equal(reason(plan([truncated, [10.1, 11, complete[2]]], [], undefined, 12), 'retake').length, 0)
   assert.equal(reason(plan([truncated, [1, 1.2, '어'], [1.3, 1.5, '음'], [1.6, 1.8, '아'], complete]), 'retake').length, 0)
+})
+
+test('합친 조각에서도 끝까지 반복하면 유지하고 끊겼다가 다시 말하면 자른다', () => {
+  const complete = '오늘은 새로 산 카메라를 소개할게요.'
+  for (const [first, expected] of [[complete, []], ['오늘은 새로 산...', [[0, 2]]]]) {
+    const input = transcript([[0, 1, first], [2, 4, complete]])
+    const words = input.segments.flatMap(({ words }) => words)
+    const merged = { id: 's0', language: 'ko', start: 0, end: 4, text: `${first} ${complete}`, words }
+    const cuts = planCuts({ ...input, segments: splitMergedSegment(merged, 0) }, [])
+    assert.deepEqual(reason(cuts, 'retake').map(({ start, end }) => [start, end]), expected)
+  }
 })
 
 test('완성 문장 사이에 짧고 독립된 발화가 끼어 있어도 반복 구간 전체를 남긴다', () => {

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const { test } = require('node:test')
-const { chunkAudio, cleanTranscript, collectWhisperLanguage, correctWordEnds, parseWhisper } = require('../src/main/engine/analysis/transcribe.ts')
+const { chunkAudio, cleanTranscript, collectWhisperLanguage, correctWordEnds, mergeShortChunks, parseWhisper, splitMergedSegment } = require('../src/main/engine/analysis/transcribe.ts')
 
 test('whisper JSON에서 특수 토큰을 빼고 단어 확률과 원본 시각을 계산한다', () => {
   const chunk = { start: 32000, end: 48000 }
@@ -97,4 +97,40 @@ test('마지막 1.5초의 방송 인사는 지우고 뉴스가 들어간 실제 
   const rms = Array.from({ length: 200 }, (_, i) => i % 4 === 0 ? 0.01 : 0.03)
   const transcript = { schemaVersion: 1, language: 'ko', model: 'small', durationSec: 4, segments: [news, signoff] }
   assert.deepEqual(cleanTranscript(transcript, rms).segments.map(({ text }) => text), [news.text])
+})
+
+test('짧은 조각은 실제 침묵 길이가 0.6초 미만이면 뒤와 합치고 아니면 앞과 합친다', () => {
+  const rate = 16000
+  const chunk = (start, end) => ({ start: start * rate, end: end * rate })
+  const input = [chunk(0, 3), chunk(3, 4), chunk(4, 7)]
+  assert.deepEqual(mergeShortChunks(input, [{ start: 3.8, end: 4.2 }]), [
+    chunk(0, 3), { ...chunk(3, 7), joined: true },
+  ])
+  assert.deepEqual(mergeShortChunks(input, [{ start: 3.7, end: 4.3 }]), [
+    { ...chunk(0, 4), joined: true }, chunk(4, 7),
+  ])
+  assert.deepEqual(input, [chunk(0, 3), chunk(3, 4), chunk(4, 7)])
+})
+
+test('두 방향이 12초를 넘기면 짧은 조각을 남기고 정확히 1.5초인 조각도 남긴다', () => {
+  const rate = 16000
+  const a = [{ start: 0, end: 12 * rate }, { start: 12 * rate, end: 13 * rate },
+    { start: 13 * rate, end: 25 * rate }]
+  const b = [{ start: 0, end: 1.5 * rate }, { start: 1.5 * rate, end: 3 * rate }]
+  assert.deepEqual(mergeShortChunks(a, []), a)
+  assert.deepEqual(mergeShortChunks(b, []), b)
+})
+
+test('합친 음성에서도 문장마다 원래 단어 시각과 선택된 언어를 보존한다', () => {
+  const words = [
+    { start: 1, end: 1.3, text: '준비해요.”', p: 0.9 },
+    { start: 1.5, end: 1.7, text: '다시', p: 0.9 },
+    { start: 1.7, end: 2, text: '시작할게요.', p: 0.9 },
+  ]
+  const segment = { id: 's3', language: 'ko', start: 1, end: 2, text: '', words }
+  const parts = splitMergedSegment(segment, 3)
+  assert.deepEqual(parts.map(({ id, language, start, end, text }) => [id, language, start, end, text]), [
+    ['s3', 'ko', 1, 1.3, '준비해요.”'], ['s4', 'ko', 1.5, 2, '다시 시작할게요.'],
+  ])
+  assert.deepEqual(parts.flatMap((part) => part.words), words)
 })

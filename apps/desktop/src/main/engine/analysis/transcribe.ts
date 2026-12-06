@@ -10,7 +10,7 @@ import { analysisParams, whisperSignoffs } from './cut-params.ts'
 import { rmsCurve, sampleRate, withPcm, writePcm } from './wav.ts'
 
 const maxChunkSamples = analysisParams.chunkMaxSec * sampleRate
-type Chunk = { start: number; end: number }
+type Chunk = { start: number; end: number; joined?: true }
 
 export function chunkAudio(samples: number, silences: Span[]): Chunk[] {
   const chunks: Chunk[] = []
@@ -33,6 +33,33 @@ export function chunkAudio(samples: number, silences: Span[]): Chunk[] {
     const span = silences[silence]
     return !span || chunk.start < Math.round(span.start * sampleRate) || chunk.end > Math.round(span.end * sampleRate)
   })
+}
+
+export function mergeShortChunks(chunks: Chunk[], silences: Span[]): Chunk[] {
+  const minSamples = analysisParams.minChunkSec * sampleRate
+  const maxGap = analysisParams.chunkMergeGapSec * sampleRate
+  const silenceAtBoundary = new Map(silences.map(({ start, end }) => [
+    Math.round((start + end) / 2 * sampleRate), Math.round((end - start) * sampleRate),
+  ]))
+  const result: Chunk[] = []
+  for (let index = 0; index < chunks.length; index++) {
+    let chunk = chunks[index]
+    while (chunk.end - chunk.start < minSamples && chunks[index + 1]) {
+      const next = chunks[index + 1]
+      // 조각 경계는 침묵의 가운데다. 인접 파일의 시간 차이보다 실제 침묵 길이를 쓴다.
+      const gap = Math.max(next.start - chunk.end, silenceAtBoundary.get(chunk.end) ?? 0, silenceAtBoundary.get(next.start) ?? 0)
+      if (gap >= maxGap || next.end - chunk.start > maxChunkSamples) break
+      chunk = { start: chunk.start, end: next.end, joined: true }
+      index++
+    }
+    const previous = result.at(-1)
+    if (previous && chunk.end - chunk.start < minSamples && chunk.end - previous.start <= maxChunkSamples) {
+      result[result.length - 1] = { start: previous.start, end: chunk.end, joined: true }
+    } else {
+      result.push(chunk)
+    }
+  }
+  return result
 }
 
 type WhisperOutput = {
@@ -65,6 +92,22 @@ export function parseWhisper(data: WhisperOutput, chunk: Chunk, id: string, lang
     text: parts.join('').trim(),
     words,
   }
+}
+
+export function splitMergedSegment(segment: TranscriptSegment, firstIndex: number): TranscriptSegment[] {
+  const result: TranscriptSegment[] = []
+  let first = 0
+  for (const [index, word] of segment.words.entries()) {
+    if (!/[.!?。！？]["'”’」)]*$/u.test(word.text) && index + 1 < segment.words.length) continue
+    if (first === 0 && index + 1 === segment.words.length) return [segment]
+    const words = segment.words.slice(first, index + 1)
+    result.push({
+      ...segment, id: `s${firstIndex + result.length}`, start: words[0].start, end: word.end,
+      text: words.map(({ text }) => text).join(' '), words,
+    })
+    first = index + 1
+  }
+  return result
 }
 
 function quietThreshold(rms: number[]) {
@@ -159,7 +202,7 @@ export async function transcribeAudio(
     throw new ApiError(503, 'runtime_missing', '받아쓰기 모델을 내려받아 주세요.', true)
   }
   const transcript = await withPcm(audio, async (pcm) => {
-    const chunks = chunkAudio(pcm.samples, silences)
+    const chunks = mergeShortChunks(chunkAudio(pcm.samples, silences), silences)
     const segments: TranscriptSegment[] = []
     if (chunks.length) {
       const inputs: string[] = []
@@ -216,7 +259,7 @@ export async function transcribeAudio(
         signal.throwIfAborted()
         const data = JSON.parse(await readFile(paths.jobFile(job.projectId, job.id, `${output}.json`), 'utf8')) as WhisperOutput
         const segment = parseWhisper(data, chunks[index], `s${segments.length}`, choices[index]!)
-        if (segment) segments.push(segment)
+        if (segment) segments.push(...(chunks[index].joined ? splitMergedSegment(segment, segments.length) : [segment]))
       }
     }
     const raw: Transcript = {
