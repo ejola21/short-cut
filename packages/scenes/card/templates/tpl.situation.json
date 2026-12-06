@@ -21,6 +21,10 @@
       "params": {
         "messages": [
           {
+            "side": "right",
+            "text": "I’ll have an iced latte, please."
+          },
+          {
             "side": "left",
             "text": "For here or to go?"
           },

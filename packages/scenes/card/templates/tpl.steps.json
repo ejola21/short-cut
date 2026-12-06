@@ -50,6 +50,10 @@
           {
             "english": "Keep me posted if anything changes.",
             "meaning": "달라지는 게 있으면 알려 주세요."
+          },
+          {
+            "english": "Keep me posted if the room changes.",
+            "meaning": "회의실이 바뀌면 알려 주세요."
           }
         ]
       },

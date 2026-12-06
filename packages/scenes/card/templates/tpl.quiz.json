@@ -52,7 +52,7 @@
       "cardId": "card.answer",
       "params": {
         "answer": "{Could I} sit here?",
-        "explanation": "앉는 사람이 나이므로 I가 맞아요. 지금 가리키는 자리는 here라고 말해요."
+        "explanation": "내가 앉아도 되는지 물으니 I를 써요. 눈앞의 자리는 here, 저쪽 자리는 there로 가리켜요."
       },
       "id": "s5"
     },
