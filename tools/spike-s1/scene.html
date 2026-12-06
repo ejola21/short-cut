@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>프레임 렌더 시험</title>
+<style>
+  html, body { margin: 0; overflow: hidden; background: transparent; }
+  canvas { display: block; }
+</style>
+<canvas width="1080" height="1920" aria-label="프레임 렌더 시험 장면"></canvas>
+<script>
+  const canvas = document.querySelector('canvas')
+  const context = canvas.getContext('2d')
+
+  window.seek = (time) => {
+    const index = Math.floor(time * 30 + 1e-7)
+    context.clearRect(0, 0, canvas.width, canvas.height)
+
+    // 검은색과 흰색 기준 칸 뒤에 프레임 번호 11비트를 기록한다.
+    const bits = [0, 1, ...Array.from({ length: 11 }, (_, bit) => (index >> bit) & 1)]
+    bits.forEach((bit, cell) => {
+      context.fillStyle = bit ? '#fff' : '#000'
+      context.fillRect(24 + cell * 24, 24, 24, 24)
+    })
+    context.fillStyle = 'rgba(255, 130, 0, 0.5)'
+    context.fillRect(24, 80, 100, 60)
+
+    context.fillStyle = 'rgba(18, 25, 48, 0.78)'
+    context.fillRect(48, 1472, 984, 260)
+    context.fillStyle = '#fff'
+    context.font = 'bold 74px sans-serif'
+    context.fillText('정확한 프레임 렌더', 176 + 110 * Math.sin(time * 1.8), 1578)
+    context.font = '42px monospace'
+    context.fillText(`프레임 ${String(index).padStart(4, '0')}`, 102, 1666)
+
+    context.beginPath()
+    context.arc(540 + 370 * Math.sin(time * 2.2), 830 + 170 * Math.cos(time * 1.3), 76, 0, 2 * Math.PI)
+    context.fillStyle = 'rgba(0, 220, 176, 0.65)'
+    context.fill()
+  }
+
+  window.seek(0)
+</script>
