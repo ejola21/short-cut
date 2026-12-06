@@ -1,5 +1,8 @@
 const { join } = require('node:path')
 const { existsSync } = require('node:fs')
+const { requireEnv, signNative, verifyMac, notarize, verifyWindows } = require('../../tools/release/sign.cjs')
+const production = process.env.SHORTCUT_RELEASE_SIGN === '1'
+const macIdentity = production && process.platform === 'darwin' ? requireEnv('SHORTCUT_MAC_IDENTITY') : '-'
 const { Arch } = require('electron-builder')
 
 module.exports = {
@@ -20,10 +23,34 @@ module.exports = {
   ],
   mac: {
     target: [{ target: 'dmg', arch: 'arm64' }, { target: 'zip', arch: 'arm64' }],
-    category: 'public.app-category.video', identity: '-', hardenedRuntime: false, notarize: false,
+    category: 'public.app-category.video', identity: macIdentity, hardenedRuntime: production, notarize: false,
+    ...(production && { entitlements: 'entitlements.release.plist', entitlementsInherit: 'entitlements.release.plist' }),
     minimumSystemVersion: '12.0',
   },
-  win: { target: [{ target: 'nsis', arch: 'x64' }], verifyUpdateCodeSignature: true },
+  win: {
+    target: [{ target: 'nsis', arch: 'x64' }], verifyUpdateCodeSignature: true, signExecutable: production,
+    ...(production && process.platform === 'win32' && {
+      signExts: ['.exe', '.dll'],
+      azureSignOptions: {
+        endpoint: requireEnv('SHORTCUT_AZURE_ENDPOINT'), codeSigningAccountName: requireEnv('SHORTCUT_AZURE_ACCOUNT'),
+        certificateProfileName: requireEnv('SHORTCUT_AZURE_PROFILE'), publisherName: requireEnv('SHORTCUT_AZURE_PUBLISHER'),
+      },
+    }),
+  },
+  ...(production && { forceCodeSigning: true }),
+  afterPack({ appOutDir, electronPlatformName }) {
+    if (production && electronPlatformName === 'darwin') signNative(join(appOutDir, 'short-cut.app'), macIdentity)
+  },
+  afterSign({ appOutDir, electronPlatformName }) {
+    if (electronPlatformName === 'darwin') {
+      const app = join(appOutDir, 'short-cut.app')
+      if (production) notarize(app)
+      else verifyMac(app)
+    } else if (production && electronPlatformName === 'win32') verifyWindows(appOutDir)
+  },
+  artifactBuildCompleted({ file }) {
+    if (production && process.platform === 'win32' && file?.endsWith('.exe')) verifyWindows(file)
+  },
   nsis: { include: 'installer.nsh', oneClick: true, perMachine: false, allowElevation: false, allowToChangeInstallationDirectory: false,
     installerLanguages: ['ko_KR'], deleteAppDataOnUninstall: false },
   beforePack({ electronPlatformName, arch }) {
