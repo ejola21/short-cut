@@ -130,7 +130,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       phase = performance.now()
       ctx.progress('load', 2, '장면을 준비하는 중입니다.')
       await composite(tools, dependencies.worker, ctx, {
-        ...preparation, count, fps, camera, encoder, output: final, poster,
+        ...preparation, setup, count, fps, camera, encoder, output: final, poster,
         filterFile: paths.jobFile(projectId, id, 'composite.filter'),
       }, () => {
         timings.load = (performance.now() - phase) / 1000

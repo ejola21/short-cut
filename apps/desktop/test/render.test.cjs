@@ -319,4 +319,10 @@ test('사람 마스크가 글자 전체를 가리면 앞 층으로 옮기고 경
   const audit = JSON.parse(await readFile(join(dirname(dirname(used)), 'layout.json'), 'utf8'))
   assert.equal(audit.behind[0].position, 'front')
   assert.ok(audit.behind[0].candidates.every(({ ratio }) => ratio === 0))
+  const final = result.artifacts.find(({ kind }) => kind === 'video').path
+  const pixels = join(dirname(used), 'fallback.gray')
+  await tools.ffmpeg(['-y', '-v', 'error', '-ss', '0.8', '-i', final, '-frames:v', '1',
+    '-vf', 'scale=108:192', '-pix_fmt', 'gray', '-f', 'rawvideo', pixels], nativeCtx)
+  assert.ok((await readFile(pixels)).filter((value) => value > 180).length > 30)
+
 })
