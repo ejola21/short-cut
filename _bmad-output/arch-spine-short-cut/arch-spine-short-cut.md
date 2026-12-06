@@ -300,7 +300,8 @@ erDiagram
 
 | 계약 | 상태 | 담당 | 정본 위치 |
 |---|---|---|---|
-| 작업 API v1 | 확정(구현 전) | E1 | [contract.yaml](../arch-epic-e1-engine-host/contract.yaml) |
+| 작업 API v1 | 구현됨(E1), health 는 E2 에서 변경 | E1 | [contract.yaml](../arch-epic-e1-engine-host/contract.yaml) |
+| 분석 결과 파일(대본·컷 목록·추적) | 확정(구현 전) | E2 | [E2 설계 — 분석 결과 파일](../arch-epic-e2-analysis/arch-epic-e2-analysis.md#분석-결과-파일-다른-묶음이-읽는-계약), 스키마는 `packages/schema` |
 
 ## 기능 지도
 

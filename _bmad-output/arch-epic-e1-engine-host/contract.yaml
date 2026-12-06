@@ -225,7 +225,7 @@ components:
               description: >-
                 영문 코드. 예: unauthorized, forbidden_host, forbidden_origin, not_found, invalid_input,
                 body_too_large, job_type_unavailable, job_not_completed, job_already_finished, job_not_waiting,
-                job_timeout, worker_crashed, engine_restarted, runtime_missing, internal
+                job_timeout, worker_crashed, engine_restarted, runtime_missing, no_audio, tracker_unresponsive, internal
             message:
               type: string
               description: 사용자에게 보여 줄 수 있는 한국어 문장
@@ -239,10 +239,24 @@ components:
         engineVersion: { type: string }
         runtime:
           type: object
-          required: [python, models]
+          required: [tools, models]
+          description: E2 설계(2026-12-06)에서 python 필드를 없애고 네이티브 도구·모델 상태로 바꿨다
           properties:
-            python: { type: string, enum: [ready, missing, installing] }
-            models: { type: string, enum: [ready, missing, installing] }
+            tools:
+              type: object
+              required: [ffmpeg, whisper]
+              properties:
+                ffmpeg: { $ref: "#/components/schemas/RuntimeState" }
+                whisper: { $ref: "#/components/schemas/RuntimeState" }
+            models:
+              type: object
+              required: [whisperSmall, whisperMedium]
+              properties:
+                whisperSmall: { $ref: "#/components/schemas/RuntimeState" }
+                whisperMedium: { $ref: "#/components/schemas/RuntimeState" }
+    RuntimeState:
+      type: string
+      enum: [ready, missing, installing]
     ProjectCreate:
       type: object
       required: [kind]

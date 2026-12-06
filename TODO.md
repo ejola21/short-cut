@@ -73,6 +73,19 @@
   - 결과: `docs/spike-s4-analysis-engine.md`. 사용자가 이 결과로 "Python 없이 / Python 유지" 를 고른다.
   - 검증: macOS에서 한국어 61.9초·30초, 얼굴·마스크 300프레임, PyAV 제거 진단을 완료했다. E2 경로 선택과 Windows 실기 검증은 남아 있다.
 
+### Codex — E2 분석
+
+기준 문서: [E2 기술 설계](_bmad-output/arch-epic-e2-analysis/arch-epic-e2-analysis.md). 순서대로 진행한다. 완료 조건은 설계 문서의 이야기 표를 따른다.
+
+- [ ] **E2-S1 — Python 경로 걷어내기와 네이티브 도구 실행기** (health 계약 변경 포함)
+- [ ] **E2-S2 — 오디오와 침묵** (AD-26)
+- [ ] **E2-S3 — 받아쓰기** (AD-27, AD-28)
+- [ ] **E2-S4 — 컷 계획기** (AD-29)
+- [ ] **E2-S5 — 컷 적용과 시간 재배치** (AD-30)
+- [ ] **E2-S6 — 추적** (AD-31)
+- [ ] **E2-S7 — 실제 영상 시험** — 사용자 촬영본 필요(Q-E2-1)
+- [ ] **E2-S8 — 윈도우 확인** — 사용자 윈도우 실기 필요(Q-E2-2)
+
 ### Claude Code — 설계
 
 - [x] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
@@ -80,7 +93,8 @@
   - 완료: 2026-12-06. AD-15 ~ AD-23, contract.yaml.
 - [ ] **D-2 — UX 설계** (E7)
   - Sally(`bmad-agent-ux-designer`)와 화면 흐름을 정한다. 영상 고르기 → 컷 확인 → 효과 → 미리보기 → 완성.
-- [ ] **D-3 — E2·E3·E4·E5·E6·E8 arch-epic**
+- [x] **D-3a — E2 arch-epic** (2026-12-06 확정, AD-24 ~ AD-32. S-4 결과로 상위 AD-6·AD-10 개정)
+- [ ] **D-3 — E3·E4·E5·E6·E8 arch-epic**
   - D-1 이후 순서대로 진행한다.
 
 ### 사용자 확인 필요

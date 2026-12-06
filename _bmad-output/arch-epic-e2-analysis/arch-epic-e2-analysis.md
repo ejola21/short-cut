@@ -4,7 +4,7 @@ template: arch-epic
 label: "Epic Technical Design"
 version: 1.1.0
 category: delivery
-status: draft
+status: final
 created: "2026-12-06"
 updated: "2026-12-06"
 sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-output/arch-epic-e1-engine-host/arch-epic-e1-engine-host.md", "_bmad-output/arch-epic-e1-engine-host/contract.yaml", "docs/spike-s3-korean-path.md", "docs/spike-s4-analysis-engine.md", "_bmad-output/research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md", "apps/desktop/src/main/engine/"]
@@ -25,7 +25,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - [남은 질문](#남은-질문)
 
 ## 맥락과 물려받은 뼈대
-<!-- open -->
 
 상위 문서는 [short-cut 아키텍처 뼈대](../arch-spine-short-cut/arch-spine-short-cut.md)와 [E1 기술 설계](../arch-epic-e1-engine-host/arch-epic-e1-engine-host.md)다.
 
@@ -54,7 +53,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - 렌더: E3
 
 ## 현재 코드 기반
-<!-- open -->
 
 - E1 에서 만든 `engine/` 모듈(`queue.ts`, `running-job.ts`, `handlers.ts`, `store.ts`, `router.ts`, `paths.ts`)을 그대로 쓴다.
 - **바꾸는 것:** E1-S4 의 Python 분석 워커는 상위 AD-6 개정으로 쓰지 않는다. 다음을 지운다(E2-S1).
@@ -68,7 +66,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - 테스트는 E1 과 같이 `node --test` 를 쓴다. 엔진 모듈은 Electron 을 import 하지 않는다(E1 AD-22).
 
 ## 이야기 사이 계약
-<!-- open -->
 
 ### `analyze` 작업 (작업 API `type: "analyze"`, 차선 `analysis`)
 
@@ -195,7 +192,6 @@ type ToolContext = Pick<JobContext<unknown>, 'signal' | 'trackChild' | 'log'> & 
 - 마스크 영상: 메인 프로세스가 마스크를 ffmpeg 로 `mask.mkv`(FFV1, gray, 540px 폭, 컷 영상과 같은 fps)로 쓴다.
 
 ## 데이터 구조
-<!-- open -->
 
 ```
 projects/<projectId>/
@@ -219,7 +215,6 @@ projects/<projectId>/
 - 보관 규칙은 E1 과 같다. 프로젝트를 지울 때만 지운다.
 
 ## 구성 요소와 상태 흐름
-<!-- open -->
 
 ```mermaid
 flowchart LR
@@ -261,7 +256,6 @@ flowchart LR
 | 취소 | E1 규칙대로 등록한 하위 프로세스를 끝낸다. 분석 창도 닫는다. 프로젝트 분석 폴더의 완성 파일은 건드리지 않는다(AD-25) |
 
 ## 불변 조건과 결정
-<!-- open -->
 
 상위 뼈대의 마지막 번호는 AD-14, E1 의 마지막 번호는 AD-23 이다. 그래서 AD-24 부터 쓴다.
 
@@ -358,7 +352,6 @@ flowchart LR
 | 최소 남김 | 0.25초 | 이보다 짧은 남김 구간은 자른다 |
 
 ## 기술 스택
-<!-- open -->
 
 | 이름 | 버전 | 쓰임 |
 |---|---|---|
@@ -368,7 +361,6 @@ flowchart LR
 | FFmpeg | 8.1.1 LGPL 빌드 | 오디오 추출, 침묵 찾기, 컷 적용, 프레임 디코딩, 마스크 영상 |
 
 ## 뼈대 영향과 미룬 것
-<!-- open -->
 
 **상위 문서에 반영할 것**
 - arch-spine: AD-6·AD-10 개정은 이미 반영했다(2026-12-06).
