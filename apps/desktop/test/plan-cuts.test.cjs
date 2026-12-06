@@ -32,14 +32,30 @@ test('목록의 짧은 군말만 제거한다', () => {
   assert.deepEqual(reason(result, 'filler').map(({ start, end }) => [start, end]), [[1, 1.5]])
 })
 
-test('다시 말하기는 글자 유사도가 높으며 문장 수·시간 제한 안에 있는 마지막 시도까지 자른다', () => {
-  const sentences = [[0, 1, '오늘은 날씨가 맑아요.'], [2, 3, '오늘은 날씨가 맑네요!'], [4, 5, '오늘은 날씨가 맑아요.']]
-  const retained = reason(plan(sentences), 'retake')
-  assert.equal(retained[0].start, 0)
-  assert.equal(retained.at(-1).end, 4)
-  assert.equal(reason(plan([[0, 1, '사과'], [2, 3, '연필']]), 'retake').length, 0)
-  assert.equal(reason(plan([sentences[0], [41, 42, sentences[0][2]]], [], undefined, 45), 'retake').length, 0)
-  assert.equal(reason(plan([sentences[0], [2, 3, '중간'], sentences[2]], [], { retakeLookahead: 1 }), 'retake').length, 0)
+test('완성된 문장을 의도적으로 반복하면 한국어와 영어가 섞여 있어도 남긴다', () => {
+  for (const phrase of ['오늘도 기분이 좋아요.', 'Take your time이라고 해요.']) {
+    const result = plan([[0, 1, phrase], [1.8, 2.5, '이때 손을 펴세요.'], [3, 4, phrase]])
+    assert.deepEqual(reason(result, 'retake'), [])
+  }
+})
+
+test('앞부분만 말한 시도 뒤에 같은 문장을 완성하면 앞 시도부터 자른다', () => {
+  const truncated = [0, 1, '오늘은 새로 산']
+  const complete = [2, 4, '오늘은 새로 산 카메라를 소개할게요.']
+  assert.deepEqual(reason(plan([truncated, complete]), 'retake').map(({ start, end }) => [start, end]), [[0, 2]])
+  assert.deepEqual(reason(plan([truncated, [1.1, 1.4, '음'], complete]), 'retake')
+    .map(({ start, end }) => [start, end]), [[0, 2]])
+  assert.equal(reason(plan([truncated, [1.2, 1.5, '빛을 줄여요.'], complete]), 'retake').length, 0)
+  assert.equal(reason(plan([[0, 1, '카메라를 소개할게요'], complete]), 'retake').length, 0)
+  assert.equal(reason(plan([[0, 1, '새 운동화를 신고 걸어'], [2, 4, '새 운동화를 신고 걸어요.']]), 'retake').length, 0)
+  assert.equal(reason(plan([truncated, [10.1, 11, complete[2]]], [], undefined, 12), 'retake').length, 0)
+  assert.equal(reason(plan([truncated, [1, 1.2, '어'], [1.3, 1.5, '음'], [1.6, 1.8, '아'], complete]), 'retake').length, 0)
+})
+
+test('완성 문장 사이에 짧고 독립된 발화가 끼어 있어도 반복 구간 전체를 남긴다', () => {
+  const phrase = '좋은 소식이 있어요.'
+  const result = plan([[0, 1.1, phrase], [1.5, 1.9, '들어봐요!'], [2.2, 3.4, phrase]])
+  assert.deepEqual(reason(result, 'retake'), [])
 })
 
 test('다시 찍기 신호어만 있는 문장을 자르고 이어 말하면 유지한다', () => {

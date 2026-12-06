@@ -15,9 +15,10 @@ export const cutDefaults = {
   trailPadSec: 0.5,
   fillerMaxSec: 0.6,
   fillers: ['어', '음', '아', '그', '저', '에', '으'],
-  retakeLookahead: 10,
-  retakeWindowSec: 40,
-  retakeSimilarity: 0.6,
+  retakeLookahead: 3,
+  retakeWindowSec: 10,
+  retakeSimilarity: 0.8,
+  retakeMaxRatio: 0.8,
   retakeSignals: ['다시', '잠깐만', '컷'],
   minKeepSec: 0.25,
 }
@@ -28,6 +29,6 @@ export const cutParamSchema = {
   properties: Object.fromEntries(Object.entries(cutDefaults).map(([name, value]) => [
     name,
     Array.isArray(value) ? { type: 'array', items: { type: 'string', minLength: 1 }, uniqueItems: true } :
-      { type: name === 'retakeLookahead' ? 'integer' : 'number', minimum: 0, ...(name === 'retakeSimilarity' && { maximum: 1 }) },
+      { type: name === 'retakeLookahead' ? 'integer' : 'number', minimum: 0, ...((name === 'retakeSimilarity' || name === 'retakeMaxRatio') && { maximum: 1 }) },
   ])),
 }

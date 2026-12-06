@@ -67,13 +67,16 @@ export function planCutResult(
   const cuts: Cut[] = []
   const cut = (start: number, end: number, reason: Cut['reason'], detail: string) =>
     addCut(cuts, { start: Math.max(0, start), end: Math.min(duration, end), reason, detail })
+  const fillers = new Set(params.fillers.map(normalized))
+  const isFiller = (word: typeof words[number]) =>
+    word.end - word.start < params.fillerMaxSec - epsilon && fillers.has(normalized(word.text))
   const sentences = transcript.segments.flatMap((segment) => {
-    const result: { start: number; end: number; text: string }[] = []
+    const result: { start: number; end: number; text: string; fillerOnly: boolean }[] = []
     let first = 0
     for (const [i, word] of segment.words.entries()) {
       if (!/[.!?。！？]$/.test(word.text.trim()) && i + 1 < segment.words.length) continue
       const members = segment.words.slice(first, i + 1)
-      result.push({ start: members[0].start, end: word.end, text: normalized(members.map((item) => item.text).join(' ')) })
+      result.push({ start: members[0].start, end: word.end, text: normalized(members.map((item) => item.text).join(' ')), fillerOnly: members.every(isFiller) })
       first = i + 1
     }
     return result
@@ -84,15 +87,19 @@ export function planCutResult(
       cut(current.start, current.end, 'retake', '다시 찍기 신호만 말함')
       continue
     }
+    if (!current.text || current.fillerOnly) continue
     const later = sentences.slice(i + 1, i + 1 + params.retakeLookahead)
-      .filter((next) => next.start - current.start <= params.retakeWindowSec && !signals.has(next.text))
-      .reverse().find((next) => current.text && next.text && similarity(current.text, next.text) + epsilon >= params.retakeSimilarity)
-    if (later) cut(current.start, later.start, 'retake', '같은 문장을 다시 말함')
+      .find((next) => !signals.has(next.text) && !next.fillerOnly)
+    if (!later || later.start - current.start > params.retakeWindowSec) continue
+    if (current.text.length >= later.text.length || current.text.length > later.text.length * params.retakeMaxRatio) continue
+    const prefix = later.text.slice(0, current.text.length)
+    if (similarity(current.text, prefix) + epsilon >= params.retakeSimilarity) {
+      cut(current.start, later.start, 'retake', '같은 문장을 다시 말함')
+    }
   }
 
-  const fillers = new Set(params.fillers.map(normalized))
   for (const word of words) {
-    if (word.end - word.start < params.fillerMaxSec - epsilon && fillers.has(normalized(word.text))) {
+    if (isFiller(word)) {
       cut(word.start, word.end, 'filler', '짧은 군말')
     }
   }
