@@ -128,7 +128,7 @@ export interface SceneCatalogEntry {
   schemaVersion: 1
   id: string
   name: string
-  kind: 'overlay' | 'camera' | 'grade'
+  kind: 'overlay' | 'camera' | 'grade' | 'card'
   category: string
   uses: ('hook' | 'body' | 'proof' | 'cta' | 'any')[]
   defaultDuration: number | null
@@ -143,14 +143,32 @@ export interface SceneCatalogEntry {
   sfx?: SceneSoundCue[]
   layout?: { preferredHeight: number; minScale: number; bandOrder?: ['top', 'bottom'] | ['bottom', 'top'] }
   filterNames?: string[]
-  sample: Plan
-  sampleAt: number
+  size?: [1080, 1350]
+  summaryKey?: string
+  sample?: Plan
+  sampleAt?: number
   preview?: { still: string; motion: string }
 }
 export interface SceneCatalog {
   schemaVersion: 1
   looks: { id: NonNullable<PlanTheme['preset']>; name: string }[]
   scenes: SceneCatalogEntry[]
+}
+
+export interface DeckSlide {
+  id: string
+  cardId: string
+  params: Record<string, unknown>
+}
+
+export interface Deck {
+  schemaVersion: 1
+  kind: 'cardnews'
+  title: string
+  theme?: PlanTheme
+  keyword?: string
+  slides: DeckSlide[]
+  caption?: { lines?: string[]; hashtags?: string[] }
 }
 
 export interface PlanItem {

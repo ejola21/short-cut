@@ -3,13 +3,23 @@
   "title": "장면 매니페스트 v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "name", "kind", "category", "uses", "defaultDuration", "needs", "layerHint", "textSlots", "options", "license", "sample", "sampleAt"],
-  "allOf": [{ "if": { "properties": { "kind": { "const": "grade" } } }, "then": { "required": ["filterNames"] } }],
+  "required": ["schemaVersion", "id", "name", "kind", "category", "uses", "defaultDuration", "needs", "layerHint", "textSlots", "options", "license"],
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "grade" } } }, "then": { "required": ["filterNames"] } },
+    {
+      "if": { "properties": { "kind": { "const": "card" } } },
+      "then": {
+        "required": ["size", "summaryKey"],
+        "properties": { "category": { "const": "card" }, "needs": { "maxItems": 0 } }
+      },
+      "else": { "required": ["sample", "sampleAt"], "properties": { "size": false, "summaryKey": false } }
+    }
+  ],
   "properties": {
     "schemaVersion": { "const": 1 },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$" },
     "name": { "type": "string", "minLength": 1 },
-    "kind": { "enum": ["overlay", "camera", "grade"] },
+    "kind": { "enum": ["overlay", "camera", "grade", "card"] },
     "category": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["hook", "body", "proof", "cta", "any"] } },
     "defaultDuration": { "anyOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0 }] },
@@ -29,6 +39,8 @@
       }
     },
     "filterNames": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+    "size": { "const": [1080, 1350] },
+    "summaryKey": { "type": "string", "minLength": 1 },
     "sample": { "$ref": "plan.schema.json" },
     "sampleAt": { "type": "number", "minimum": 0 },
     "sfx": {

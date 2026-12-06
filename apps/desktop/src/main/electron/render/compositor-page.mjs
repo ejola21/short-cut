@@ -38,7 +38,8 @@ async function setup({ plan, catalog, transcript, track }) {
     document.fonts.load('700 48px Pretendard', '한글 Aa'),
   ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  const overlay = plan.items.flatMap((item, index) => manifests.get(item.sceneId)?.kind === 'overlay'
+  const kind = plan.kind === 'card' ? 'card' : 'overlay'
+  const overlay = plan.items.flatMap((item, index) => manifests.get(item.sceneId)?.kind === kind
     ? [{ item, spans: plan.layouts?.[index] }] : [])
   const warningByIndex = []
   const loaded = await Promise.all(overlay.map(async ({ item, spans }, index) => {
@@ -114,6 +115,7 @@ async function setup({ plan, catalog, transcript, track }) {
 }
 
 function seek({ time, layer, frame, height }) {
+  const warnings = []
   for (const [name, container] of Object.entries(containers)) container.hidden = name !== layer
   for (const { item, host, instance, spans, setLayout } of instances) {
     const span = spans?.find((entry) => entry.start <= time && time < entry.end)
@@ -123,6 +125,7 @@ function seek({ time, layer, frame, height }) {
     if (span) setLayout(span.box)
     try {
       instance.seek(time - item.start)
+      if (instance.warnings) warnings.push(...instance.warnings)
     } catch {
       throw sceneError('scene_error', `장면 ${item.sceneId}의 ${time}초 화면을 그리지 못했습니다.`)
     }
@@ -136,7 +139,7 @@ function seek({ time, layer, frame, height }) {
       tagContext.fillRect(0, row, 1, 1)
     }
   }
-
+  return warnings
 }
 
 window.addEventListener('message', (event) => {

@@ -1,27 +1,22 @@
 import { spawn } from 'node:child_process'
-import type { SceneLayer } from '@short-cut/schema'
+import type { Deck, SceneLayer } from '@short-cut/schema'
 import { ApiError, invalidInput } from '../errors.ts'
 import type { JobContext } from '../handlers.ts'
 import { renderProfilePath } from '../paths.ts'
-import type { FrameCommand, FrameResponse, FrameSetup } from './frame-protocol.ts'
+import type { FrameRequest, FrameResponse, FrameSetup } from './frame-protocol.ts'
 
 type Command = { executable: string; appPath?: string }
 type Context = Pick<JobContext<unknown>, 'jobDir' | 'signal' | 'trackChild' | 'warn'>
 export type CapturedFrame = { frame: number; layer: SceneLayer; rgba: Buffer; retries: number; rss: number }
 
 
-export async function renderFrames(
-  command: Command, context: Context, setup: FrameSetup, range: { count: number; fps: number; start?: number; onReady?: (layers: SceneLayer[]) => void },
-  consume: (frame: CapturedFrame) => Promise<void> | void,
-) {
+type Success = Extract<FrameResponse, { ok: true }>
+type Reply = { response: Success; pixels: Buffer }
+type Send = (message: FrameRequest, bytes: number, timeout: number) => Promise<Reply>
+
+async function withFrameWorker(command: Command, context: Context, run: (send: Send) => Promise<void>) {
   const { jobDir, signal } = context
   signal.throwIfAborted()
-  const { width, height } = setup.plan.output
-  const length = width * height * 4
-  if (!Number.isSafeInteger(length) || length <= 0 || !Number.isSafeInteger(range.count) ||
-      range.count < 0 || range.count > 0x800000 || !Number.isFinite(range.fps) || range.fps <= 0) {
-    throw invalidInput('렌더 프레임 범위와 크기를 확인해 주세요.')
-  }
   const args = [
     ...(command.appPath ? [command.appPath] : []),
     '--shortcut-render-worker', '--disable-gpu', '--force-device-scale-factor=1',
@@ -37,8 +32,6 @@ export async function renderFrames(
   }
   let stopped = false
   let requestId = 0
-  type Success = Extract<FrameResponse, { ok: true }>
-  type Reply = { response: Success; pixels: Buffer }
   let pending: {
     id: number; pixels: Buffer; size: number; response?: Success
     resolve: (reply: Reply) => void; reject: (error: unknown) => void
@@ -97,7 +90,8 @@ export async function renderFrames(
   }
   signal.addEventListener('abort', abort, { once: true })
 
-  function send(message: FrameCommand, bytes: number, timeout: number) {
+  function send(request: FrameRequest, bytes: number, timeout: number) {
+    const message = { ...request, id: ++requestId }
     signal.throwIfAborted()
     if (stopped || !child.connected) throw unavailable()
     return new Promise<Reply>((resolve, reject) => {
@@ -109,22 +103,56 @@ export async function renderFrames(
   }
 
   try {
-    const { response } = await send({ id: ++requestId, type: 'setup', data: setup }, 0, 35_000)
-    await context.warn(response.warnings ?? [])
-    const layers: SceneLayer[] = response.hasBehind ? ['front', 'behind'] : ['front']
-    range.onReady?.(layers)
-    for (let frame = 0; frame < range.count; frame++) {
-      const time = (range.start ?? 0) + frame / range.fps
-      for (const layer of layers) {
-        const reply = await send({ id: ++requestId, type: 'capture', data: { frame, time, layer } }, length, 10_000)
-        if (reply.response.frame !== frame) throw unavailable()
-        await consume({ frame, layer, rgba: reply.pixels, retries: reply.response.retries ?? 0, rss: reply.response.rss ?? 0 })
-      }
-    }
+    await run(send)
   } finally {
     signal.removeEventListener('abort', abort)
     if (child.connected) child.disconnect()
     const force = setTimeout(() => child.kill('SIGKILL'), 2_000)
     try { await exited } finally { clearTimeout(force) }
   }
+}
+
+export async function renderFrames(
+  command: Command, context: Context, setup: FrameSetup, range: { count: number; fps: number; start?: number; onReady?: (layers: SceneLayer[]) => void },
+  consume: (frame: CapturedFrame) => Promise<void> | void,
+) {
+  const { signal } = context
+  signal.throwIfAborted()
+  const { width, height } = setup.plan.output
+  const length = width * height * 4
+  if (!Number.isSafeInteger(length) || length <= 0 || !Number.isSafeInteger(range.count) ||
+      range.count < 0 || range.count > 0x800000 || !Number.isFinite(range.fps) || range.fps <= 0) {
+    throw invalidInput('렌더 프레임 범위와 크기를 확인해 주세요.')
+  }
+  await withFrameWorker(command, context, async (send) => {
+    const { response } = await send({ type: 'setup', data: setup }, 0, 35_000)
+    await context.warn(response.warnings ?? [])
+    const layers: SceneLayer[] = response.hasBehind ? ['front', 'behind'] : ['front']
+    range.onReady?.(layers)
+    for (let frame = 0; frame < range.count; frame++) {
+      const time = (range.start ?? 0) + frame / range.fps
+      for (const layer of layers) {
+        const reply = await send({ type: 'capture', data: { frame, time, layer } }, length, 10_000)
+        if (reply.response.frame !== frame) throw new ApiError(503, 'renderer_unresponsive', '올바른 렌더 프레임을 받지 못했습니다.', true)
+        await consume({ frame, layer, rgba: reply.pixels, retries: reply.response.retries ?? 0, rss: reply.response.rss ?? 0 })
+      }
+    }
+  })
+}
+
+export async function renderCardStills(command: Command, ctx: Context, deck: Deck, files: string[]) {
+  if (files.length !== deck.slides.length) throw invalidInput('카드 이미지 경로를 확인해 주세요.')
+  await withFrameWorker(command, ctx, async (send) => {
+    for (const [frame, slide] of deck.slides.entries()) {
+      const setup: FrameSetup = { plan: {
+        kind: 'card', seed: 0, theme: deck.theme, output: { width: 1080, height: 1350 },
+        items: [{ id: slide.id, sceneId: slide.cardId, layer: 'front', start: 0, end: 1, params: slide.params }],
+      } }
+      const loaded = await send({ type: 'setup', data: setup }, 0, 35_000)
+      await ctx.warn(loaded.response.warnings ?? [])
+      const captured = await send({ type: 'capture', data: { frame, time: 0, layer: 'front', png: files[frame] } }, 0, 10_000)
+      if (captured.response.frame !== frame) throw new ApiError(503, 'renderer_unresponsive', '카드 그림을 받지 못했습니다.', true)
+      await ctx.warn((captured.response.warnings ?? []).map((warning) => `카드 ${slide.id} ${warning}`))
+    }
+  })
 }

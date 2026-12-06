@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises'
 import { app } from 'electron'
 import type { NativeImage } from 'electron'
 import { ApiError } from '../../engine/errors.ts'
@@ -56,17 +57,18 @@ export function startRenderWorker() {
         await app.whenReady()
         const resources = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
         size = command.data.plan.output
-        compositor = await openCompositor(resources, size, controller.signal, true, app.isPackaged)
+        compositor ??= await openCompositor(resources, size, controller.signal, true, app.isPackaged)
         compositor.window.webContents.setFrameRate(60)
         const setup = await compositor.setup(command.data.plan, command.data.transcript, command.data.track)
         send({ id: command.id, ok: true, ...setup })
         return
       }
       if (!compositor || !size) throw new ApiError(500, 'scene_load_failed', '렌더 장면을 먼저 준비해 주세요.')
-      const { frame, time, layer } = command.data
+      const { frame, time, layer, png } = command.data
       const marker = (frame * 2 + Number(layer === 'behind')) ^ 0x6d38c1
       const { width, height } = size
       const contents = compositor.window.webContents
+      let stillSeek: Promise<string[]> | undefined
       for (let retries = 0; retries <= maxRetries; retries++) {
         let listener: ((event: unknown, dirty: unknown, image: NativeImage) => void) | undefined
         let timer: ReturnType<typeof setTimeout> | undefined
@@ -78,10 +80,15 @@ export function startRenderWorker() {
             }
             contents.on('paint', listener)
           })
-          const [image] = await Promise.all([paint, compositor.seek(time, layer, frame, timeoutMs).then(() => contents.invalidate())])
-          const pixels = rgba(image, width, height)
-          await new Promise<void>((resolve, reject) => process.stdout.write(pixels, (error) => error ? reject(error) : resolve()))
-          send({ id: command.id, ok: true, frame, retries, rss: process.memoryUsage.rss() })
+          const seek = png ? (stillSeek ??= compositor.seek(0, layer, frame, timeoutMs))
+            : compositor.seek(time, layer, frame, timeoutMs)
+          const [image, warnings] = await Promise.all([paint, seek.then((value) => { contents.invalidate(); return value })])
+          if (png) await writeFile(png, image.crop({ x: 0, y: 0, width, height }).toPNG())
+          else {
+            const pixels = rgba(image, width, height)
+            await new Promise<void>((resolve, reject) => process.stdout.write(pixels, (error) => error ? reject(error) : resolve()))
+          }
+          send({ id: command.id, ok: true, frame, retries, rss: process.memoryUsage.rss(), warnings })
           return
         } catch (error) {
           if (!(error instanceof ApiError) || error.code !== 'renderer_unresponsive' || retries === maxRetries) throw error

@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "카드뉴스 덱 스키마 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "title",
+    "slides"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "cardnews"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "theme": {
+      "type": "object",
+      "default": {
+        "preset": "clean"
+      },
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "enum": [
+            "clean",
+            "bold",
+            "friendly",
+            "mono"
+          ],
+          "default": "clean"
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fontBody": {
+              "enum": [
+                "Pretendard",
+                "Black Han Sans",
+                "LINE Seed Sans KR",
+                "SUIT"
+              ]
+            },
+            "fontDisplay": {
+              "enum": [
+                "Pretendard",
+                "Black Han Sans",
+                "LINE Seed Sans KR",
+                "SUIT"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "textOnVideo": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$"
+            },
+            "surfaceOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "keyword": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "cardId",
+          "params"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "cardId": {
+            "type": "string",
+            "pattern": "^card\\.[a-z][a-z0-9-]*$"
+          },
+          "params": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "caption": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "hashtags": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^#[^\\s#]+$"
+          }
+        }
+      }
+    }
+  }
+}

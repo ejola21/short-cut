@@ -55,9 +55,9 @@ async function checkScene(root, category, name) {
     throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
   }
   const optionsValid = ajv.compile(manifest.options)
-  const sampleItem = manifest.sample.items.find(({ sceneId }) => sceneId === id)
-  if (!sampleItem || !optionsValid(sampleItem.params) || manifest.sampleAt < sampleItem.start ||
-      manifest.sampleAt >= sampleItem.end || manifest.sampleAt >= manifest.sample.source.durationSec) {
+  const sampleItem = manifest.sample?.items.find(({ sceneId }) => sceneId === id)
+  if (manifest.kind !== 'card' && (!sampleItem || !optionsValid(sampleItem.params) || manifest.sampleAt < sampleItem.start ||
+      manifest.sampleAt >= sampleItem.end || manifest.sampleAt >= manifest.sample.source.durationSec)) {
     throw new Error(`견본 계획의 장면, 옵션, 대표 시각을 확인해 주세요. ${id}`)
   }
   for (const key of manifest.textSlots) {
@@ -69,11 +69,15 @@ async function checkScene(root, category, name) {
     }
     if (field?.type !== 'string') throw new Error(`텍스트 옵션이 없습니다. ${id}/${key}`)
   }
-  const module = { overlay: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
+  if (manifest.kind === 'card' && (!manifest.textSlots.includes(manifest.summaryKey) ||
+      manifest.options.properties?.[manifest.summaryKey]?.type !== 'string')) {
+    throw new Error(`카드 요약 칸이 없습니다. ${id}/${manifest.summaryKey}`)
+  }
+  const module = { overlay: 'scene.js', card: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
   const js = (await readFile(join(directory, module), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
   const syntax = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: js, encoding: 'utf8' })
   if (syntax.status !== 0) throw new Error(`장면 모듈의 문법을 확인해 주세요. ${id}\n${syntax.stderr}`)
-  const entrypoint = { overlay: 'create', camera: 'keyframes', grade: 'filters' }[manifest.kind]
+  const entrypoint = { overlay: 'create', card: 'create', camera: 'keyframes', grade: 'filters' }[manifest.kind]
   if (!new RegExp(`\\bexport\\s+function\\s+${entrypoint}\\s*\\(`).test(js) ||
       (js.match(/\bexport\s+(?:default\b|function\b|(?:const|let|var|class)\b|[{*])/g) ?? []).length !== 1) {
     throw new Error(`장면은 ${entrypoint} 함수 하나를 내보내야 합니다. ${id}`)

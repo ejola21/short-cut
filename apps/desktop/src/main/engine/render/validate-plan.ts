@@ -15,9 +15,9 @@ export function parsePlan(raw: unknown): Plan {
   return plan
 }
 
-function normalizeOptions(item: PlanItem, scene: SceneCatalogEntry, warn: (message: string) => void) {
+export function normalizeOptions(item: { params: Record<string, unknown> }, scene: SceneCatalogEntry, warn: (message: string) => void) {
   const manifestProperties = scene.options.properties as Record<string, { default?: unknown }> | undefined
-  const properties: Record<string, { type?: unknown; default?: unknown; enum?: string[] }> = { ...manifestProperties, sfx: { type: 'boolean' },
+  const properties: Record<string, { type?: unknown; default?: unknown; enum?: string[] }> = { ...manifestProperties, ...(scene.kind !== 'card' && { sfx: { type: 'boolean' } }),
     ...(scene.layout && { position: { enum: ['top', 'bottom'] } }) }
   const validator = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
     .compile({ ...scene.options, properties })
@@ -62,7 +62,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
   plan.items = plan.items.filter((item) => {
     const warn = (message: string) => warnings.push(`장면 ${item.sceneId} (${item.id}) ${message}`)
     const scene = scenes.get(item.sceneId)
-    if (!scene) {
+    if (!scene || scene.kind === 'card') {
       warn('목록에 없어 건너뛰었습니다.')
       return false
     }

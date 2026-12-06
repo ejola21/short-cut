@@ -1,14 +1,14 @@
-import { link, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { monotonicFactory } from 'ulid'
 import type { SceneCatalog } from '@short-cut/schema'
-import { invalidInput, notFound } from '../errors.ts'
-import { readJson, writeJson } from '../files.ts'
+import { invalidInput } from '../errors.ts'
+import { writeJson } from '../files.ts'
 import type { JobContext } from '../handlers.ts'
 import { isReadableFile } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { isId, ulidPattern } from '../types.ts'
 import { ajv } from '../validation.ts'
 import { parsePlan, validatePlan } from './validate-plan.ts'
+import { readSnapshot, saveSnapshot } from './snapshots.ts'
 import type { PlanAnalysis } from './validate-plan.ts'
 
 type Paths = ReturnType<typeof enginePaths>
@@ -44,29 +44,13 @@ function projectId(id: string) {
 export async function savePlan(paths: Paths, project: string, raw: unknown) {
   parsePlan(raw)
   const id = planId()
-  const { directory, info, latest } = paths.plan(projectId(project), id)
-  await mkdir(directory, { recursive: true })
-  try {
-    await writeFile(info.temp, JSON.stringify(raw), { mode: 0o600, flag: 'wx' })
-    await link(info.temp, info.file)
-    await writeFile(latest.temp, `${id}\n`, { mode: 0o600, flag: 'wx' })
-    await rename(latest.temp, latest.file)
-  } finally {
-    await Promise.all([rm(info.temp, { force: true }), rm(latest.temp, { force: true })])
-  }
-  return id
+  return saveSnapshot(paths.plan(projectId(project), id), id, raw)
 }
 
 export async function readPlan(paths: Paths, project: string, id?: string) {
   projectId(project)
-  const selected = id ?? (await readFile(paths.plan(project, '').latest.file, 'utf8').catch((error) => {
-    if (error.code !== 'ENOENT') throw error
-    throw notFound('저장한 계획이 없습니다.')
-  })).trim()
-  if (!isId(selected)) throw invalidInput('계획 식별자를 확인해 주세요.')
-  const plan = await readJson(paths.plan(project, selected).info)
-  if (plan === undefined) throw notFound('계획을 찾을 수 없습니다.')
-  return { id: selected, plan }
+  const result = await readSnapshot((selected) => paths.plan(project, selected), id, '계획')
+  return { id: result.id, plan: result.data }
 }
 
 export async function prepareRenderPlan(

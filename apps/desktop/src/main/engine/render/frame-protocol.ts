@@ -2,9 +2,10 @@ import type { SceneLayer, Track, Transcript } from '@short-cut/schema'
 import type { CompositorPlan } from '../../electron/render/compositor.ts'
 
 export type FrameSetup = { plan: CompositorPlan; transcript?: Transcript; track?: Track }
-export type FrameCommand =
-  | { id: number; type: 'setup'; data: FrameSetup }
-  | { id: number; type: 'capture'; data: { frame: number; time: number; layer: SceneLayer } }
+export type FrameRequest =
+  | { type: 'setup'; data: FrameSetup }
+  | { type: 'capture'; data: { frame: number; time: number; layer: SceneLayer; png?: string } }
+export type FrameCommand = FrameRequest & { id: number }
 
 export type FrameResponse =
   | { id: number; ok: true; warnings?: string[]; hasBehind?: boolean; frame?: number; retries?: number; rss?: number }

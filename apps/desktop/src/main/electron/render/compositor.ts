@@ -18,6 +18,7 @@ const types: Record<string, string> = {
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
 }
 export type CompositorPlan = {
+  kind?: 'reel' | 'card'
   seed: number
   theme?: PlanTheme
   layouts?: Layouts
@@ -145,7 +146,7 @@ export async function openCompositor(
       setup: (plan: CompositorPlan, transcript?: Transcript, track?: Track) =>
         receive<{ warnings: string[]; hasBehind: boolean }>({ type: 'setup', payload: { plan, catalog, transcript, track } }),
       seek: (time: number, layer: SceneLayer, frame?: number, timeout?: number) =>
-        receive<void>({ type: 'seek', payload: { time, layer, frame, height: size.height } }, timeout),
+        receive<string[]>({ type: 'seek', payload: { time, layer, frame, height: size.height } }, timeout),
     }
   } catch (error) {
     close()

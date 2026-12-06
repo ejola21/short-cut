@@ -46,7 +46,8 @@ try {
   const project = await request('projects', { kind: 'reel' })
   const analysis = join(dataDirectory, 'projects', project.id, 'analysis')
   await mkdir(analysis, { recursive: true })
-  const duration = Math.max(...catalog.scenes.map(({ sample }) => sample.source.durationSec))
+  const reelScenes = catalog.scenes.filter(({ kind }) => kind !== 'card')
+  const duration = Math.max(...reelScenes.map(({ sample }) => sample.source.durationSec))
   const fps = 30
   const grid = 'drawgrid=w=45:h=45:t=1:c=0x354451'
   const figure = 'drawbox=x=177:y=339:w=99:h=108:c=0x8B675B:t=fill,drawbox=x=128:y=447:w=197:h=215:c=0x546D7D:t=fill'
@@ -73,7 +74,7 @@ try {
     writeFile(join(analysis, 'transcript.json'), JSON.stringify(transcript)),
   ])
 
-  for (const scene of catalog.scenes) {
+  for (const scene of reelScenes) {
     signal.throwIfAborted()
     const { id } = await request('jobs', { projectId: project.id, type: 'preview',
       input: { mode: 'video', width: 540, plan: { ...scene.sample, source: { ...scene.sample.source, durationSec: duration } } } })
