@@ -301,7 +301,9 @@ erDiagram
 | 계약 | 상태 | 담당 | 정본 위치 |
 |---|---|---|---|
 | 작업 API v1 | 구현됨(E1), health 는 E2 에서 변경 | E1 | [contract.yaml](../arch-epic-e1-engine-host/contract.yaml) |
-| 분석 결과 파일(대본·컷 목록·추적) | 확정(구현 전) | E2 | [E2 설계 — 분석 결과 파일](../arch-epic-e2-analysis/arch-epic-e2-analysis.md#분석-결과-파일-다른-묶음이-읽는-계약), 스키마는 `packages/schema` |
+| 분석 결과 파일(대본·컷 목록·추적) | 구현됨 | E2 | [E2 설계 — 분석 결과 파일](../arch-epic-e2-analysis/arch-epic-e2-analysis.md#분석-결과-파일-다른-묶음이-읽는-계약), 스키마는 `packages/schema` |
+| 장면 모듈과 매니페스트(scene.schema.json) | 확정(구현 전) | E3 | [E3 설계 — 장면 모듈](../arch-epic-e3-render/arch-epic-e3-render.md#장면-모듈-e4e5-가-지킬-규칙) |
+| 계획 v1 보강(층 front/behind, source.kind) | 확정(구현 전) | E3 | [E3 설계 — 계획 v1 보강](../arch-epic-e3-render/arch-epic-e3-render.md#계획-v1-보강-planschemajson) |
 
 ## 기능 지도
 

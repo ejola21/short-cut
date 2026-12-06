@@ -4,7 +4,7 @@ template: arch-epic
 label: "Epic Technical Design"
 version: 1.1.0
 category: delivery
-status: draft
+status: final
 created: "2026-12-06"
 updated: "2026-12-06"
 sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-output/arch-epic-e1-engine-host/arch-epic-e1-engine-host.md", "_bmad-output/arch-epic-e2-analysis/arch-epic-e2-analysis.md", "docs/spike-s1-render.md", "docs/spike-s2-encoder.md", "docs/spike-s5-real-footage.md", "packages/schema/plan.schema.json", "apps/desktop/src/main/electron/tracker.ts"]
@@ -25,7 +25,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - [남은 질문](#남은-질문)
 
 ## 맥락과 물려받은 뼈대
-<!-- open -->
 
 상위 문서:
 - [short-cut 아키텍처 뼈대](../arch-spine-short-cut/arch-spine-short-cut.md)
@@ -64,7 +63,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - 결과 폴더 고르기 화면: E7
 
 ## 현재 코드 기반
-<!-- open -->
 
 - 작업 처리기 틀은 E1 의 `JobHandler`·`JobContext`(`trackChild`, `progress`, `signal`)를 쓴다. 차선은 `render` 다.
 - 네이티브 도구 실행기는 E2 의 `engine/native-tools.ts`(ffmpeg, ffprobe)를 쓴다.
@@ -73,7 +71,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - 시험 코드 `tools/spike-s1/` 는 참고만 하고 제품 코드로 옮기지 않는다.
 
 ## 이야기 사이 계약
-<!-- open -->
 
 ### 장면 모듈 (E4·E5 가 지킬 규칙)
 
@@ -174,7 +171,7 @@ E1-S6 초안에서 바뀌는 점:
 - `poster.jpg`: image, "표지". 영상 길이 30% 지점이다.
 - `plan.json`: json, "사용한 계획". 검증 후의 계획이다.
 
-엔진 호스트는 사용자 결과 폴더에 `<outputName>.mp4` 를 복사한다(상위 AD-9). 결과 폴더 위치는 설정의 `outputDir` 이고, 기본값은 [남은 질문](#남은-질문)에 있다.
+엔진 호스트는 사용자 결과 폴더에 `<outputName>.mp4` 를 복사한다(상위 AD-9). 결과 폴더 위치는 설정의 `outputDir` 이다. 기본값은 맥 `~/Movies/short-cut`, 윈도우 `동영상\short-cut`(`app.getPath('videos')` 아래 `short-cut`)이다(2026-12-06 사용자 확정). 같은 이름이 있으면 ` (2)` 처럼 번호를 붙인다.
 
 ### 계획 검증기 (상위 AD-7 의 구현)
 
@@ -189,7 +186,6 @@ E1-S6 초안에서 바뀌는 점:
 경고는 작업의 `progress.message` 와 `job.json` 에 남긴다. 화면(E7)과 MCP(E9)는 경고를 사용자에게 보여 준다.
 
 ## 데이터 구조
-<!-- open -->
 
 ```
 projects/<projectId>/
@@ -207,7 +203,6 @@ projects/<projectId>/
 - `render` 결과물은 작업 폴더에 남고, 사용자 결과 폴더에는 복사본만 간다.
 
 ## 구성 요소와 상태 흐름
-<!-- open -->
 
 ```mermaid
 flowchart LR
@@ -263,7 +258,6 @@ flowchart LR
 | 취소 | 렌더 창을 닫고 ffmpeg 를 끝낸다(E1 규칙) |
 
 ## 불변 조건과 결정
-<!-- open -->
 
 상위 뼈대의 마지막 번호는 AD-14, E1 은 AD-23, E2 는 AD-32 다. 그래서 AD-33 부터 쓴다.
 
@@ -301,7 +295,7 @@ flowchart LR
 ### AD-38 — 출력 fps 는 기본 30 이고, 원본이 더 높으면 낮춘다
 - **Binds:** E2, E3
 - **Prevents:** 60fps 원본 때문에 캡처할 프레임이 두 배가 되어 OKR-2 를 넘는 문제.
-- **Rule:** `plan.output.fps` 의 기본은 30 이다. 렌더는 `cut.mp4` 를 출력 fps 로 바꿔 쓴다. 장면 캡처도 출력 fps 로만 한다. 사용자가 60 을 고르면 60 으로 렌더한다. [ASSUMPTION: 사용자 확인 필요, 남은 질문 Q-E3-1]
+- **Rule:** `plan.output.fps` 의 기본은 30 이다. 렌더는 `cut.mp4` 를 출력 fps 로 바꿔 쓴다. 장면 캡처도 출력 fps 로만 한다. 사용자가 설정에서 60 을 고르면 60 으로 렌더한다(2026-12-06 사용자 확정).
 
 ### AD-39 — 카메라 움직임은 Node 가 키프레임으로 계산하고 ffmpeg 가 적용한다
 - **Binds:** E3, E4
@@ -332,12 +326,10 @@ flowchart LR
   - 정지 화면은 그 시각 한 프레임만 렌더한다.
 
 ## 기술 스택
-<!-- open -->
 
 새 의존성은 없다. Electron 45.6.1 오프스크린 렌더링, E2 의 LGPL ffmpeg 8.1.1, ajv(E1)를 쓴다.
 
 ## 뼈대 영향과 미룬 것
-<!-- open -->
 
 **상위 문서에 반영할 것**
 - 계약 목록에 다음 두 가지를 등록한다.
@@ -367,6 +359,4 @@ flowchart LR
 
 ## 남은 질문
 
-- **Q-E3-1 — 출력 fps:** 완성 영상을 기본 30fps 로 할지, 원본(60fps)을 따를지. 30fps 면 렌더가 약 2배 빠르다. 사용자가 답한다.
-- **Q-E3-2 — 결과 폴더 기본 위치:** 맥은 `~/Movies/short-cut`, 윈도우는 `동영상\short-cut` 을 제안한다. 사용자가 답한다.
-- **Q-E3-3 — 한글 글꼴:** 상위 Q-5 와 같다. E3 시험 장면은 임시로 운영체제 기본 글꼴을 쓰고, 결정성 시험은 같은 운영체제 안에서만 비교한다. E4 착수 전에 정한다.
+- **Q-E3-1 — 한글 글꼴:** 상위 Q-5 와 같다. E3 시험 장면은 임시로 운영체제 기본 글꼴을 쓰고, 결정성 시험은 같은 운영체제 안에서만 비교한다. E4 착수 전에 정한다.

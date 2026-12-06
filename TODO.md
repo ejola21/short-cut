@@ -94,6 +94,18 @@
 - [ ] **E2-S8 — 윈도우 확인** — 사용자 윈도우 실기 필요(Q-E2-2)
   - 실행 안내와 결과 파일 제출 방법은 [Windows 검사 안내서](docs/windows-check.md)를 따른다.
 
+### Codex — E3 렌더 워커와 장면 실행 환경
+
+기준 문서: [E3 기술 설계](_bmad-output/arch-epic-e3-render/arch-epic-e3-render.md). 순서대로 진행한다.
+
+- [ ] **E3-S1 — 장면 실행 환경** (AD-33, AD-34)
+- [ ] **E3-S2 — 계획 저장과 검증기** (상위 AD-7)
+- [ ] **E3-S3 — 프레임 캡처 워커** (AD-36, AD-37)
+- [ ] **E3-S4 — ffmpeg 합성·인코딩** (AD-38, AD-40)
+- [ ] **E3-S5 — 카메라 계산기** (AD-39)
+- [ ] **E3-S6 — preview 작업** (AD-42)
+- [ ] **E3-S7 — 실제 촬영본 렌더** — 사용자 확인 필요
+
 ### Claude Code — 설계
 
 - [x] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
@@ -102,7 +114,8 @@
 - [ ] **D-2 — UX 설계** (E7)
   - Sally(`bmad-agent-ux-designer`)와 화면 흐름을 정한다. 영상 고르기 → 컷 확인 → 효과 → 미리보기 → 완성.
 - [x] **D-3a — E2 arch-epic** (2026-12-06 확정, AD-24 ~ AD-32. S-4 결과로 상위 AD-6·AD-10 개정)
-- [ ] **D-3 — E3·E4·E5·E6·E8 arch-epic**
+- [x] **D-3b — E3 arch-epic** (2026-12-06 확정, AD-33 ~ AD-42. 출력 30fps, 결과 폴더 ~/Movies/short-cut · 동영상\\short-cut)
+- [ ] **D-3 — E4·E5·E6·E8 arch-epic**
   - D-1 이후 순서대로 진행한다.
 
 ### 사용자 확인 필요
