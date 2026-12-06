@@ -12,7 +12,7 @@ import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
 import { resolveBehind } from './behind-layout.ts'
-import { frameFaces, resolveLayouts } from './layout.ts'
+import { frameHeads, resolveLayouts } from './layout.ts'
 import type { CameraCrop } from './layout.ts'
 import { buildGradeFilters } from './grade.ts'
 import { composite } from './composite.ts'
@@ -66,7 +66,7 @@ export async function prepareVisualLayout(
 ) {
   const { track, transcript } = preparation.setup
   const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
-  const faces = frameFaces(track, output.fps, preparation.duration, output, crops)
+  const faces = frameHeads(track, output.fps, preparation.duration, output, crops)
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
   const behind = await resolveBehind(plan, dependencies.catalog, transcript, track, faces, output, preparation.mask,
     crops, tools, dependencies.worker, ctx, layouts)

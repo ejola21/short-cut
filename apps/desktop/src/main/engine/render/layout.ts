@@ -14,6 +14,7 @@ export type FaceBox = NonNullable<Track['frames'][number]['face']>
 
 const refHeight = 1920
 const boxGap = { x: 24 / 1080, y: 24 / refHeight }
+const rasterGap = 2 / refHeight
 export const safe = { x: safeArea.left, y: safeArea.top, width: 1 - safeArea.left - safeArea.right, height: 1 - safeArea.top - safeArea.bottom }
 const bottom = (box: Rect) => box.y + box.height
 const right = (box: Rect) => box.x + box.width
@@ -31,16 +32,18 @@ export function occupiedBoxes(placed: LayoutSpan[], range: Range) {
   }))
 }
 
-export function faceOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
+export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop): Rect {
   const { width, height } = size
-  const halfWidth = face.w * (0.5 + margin)
-  const halfHeight = face.h * (0.5 + margin)
-  if (!crop) return { x: face.cx - halfWidth, y: face.cy - halfHeight, width: 2 * halfWidth, height: 2 * halfHeight }
+  const horizontal = face.w * (0.5 + 0.20 + 0.08)
+  const top = face.cy - face.h * (0.5 + 0.60 + 0.08)
+  const bottom = face.cy + face.h * (0.5 + 0.08)
+  const left = face.cx - horizontal, right = face.cx + horizontal
+  if (!crop) return { x: left, y: top, width: right - left, height: bottom - top }
   const angle = Number(crop.angle)
   const cos = Math.cos(angle), sin = Math.sin(angle)
-  const points = [-1, 1].flatMap((x) => [-1, 1].map((y) => {
-    const sx = (face.cx + x * halfWidth - 0.5) * width
-    const sy = (face.cy + y * halfHeight - 0.5) * height
+  const points = [left, right].flatMap((x) => [top, bottom].map((y) => {
+    const sx = (x - 0.5) * width
+    const sy = (y - 0.5) * height
     return {
       x: (sx * cos - sy * sin + width * 0.5 - crop.x) / crop.w,
       y: (sx * sin + sy * cos + height * 0.5 - crop.y) / crop.h,
@@ -59,10 +62,10 @@ function enclose(boxes: Rect[]): Rect | undefined {
   return { x, y, width: x2 - x, height: y2 - y }
 }
 
-export function frameFaces(track: Track | undefined, fps: number, duration: number, output: Size, crops: CameraCrop[]) {
+export function frameHeads(track: Track | undefined, fps: number, duration: number, output: Size, crops: CameraCrop[]) {
   return Array.from({ length: Math.ceil(duration * fps) }, (_, frame) => {
     const face = track?.frames[Math.min(track.frames.length - 1, Math.round(frame / fps * track.fps))]?.face
-    return face ? faceOnOutput(face, output, crops[frame]) : undefined
+    return face ? headOnOutput(face, output, crops[frame]) : undefined
   })
 }
 
@@ -90,8 +93,9 @@ function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<Sce
   const preferred = size.preferredHeight / refHeight
   if (face && (right(face) <= safe.x || face.x >= right(safe))) face = undefined
   const fixed = override === 'top' || override === 'bottom' ? override : undefined
-  const topEnd = face && !fixed ? Math.max(safe.y, Math.min(bottom(safe), face.y)) : bottom(safe)
-  const bottomStart = face && !fixed ? Math.min(bottom(safe), Math.max(safe.y, bottom(face))) : safe.y
+  // 소수점 배치가 실제 픽셀로 반올림될 때 머리 영역으로 번지지 않게 한다.
+  const topEnd = face && !fixed ? Math.max(safe.y, Math.min(bottom(safe), face.y - rasterGap)) : bottom(safe)
+  const bottomStart = face && !fixed ? Math.min(bottom(safe), Math.max(safe.y, bottom(face) + rasterGap)) : safe.y
   const relevant = obstacles.filter((box) => box.x < right(safe) && right(box) > safe.x)
   const bands = {
     top: freeBands(safe.y, topEnd, relevant),

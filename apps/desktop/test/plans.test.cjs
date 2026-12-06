@@ -128,7 +128,7 @@ test('preview와 render가 원본 계획을 새 ID로 저장하고 검증본 및
 })
 
 test('움직이며 커지는 얼굴과 다른 장면을 피하고 항목과 자막 묶음마다 자리가 고정된다', async () => {
-  const { frameFaces, faceUnion, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const { frameHeads, faceUnion, resolveLayouts } = require('../src/main/engine/render/layout.ts')
   const { readFile } = require('node:fs/promises')
   const scenes = JSON.parse(await readFile(join(__dirname, '../../../packages/scenes/dist/catalog.json'), 'utf8')).scenes
     .filter(({ layout }) => layout)
@@ -136,7 +136,7 @@ test('움직이며 커지는 얼굴과 다른 장면을 피하고 항목과 자�
     face: { cx: 0.5, cy: 0.42 - index * 0.004, w: 0.14 + index * 0.002, h: 0.15 + index * 0.0015, score: 1 },
   })) }
   const output = { width: 1080, height: 1920, fps: 30 }
-  const faces = frameFaces(track, 30, 2, output, [])
+  const faces = frameHeads(track, 30, 2, output, [])
   const transcript = { segments: [{ language: 'en', start: 0, end: 2, text: 'Try it now',
     words: ['Try', 'it', 'now'].map((text, i) => ({ text, start: i / 3, end: (i + 1) / 3 })) }] }
   const intersects = (box, face) => box.y < face.y + face.height - 1e-9 && box.y + box.height > face.y + 1e-9
@@ -186,12 +186,24 @@ test('연속 알약 제목은 새 제목 시작에서 교대해 두 문구의 �
   assert.deepEqual(plan.items.map(({ start, end }) => [start, end]), [[0, 1.5], [1.5, 2.5], [2.5, 3]])
 })
 
-test('카메라 확대와 잘라내기를 반영한 얼굴 상자에 양쪽 8% 여유를 둔다', () => {
-  const { faceOnOutput } = require('../src/main/engine/render/layout.ts')
-  const box = faceOnOutput({ cx: 0.55, cy: 0.65, w: 0.2, h: 0.1, score: 1 },
+test('카메라 확대와 잘라내기를 반영한 머리 상자는 머리카락과 양쪽 8% 여유를 포함한다', () => {
+  const { headOnOutput } = require('../src/main/engine/render/layout.ts')
+  const box = headOnOutput({ cx: 0.55, cy: 0.65, w: 0.2, h: 0.1, score: 1 },
     { width: 100, height: 200 }, { x: 10, y: 20, w: 75, h: 150, angle: '0' })
-  const expected = { x: (55 - 11.6 - 10) / 75, y: (130 - 11.6 - 20) / 150, width: 23.2 / 75, height: 23.2 / 150 }
+  const expected = { x: (55 - 15.6 - 10) / 75, y: (130 - 23.6 - 20) / 150, width: 31.2 / 75, height: 35.2 / 150 }
   for (const key of Object.keys(expected)) assert.ok(Math.abs(box[key] - expected[key]) < 1e-9)
+})
+
+test('눈썹 위 머리카락에 닿는 퀴즈는 머리 상자 아래의 빈 띠에 놓는다', () => {
+  const { frameHeads, intersectBoxes, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const scene = overlay('expr.quiz', undefined, { layout: { preferredHeight: 500, minScale: 0.45 } })
+  const face = { cx: 0.5, cy: 0.46, w: 0.22, h: 0.18, score: 1 }
+  const previous = { x: 0.12, y: 0.08, width: 0.76, height: 500 / 1920 }
+  const heads = frameHeads({ fps: 1, frames: [{ face }] }, 1, 1, { width: 1080, height: 1920 }, [])
+  const result = resolveLayouts({ items: [item(scene.id, { layer: 'front' })] }, { scenes: [scene] }, undefined, heads, 1)
+  assert.ok(intersectBoxes(previous, heads[0]))
+  assert.equal(intersectBoxes(result.layouts[0][0].box, heads[0]), false)
+  assert.ok(result.layouts[0][0].box.y >= heads[0].y + heads[0].height - 1e-9)
 })
 
 test('자막은 아래에 공간이 있으면 아래를 쓰고 좁을 때만 위로 옮긴다', () => {
