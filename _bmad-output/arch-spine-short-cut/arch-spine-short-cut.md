@@ -191,6 +191,7 @@ flowchart LR
   - H.264 인코딩은 macOS 에서 VideoToolbox, Windows 에서 Media Foundation 을 쓴다.
   - 하드웨어 인코더가 없으면 OpenH264 로 대신한다.
   - 앱 정보 화면에 ffmpeg 고지를 넣는다.
+  - 분석 워커는 오디오를 앱의 LGPL ffmpeg 로 16kHz PCM 으로 풀어 받아쓰기에 넘긴다. PyAV 공식 휠은 libx264·libx265 를 포함하므로(S-3) 그대로 배포 묶음에 넣지 않는다. [ASSUMPTION: faster-whisper 를 PyAV 없이 쓰거나 LGPL PyAV 를 만드는 방법은 E2·E8 에서 정함]
 - [ASSUMPTION: 화질·속도는 S-2 에서 확인, 법률 검토는 Q-3]
 
 ### AD-13 — 모든 실행 파일을 서명한다
@@ -317,7 +318,7 @@ erDiagram
 | 계획 스키마의 필드 | E1·E3 arch-epic | S-1 결과 후 |
 | 장면 목록(몇 개, 무엇)과 디자인 | E4·E5, Sally(UX) | 장면 매니페스트 확정 후 |
 | 화면 흐름과 디자인 | E7, Sally(UX) | E1 작업 API 확정 후 |
-| whisper 모델 크기(medium/small)와 속도 | E2 | S-3 과 함께 측정 |
+| whisper 모델 크기 | E2 | S-3(2026-12-06) 결과로 기본 `small`(486 MB, CER 1.45%), 선택 `medium`(1,531 MB, CER 0.72%). 실제 촬영 음성으로 다시 잼 |
 | CLI 공급자의 정확한 실행 플래그와 출력 파싱 | E6 | Q-1, Q-2 답 이후 |
 | 우리 서버 중계와 결제 | 3단계 이후 | 사용자 요청이 있을 때 |
 | MCP 도구 목록과 MCP Apps 화면 | E9 | 1단계 출시 후 |
