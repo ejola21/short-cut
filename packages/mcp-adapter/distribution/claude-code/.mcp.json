@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "short-cut": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/src/index.mjs"] }
+  }
+}

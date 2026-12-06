@@ -2,15 +2,17 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { registerWorkflow } from './workflow.mjs'
 import { EngineError } from './engine.mjs'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const guide = new URL('./guide.ko.md', import.meta.url)
+const instructions = existsSync(guide) ? readFileSync(guide, 'utf8') : undefined
 
 export const text = (value) => ({ type: 'text', text: value })
 export const answer = (summary, data) => ({ content: [text(summary)], ...(data && { structuredContent: data }) })
 
 export function createServer(engine) {
-  const server = new McpServer({ name: 'short-cut', version })
+  const server = new McpServer({ name: 'short-cut', version }, { instructions })
 
   function tool(name, description, inputSchema, run, timeout = () => 1_850) {
     server.registerTool(name, { description, inputSchema }, async (input, context) => {

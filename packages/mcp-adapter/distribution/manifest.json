@@ -1,0 +1,16 @@
+{
+  "manifest_version": "0.4",
+  "name": "short-cut",
+  "display_name": "쇼트컷",
+  "version": "0.1.0",
+  "description": "이 컴퓨터의 쇼트컷에 연결해 릴스와 카드뉴스를 만들어요.",
+  "author": { "name": "short-cut" },
+  "homepage": "https://github.com/ejola21/short-cut",
+  "server": {
+    "type": "node",
+    "entry_point": "src/index.mjs",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/src/index.mjs"] }
+  },
+  "compatibility": { "platforms": ["darwin", "win32"], "runtimes": { "node": ">=20.3.0" } },
+  "tools_generated": true
+}

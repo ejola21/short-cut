@@ -11,6 +11,7 @@
     "lint": "pnpm --filter @short-cut/desktop lint",
     "typecheck": "pnpm --filter @short-cut/desktop typecheck",
     "test": "node packages/sounds/build.mjs && pnpm --filter @short-cut/scenes test && pnpm --filter @short-cut/schema test && pnpm --filter @short-cut/desktop test && pnpm --filter @short-cut/mcp-adapter test",
-    "build:previews": "node --experimental-strip-types tools/scenes/build-previews.mjs"
+    "build:previews": "node --experimental-strip-types tools/scenes/build-previews.mjs",
+    "build:mcp": "node --experimental-strip-types tools/mcp/build.mjs && pnpm dlx @anthropic-ai/mcpb@2.1.2 validate dist/mcp/desktop/manifest.json && pnpm dlx @anthropic-ai/mcpb@2.1.2 pack dist/mcp/desktop dist/mcp/short-cut.mcpb"
   }
 }
