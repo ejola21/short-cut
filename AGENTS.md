@@ -1,0 +1,52 @@
+# short-cut — 에이전트 공통 규칙
+
+## 프로젝트
+
+short-cut 은 말하는 영상으로 인스타 릴스와 카드뉴스를 만드는 데스크톱 앱이다. 대상은 비개발자 한국 크리에이터이고, macOS 와 Windows 를 모두 지원한다. 영상 처리는 전부 사용자 컴퓨터에서 한다.
+
+- 설계 정본: [`_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md`](_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md) — 불변 조건(INV), 결정(AD-1 ~ AD-14), 규약, 기능 묶음(E1 ~ E9)
+- 조사 근거:
+  - [릴리컷 내부 구조](_bmad-output/research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)
+  - [Claude Desktop 과 Electron 비교](_bmad-output/research-claude-desktop-vs-electron-delivery-for/research-claude-desktop-vs-electron-delivery-for.md)
+- 할 일과 현황: [`TODO.md`](TODO.md)
+
+## 역할 분담
+
+- **Claude Code:** 조사, 설계(arch-spine, arch-epic), 계획, 문서, Codex 결과 리뷰를 맡는다. 소스 코드는 수정하지 않는다.
+- **Codex:** `TODO.md` 의 항목 단위로 구현, 테스트, 빌드를 맡는다. 설계 문서와 어긋나거나 설계 결정이 필요하면 임의로 정하지 말고 사용자에게 확인한다.
+- 같은 폴더에서 두 에이전트가 동시에 파일을 고치지 않는다.
+
+## 반드시 지킬 것
+
+- **릴리컷 코드·자원 사용 금지:** 릴리컷(`~/.claude/plugins/cache/reelycut/...`)은 라이선스가 UNLICENSED 다. 코드, 템플릿, 모션 에셋, 효과음, 글꼴을 복사하지 않는다. 동작 방식만 참고한다.
+- **구독 로그인 정보 금지:** Claude.ai·ChatGPT 로그인 정보나 CLI 인증 파일(`~/.codex/auth.json` 등)을 읽거나 저장하거나 중계하지 않는다(INV-4, AD-14).
+- **CLI 공급자 출시 금지 조건:** CLI 공급자(`claude -p`, `codex exec`)는 Anthropic·OpenAI 확인 결과(설계 Q-1, Q-2)가 기록되기 전까지 출시 빌드에서 꺼 둔다.
+- **ffmpeg 라이선스:** LGPL 빌드만 쓴다. libx264 등 GPL 구성 요소를 넣지 않는다(AD-12).
+- **장면 결정성:** 장면 코드에서 `Date.now()`, `Math.random()`, CSS 애니메이션, 타이머를 쓰지 않는다. 같은 `seek(t)` 에는 항상 같은 화면이 나와야 한다.
+- **응답 시간:** 작업 API 는 모든 요청에 2초 안에 응답한다. 긴 일은 작업 번호로 처리한다(AD-2).
+- **한글 경로:** Python 과 ffmpeg 에 한글 경로를 넘기지 않는다(AD-11). Python 은 `PYTHONUTF8=1` 로 실행한다.
+- **사용자에게 보이는 문구는 한국어로 쓴다.** 코드 식별자, 로그 키, 파일 이름은 영어로 쓴다.
+
+## 폴더 구조 (예정, 설계의 "구조 씨앗")
+
+```
+apps/desktop/          Electron: main(엔진 호스트), renderer(UI), render-worker
+packages/schema/       plan.schema.json, scene.schema.json, 작업 API 타입
+packages/scenes/       장면 라이브러리 (폴더마다 scene.json)
+packages/mcp-adapter/  2단계 MCP 서버
+engine-py/             Python 분석 워커
+tools/                 런타임 묶음, 서명, 장면 미리보기
+docs/                  시험 결과와 결정 기록
+_bmad-output/          조사·설계 문서 (BMad 산출물)
+```
+
+## 실행·검증 명령
+
+아직 코드가 없다. 첫 구현 작업에서 이 절을 채운다(설치, 개발 실행, 테스트, 빌드 명령).
+
+## 함정
+
+- Claude Desktop 은 로컬 MCP 도구 호출을 약 60초에 끊는다. 설정으로 늘릴 수 없다.
+- GUI 로 실행한 프로그램은 셸 PATH 를 물려받지 않는다. CLI 를 찾을 때는 알려진 설치 위치도 확인한다.
+- macOS 공증에서는 앱 안에 넣은 모든 실행 파일과 라이브러리가 서명되어 있어야 한다.
+- Windows SmartScreen 경고는 EV 인증서로도 바로 사라지지 않는다.

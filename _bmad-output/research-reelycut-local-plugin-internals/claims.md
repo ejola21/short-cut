@@ -1,0 +1,67 @@
+---
+type: codebase
+repository: /private/tmp/claude-501/-Users-root1-Documents-workspace-ejola21-short-cut/30e70ea7-4b1c-466f-9299-0365fc3245af/scratchpad/reelycut-0.2.7
+commit: 2840ecf4e566816ecc3403633e0c1cece400a126
+created: 2026-12-06T17:26
+---
+
+- (decision) Ask: research how the installed ReelyCut local plugin (reelycut-local 0.2.7, read-only, license UNLICENSED, no code reuse) works internally, as input for architecture work in short-cut
+- (decision) Repository: plugin folder is not a git repo; snapshotted unchanged (minus __pycache__, .in_use) into a scratchpad git repo at commit 2840ecf to anchor citations
+- (decision) Question set approved by user: 11 'how' questions (1-7 engine internals, 8-11 host/integration surface); no 'why' questions since there is no history; validation normal; file budget 15
+- (decision) Claude Desktop platform facts are out of scope for this codebase run; separate technical web research to follow
+- (decision) Two locators (scripts/; everything else) instead of one per top-level folder: repository is small (325 files, ~9.2k lines of Python)
+- (decision) Six analyzers each taking related questions (1+8+10, 9+11, 2, 3, 4+5, 6+7) to bound cost; each still answers per question with citations
+- (claim) ref=[1] status=unverified kind=code — start.sh exits 1 when the venv Python is missing or $DATA/ready differs from the sha256 of run/requirements.txt. run/start.sh:5-14 (start.sh) @ 2840ecf
+- (claim) ref=[2] status=unverified kind=code — The server is MCPServer from mcp.server.mcpserver; @mcp.tool() functions become tools; runs over stdio. scripts/mcp_server.py:17-32 (mcp) @ 2840ecf
+- (claim) ref=[3] status=unverified kind=code — _run uses subprocess.run with capture_output and default timeout 1800, drops W0000/WARN lines, raises RuntimeError on non-zero exit. scripts/mcp_server.py:35-39 (_run) @ 2840ecf
+- (claim) ref=[4] status=unverified kind=code — Transcription uses faster-whisper WhisperModel on CPU int8, default model medium. scripts/cut_edit.py:27-32 (transcribe) @ 2840ecf
+- (claim) ref=[5] status=unverified kind=code — Stammer = word in FILLERS shorter than 0.6 s; word-gap silence above sil_gap is cut keeping sil_keep each side. scripts/cut_edit.py:94-107 (plan_cuts) @ 2840ecf
+- (claim) ref=[6] status=unverified kind=code — cut_edit writes <stem>_cut.mp4, <stem>_cut.json (keeps, cuts, segments remapped) and <stem>_cut.srt unless --dry. scripts/cut_edit.py:217-222 (main) @ 2840ecf
+- (claim) ref=[7] status=unverified kind=code — For an Sx set, build_plan scales effect times by dur/10. scripts/rx_presets.py:253-263 (build_plan) @ 2840ecf
+- (claim) ref=[8] status=unverified kind=code — Pass 2 calls each active effect EFFECTS[f.name][0](c, f) in plan order and pipes raw RGB to one ffmpeg libx264 crf 17 encoder with source audio. scripts/rx_engine.py:2459-2487 (main) @ 2840ecf
+- (claim) ref=[9] status=unverified kind=code — rx_engine.main exits with Unknown effect for an fx not in EFFECTS and moves motion effects last. scripts/rx_engine.py:2413-2440 (main) @ 2840ecf
+- (claim) ref=[10] status=unverified kind=code — Six named looks mono, warm, navy, showreel, calm, type. scripts/rx_brand.py:62-83 (BRANDS) @ 2840ecf
+- (claim) ref=[11] status=unverified kind=code — cues_for honours sfx false, applies gain x0.55, dedupes same sound within 0.08 s. scripts/rx_sfx.py:146-163 (cues_for) @ 2840ecf
+- (claim) ref=[12] status=unverified kind=code — compose_brief returns COMPOSE_RULES + effect catalogue + transcript and calls no model. scripts/mcp_server.py:183-188 (compose_brief) @ 2840ecf
+- (claim) ref=[13] status=unverified kind=code — cmd_fit detects faces with FaceDetectorYN/yunet.onnx on one frame, scales face to 27% width, centre at 36% height, blurred background. scripts/reels.py:162-183 (cmd_fit) @ 2840ecf
+- (claim) ref=[14] status=unverified kind=code — motion_clip returns out/Mxx.mp4 when no text changed, else md5 cache, else runs motion_render to .part then renames; on failure falls back to the sample. scripts/rx_motion.py:733-762 (motion_clip) @ 2840ecf
+- (claim) ref=[15] status=unverified kind=code — motion_render drives headless Chrome over raw DevTools websocket, seek(t) + Page.captureScreenshot per frame, JPEGs piped to ffmpeg. scripts/motion_render.py:36-96 (run) @ 2840ecf
+- (claim) ref=[16] status=unverified kind=code — cardnews cmd_make renders 완성/NN.png, 한눈에보기.jpg and 캡션.txt. scripts/cardnews.py:170-180 (cmd_make) @ 2840ecf
+- (claim) ref=[17] status=unverified kind=code — reel_check returns [text, Image] with stills stitched into 확인_모음.jpg. scripts/mcp_server.py:236-248 (reel_check) @ 2840ecf
+- (claim) ref=[18] status=unverified kind=code — run_engine captures engine output and forwards only lines starting with brand. scripts/reels.py:37-45 (run_engine) @ 2840ecf
+- (claim) ref=[19] status=unverified kind=code — setup.sh skips when venv exists and ready equals sha256 of requirements.txt. run/setup.sh:13-20 (setup.sh) @ 2840ecf
+- (claim) ref=[20] status=unverified kind=code — setup.sh verifies imports and writes the requirements hash to ready. run/setup.sh:44-53 (setup.sh) @ 2840ecf
+- (claim) ref=[21] status=unverified kind=code — Pinned packages mcp 2.3.0, numpy 2.5.4, opencv-python 5.0.0.93, pillow 13.0.0, mediapipe 1.2.0, faster-whisper 1.2.1, websockets. run/requirements.txt:2-8 (requirements) @ 2840ecf
+- (claim) ref=[22] status=unverified kind=code — The engine prints progress every 5 s of video. scripts/rx_engine.py:2486 (main) @ 2840ecf
+- (claim) ref=[23] status=unverified kind=code — A look is an optional top-level brand; precedence effect option > brand > effect default. scripts/rx_brand.py:1-31 (module docstring) @ 2840ecf
+- (claim) ref=[24] status=unverified kind=code — Gallery templates contain absolute author paths. templates/gallery/001.json:22 (image) @ 2840ecf
+- (claim) ref=[25] status=unverified kind=code — Module docstring refers to setup_reels.sh / .venv-reels layout. scripts/mcp_server.py:4-6 (module docstring) @ 2840ecf
+- (claim) ref=[26] status=unverified kind=code — No code references .in_use and no lock or PID file exists in the repository. (repository-wide grep) @ 2840ecf
+- (claim by verifier) ref=[1] status=verified kind=code — run/start.sh:5-14 (start.sh) @ 2840ecf
+- (claim by verifier) ref=[2] status=verified kind=code — scripts/mcp_server.py:17-32 (mcp) @ 2840ecf; stdio at :263
+- (claim by verifier) ref=[3] status=verified kind=code — scripts/mcp_server.py:35-39 (_run) @ 2840ecf
+- (claim by verifier) ref=[4] status=verified kind=code — scripts/cut_edit.py:27-32 (transcribe) @ 2840ecf
+- (claim by verifier) ref=[5] status=verified kind=code — scripts/cut_edit.py:94-107 (plan_cuts) @ 2840ecf
+- (claim by verifier) ref=[6] status=verified kind=code — scripts/cut_edit.py:216-222 (main) @ 2840ecf
+- (claim by verifier) ref=[7] status=verified kind=code — scripts/rx_presets.py:253-263 (build_plan) @ 2840ecf
+- (claim by verifier) ref=[8] status=verified kind=code — scripts/rx_engine.py:2459-2487 (main) @ 2840ecf
+- (claim by verifier) ref=[9] status=verified kind=code — scripts/rx_engine.py:2413-2440 (main) @ 2840ecf
+- (claim by verifier) ref=[10] status=verified kind=code — scripts/rx_brand.py:62-83 (BRANDS) @ 2840ecf
+- (claim by verifier) ref=[11] status=verified kind=code — scripts/rx_sfx.py:146-163 (cues_for) @ 2840ecf; gain constant at :143
+- (claim by verifier) ref=[12] status=verified kind=code — scripts/mcp_server.py:184-188 (compose_brief) @ 2840ecf
+- (claim by verifier) ref=[13] status=verified kind=code — scripts/reels.py:162-183 (cmd_fit) @ 2840ecf
+- (claim by verifier) ref=[14] status=verified kind=code — scripts/rx_motion.py:733-762 (motion_clip) @ 2840ecf
+- (claim by verifier) ref=[15] status=verified kind=code — scripts/motion_render.py:36-96 (run) @ 2840ecf
+- (claim by verifier) ref=[16] status=verified kind=code — scripts/cardnews.py:170-180 (cmd_make) @ 2840ecf; NN.png at scripts/cn_draw.py:1052-1060 (render_deck)
+- (claim by verifier) ref=[17] status=verified kind=code — scripts/mcp_server.py:236-248 (reel_check) @ 2840ecf
+- (claim by verifier) ref=[18] status=verified kind=code — scripts/reels.py:37-45 (run_engine) @ 2840ecf
+- (claim by verifier) ref=[19] status=verified kind=code — run/setup.sh:13-20 (setup.sh) @ 2840ecf
+- (claim by verifier) ref=[20] status=verified kind=code — run/setup.sh:44-53 (setup.sh) @ 2840ecf
+- (claim by verifier) ref=[21] status=verified kind=code — run/requirements.txt:2-8 (requirements) @ 2840ecf
+- (claim by verifier) ref=[22] status=verified kind=code — scripts/rx_engine.py:2486 (main) @ 2840ecf
+- (claim by verifier) ref=[23] status=verified kind=code — scripts/rx_brand.py:1-32 (module docstring) @ 2840ecf
+- (claim by verifier) ref=[24] status=verified kind=code — templates/gallery/001.json:22 (image) @ 2840ecf
+- (claim by verifier) ref=[25] status=disputed kind=code — docstring scripts/mcp_server.py:4-6 names only .venv-reels; setup_reels.sh is named at scripts/mcp_server.py:62 (check_setup) and scripts/reels.py:11; file absent
+- (claim by verifier) ref=[26] status=verified kind=code — no in_use reference, no lock or PID file @ 2840ecf
+- (event) Document rewritten in Korean at user request (all answers in Korean); citations unchanged; ref [25] corrected in section 8; doc_standards (bmad-review structure,prose) applied as a manual structure/prose pass rather than a separate review run, to bound cost; HTML briefing not rendered (Markdown is the deliverable)
+- (event) Run closed: 26 load-bearing claims, 25 verified, 1 disputed and corrected; anchors exit 0

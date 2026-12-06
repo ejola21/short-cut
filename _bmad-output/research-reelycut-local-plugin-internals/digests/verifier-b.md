@@ -1,0 +1,14 @@
+# Verifier digest — refs 14–26 @ 2840ecf
+- [14] verified scripts/rx_motion.py:733-762 motion_clip (:742, :745-748, :752-755, :759-760)
+- [15] verified scripts/motion_render.py:36-96 run (:48-61, :73-78, :84-87)
+- [16] verified scripts/cardnews.py:170-180 cmd_make; NN.png naming at scripts/cn_draw.py:1052-1060 render_deck
+- [17] verified scripts/mcp_server.py:236-248 reel_check (:241-247, :248)
+- [18] verified scripts/reels.py:37-45 run_engine (:43-44)
+- [19] verified run/setup.sh:13-20 (:12-13, :19-20)
+- [20] verified run/setup.sh:44-53
+- [21] verified run/requirements.txt:2-8
+- [22] verified scripts/rx_engine.py:2486 main (def :2401), every fps*5 frames
+- [23] verified scripts/rx_brand.py:1-32 module docstring (closes :32; precedence :22)
+- [24] verified templates/gallery/001.json:22 (also :22-25, :45)
+- [25] DISPUTED scripts/mcp_server.py:4-6 docstring mentions only .venv-reels; setup_reels.sh appears at scripts/mcp_server.py:62 and scripts/reels.py:11; no such file in tree
+- [26] verified no in_use, no lock/PID file; only .lock hit is a CSS class 모션에셋/26_포_잠금알림/index.html:12

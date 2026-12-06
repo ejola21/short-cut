@@ -1,0 +1,66 @@
+# 진행 상태 (2026-12-06 기준)
+
+## 현황
+
+- 코드 없음. BMad 7.2.0 설치·설정 완료(`_bmad/`).
+- 조사 완료:
+  - [릴리컷 내부 구조](_bmad-output/research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)
+  - [Claude Desktop 과 Electron 비교](_bmad-output/research-claude-desktop-vs-electron-delivery-for/research-claude-desktop-vs-electron-delivery-for.md)
+- 아키텍처 뼈대 확정: [arch-spine-short-cut.md](_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md)
+  - 형태는 혼합형이다. 1단계는 Electron 앱과 엔진 호스트, 2단계는 MCP 어댑터다.
+
+## 남은 작업
+
+권장 순서대로 적었다. 각 항목의 기준 문서는 arch-spine 이고, 괄호 안은 그 안의 해당 부분이다.
+
+### Codex — 바로 착수 가능
+
+- [ ] **T-1 — 저장소 뼈대와 스택 고정** (구조 씨앗, 기술 스택, AD-1)
+  - 할 일:
+    - `apps/desktop`, `packages/schema`, `packages/scenes`, `engine-py`, `tools`, `docs` 폴더를 만든다.
+    - Electron·TypeScript·Vite 최신 안정판으로 빈 앱을 띄운다.
+    - pnpm workspace 로 묶는다. [ASSUMPTION: 패키지 관리자는 pnpm]
+  - 결과:
+    - 확정한 버전으로 arch-spine "기술 스택" 표의 "착수 시 최신 안정판" 칸을 고친다. 문서 수정이 필요하면 Claude 에게 넘긴다.
+    - `AGENTS.md` "실행·검증 명령" 절을 채운다.
+  - 완료 조건: macOS·Windows 에서 개발 실행으로 빈 창이 뜬다. 창을 닫아도 트레이에 남는다.
+  - 범위 밖: 작업 API, UI 디자인.
+- [ ] **T-2 — 시험 S-1: 정확한 프레임 렌더** (AD-4, AD-5, 기능 지도 S-1)
+  - 할 일:
+    - Electron 숨은 창에서 `seek(t)` 를 가진 시험 장면 HTML 1개를 1080×1920·30fps 투명 PNG 프레임으로 뽑는다.
+    - ffmpeg 로 시험 영상 위에 합성한다.
+  - 측정: 60초 분량의 렌더 시간, 같은 t 를 두 번 찍었을 때 픽셀이 같은지, 프레임 누락.
+  - 결과: `docs/spike-s1-render.md` 에 측정값과 쓴 Electron API(offscreen / capturePage 등)를 적는다.
+  - 완료 조건: 결과 문서가 있다. 1분 영상 5분 이내(OKR-2)를 만족하는지 적혀 있다.
+- [ ] **T-3 — 시험 S-2: LGPL 인코더** (AD-12)
+  - 할 일: LGPL ffmpeg 빌드로 VideoToolbox(macOS), Media Foundation(Windows), OpenH264 의 H.264 인코딩을 같은 1분 영상으로 비교한다.
+  - 결과: `docs/spike-s2-encoder.md` 에 화질(파일 크기·눈으로 본 비교), 속도, 구하는 방법(빌드 출처)을 적는다.
+  - 범위 밖: 법률 판단(설계 Q-3).
+- [ ] **T-4 — 시험 S-3: 한글 경로** (AD-10, AD-11)
+  - 할 일:
+    - 한글 사용자 이름 계정(macOS, Windows 각각)에서 python-build-standalone 3.12 + faster-whisper 1.2.1 로 한국어 30초 음성을 받아쓴다.
+    - 같은 계정에서 ffmpeg 로 변환한다.
+  - 측정: whisper `small` 과 `medium` 의 속도와 정확도.
+  - 결과: `docs/spike-s3-korean-path.md` 에 실패한 경로와 해결 방법을 적는다.
+
+### Claude Code — 설계
+
+- [ ] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
+  - 작업 API 경로와 필드, 작업 상태 저장 방식, `engine.json` 형식, 계획 스키마 초안을 정한다. 기준은 AD-1, AD-2, AD-3, AD-7, AD-9 다.
+  - S-1 결과를 반영하므로 T-2 이후에 한다.
+- [ ] **D-2 — UX 설계** (E7)
+  - Sally(`bmad-agent-ux-designer`)와 화면 흐름을 정한다. 영상 고르기 → 컷 확인 → 효과 → 미리보기 → 완성.
+- [ ] **D-3 — E2·E3·E4·E5·E6·E8 arch-epic**
+  - D-1 이후 순서대로 진행한다.
+
+### 사용자 확인 필요
+
+- [ ] **Q-1 — Anthropic:** 앱이 사용자가 설치한 Claude Code CLI(`claude -p`)를 부르는 것이 허용되는가? 상업 약관이 필요한가? 영업팀에 문의한다. CLI 공급자 출시 전 필수.
+- [ ] **Q-2 — OpenAI:** 유료 앱이 사용자의 `codex exec` 로그인을 써도 되는가? "Sign in with ChatGPT – 요금제 사용" 신청이 필요한가? CLI 공급자 출시 전 필수.
+- [ ] **Q-3 — 법률 검토:** ffmpeg LGPL 고지 방식과 H.264 특허. 출시 전 필수.
+- [ ] **Q-4 — 제품 이름과 브랜드:** "short-cut" 을 그대로 쓸지 정한다.
+- [ ] **Q-5 — 한글 글꼴:** 상업 사용과 앱 내장이 가능한 한글 글꼴을 고른다. E4 착수 전에 정한다.
+
+## 검증·배포
+
+아직 없음. T-1 에서 개발 실행·테스트 명령을, E8 에서 서명·배포 명령을 채운다.
