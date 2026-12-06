@@ -16,11 +16,12 @@ export function makeChunks(words, limit) {
     const text = displayText(word.text)
     if (!text) continue
     if (!chunk || chunk.words.length >= limit || word.start - chunk.end > 0.4 + 1e-9 || sentenceEnd.test(chunk.words.at(-1))) {
-      chunk = { start: word.start, end: word.end, words: [] }
+      chunk = { start: word.start, end: word.end, words: [], starts: [] }
       chunks.push(chunk)
     }
     chunk.end = word.end
     chunk.words.push(text)
+    chunk.starts.push(word.start)
   }
   return chunks.map((entry, index) => ({ ...entry, end: Math.min(entry.end + 0.3, chunks[index + 1]?.start ?? Infinity) }))
 }

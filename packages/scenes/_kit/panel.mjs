@@ -1,0 +1,65 @@
+import { safeArea, captionAnchor } from './safe-area.mjs'
+import { canvasMeasure, fitText } from './text-fit.mjs'
+
+const unit = (ctx) => ctx.size.width / 1080
+
+export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed = false, center = 0.44 } = {}) {
+  const scale = unit(ctx)
+  const element = document.createElement('div')
+  Object.assign(element.style, {
+    position: 'absolute', left: `${center * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`,
+    height: `${height * scale}px`, transform: 'translate(-50%, -50%)', boxSizing: 'border-box',
+    display: 'grid', alignContent: 'center', gap: `${16 * scale}px`, textAlign: 'center',
+    fontSize: `${80 * scale}px`, padding: `${18 * scale}px`,
+    ...(boxed ? { background: 'color-mix(in srgb, var(--sc-surface) calc(var(--sc-surface-opacity) * 100%), transparent)',
+      borderRadius: 'var(--sc-radius)', color: 'var(--sc-text)' }
+      : { color: 'var(--sc-text-on-video)', textShadow: `0 ${3 * scale}px ${9 * scale}px var(--sc-stroke)`,
+        paintOrder: 'stroke fill', webkitTextStroke: `${5 * scale}px var(--sc-stroke)` }),
+  })
+  root.append(element)
+  const canvas = document.createElement('canvas').getContext('2d')
+  const tokens = getComputedStyle(element)
+  const available = ctx.size.width * width - 36 * scale
+  return {
+    element,
+    line(text, { size = 74, height: lineHeight = 120, body = false, accent = false, textWidth = available } = {}) {
+      const child = document.createElement('div')
+      const varName = body ? '--sc-font-body' : '--sc-font-display'
+      const font = tokens.getPropertyValue(varName).trim() || 'sans-serif'
+      const measure = canvasMeasure(canvas, font, 700)
+      const bounds = { width: textWidth * 0.97, height: lineHeight * scale }
+      const fitted = fitText(text, bounds, measure, { min: scale, max: size * scale, lineHeight: 1.13 })
+      Object.assign(child.style, {
+        fontFamily: `var(${varName})`, fontWeight: '700', lineHeight: '1.13', whiteSpace: 'pre-line',
+        fontSize: `${fitted.size}px`, ...(accent ? { color: 'var(--sc-accent)' } : {}),
+      })
+      child.textContent = fitted.lines.join('\n')
+      element.append(child)
+      return child
+    },
+    avoidFace(t) {
+      const margin = (height * scale / 2 + 12 * scale) / ctx.size.height
+      const y = captionAnchor(ctx.face(t), margin)
+      element.style.visibility = y === undefined ? 'hidden' : 'visible'
+      if (y !== undefined) element.style.top = `${y * 100}%`
+    },
+  }
+}
+
+export function fullBackground(root) {
+  const background = document.createElement('div')
+  Object.assign(background.style, {
+    position: 'absolute', inset: '0', background: 'var(--sc-surface)',
+    borderTop: 'var(--sc-safe-top) solid color-mix(in srgb, var(--sc-accent) 15%, var(--sc-surface))',
+  })
+  root.append(background)
+}
+
+export function entrance(element, t, duration = 0.42) {
+  const progress = Math.max(0, Math.min(1, t / duration))
+  const offset = (1 - progress) ** 3 * 12
+  element.style.transform = `translate(-50%, calc(-50% + ${offset}%))`
+  element.style.opacity = String(Math.min(1, progress * 2))
+}
+
+export const bottom = 1 - safeArea.bottom - 0.12

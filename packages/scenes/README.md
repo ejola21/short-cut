@@ -6,6 +6,7 @@
 
 - HTML 장면은 `scene.js`에서 `create(root, ctx)` 하나를 내보내고 `{ ready, seek(t), dispose? }`를 돌려준다. `ready`는 글꼴과 그림처럼 그리기에 필요한 자원이 준비되었을 때 완료된다.
 - `seek(t)`의 초 단위 시각은 장면 시작 기준이다. 같은 계획과 시각은 호출 순서와 관계없이 같은 픽셀을 그려야 한다. 카메라 장면은 `camera.js`의 `keyframes(params, ctx)`를 쓴다.
+- 받아쓰기가 필요한 장면의 `ctx.transcript`는 항목 시작을 0초로 삼는 `words`와 `segments`를 제공한다. 세그먼트에 언어가 있으면 `language`에 남고, 장면 옵션의 구조화된 텍스트는 `meanings[].text`처럼 `textSlots`에 표시한다.
 - 날짜·경과 시간, `Math.random()`, 타이머, `requestAnimationFrame`, CSS 애니메이션·트랜지션, 네트워크 호출을 사용하지 않는다. 장면 안의 자원은 `ctx.assetUrl()`로 읽는다.
 
 ## 공용 도구와 룩

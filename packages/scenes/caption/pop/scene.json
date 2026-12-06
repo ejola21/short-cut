@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "caption.pop",
+  "name": "강조 자막",
+  "kind": "overlay",
+  "category": "caption",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 2,
+  "needs": [
+    "transcript",
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "wordsPerChunk": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 3,
+        "default": 3
+      },
+      "emphasis": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": []
+      },
+      "autoEmphasis": {
+        "enum": [
+          "latin",
+          "off"
+        ],
+        "default": "latin"
+      },
+      "emphasisColor": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$",
+        "default": "#FFE14D"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "caption.pop",
+        "start": 0,
+        "end": 2,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.72
+}

@@ -9,10 +9,16 @@ const tag = document.querySelector('#tag')
 const tagContext = tag.getContext('2d', { alpha: false })
 
 function transcriptWindow(transcript, { start, end }) {
+  const clip = (entry) => ({
+    ...entry, start: Math.max(start, entry.start) - start, end: Math.min(end, entry.end) - start,
+  })
+  const overlaps = (entry) => entry.start < end && entry.end > start
+  const source = transcript?.segments ?? []
   return {
-    words: (transcript?.segments ?? []).flatMap((segment) => segment.words)
-      .filter((word) => word.start < end && word.end > start)
-      .map((word) => ({ ...word, start: Math.max(start, word.start) - start, end: Math.min(end, word.end) - start })),
+    words: source.flatMap((segment) => segment.words).filter(overlaps).map(clip),
+    segments: source.filter(overlaps).map((segment) => ({
+      ...clip(segment), words: segment.words.filter(overlaps).map(clip),
+    })),
   }
 }
 

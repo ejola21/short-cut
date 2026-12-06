@@ -52,7 +52,13 @@ async function checkScene(root, category, name) {
   }
   ajv.compile(manifest.options)
   for (const key of manifest.textSlots) {
-    if (manifest.options.properties?.[key]?.type !== 'string') throw new Error(`텍스트 옵션이 없습니다. ${id}/${key}`)
+    let field = manifest.options
+    for (const part of key.split('.')) {
+      const array = part.endsWith('[]')
+      field = field?.properties?.[array ? part.slice(0, -2) : part]
+      if (array) field = field?.items
+    }
+    if (field?.type !== 'string') throw new Error(`텍스트 옵션이 없습니다. ${id}/${key}`)
   }
   const module = { overlay: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
   const js = (await readFile(join(directory, module), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')

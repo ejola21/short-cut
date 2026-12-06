@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "title.behind",
+  "name": "사람 뒤 제목",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 2.6,
+  "needs": [],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 200,
+        "default": "한 문장"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "whoosh-soft",
+      "gain": 0.55
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.behind",
+        "start": 0,
+        "end": 2.6,
+        "layer": "behind",
+        "params": {
+          "text": "한 문장"
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.65
+}

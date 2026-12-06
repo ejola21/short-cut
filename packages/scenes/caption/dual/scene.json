@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "caption.dual",
+  "name": "영어와 한국어 뜻",
+  "kind": "overlay",
+  "category": "caption",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 2,
+  "needs": [
+    "transcript",
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "meanings[].text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "meanings": {
+        "type": "array",
+        "default": [],
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end",
+            "text"
+          ],
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 250,
+              "default": "짧게 말해요"
+            }
+          }
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "caption.dual",
+        "start": 0,
+        "end": 2,
+        "layer": "front",
+        "params": {
+          "meanings": [
+            {
+              "start": 0.15,
+              "end": 1.45,
+              "text": "매일 조금씩 연습해요."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.72
+}
