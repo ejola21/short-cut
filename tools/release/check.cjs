@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const { execFile } = require('node:child_process')
 const { createHash } = require('node:crypto')
-const { mkdir, mkdtemp, readFile, rm, stat, writeFile } = require('node:fs/promises')
+const { mkdir, mkdtemp, stat, writeFile } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join, resolve } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
@@ -35,8 +35,12 @@ async function cleanRun(installed, work, url, unicode = false, checkUse) {
   const page = await app.firstWindow()
   page.setDefaultTimeout(180_000)
   const call = (method, path, body) => page.evaluate(({ method, path, body }) => window.shortcut.api.request(method, path, body), { method, path, body })
-  const fallback = createHash('sha256').update(home).update('\0').update(profile).digest('hex').slice(0, 24)
-  const storage = unicode ? join('/Users/Shared/ShortCut', fallback) : profile
+  const actual = await app.evaluate(({ app }) => ({
+    profile: app.getPath('userData'), home: process.getBuiltinModule('node:os').homedir(),
+  }))
+  const fallback = createHash('sha256').update(actual.home).update('\0').update(actual.profile).digest('hex').slice(0, 24)
+  const storage = unicode ? join('/Users/Shared/ShortCut', fallback) : actual.profile
+  if (unicode) assert.match(actual.profile, /한글 사용자/u)
   try {
     await page.getByRole('heading', { name: '처음 사용을 준비해요' }).waitFor()
     assert.equal((await call('GET', '/v1/setup')).body.phase, 'missing')
@@ -82,4 +86,4 @@ async function main() {
   } finally { await new Promise((done) => server.close(done)) }
 }
 if (require.main === module) main().catch((error) => { console.error(error.name, error.message); process.exitCode = 1 })
-module.exports = { install, cleanRun, root, rm, readFile }
+module.exports = { install, cleanRun, root }

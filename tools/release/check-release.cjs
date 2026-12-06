@@ -1,0 +1,98 @@
+const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
+const { mkdir, mkdtemp, writeFile, stat } = require('node:fs/promises')
+const { join, resolve } = require('node:path')
+const { tmpdir } = require('node:os')
+const { performance } = require('node:perf_hooks')
+const { install, cleanRun, root } = require('./check.cjs')
+const { mirror } = require('./mirror.cjs')
+
+async function complete(app, page, call, work, storage) {
+  const photo = join(root, 'sample_movie.MOV')
+  const output = join(work, '결과 폴더')
+  const problem = join(work, 'problem.zip')
+  await stat(photo)
+  await mkdir(output)
+  await app.evaluate(({ dialog }, inputs) => {
+    dialog.showOpenDialog = async (...args) => {
+      const directory = args.at(-1).properties.includes('openDirectory')
+      return { canceled: false, filePaths: [directory ? inputs.output : inputs.photo] }
+    }
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: inputs.problem })
+  }, { photo, output, problem })
+  const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' })
+  const heading = (name) => page.getByRole('heading', { name, exact: true })
+  const click = (name) => button(name).click()
+  await click('설정')
+  await click('폴더 고르기')
+  await page.getByText(output, { exact: true }).waitFor()
+  const notice = await Promise.all([app.waitForEvent('window'), click('라이선스 고지 보기')]).then(([window]) => window)
+  await notice.getByRole('heading', { name: '라이선스 고지', exact: true }).waitFor()
+  await notice.getByText('ffmpeg (darwin-arm64)', { exact: true }).waitFor()
+  await notice.close()
+  await click('문제 보고 파일 만들기')
+  await page.getByText('문제 보고 파일을 저장했어요. 필요한 곳에 직접 보내 주세요.').waitFor()
+  assert.ok((await stat(problem)).size > 100)
+  if (process.platform === 'darwin') execFileSync('unzip', ['-t', problem], { stdio: 'pipe' })
+  await click('이전')
+  const started = performance.now()
+  await click(/^릴스 만들기/u)
+  await click('영상 고르기')
+  await heading('어떤 릴스를 만들까요?').waitFor()
+  await click('다음')
+  await page.getByRole('textbox', { name: '주제' }).fill('주간 표현 점검')
+  await page.getByRole('textbox', { name: '댓글로 받을 키워드가 있나요?' }).fill('표현')
+  await click('만들기')
+  await heading('AI에 대본 글을 보내도 될까요?').waitFor()
+  await click('기본 규칙으로 만들기')
+  await page.getByRole('img', { name: '장면 한눈에보기' }).waitFor()
+  await click('이대로 만들기')
+  await heading('완성했어요').waitFor()
+  await page.waitForFunction(() => document.querySelector('video')?.duration > 0)
+  const reelMs = Math.round(performance.now() - started)
+  await click('이 영상으로 카드뉴스도 만들기')
+  await click('만들기')
+  await heading('AI에 대본 글을 보내도 될까요?').waitFor()
+  await click('기본 규칙으로 만들기')
+  await page.getByRole('img', { name: '카드뉴스 한눈에보기' }).waitFor()
+  await click('이대로 만들기')
+  await heading('완성했어요').waitFor()
+  await click('캡션 글 복사')
+  await page.getByText('캡션을 복사했어요.').waitFor()
+  const { body: jobs } = await call('GET', '/v1/jobs?status=completed')
+  const video = jobs.find(({ type }) => type === 'render')
+  const cards = jobs.find(({ type, exportPath }) => type === 'cardnews' && exportPath)
+  const compose = jobs.filter(({ type }) => type === 'compose')
+  assert.ok(video?.exportPath && cards?.exportPath)
+  assert.equal(video.projectId, cards.projectId)
+  assert.equal(compose.length, 2)
+  assert.ok(compose.every(({ input }) => input.provider === 'rules'))
+  assert.ok(video.exportPath.startsWith(output))
+  assert.ok(cards.exportPath.startsWith(output))
+  assert.ok((await stat(video.exportPath)).size > 0)
+  assert.ok((await stat(join(cards.exportPath, '한눈에보기.jpg'))).size > 0)
+  return { reelMs, reelAndCardsMs: Math.round(performance.now() - started),
+    video: video.exportPath, cards: cards.exportPath, imageCount: cards.artifacts.filter(({ kind }) => kind === 'image').length - 1,
+    report: problem, hasNotices: true, projectId: video.projectId, storage }
+}
+
+async function main() {
+  const dmg = resolve(process.argv[2] ?? join(root, 'release/short-cut-0.1.0-arm64.dmg'))
+  assert.ok(process.argv[3], '모델 원본 폴더를 로컬 미러에 지정해 주세요.')
+  const base = await mkdtemp(join(tmpdir(), 'shortcut-e8-review-'))
+  console.log(JSON.stringify({ work: base }))
+  const installed = await install(dmg, base)
+  const { server, url } = await mirror(process.argv[3])
+  const verified = []
+  try {
+    for (const unicode of process.argv.includes('--unicode-only') ? [true] : [false, true]) {
+      const work = join(base, unicode ? 'unicode' : 'ascii')
+      await mkdir(work)
+      const result = await cleanRun(installed, work, url, unicode, complete)
+      verified.push(result)
+      await writeFile(join(base, 'checklist.json'), JSON.stringify(verified, null, 2))
+      console.log(JSON.stringify(result))
+    }
+  } finally { await new Promise((done) => server.close(done)) }
+}
+main().catch((error) => { console.error(error.name, error.message); process.exitCode = 1 })

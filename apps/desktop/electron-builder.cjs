@@ -1,5 +1,6 @@
 const { join } = require('node:path')
-const { existsSync } = require('node:fs')
+const { existsSync, createReadStream, readFileSync } = require('node:fs')
+const { createHash } = require('node:crypto')
 const { requireEnv, signNative, verifyMac, notarize, verifyWindows } = require('../../tools/release/sign.cjs')
 const { feedUrl } = require('../../tools/release/updates.cjs')
 const production = process.env.SHORTCUT_RELEASE_SIGN === '1'
@@ -58,13 +59,23 @@ module.exports = {
   },
   nsis: { include: 'installer.nsh', oneClick: true, perMachine: false, allowElevation: false, allowToChangeInstallationDirectory: false,
     installerLanguages: ['ko_KR'], deleteAppDataOnUninstall: false },
-  beforePack({ electronPlatformName, arch }) {
+  async beforePack({ electronPlatformName, arch }) {
     if (electronPlatformName !== process.platform) throw new Error('대상 운영체제에서 네이티브 도구를 빌드하고 패키징해 주세요.')
     const directory = join(__dirname, '../../native', `${electronPlatformName}-${Arch[arch]}`)
     const extension = electronPlatformName === 'win32' ? '.exe' : ''
-    for (const binary of ['ffmpeg', 'ffprobe', 'whisper-cli']) {
-      if (!existsSync(join(directory, binary + extension))) throw new Error(`대상 네이티브 도구가 없습니다. ${binary}`)
+    const native = join(__dirname, '../../native')
+    const manifest = JSON.parse(readFileSync(join(native, 'manifest.json'), 'utf8'))
+    async function verifyHash(file, expected) {
+      if (!expected || !existsSync(file)) throw new Error(`대상 설치 자원 또는 해시가 없습니다. ${file}`)
+      const hash = createHash('sha256')
+      for await (const block of createReadStream(file)) hash.update(block)
+      if (hash.digest('hex') !== expected) throw new Error(`대상 설치 자원의 해시가 매니페스트와 다릅니다. ${file}`)
     }
+    const tools = manifest[`${electronPlatformName}-${Arch[arch]}`]
+    await Promise.all([
+      ...['ffmpeg', 'ffprobe', 'whisper-cli'].map((binary) => verifyHash(join(directory, binary + extension), tools?.[binary]?.sha256)),
+      ...['face.tflite', 'selfie.tflite'].map((model) => verifyHash(join(native, 'models', model), manifest.models?.[model]?.sha256)),
+    ])
     for (const resource of ['../../native/manifest.json', '../../native/models/face.tflite', '../../native/models/selfie.tflite',
       '../../native/vision/wasm', '../../packages/scenes/dist/_previews/contact.png', '../../packages/sounds/sources.json']) {
       if (!existsSync(join(__dirname, resource))) throw new Error(`설치 묶음에 필요한 자원이 없습니다. ${resource}`)

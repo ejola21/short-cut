@@ -24,4 +24,12 @@ node tools/release/sign.cjs verify release/mac-arm64/short-cut.app
 3. CI의 워크로드 ID를 쓰거나, 서비스 주체를 쓸 경우 `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`을 CI 비밀로 주입한다. Windows SDK의 SignTool과 Microsoft 안내에 따라 Artifact Signing 도구를 준비한다.
 4. `SHORTCUT_RELEASE_SIGN=1`로 빌드한다. Windows 앱 디렉터리의 EXE·DLL과 NSIS 설치 파일을 빌드 과정에서 확인한다. Windows 실기에서 사용자 단위 설치와 SmartScreen 동작을 확인한다. [Microsoft Artifact Signing 도구 연결](https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations)
 
+Windows 설치 파일은 Windows x64에서 만든다. [Windows 점검 키트](../windows-check.md)에서 확인한 `ffmpeg.exe`, `ffprobe.exe`, `whisper-cli.exe`와 해당 DLL을 `native/win32-x64/`에 두고 출처, 버전, 빌드 설정을 네이티브 매니페스트에 기록한다. MediaPipe WASM과 추적 모델도 준비한다. 매니페스트에 자리표시자를 그대로 넣지 말고, 아래 인수에 사용한 도구의 값을 넣는다.
+
+```powershell
+node tools/native/manifest.mjs native win32-x64 $WhisperVersion $WhisperSource $WhisperFlags $FfmpegVersion $FfmpegSource $FfmpegFlags
+pnpm build
+pnpm --filter @short-cut/desktop package:local --win nsis --x64
+```
+
 계정 없는 macOS CI는 `.github/workflows/release-verify.yml`을 수동 실행한다. 설치 묶음 서명 검사까지 실행한다.
