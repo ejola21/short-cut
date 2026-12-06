@@ -12,6 +12,7 @@ import type { Store } from '../store.ts'
 import { detectSilences, extractAudio } from './audio.ts'
 import type { Span } from './audio.ts'
 import { analysisParams, cutParamSchema } from './cut-params.ts'
+import { applyCuts, remapTranscript } from './cut-video.ts'
 import { transcribeAudio } from './transcribe.ts'
 import { fullCutList, planCutResult, validPartition, wholeSourceMessage } from './plan-cuts.ts'
 import type { CutParams } from './cut-params.ts'
@@ -46,11 +47,11 @@ const inputSchema = {
   },
 }
 
-const available = ['audio', 'silences', 'transcribe', 'plan_cuts'] as const
+const available = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts'] as const
 type Available = typeof available[number]
-const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json' }
-const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1 }
-const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '한국어 음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.' }
+const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json', apply_cuts: 'cut.mp4' }
+const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1, apply_cuts: 20 }
+const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '한국어 음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.' }
 
 async function hashInputs(file: string, signal: AbortSignal, options?: unknown) {
   const hash = createHash('sha256')
@@ -112,6 +113,22 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           throw invalidInput('plan_cuts 단계에 필요한 무음 구간을 먼저 분석해 주세요.')
         }
       }
+      if (selected.includes('apply_cuts')) {
+        if (!selected.includes('transcribe')) {
+          const transcriptFile = paths.analysisFile(project.id, files.transcribe).file
+          if (!await isReadableFile(transcriptFile)) throw invalidInput('apply_cuts 단계에 필요한 원본 대본을 먼저 만들어 주세요.')
+          if (input.cutListOverride) {
+            const transcript: Transcript = JSON.parse(await readFile(transcriptFile, 'utf8'))
+            if (Math.abs(input.cutListOverride.sourceDurationSec - transcript.durationSec) > 1e-6) {
+              throw invalidInput('apply_cuts 단계의 수동 컷 목록 길이가 원본 대본과 다릅니다.')
+            }
+          }
+        }
+        if (!input.cutListOverride && input.cut?.enabled !== false && !selected.includes('plan_cuts') &&
+            !await isReadableFile(paths.analysisFile(project.id, files.plan_cuts).file)) {
+          throw invalidInput('apply_cuts 단계에 필요한 컷 목록을 먼저 만들어 주세요.')
+        }
+      }
     },
 
     async run(ctx: JobContext<AnalyzeInput>) {
@@ -126,7 +143,11 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
       const nativeCtx = { signal: ctx.signal, log: ctx.log, trackChild: ctx.trackChild, cwd: ctx.jobDir }
       const audio = paths.analysisFile(projectId, files.audio).file
       const silenceFile = paths.analysisFile(projectId, files.silences).file
-      const artifacts: Artifact[] = []
+      const artifacts = new Map<string, Artifact>()
+      const addArtifact = async (name: string, kind: Artifact['kind'], label: string) => {
+        const path = paths.analysisFile(projectId, name).file
+        artifacts.set(name, { kind, path, label, bytes: (await stat(path)).size })
+      }
       let done = 0
       let completionMessage: string | undefined
 
@@ -151,7 +172,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           const transcript = await transcribeAudio(tools, paths, ctx, audio, silences, model, modelFile(model), staged,
             (fraction) => ctx.progress(step, (done + fraction * weights[step]) / total * 100, messages[step]))
           if (!transcript.segments.length) completionMessage = '말소리를 찾지 못했어요'
-        } else {
+        } else if (step === 'plan_cuts') {
           const override = ctx.input.cutListOverride
           const transcriptFile = paths.analysisFile(projectId, files.transcribe).file
           const settings = ctx.input.cut
@@ -173,9 +194,36 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
             }
           }
           await writeFile(staged, JSON.stringify(cutlist))
-          artifacts.push({ kind: 'json', path: paths.analysisFile(projectId, name).file, label: '컷 목록', bytes: (await stat(staged)).size })
+        } else {
+          const transcriptFile = paths.analysisFile(projectId, files.transcribe).file
+          const transcript: Transcript = JSON.parse(await readFile(transcriptFile, 'utf8'))
+          const settings = ctx.input.cut
+          const override = ctx.input.cutListOverride
+          const cutlist: CutList = override ?? (settings?.enabled === false ? fullCutList(transcript.durationSec) :
+            JSON.parse(await readFile(paths.analysisFile(projectId, files.plan_cuts).file, 'utf8')))
+          if (!validateCutList(cutlist) || !validPartition(cutlist) || (override &&
+              Math.abs(cutlist.sourceDurationSec - transcript.durationSec) > 1e-6)) {
+            throw invalidInput('apply_cuts 단계의 컷 목록이 원본 시간과 일치하지 않습니다.')
+          }
+          inputsHash = await hashInputs(source, ctx.signal, { transcript, cutlist })
+          const filterFile = paths.jobFile(projectId, jobId, 'cut-filter.txt')
+          await applyCuts(tools, source, staged, filterFile, cutlist, nativeCtx)
+          const remappedName = 'transcript.json'
+          const remapped = paths.jobFile(projectId, jobId, remappedName)
+          await writeFile(remapped, JSON.stringify(remapTranscript(transcript, cutlist)))
+          await promote(remapped, paths.analysisFile(projectId, remappedName), ctx.signal)
+          if (override || settings?.enabled === false) {
+            const cutlistName = files.plan_cuts
+            const planned = paths.jobFile(projectId, jobId, cutlistName)
+            await writeFile(planned, JSON.stringify(cutlist))
+            await promote(planned, paths.analysisFile(projectId, cutlistName), ctx.signal)
+          }
+          await addArtifact(remappedName, 'json', '대본')
+          await addArtifact(files.plan_cuts, 'json', '컷 목록')
         }
         await promote(staged, paths.analysisFile(projectId, name), ctx.signal)
+        if (step === 'plan_cuts') await addArtifact(name, 'json', '컷 목록')
+        if (step === 'apply_cuts') await addArtifact(name, 'video', '컷편집 영상')
         if (metadata.steps[step]?.inputsHash !== inputsHash) {
           for (const next of order.slice(order.indexOf(step) + 1)) delete metadata.steps[next]
         }
@@ -183,7 +231,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
         await writeJson(project.analysisInfo, metadata)
         done += weights[step]
       }
-      return { artifacts, completionMessage }
+      return { artifacts: [...artifacts.values()], completionMessage }
     },
   }
 }

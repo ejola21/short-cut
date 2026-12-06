@@ -166,3 +166,96 @@ test('whisper-cli 한 번으로 두 조각을 처리하고 프로젝트에 대�
   assert.ok(validate(empty), JSON.stringify(validate.errors))
   assert.deepEqual(empty.segments, [])
 })
+
+test('수동 컷으로 프레임 번호, 톤, 대본과 영상 길이를 한 프레임 안에 맞춘다', async (t) => {
+  const resourcesDirectory = join(__dirname, '..', '..', '..')
+  const { directory, create, submit, wait } = await fixture(t, { resourcesDirectory })
+  const tools = createNativeTools(nativePaths(directory, resourcesDirectory))
+  if (process.platform !== 'darwin' || (await tools.status()).ffmpeg === 'missing') {
+    return t.skip('macOS VideoToolbox와 LGPL FFmpeg가 있어야 영상 검증을 실행합니다.')
+  }
+  const ctx = { cwd: directory, signal: new AbortController().signal, trackChild: () => () => {}, log: { error: assert.fail } }
+  const width = 160
+  const height = 90
+  const fps = 30
+  const pixels = width * height
+  const raw = join(directory, 'frames.gray')
+  const source = join(directory, 'source.mkv')
+  const frames = Buffer.alloc(120 * pixels, 32)
+  for (let index = 0; index < 120; index++) {
+    for (let bit = 0; bit < 7; bit++) {
+      if (!((index >> bit) & 1)) continue
+      for (let y = 4; y < 20; y++) frames.fill(230, index * pixels + y * width + bit * 16 + 4, index * pixels + y * width + bit * 16 + 16)
+    }
+  }
+  await writeFile(raw, frames)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'rawvideo', '-pixel_format', 'gray', '-video_size', '160x90',
+    '-framerate', '30', '-i', raw, '-f', 'lavfi', '-i',
+    'aevalsrc=sin(2*PI*if(lt(t\\,2)\\,440\\,880)*t):s=48000:d=4',
+    '-c:v', 'ffv1', '-c:a', 'pcm_s16le', source], ctx)
+  const project = await create(source)
+  const analysis = join(directory, 'projects', project, 'analysis')
+  await mkdir(analysis)
+  const words = [
+    { text: '하나', start: 0.5, end: 0.7, p: 1 },
+    { text: '앞 경계', start: 0.9, end: 1.3, p: 1 },
+    { text: '제거', start: 1.5, end: 1.8, p: 1 },
+    { text: '뒤 경계', start: 1.8, end: 2.2, p: 1 },
+    { text: '둘', start: 2.5, end: 2.7, p: 1 },
+  ]
+  const transcript = { schemaVersion: 1, language: 'ko', model: 'small', durationSec: 4,
+    segments: [{ id: 's0', start: 0.5, end: 2.7, text: '', words }] }
+  await writeFile(join(analysis, 'transcript.source.json'), JSON.stringify(transcript))
+  const list = {
+    schemaVersion: 1, sourceDurationSec: 4, keeps: [{ start: 0, end: 1 }, { start: 2, end: 4 }],
+    cuts: [{ start: 1, end: 2, reason: 'manual', detail: '가운데 구간 제거' }], params: {}, outputDurationSec: 3,
+  }
+  const input = { steps: ['apply_cuts'], cutListOverride: list }
+  await assert.rejects(submit(project, { ...input, cutListOverride: { ...list, outputDurationSec: 2 } }), {
+    code: 'invalid_input', status: 400,
+  })
+  const done = await wait((await submit(project, input)).body.id)
+  assert.equal(done.status, 'completed', JSON.stringify(done.error))
+  assert.deepEqual(done.artifacts.map(({ label }) => label).sort(), ['대본', '컷 목록', '컷편집 영상'])
+  assert.deepEqual(JSON.parse(await readFile(join(analysis, 'cutlist.json'), 'utf8')), list)
+  const cut = join(analysis, 'cut.mp4')
+  const cutFrames = join(directory, 'output.gray')
+  const cutTone = join(directory, 'output.pcm')
+  await tools.ffmpeg(['-y', '-v', 'error', '-i', cut, '-pix_fmt', 'gray', '-f', 'rawvideo', cutFrames,
+    '-vn', '-ac', '1', '-ar', '48000', '-f', 's16le', cutTone], ctx)
+  const decoded = await readFile(cutFrames)
+  const durationError = Math.abs(decoded.length / pixels / fps - list.outputDurationSec)
+  assert.ok(durationError <= 1 / fps)
+  const actual = JSON.parse(await readFile(join(analysis, 'transcript.json'), 'utf8'))
+  const starts = new Map()
+  for (let offset = 0; offset < decoded.length; offset += pixels) {
+    let original = 0
+    for (let bit = 0; bit < 7; bit++) {
+      if (decoded[offset + width * 10 + 8 + bit * 16] > 128) original |= 1 << bit
+    }
+    starts.set(original, offset / pixels / fps)
+  }
+  assert.equal(starts.has(45), false)
+  assert.equal(decoded.length / pixels, 90)
+  const remapped = actual.segments[0].words
+  assert.deepEqual(remapped.map(({ text }) => text), ['하나', '앞 경계', '뒤 경계', '둘'])
+  let maxError = 0
+  for (const [word, original] of [[remapped[0], 15], [remapped[1], 27], [remapped[2], 60], [remapped[3], 75]]) {
+    assert.ok(starts.has(original), `누락된 원본 프레임 ${original}`)
+    maxError = Math.max(maxError, Math.abs(word.start - starts.get(original)))
+  }
+  assert.ok(maxError <= 1 / fps)
+  assert.ok(Math.abs(remapped[1].end - 1) < 1e-7)
+  const pcm = await readFile(cutTone)
+  function toneAt(seconds) {
+    const start = Math.round(seconds * 48000) * 2
+    let rises = 0
+    for (let i = start + 2; i < start + 9600; i += 2) {
+      if (pcm.readInt16LE(i - 2) < 0 && pcm.readInt16LE(i) >= 0) rises++
+    }
+    return rises * 10
+  }
+  assert.ok(Math.abs(toneAt(0.7) - 440) < 25)
+  assert.ok(Math.abs(toneAt(1.45) - 880) < 25)
+  t.diagnostic(`프레임 120 → ${decoded.length / pixels}, 단어 시작 최대 오차 ${(maxError * 1000).toFixed(3)} ms, 길이 오차 ${(durationError * 1000).toFixed(3)} ms`)
+})
