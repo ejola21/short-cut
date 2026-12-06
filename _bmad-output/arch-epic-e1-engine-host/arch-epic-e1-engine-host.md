@@ -77,7 +77,7 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "docs/spi
 | 요청 | 하는 일 | 성공 응답 |
 |---|---|---|
 | `GET /v1/health` | 엔진 상태 | 200 `{ apiVersion, engineVersion, runtime: { python: ready\|missing\|installing, models: … } }` |
-| `POST /v1/projects` | 프로젝트 만들기 (`kind`: `reel`\|`cardnews`, `sourcePath` 선택) | 201 Project |
+| `POST /v1/projects` | 프로젝트 만들기 (`kind`: `reel`\|`cardnews`, `title`·`sourcePath` 선택, 제목이 없으면 "제목 없는 프로젝트") | 201 Project |
 | `GET /v1/projects/{projectId}` | 프로젝트 읽기 | 200 Project |
 | `GET /v1/projects` | 최근 프로젝트 목록 (최대 50) | 200 Project[] |
 | `POST /v1/jobs` | 작업 시작 (`projectId`, `type`, `input`) | 202 Job |
@@ -95,6 +95,7 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "docs/spi
   - `error { code, message, retryable }`
   - `question { prompt, schema }`: `input_required` 일 때만 있다.
   - `timings { <단계>: 초 }`
+  - `artifacts`: `status=completed` 일 때만 있다. `job.json` 에도 저장하므로 재시작 뒤에도 `/result` 가 같은 값을 돌려준다.
 - **Artifact** 필드: `kind`(`video`\|`image`\|`json`\|`text`), `path`(절대 경로), `bytes`, `label`(한국어).
 - 오류 형식은 상위 규약 그대로다: `{ "error": { "code", "message", "retryable" } }`.
 
@@ -125,6 +126,7 @@ interface JobContext<I> {
   ask(question: { prompt: string; schema: JSONSchema }): Promise<unknown> // input_required
   log: Logger
   python: PythonWorkerClient           // AD-20
+  trackChild(child: ChildProcess): () => void  // 강제 종료 대상 등록, 해제 함수 반환
 }
 ```
 
@@ -195,9 +197,10 @@ stateDiagram-v2
 - 취소:
   1. `AbortSignal` 을 보낸다.
   2. 처리기는 5초 안에 멈춘다.
-  3. 멈추지 않으면 엔진 호스트가 그 작업의 하위 프로세스(Python, ffmpeg)를 강제 종료하고 `cancelled` 로 만든다.
+  3. 멈추지 않으면 엔진 호스트가 `ctx.trackChild()` 로 등록된 하위 프로세스(Python, ffmpeg)를 모두 강제 종료하고 `cancelled` 로 만든다. 분석 워커는 요청을 처리하는 동안 그 작업에 등록되고, 강제 종료되면 다음 요청 때 다시 뜬다.
 - 엔진이 재시작될 때 `job.json` 이 `working` 이나 `input_required` 이면 `failed` 로 바꾼다. 오류는 `engine_restarted`, `retryable: true` 다.
-- 처리기 시간 제한: `analyze` 30분, `compose` 3분, `preview` 5분, `render` 60분, `cardnews` 10분. 넘으면 `failed`, 오류는 `job_timeout` 이다. [ASSUMPTION: 수치는 각 묶음에서 조정]
+- 처리기 시간 제한: `analyze` 30분, `compose` 3분, `preview` 5분, `render` 60분, `cardnews` 10분, `selftest` 60초. 시계는 `working` 으로 실행하는 시간만 세고, `input_required` 동안은 멈춘다. 넘으면 `failed`, 오류는 `job_timeout` 이다. [ASSUMPTION: 수치는 각 묶음에서 조정]
+- `input_required` 대기는 따로 60분 제한이 있다. 넘으면 `failed`, 오류는 `job_timeout` 이다.
 
 **요청 흐름** (MCP 어댑터 기준, 화면도 같다)
 

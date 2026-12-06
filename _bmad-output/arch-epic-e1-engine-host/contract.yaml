@@ -224,7 +224,7 @@ components:
               type: string
               description: >-
                 영문 코드. 예: unauthorized, forbidden_host, forbidden_origin, not_found, invalid_input,
-                job_type_unavailable, job_not_completed, job_already_finished, job_not_waiting,
+                body_too_large, job_type_unavailable, job_not_completed, job_already_finished, job_not_waiting,
                 job_timeout, worker_crashed, engine_restarted, runtime_missing, internal
             message:
               type: string
@@ -249,7 +249,7 @@ components:
       additionalProperties: false
       properties:
         kind: { type: string, enum: [reel, cardnews] }
-        title: { type: string, maxLength: 100 }
+        title: { type: string, maxLength: 100, description: 없으면 "제목 없는 프로젝트" }
         sourcePath:
           type: string
           description: 원본 영상의 절대 경로(reel 일 때). 한글 경로 허용, 엔진이 ASCII 작업 경로로 옮긴다
@@ -303,6 +303,10 @@ components:
           properties:
             prompt: { type: string, description: 한국어 }
             schema: { type: object, description: 답의 JSON Schema }
+        artifacts:
+          type: array
+          description: status=completed 일 때만. job.json 에 영속
+          items: { $ref: "#/components/schemas/Artifact" }
         timings:
           type: object
           additionalProperties: { type: number }
