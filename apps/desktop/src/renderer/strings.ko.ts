@@ -1,4 +1,13 @@
 export const ko = {
+  setupTitle: '처음 사용을 준비해요', setupStart: '모델 내려받기', setupPause: '일시 정지', setupResume: '이어받기', setupBrowse: '먼저 둘러보기',
+  setupDownload: (bytes: number, total: number) => `${(bytes / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB`,
+  setupRemaining: (seconds: number) => `예상 남은 시간 ${seconds}초`,
+  setupPhases: { path: '쓸 수 있는 영문 경로의 작업 폴더를 골라 주세요.', missing: '디스크 공간을 확인한 뒤 받아쓰기 모델을 내려받아요.',
+    downloading: '받아쓰기 모델을 내려받는 중이에요.', paused: '이어받기를 누르면 중단한 곳부터 다시 받아요.',
+    checking: '도구와 짧은 합성 영상을 점검하고 있어요.', ready: '준비를 마쳤어요.', failed: '설치를 마치지 못했어요.' },
+  setupErrors: { space: '모델 크기와 작업에 필요한 2GB를 확보하고 다시 시도해 주세요.',
+    hash: '모델의 해시가 달라 받은 파일을 지웠어요. 다시 받아 주세요.', network: '내려받기를 마치지 못했어요. 연결을 확인해 주세요.',
+    tools: '설치 도구 점검이 실패했어요. 앱 설치를 확인해 주세요.', path: '이 폴더에 쓸 수 없어요. 다른 영문 경로를 골라 주세요.' },
   app: '쇼트컷', trayProduct: 'short-cut', trayOpen: '창 열기', trayQuit: '종료', videoFile: '영상', home: '처음으로', settings: '설정', homeTitle: '무엇을 만들까요?', recent: '최근 프로젝트',
   noRecent: '아직 만든 프로젝트가 없어요.', reel: '릴스 만들기', cardnews: '카드뉴스 만들기',
   reelHint: '말하는 영상에서 짧은 릴스를 만들어요.', cardHint: '표현과 예문을 저장하기 좋은 카드로 정리해요.',

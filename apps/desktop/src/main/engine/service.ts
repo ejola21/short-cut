@@ -9,6 +9,7 @@ import type { ProviderConfiguration } from './compose/compose-job.ts'
 import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
 import { JobUpdates } from './job-updates.ts'
+import type { WhisperModel } from './paths.ts'
 import { enginePaths, nativePaths } from './paths.ts'
 import { createNativeTools } from './native-tools.ts'
 import { JobQueue } from './queue.ts'
@@ -21,7 +22,7 @@ import { renderHandler } from './render/render-job.ts'
 import type { RenderDependencies } from './render/render-job.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings, modelInstalling }: {
   dataDirectory: string
   engineVersion: string
   resourcesDirectory?: string
@@ -30,6 +31,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   rendering?: RenderDependencies
   composition?: ProviderConfiguration
   settings?: Route
+  modelInstalling?: (model: WhisperModel) => boolean
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const updates = new JobUpdates()
@@ -46,7 +48,12 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
-  const route = createRouter(store, queue, engineVersion, tools.runtimeStatus, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings))
+  const route = createRouter(store, queue, engineVersion, async () => {
+    const runtime = await tools.runtimeStatus()
+    if (modelInstalling?.('small')) runtime.models.whisperSmall = 'installing'
+    if (modelInstalling?.('medium')) runtime.models.whisperMedium = 'installing'
+    return runtime
+  }, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings))
   const server = await startHttp(token, route)
 
   try {

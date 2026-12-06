@@ -1,10 +1,10 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import type { SceneCatalog } from '@short-cut/schema'
-import { compositorAssetsPath, devResourcesPath, enginePaths, soundAssetsPath } from './engine/paths.ts'
+import { compositorAssetsPath, devResourcesPath, enginePaths, nativePaths, soundAssetsPath } from './engine/paths.ts'
 import { composeCredentials } from './engine/compose/credentials.ts'
 import { createDesktopSettings } from './engine/settings-ui.ts'
 import { bundledAssets, projectMedia } from './electron/media.ts'
@@ -13,6 +13,9 @@ import { dirname, extname } from 'node:path'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { desktopChannel, requestChannel, updateChannel } from '../shared/api.ts'
+import { createSetup, emptySetup } from './engine/install/setup.ts'
+import { selectStorage, writeTest } from './engine/install/storage.ts'
+import { readJson, writeJson } from './engine/files.ts'
 import { ko } from '../renderer/strings.ko.ts'
 import trayIconPath from './tray.png?asset'
 
@@ -24,6 +27,9 @@ let background = process.argv.includes('--background')
 let startup: ReturnType<typeof startEngine> | undefined
 let shuttingDown = false
 let cleanedUp = false
+let setup: ReturnType<typeof createSetup> | undefined
+let storage: string | undefined
+let waitingForPath = false
 let uiSettings: Awaited<ReturnType<typeof createDesktopSettings>> | undefined
 
 protocol.registerSchemesAsPrivileged([
@@ -64,10 +70,15 @@ function openWindow(): void {
 }
 
 async function startEngineHost(): Promise<void> {
+  const profile = app.getPath('userData')
+  const choice = await readJson<{ directory: string }>(enginePaths(profile).storageChoice).catch(() => undefined)
+  storage = await selectStorage(profile, choice?.directory)
+  waitingForPath = !storage
+  if (!storage) { openWindow(); return }
+  const dataDirectory = storage
   const resourcesDirectory = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
   const catalog: SceneCatalog | undefined = await readFile(join(compositorAssetsPath(resourcesDirectory, app.isPackaged), 'catalog.json'), 'utf8')
     .then((data) => JSON.parse(data)).catch(() => undefined)
-  const dataDirectory = app.getPath('userData')
   const paths = enginePaths(dataDirectory)
   const credentials = composeCredentials(paths.composeCredentials, {
     usable: () => safeStorage.isEncryptionAvailable() &&
@@ -80,7 +91,12 @@ async function startEngineHost(): Promise<void> {
   const settings = uiSettings
   protocol.handle('sc-media', projectMedia(paths.projects))
   protocol.handle('sc-assets', bundledAssets(compositorAssetsPath(resourcesDirectory, app.isPackaged)))
+  const nativeEnvironment = app.isPackaged ? {} : process.env
+  setup = createSetup(paths, nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment), resourcesDirectory,
+    () => settings.current.model, process.argv.find((arg) => arg.startsWith('--model-mirror='))?.slice(15), !app.isPackaged)
+  const installation = setup
   startup = startEngine({
+    nativeEnvironment, modelInstalling: installation.installing,
     composition: settings.composition, settings: settings.route,
     dataDirectory, engineVersion: app.getVersion(),
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
@@ -128,7 +144,7 @@ if (process.argv.includes('--shortcut-render-worker')) {
         : { properties: ['openDirectory', 'createDirectory'] })
       return result.filePaths[0] ?? null
     }
-    if (action === 'logs') return shell.openPath(enginePaths(app.getPath('userData')).logs)
+    if (action === 'logs') return shell.openPath(enginePaths(storage ?? app.getPath('userData')).logs)
     if (typeof value !== 'string' || !isId(value)) return null
     const engine = await startup
     if (!engine) return null
@@ -150,11 +166,30 @@ if (process.argv.includes('--shortcut-render-worker')) {
       return errorResponse(new ApiError(403, 'forbidden_origin', '앱 화면에서 요청해 주세요.'))
     }
     try {
+      if (path === '/v1/setup' && method === 'GET') {
+        return { status: 200, body: waitingForPath ? emptySetup('medium', 'path') : await setup?.state() ?? emptySetup('medium', 'missing') }
+      }
+      if (path === '/v1/setup/path' && method === 'POST' && waitingForPath && typeof body?.directory === 'string') {
+        const directory = await writeTest(body.directory)
+        if (!directory) return { status: 200, body: { ...emptySetup('medium', 'path'), error: 'path' } }
+        const profile = app.getPath('userData')
+        await mkdir(profile, { recursive: true })
+        await writeJson(enginePaths(profile).storageChoice, { directory })
+        await startEngineHost()
+        return { status: 200, body: await setup?.state() }
+      }
+      if (path === '/v1/setup' && method === 'POST' && setup && (body?.action === 'start' || body?.action === 'pause')) {
+        return { status: 200, body: body.action === 'start' ? setup.start() : setup.pause() }
+      }
       const engine = await startup
       if (!engine) throw new ApiError(503, 'internal', '엔진을 준비하는 중입니다.', true)
       if (method === 'POST' && path === '/v1/jobs' && body?.type === 'compose' &&
           body.input?.provider !== 'rules' && !uiSettings?.current.consentAt) {
         return errorResponse(new ApiError(403, 'consent_required', 'AI 사용에 동의해 주세요.'))
+      }
+      if (method === 'POST' && path === '/v1/jobs' && body?.type === 'analyze' && setup &&
+          (await setup.state()).phase !== 'ready') {
+        return errorResponse(new ApiError(503, 'runtime_missing', '모델 설치를 먼저 완료해 주세요.'))
       }
       return await invokeEngineRoute(engine.route, method, path, body)
     } catch (cause) {
@@ -175,7 +210,7 @@ if (process.argv.includes('--shortcut-render-worker')) {
     event.preventDefault()
     if (shuttingDown) return
     shuttingDown = true
-    void startup.then((engine) => engine.stop()).catch(() => {
+    void startup.then(async (engine) => { await setup?.stop(); await engine.stop() }).catch(() => {
       console.error('엔진 종료 중 오류가 발생했습니다.')
     }).finally(() => {
       cleanedUp = true

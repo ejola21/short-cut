@@ -119,7 +119,9 @@ export function enginePaths(dataDirectory: string) {
   }
 
   return {
-    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'),
+    dataDirectory, storageChoice: jsonFile(dataDirectory, 'storage-choice.json'), setupWork: join(dataDirectory, 'setup-work'),
+    readyModel: (model: WhisperModel) => jsonFile(dataDirectory, `ready-${model}.json`),
+    engineInfo: jsonFile(dataDirectory, 'engine.json'),
     uiSettings: jsonFile(dataDirectory, 'ui-settings.json'),
     composeSettings: jsonFile(dataDirectory, 'compose-settings.json'),
     composeCredentials: jsonFile(dataDirectory, 'compose-credentials.json'), projects, project, plan, deck, source, job, jobFile, artifact, analysisFile,

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { Deck, Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
 import type { AnalysisSummary, DeckSnapshot, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import { SetupPanel, useSetup } from './setup.tsx'
 import { Preferences } from './settings.tsx'
 import { Cardnews } from './cardnews.tsx'
 import { ReelDone, ReelReview } from './reel-review.tsx'
@@ -21,6 +22,10 @@ export function StepBar({ labels, step }: { labels: readonly string[]; step: num
 const api = workflowApi(window.shortcut)
 const emptyCatalog: SceneCatalog = { schemaVersion: 1, scenes: [], looks: [] }
 export function App() {
+  const { setup, setSetup } = useSetup(api)
+  const [browsing, setBrowsing] = useState(false)
+  const requireSetup = setup && setup.phase !== 'ready'
+  const [loadingAgain, setLoadingAgain] = useState(0)
   const backView = useRef<'home' | 'guide'>('home')
   const [view, setView] = useState<'home' | 'settings' | 'guide'>('home')
   const [projects, setProjects] = useState<Project[]>([])
@@ -51,7 +56,7 @@ export function App() {
     if (job.id === busyId.current) setProgress(job)
   }), [])
   useEffect(() => {
-    if (view !== 'home') return
+    if (view !== 'home' || setup?.phase === 'path') return
     let live = true
     const load = async () => {
       try {
@@ -73,7 +78,7 @@ export function App() {
     }
     void load()
     return () => { live = false }
-  }, [view])
+  }, [view, loadingAgain, setup?.phase === 'path'])
   useEffect(() => {
     if (consent) consentDialog.current?.showModal()
     else consentDialog.current?.close()
@@ -284,8 +289,12 @@ export function App() {
       }}>{view === 'settings' ? ko.back : ko.settings}</button></nav></header>
     <main>{message && <div className="error row" role="alert"><span>{message}</span><button onClick={() => retry.current()}>{ko.retry}</button>
       {error === 'runtime_missing' && <button onClick={() => { backView.current = view === 'guide' ? 'guide' : 'home'; setView('settings') }}>{ko.settings}</button>}</div>}
-      {view === 'home' ? <section><h1>{ko.homeTitle}</h1><div className="grid">
-        <button className="tile" disabled={!settings} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
+      {view === 'home' && requireSetup && (!browsing || setup.phase === 'path')
+      ? <SetupPanel api={api} status={setup} change={(next) => { if (setup.phase === 'path' && next.phase !== 'path') setLoadingAgain((value) => value + 1); setSetup(next) }}
+        browse={() => setBrowsing(true)}/>
+      : view === 'home' ? <section><h1>{ko.homeTitle}</h1><div className="grid">
+        {requireSetup && <button onClick={() => setBrowsing(false)}>{ko.setupTitle}</button>}
+        <button className="tile" disabled={!settings || requireSetup} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>
       </div><div className="panel stack"><h2>{ko.recent}</h2>{projects.length ? projects.map((record) =>
         <button className="tile" disabled={busy} key={record.id} onClick={() => resume(record)}>
@@ -293,7 +302,10 @@ export function App() {
           {record.title}<small>{new Date(record.updatedAt).toLocaleDateString('ko-KR')}</small></button>) : <p>{ko.noRecent}</p>}</div></section>
       : view === 'settings' ? settings
         ? <Preferences value={settings} catalog={catalog} api={api} busy={busy}
-          change={(patch) => task(async () => setSettings(await api.request('PUT', '/v1/settings', patch)))}
+          change={(patch) => task(async () => {
+            setSettings(await api.request('PUT', '/v1/settings', patch))
+            if (patch.model) { setBrowsing(false); setView('home') }
+          })}
           setKey={(id, key, changed) => {
             // 키를 재시도 콜백이나 화면 상태에 보관하지 않는다.
             setError(undefined)

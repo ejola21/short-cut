@@ -17,3 +17,13 @@ export type DeckSnapshot = { id: string; deck: Deck }
 export type Settings = { outputDir: string; fps: 30 | 60; look: NonNullable<PlanTheme['preset']>; sfx: boolean;
   model: 'medium' | 'small'; consentAt: string | null; priority: string[] }
 export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string }
+
+export type SetupStatus = {
+  phase: 'path' | 'missing' | 'downloading' | 'paused' | 'checking' | 'ready' | 'failed'
+  model: Settings['model']
+  bytes: number
+  total: number
+  remaining?: number
+  error?: 'space' | 'hash' | 'network' | 'tools' | 'path'
+  checks?: { selftestMs: number; analyzeMs: number }
+}

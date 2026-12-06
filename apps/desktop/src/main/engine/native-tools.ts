@@ -26,7 +26,7 @@ export interface NativeTools {
 }
 
 const names = { ffmpeg: 'FFmpeg', ffprobe: 'FFprobe', whisper: '받아쓰기 도구' }
-const executableReady = (path?: string) => Boolean(path && isAsciiPath(path)) && isReadableFile(path, constants.X_OK)
+const executableReady = (path?: string) => isReadableFile(path, constants.X_OK)
 const state = (ready: boolean): ToolState => ready ? 'ready' : 'missing'
 const tailLength = 64 * 1024
 
