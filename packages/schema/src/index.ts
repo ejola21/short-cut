@@ -131,6 +131,7 @@ export interface SceneSoundCue {
   at: 'start' | 'end' | number
   sound: string
   gain?: number
+  when?: { param: string; equals: string }
 }
 export interface SceneCatalogEntry {
   schemaVersion: 1

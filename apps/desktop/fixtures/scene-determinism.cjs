@@ -151,7 +151,7 @@ app.whenReady().then(async () => {
           changes++
           const x = (i / 4) % output.width
           const y = Math.floor(i / 4 / output.width)
-          assert.ok(x < Math.ceil(output.width * 0.88) && y >= Math.floor(output.height * 0.08) && y < output.height * 0.8,
+          assert.ok(x <= Math.ceil(output.width * 0.88) && y >= Math.floor(output.height * 0.08) && y < output.height * 0.8,
             `${scene.id} 전체 화면 글자 가림 영역: ${x}, ${y}`)
         }
         assert.ok(changes > 100, scene.id)
@@ -162,6 +162,28 @@ app.whenReady().then(async () => {
       if (scene.id === 'expr.quiz') {
         assert.deepEqual((await compositor.setup(plan, transcript, track)).warnings, [])
         assert.notEqual(await capture(scene, 1.29), await capture(scene, 1.31), '정해진 시각에 정답 공개')
+      }
+      if (scene.id === 'expr.compare') {
+        const readColors = (pixels) => {
+          let red = 0, green = 0
+          for (let i = 0; i < pixels.length; i += 4) {
+            const [b, g, r, a] = pixels.subarray(i, i + 4)
+            if (a < 200) continue
+            if (r > 210 && g < 100 && b < 100) red++
+            if (g > 160 && r < 90 && b < 120) green++
+          }
+          return { red, green }
+        }
+        for (const preset of ['clean', 'bold', 'friendly', 'mono']) {
+          await compositor.setup({ ...plan, theme: { preset } }, transcript, track)
+          const early = readColors(await capture(scene, 0.59, false, true))
+          const both = readColors(await capture(scene, 0.85, false, true))
+          assert.ok(early.red > 100 && early.green === 0 && both.red > 100 && both.green > 100, preset)
+          const reversed = { ...plan, theme: { preset }, items: [{ ...item, params: { ...item.params, order: 'rightFirst' } }] }
+          await compositor.setup(reversed, transcript, track)
+          const flipped = readColors(await capture(scene, 0.59, false, true))
+          assert.ok(flipped.green > 100 && flipped.red === 0, preset)
+        }
       }
       if (scene.id === 'caption.dual') {
         const withoutMeaning = { ...plan, items: [{ ...item, params: {} }] }

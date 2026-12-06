@@ -46,11 +46,12 @@ export function createCard(root, draw) {
     return element
   }
 
-  function text(value, x, y, width, height, { max = 64, min = 32, display = false, accent = false, align = 'left' } = {}) {
+  function text(value, x, y, width, height, { max = 64, min = 32, display = false, accent = false, align = 'left',
+    weight = 700, color, opacity = 1, strike } = {}) {
     const { plain, accents } = normalizedText(value)
     const variable = display ? '--sc-font-display' : '--sc-font-body'
     const family = tokens.getPropertyValue(variable).trim()
-    const measure = canvasMeasure(scratch, family, 700)
+    const measure = canvasMeasure(scratch, family, weight)
     const bounds = { width: width - 6, height: height - 4 }
     const options = { min, max, lineHeight: 1.18 }
     let fitted = fitText(plain, bounds, measure, options)
@@ -59,9 +60,9 @@ export function createCard(root, draw) {
       fitted = fitText(plain, bounds, measure, { ...options, min: 1 })
     }
     const element = block(x, y, width, height, {
-      display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: align, fontWeight: '700',
+      display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: align, fontWeight: String(weight),
       fontFamily: `var(${variable})`, fontSize: `${fitted.size}px`, lineHeight: '1.18', whiteSpace: 'pre',
-      overflow: 'hidden', color: accent ? 'var(--sc-accent)' : 'var(--sc-text)',
+      overflow: 'hidden', color: color ?? (accent ? 'var(--sc-accent)' : 'var(--sc-text)'),
     })
     element.dataset.cardText = 'true'
     let offset = 0
@@ -73,7 +74,12 @@ export function createCard(root, draw) {
         let end = i + 1
         while (end < line.length && accents[start + end] === highlight) end++
         const part = document.createElement('span')
-        if (highlight) part.style.color = 'var(--sc-accent)'
+        if (highlight && !color) part.style.color = 'var(--sc-accent)'
+        if (opacity !== 1) part.style.opacity = String(opacity)
+        if (strike) {
+          part.style.textDecoration = 'line-through'
+          part.style.textDecorationColor = strike
+        }
         part.textContent = line.slice(i, end)
         row.append(part)
         i = end
@@ -84,9 +90,9 @@ export function createCard(root, draw) {
   }
 
   const rule = (x, y, width) => block(x, y, width, 3, { background: 'var(--sc-accent)' })
-  const panel = (x, y, width, height) => block(x, y, width, height, {
+  const panel = (x, y, width, height, style) => block(x, y, width, height, {
     borderRadius: 'calc(var(--sc-radius) * 2)', fontSize: '54px',
-    background: 'color-mix(in srgb, var(--sc-accent) 6%, var(--sc-surface))',
+    background: 'color-mix(in srgb, var(--sc-accent) 6%, var(--sc-surface))', ...style,
   })
   function icon(name, x, y, width = 44) {
     const element = block(x, y, width, width, { color: 'var(--sc-accent)' })
@@ -104,7 +110,7 @@ export function createCard(root, draw) {
     seek() {
       warnings.length = 0
       canvas.replaceChildren()
-      draw({ text, panel, rule, icon, header })
+      draw({ text, panel, rule, icon, header, block })
     },
   }
 }

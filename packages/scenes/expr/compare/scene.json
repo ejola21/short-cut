@@ -26,6 +26,14 @@
         "type": "string",
         "maxLength": 200,
         "default": "I am agree."
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "wrongFirst",
+          "rightFirst"
+        ],
+        "default": "wrongFirst"
       }
     },
     "additionalProperties": false
@@ -34,11 +42,45 @@
   "sfx": [
     {
       "at": "start",
+      "sound": "wrong",
+      "gain": 0.55,
+      "when": {
+        "param": "order",
+        "equals": "wrongFirst"
+      }
+    },
+    {
+      "at": 0.6,
       "sound": "correct",
-      "gain": 0.55
+      "gain": 0.55,
+      "when": {
+        "param": "order",
+        "equals": "wrongFirst"
+      }
+    },
+    {
+      "at": "start",
+      "sound": "correct",
+      "gain": 0.55,
+      "when": {
+        "param": "order",
+        "equals": "rightFirst"
+      }
+    },
+    {
+      "at": 0.6,
+      "sound": "wrong",
+      "gain": 0.55,
+      "when": {
+        "param": "order",
+        "equals": "rightFirst"
+      }
     }
   ],
-  "layout": {"preferredHeight": 590, "minScale": 0.45},
+  "layout": {
+    "preferredHeight": 590,
+    "minScale": 0.45
+  },
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",
@@ -62,10 +104,11 @@
         "layer": "front",
         "params": {
           "correct": "I agree.",
-          "incorrect": "I am agree."
+          "incorrect": "I am agree.",
+          "order": "wrongFirst"
         }
       }
     ]
   },
-  "sampleAt": 0.65
+  "sampleAt": 1.05
 }

@@ -52,7 +52,13 @@
         "properties": {
           "at": { "anyOf": [{ "enum": ["start", "end"] }, { "type": "number", "minimum": 0 }] },
           "sound": { "enum": ["whoosh-soft", "whoosh-fast", "pop", "ding", "click", "tick", "swipe", "riser-short", "impact-soft", "correct", "wrong", "sparkle"] },
-          "gain": { "type": "number", "minimum": 0, "maximum": 1 }
+          "gain": { "type": "number", "minimum": 0, "maximum": 1 },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["param", "equals"],
+            "properties": { "param": { "type": "string", "minLength": 1 }, "equals": { "type": "string" } }
+          }
         }
       }
     },

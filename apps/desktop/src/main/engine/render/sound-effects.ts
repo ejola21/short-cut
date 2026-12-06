@@ -6,12 +6,16 @@ const sampleRate = 48_000
 
 export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number): TimedSoundCue[] {
   if (plan.sfx === false) return []
-  const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene.sfx ?? []]))
-  const candidates = plan.items.flatMap((item) => item.params.sfx === false ? [] :
-    (scenes.get(item.sceneId) ?? []).map(({ at, sound, gain = 1 }) =>
+  const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
+  const candidates = plan.items.flatMap((item) => {
+    if (item.params.sfx === false) return []
+    const scene = scenes.get(item.sceneId)
+    const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
+    return (scene?.sfx ?? []).filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)
+      .map(({ at, sound, gain = 1 }) =>
       ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain }))
-      .filter(({ time, gain }) => time <= item.end && time < duration && gain > 0))
-    .sort((a, b) => a.time - b.time)
+      .filter(({ time, gain }) => time <= item.end && time < duration && gain > 0)
+  }).sort((a, b) => a.time - b.time)
   const last = new Map<string, number>()
   return candidates.filter(({ time, sound }) => {
     if ((last.get(sound) ?? -Infinity) + dedupeSeconds + 1e-9 >= time) return false
