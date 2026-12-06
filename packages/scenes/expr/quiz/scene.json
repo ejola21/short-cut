@@ -44,6 +44,7 @@
       "gain": 0.55
     }
   ],
+  "layout": {"preferredHeight": 570, "minScale": 0.45},
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",

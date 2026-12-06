@@ -126,3 +126,49 @@ test('preview와 render가 원본 계획을 새 ID로 저장하고 검증본 및
   await assert.rejects(prepareRenderPlan(paths, { ...ctx, input: { plan: raw, planId: first.planId, mode: 'video' } },
     'preview', catalog, analyze), { status: 400 })
 })
+
+test('움직이며 커지는 얼굴과 다른 장면을 피하고 항목과 자막 묶음마다 자리가 고정된다', async () => {
+  const { frameFaces, faceUnion, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const { readFile } = require('node:fs/promises')
+  const scenes = JSON.parse(await readFile(join(__dirname, '../../../packages/scenes/dist/catalog.json'), 'utf8')).scenes
+    .filter(({ layout }) => layout)
+  const track = { fps: 30, frames: Array.from({ length: 60 }, (_, index) => ({
+    face: { cx: 0.5, cy: 0.42 - index * 0.004, w: 0.14 + index * 0.002, h: 0.15 + index * 0.0015, score: 1 },
+  })) }
+  const output = { width: 1080, height: 1920, fps: 30 }
+  const faces = frameFaces(track, 30, 2, output, [])
+  const transcript = { segments: [{ language: 'en', start: 0, end: 2, text: 'Try it now',
+    words: ['Try', 'it', 'now'].map((text, i) => ({ text, start: i / 3, end: (i + 1) / 3 })) }] }
+  const intersects = (box, face) => box.y < face.y + face.height - 1e-9 && box.y + box.height > face.y + 1e-9
+  for (const scene of scenes) {
+    const chosen = { sceneId: scene.id, layer: 'front', start: 0, end: 2, params: {} }
+    const plan = { items: [chosen] }
+    const result = resolveLayouts(plan, { scenes }, transcript, faces, 30)
+    assert.ok(result.layouts[0].length, scene.id)
+    assert.deepEqual(resolveLayouts(plan, { scenes }, transcript, faces, 30), result)
+    for (const span of result.layouts[0]) {
+      const union = faceUnion(faces, span, 30)
+      assert.equal(intersects(span.box, union), false, scene.id)
+      assert.ok(span.box.y >= 0.08 && span.box.y + span.box.height <= 0.8 + 1e-9)
+    }
+  }
+  const caption = { sceneId: 'caption.basic', layer: 'front', start: 0, end: 2, params: { wordsPerChunk: 2 } }
+  const title = { sceneId: 'title.pill', layer: 'front', start: 0, end: 2, params: {} }
+  const { layouts } = resolveLayouts({ items: [title, caption] }, { scenes }, transcript, [], 30)
+  assert.equal(layouts[1].length, 2)
+  assert.ok(layouts[0][0].box.y >= layouts[1][0].box.y + layouts[1][0].box.height - 1e-9)
+})
+
+test('클로즈업이면 최소 배율과 경고를 적용하고 수동 위치는 지정한 띠에 유지한다', () => {
+  const { resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const scene = { id: 'title.hook', name: '훅 제목', layout: { preferredHeight: 350, minScale: 0.45 } }
+  const item = { sceneId: scene.id, layer: 'front', start: 0, end: 1, params: {} }
+  const faces = [{ x: 0, y: 0.09, width: 1, height: 0.68 }]
+  const result = resolveLayouts({ items: [item] }, { scenes: [scene] }, undefined, faces, 1)
+  assert.equal(result.layouts[0][0].box.scale, 0.45)
+  assert.deepEqual(result.warnings, ['얼굴이 커서 훅 제목 장면이 얼굴과 겹칠 수 있어요'])
+  const fixed = resolveLayouts({ items: [{ ...item, params: { position: 'top' } }] }, { scenes: [scene] }, undefined, faces, 1)
+  assert.equal(fixed.layouts[0][0].box.y, 0.08)
+  assert.equal(fixed.layouts[0][0].box.scale, 1)
+  assert.equal(fixed.warnings.length, 1)
+})

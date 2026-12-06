@@ -16,6 +16,7 @@
   },
   "sfx": [{ "at": "start", "sound": "whoosh-soft", "gain": 0.6 }],
   "license": "own",
+  "layout": {"preferredHeight": 230, "minScale": 0.55},
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",

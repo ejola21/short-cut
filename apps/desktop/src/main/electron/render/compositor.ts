@@ -5,6 +5,7 @@ import { extname, join, relative, resolve, sep } from 'node:path'
 import { BrowserWindow, MessageChannelMain, session } from 'electron'
 import type { PlanTheme, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { ApiError } from '../../engine/errors.ts'
+import type { Layouts } from '../../engine/render/layout.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
 import page from './compositor-page.mjs?asset'
 import faceModule from '../../../shared/scene-face.mjs?asset'
@@ -19,6 +20,8 @@ const types: Record<string, string> = {
 export type CompositorPlan = {
   seed: number
   theme?: PlanTheme
+  layouts?: Layouts
+  measureInk?: boolean
   output: { width: number; height: number }
   items: { id: string; sceneId: string; start: number; end: number; layer?: SceneLayer; params: Record<string, unknown> }[]
 }

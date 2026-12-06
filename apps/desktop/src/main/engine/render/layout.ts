@@ -1,0 +1,137 @@
+import type { Plan, PlanItem, SceneCatalog, Track, Transcript } from '@short-cut/schema'
+import { makeChunks, transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
+import { safeArea } from '../../../../../../packages/scenes/_kit/safe-area.mjs'
+import type { cameraCrop } from './camera.ts'
+
+type Range = { start: number; end: number }
+type Rect = { x: number; y: number; width: number; height: number }
+export type LayoutBox = Rect & { scale: number }
+export type LayoutSpan = Range & { box: LayoutBox }
+export type Layouts = (LayoutSpan[] | undefined)[]
+export type CameraCrop = ReturnType<typeof cameraCrop>
+type Size = { width: number; height: number }
+export type FaceBox = NonNullable<Track['frames'][number]['face']>
+
+const refHeight = 1920
+export const safe = { x: 0.03, y: safeArea.top, width: 0.82, height: 1 - safeArea.top - safeArea.bottom }
+const bottom = (box: Rect) => box.y + box.height
+const right = (box: Rect) => box.x + box.width
+const overlaps = (a: Range, b: Range) => a.start < b.end && b.start < a.end
+
+export function faceOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
+  const { width, height } = size
+  const halfWidth = face.w * (0.5 + margin)
+  const halfHeight = face.h * (0.5 + margin)
+  if (!crop) return { x: face.cx - halfWidth, y: face.cy - halfHeight, width: 2 * halfWidth, height: 2 * halfHeight }
+  const angle = Number(crop.angle)
+  const cos = Math.cos(angle), sin = Math.sin(angle)
+  const points = [-1, 1].flatMap((x) => [-1, 1].map((y) => {
+    const sx = (face.cx + x * halfWidth - 0.5) * width
+    const sy = (face.cy + y * halfHeight - 0.5) * height
+    return {
+      x: (sx * cos - sy * sin + width * 0.5 - crop.x) / crop.w,
+      y: (sx * sin + sy * cos + height * 0.5 - crop.y) / crop.h,
+    }
+  }))
+  return enclose(points.map((point) => ({ ...point, width: 0, height: 0 })))!
+}
+
+function enclose(boxes: Rect[]): Rect | undefined {
+  if (!boxes.length) return undefined
+  let x = Infinity, y = Infinity, x2 = -Infinity, y2 = -Infinity
+  for (const box of boxes) {
+    x = Math.min(x, box.x); y = Math.min(y, box.y)
+    x2 = Math.max(x2, right(box)); y2 = Math.max(y2, bottom(box))
+  }
+  return { x, y, width: x2 - x, height: y2 - y }
+}
+
+export function frameFaces(track: Track | undefined, fps: number, duration: number, output: Size, crops: CameraCrop[]) {
+  return Array.from({ length: Math.ceil(duration * fps) }, (_, frame) => {
+    const face = track?.frames[Math.min(track.frames.length - 1, Math.round(frame / fps * track.fps))]?.face
+    return face ? faceOnOutput(face, output, crops[frame]) : undefined
+  })
+}
+
+export function faceUnion(faces: (Rect | undefined)[], range: Range, fps: number) {
+  const first = Math.ceil(range.start * fps - 1e-8)
+  const last = Math.ceil(range.end * fps - 1e-8)
+  return enclose(faces.slice(first, last).filter((face): face is Rect => !!face))
+}
+
+function freeBands(start: number, end: number, obstacles: Rect[]) {
+  if (end <= start) return [{ start, end: start }]
+  let cursor = start
+  const bands: Range[] = []
+  for (const box of [...obstacles].sort((a, b) => a.y - b.y)) {
+    if (bottom(box) <= cursor) continue
+    if (box.y >= end) break
+    if (box.y > cursor) bands.push({ start: cursor, end: box.y })
+    cursor = Math.min(end, Math.max(cursor, bottom(box)))
+  }
+  if (cursor < end) bands.push({ start: cursor, end })
+  return bands.length ? bands : [{ start, end: start }]
+}
+
+function locate(face: Rect | undefined, obstacles: Rect[], size: { preferredHeight: number; minScale: number }, override: unknown) {
+  const preferred = size.preferredHeight / refHeight
+  if (face && (right(face) <= safe.x || face.x >= right(safe))) face = undefined
+  if (override === 'top' || override === 'bottom') {
+    const y = override === 'top' ? safe.y : bottom(safe) - preferred
+    const box = { x: safe.x, y, width: safe.width, height: preferred, scale: 1 }
+    const warning = [...obstacles, ...(face ? [face] : [])].some((other) =>
+      other.x < right(box) && right(other) > box.x && other.y < bottom(box) && bottom(other) > box.y)
+    return { box, warning }
+  }
+  const topEnd = face ? Math.max(safe.y, Math.min(bottom(safe), face.y)) : bottom(safe)
+  const bottomStart = face ? Math.min(bottom(safe), Math.max(safe.y, bottom(face))) : safe.y
+  const relevant = obstacles.filter((box) => box.x < right(safe) && right(box) > safe.x)
+  const candidates = [
+    ...freeBands(safe.y, topEnd, relevant).map((band) => ({ ...band, side: 'top' })),
+    ...freeBands(bottomStart, bottom(safe), relevant).reverse().map((band) => ({ ...band, side: 'bottom' })),
+  ]
+  const fit = candidates.find((band) => band.end - band.start + 1e-9 >= preferred)
+  const band = fit ?? candidates.reduce((a, b) => b.end - b.start > a.end - a.start ? b : a)
+  const scale = fit ? 1 : Math.max(size.minScale, (band.end - band.start) / preferred)
+  const height = preferred * scale
+  const y = Math.max(safe.y, Math.min(bottom(safe) - height, band.side === 'top' ? band.start : band.end - height))
+  return { box: { x: safe.x, y, width: safe.width, height, scale }, warning: !fit }
+}
+
+function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
+  const parts = transcriptWindow(transcript, item)
+  const limit = typeof item.params.wordsPerChunk === 'number' ? item.params.wordsPerChunk : 3
+  const chunks = item.sceneId === 'caption.dual'
+    ? parts.segments.filter((segment: { language?: string }) => segment.language === 'en')
+    : makeChunks(parts.words, limit)
+  return chunks.map(({ start, end }: Range) => ({ start: item.start + start, end: Math.min(item.end, item.start + end) }))
+}
+
+export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined,
+  faces: (Rect | undefined)[], fps: number) {
+  const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
+  const entries = plan.items.map((item, index) => ({ item, index, scene: scenes.get(item.sceneId) }))
+    .filter(({ item, scene }) => item.layer === 'front' && scene?.layout)
+  const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
+    ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
+  const placed: LayoutSpan[] = []
+  const layouts: Layouts = plan.items.map(() => undefined)
+  const warnings: string[] = []
+  for (const { item, index, scene } of ordered) {
+    const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]
+    const spans = ranges.map(({ start, end }) => {
+      const range = { start, end }
+      const obstacle = faceUnion(faces, range, fps)
+      const occupied = placed.filter((other) => overlaps(other, range)).map(({ box }) => box)
+      const result = locate(obstacle, occupied, scene!.layout!, item.params.position)
+      if (result.warning) {
+        const warning = `얼굴이 커서 ${scene!.name} 장면이 얼굴과 겹칠 수 있어요`
+        if (!warnings.includes(warning)) warnings.push(warning)
+      }
+      return { ...range, box: result.box }
+    })
+    layouts[index] = spans
+    placed.push(...spans)
+  }
+  return { layouts, warnings }
+}

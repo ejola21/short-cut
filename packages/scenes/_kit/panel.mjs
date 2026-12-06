@@ -4,14 +4,15 @@ import { canvasMeasure, fitText } from './text-fit.mjs'
 const unit = (ctx) => ctx.size.width / 1080
 
 export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed = false, center = 0.44 } = {}) {
-  const scale = unit(ctx)
+  let scale = unit(ctx)
+  let available = ctx.size.width * width - 36 * scale
   const element = document.createElement('div')
   Object.assign(element.style, {
     position: 'absolute', left: `${center * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`,
     height: `${height * scale}px`, transform: 'translate(-50%, -50%)', boxSizing: 'border-box',
     display: 'grid', alignContent: 'center', gap: `${16 * scale}px`, textAlign: 'center',
     fontSize: `${80 * scale}px`, padding: `${18 * scale}px`,
-    ...(boxed ? { background: 'color-mix(in srgb, var(--sc-surface) calc(var(--sc-surface-opacity) * 100%), transparent)',
+    ...(boxed && !ctx.measureInk ? { background: 'color-mix(in srgb, var(--sc-surface) calc(var(--sc-surface-opacity) * 100%), transparent)',
       borderRadius: 'var(--sc-radius)', color: 'var(--sc-text)' }
       : { color: 'var(--sc-text-on-video)', textShadow: `0 ${3 * scale}px ${9 * scale}px var(--sc-stroke)`,
         paintOrder: 'stroke fill', webkitTextStroke: `${5 * scale}px var(--sc-stroke)` }),
@@ -19,7 +20,22 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
   root.append(element)
   const canvas = document.createElement('canvas').getContext('2d')
   const tokens = getComputedStyle(element)
-  const available = ctx.size.width * width - 36 * scale
+  function place() {
+    const box = ctx.layout
+    if (!box) return
+    scale = unit(ctx) * box.scale
+    const fraction = Math.min(1, width / 0.82)
+    available = Math.max(1, ctx.size.width * box.width * fraction - 36 * scale)
+    Object.assign(element.style, {
+      left: '50%', top: '50%', width: `${100 * fraction}%`, height: '100%',
+      gap: `${16 * scale}px`, fontSize: `${80 * scale}px`, padding: `${18 * scale}px`,
+    })
+    if (!boxed || ctx.measureInk) {
+      element.style.webkitTextStrokeWidth = `${5 * scale}px`
+      element.style.textShadow = `0 ${3 * scale}px ${9 * scale}px var(--sc-stroke)`
+    }
+  }
+  place()
   return {
     element,
     line(text, { size = 74, height: lineHeight = 120, body = false, accent = false, textWidth = available } = {}) {
@@ -38,6 +54,7 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
       return child
     },
     avoidFace(t) {
+      if (ctx.layout) { place(); return }
       const margin = (height * scale / 2 + 12 * scale) / ctx.size.height
       const y = captionAnchor(ctx.face(t), margin)
       element.style.visibility = y === undefined ? 'hidden' : 'visible'

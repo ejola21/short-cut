@@ -8,7 +8,7 @@ import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
 import { composite } from './composite.ts'
 import { previewInputSchema } from './plans.ts'
-import { checkRenderSource, fileArtifact, prepareComposite } from './render-job.ts'
+import { checkRenderSource, fileArtifact, prepareComposite, prepareVisualLayout } from './render-job.ts'
 import type { RenderDependencies } from './render-job.ts'
 
 function checkTimes(times: number[], duration: number) {
@@ -49,9 +49,10 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       const height = isVideo ? 2 * Math.max(1, Math.round(aspectHeight / 2)) : Math.max(1, Math.round(aspectHeight))
       const fps = isVideo ? 15 : plan.output.fps
       const output = { width, height, fps }
-      const setup = { ...preparation.setup, plan: { ...plan, output } }
-      const camera = await writeCameraCommands(plan, dependencies.catalog, dependencies.sceneDirectory,
+      const crops = await writeCameraCommands(plan, dependencies.catalog, dependencies.sceneDirectory,
         preparation.setup.track, output, preparation.duration, paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
+      const setup = await prepareVisualLayout(preparation, dependencies.catalog, crops, output, ctx)
+      const camera = crops.length > 0
       const encoder = isVideo ? (await availableH264Encoders(tools, native))[0] : undefined
       const common = { ...preparation, setup, camera, fps, filterFile: paths.jobFile(projectId, id, 'preview.filter') }
       timings.validate = (performance.now() - phase) / 1000

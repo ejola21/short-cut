@@ -82,8 +82,9 @@ try {
       await delay(100, undefined, { signal })
       current = await request(`jobs/${id}`)
     } while (current.status === 'working')
-    if (current.status !== 'completed' || current.warnings?.length) {
-      throw new Error(`장면 미리보기를 확인해 주세요. ${scene.id} ${JSON.stringify(current.error ?? current.warnings)}`)
+    const unexpected = current.warnings?.filter((message) => !message.startsWith('얼굴이 커서 ')) ?? []
+    if (current.status !== 'completed' || unexpected.length) {
+      throw new Error(`장면 미리보기를 확인해 주세요. ${scene.id} ${JSON.stringify(current.error ?? unexpected)}`)
     }
     const video = current.artifacts.find(({ kind }) => kind === 'video').path
     const still = `${scene.id}.png`

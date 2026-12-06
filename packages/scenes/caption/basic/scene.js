@@ -25,6 +25,13 @@ export function create(root, ctx) {
           return index ? [' ', word] : [word]
         }) ?? []))
       }
+      if (ctx.layout) {
+        Object.assign(caption.style, { left: '50%', top: '50%', maxWidth: '100%',
+          fontSize: `${fontSize * ctx.layout.scale}px` })
+        if (ctx.measureInk) caption.style.background = 'transparent'
+        caption.hidden = !chunk
+        return
+      }
       const face = ctx.face(t)
       const margin = fontSize / ctx.size.height
       const anchor = captionAnchor(face, margin)

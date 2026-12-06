@@ -31,3 +31,17 @@ export function captionEmphasis(params) {
   const autoLatin = (params.autoEmphasis ?? 'latin') === 'latin'
   return (text) => emphasis.has(wordKey(text)) || (autoLatin && latin.test(text))
 }
+
+export function transcriptWindow(transcript, { start, end }) {
+  const clip = (entry) => ({
+    ...entry, start: Math.max(start, entry.start) - start, end: Math.min(end, entry.end) - start,
+  })
+  const overlaps = (entry) => entry.start < end && entry.end > start
+  const source = transcript?.segments ?? []
+  return {
+    words: source.flatMap((segment) => segment.words).filter(overlaps).map(clip),
+    segments: source.filter(overlaps).map((segment) => ({
+      ...clip(segment), words: segment.words.filter(overlaps).map(clip),
+    })),
+  }
+}

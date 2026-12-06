@@ -141,6 +141,7 @@ export interface SceneCatalogEntry {
   module: string
   css?: string
   sfx?: SceneSoundCue[]
+  layout?: { preferredHeight: number; minScale: number }
   filterNames?: string[]
   sample: Plan
   sampleAt: number

@@ -1,5 +1,6 @@
 import { constants } from 'node:fs'
-import { copyFile, mkdir, stat } from 'node:fs/promises'
+import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { Artifact, Job, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
@@ -9,6 +10,8 @@ import type { NativeTools } from '../native-tools.ts'
 import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
+import { frameFaces, resolveLayouts } from './layout.ts'
+import type { CameraCrop } from './layout.ts'
 import { buildGradeFilters } from './grade.ts'
 import { composite } from './composite.ts'
 import { collectSoundCues } from './sound-effects.ts'
@@ -54,6 +57,19 @@ export async function prepareComposite(
   }
 }
 
+export async function prepareVisualLayout(
+  preparation: Awaited<ReturnType<typeof prepareComposite>>,
+  catalog: SceneCatalog, crops: CameraCrop[],
+  output: { width: number; height: number; fps: number }, ctx: JobContext<Record<string, unknown>>,
+) {
+  const { plan, track, transcript } = preparation.setup
+  const faces = frameFaces(track, output.fps, preparation.duration, output, crops)
+  const { layouts, warnings } = resolveLayouts(plan, catalog, transcript, faces, output.fps)
+  await ctx.warn(warnings)
+  await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings }))
+  return { ...preparation.setup, plan: { ...plan, output, layouts } }
+}
+
 function outputName(value: unknown) {
   const name = typeof value === 'string' ? value.trim().replace(/\.mp4$/i, '') : ''
   if (!name || /[<>:"/\\|?*]/.test(name) || [...name].some((char) => char.charCodeAt(0) < 32) || /[. ]$/.test(name) ||
@@ -97,9 +113,11 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       const [encoder] = await availableH264Encoders(tools, { ...ctx, cwd: ctx.jobDir })
       const fps = preparation.setup.plan.output.fps
       const count = Math.ceil(preparation.duration * fps - 1e-7)
-      const camera = await writeCameraCommands(preparation.setup.plan, dependencies.catalog, dependencies.sceneDirectory,
+      const crops = await writeCameraCommands(preparation.setup.plan, dependencies.catalog, dependencies.sceneDirectory,
         preparation.setup.track, { ...preparation.setup.plan.output, fps }, preparation.duration,
         paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
+      const setup = await prepareVisualLayout(preparation, dependencies.catalog, crops, { ...preparation.setup.plan.output, fps }, ctx)
+      const camera = crops.length > 0
       const final = paths.artifact(projectId, id, 'final.mp4').file
       const poster = paths.artifact(projectId, id, 'poster.jpg').file
       const plan = paths.artifact(projectId, id, 'plan.json')

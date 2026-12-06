@@ -46,7 +46,7 @@ export async function writeCameraCommands(
 ) {
   const manifests = new Map(catalog.scenes.filter((scene) => scene.kind === 'camera').map((scene) => [scene.id, scene]))
   const items = plan.items.filter((item) => manifests.has(item.sceneId)).sort((a, b) => a.start - b.start)
-  if (!items.length) return false
+  if (!items.length) return []
   const scenes = new Map<string, { keyframes: (params: unknown, ctx: unknown) => Keyframe[] }>()
   const animations = []
   for (const item of items) {
@@ -71,6 +71,7 @@ export async function writeCameraCommands(
   let index = 0
   const commands: string[] = []
   const masks: string[] = []
+  const crops: ReturnType<typeof cameraCrop>[] = []
   for (let frame = 0; frame < Math.ceil(duration * output.fps); frame++) {
     if ((frame & 255) === 0) {
       signal.throwIfAborted()
@@ -82,6 +83,7 @@ export async function writeCameraCommands(
     const active = animations[index]
     const camera = active && active.start <= time ? interpolateCamera(active.samples, time - active.start) : identity
     const crop = cameraCrop(camera, output)
+    crops.push(crop)
     const targets = (name: string) => [
       `rotate@${name} angle ${crop.angle}`,
       ...(['w', 'h', 'x', 'y'] as const).map((key) => `crop@${name} ${key} ${crop[key]}`),
@@ -95,5 +97,5 @@ export async function writeCameraCommands(
     writeFile(file, commands.join('\n') + '\n'),
     writeFile(join(dirname(file), 'camera-mask.cmd'), masks.join('\n') + '\n'),
   ])
-  return true
+  return crops
 }

@@ -1,3 +1,4 @@
+import { transcriptWindow } from '/scenes/_kit/captions.mjs'
 import { itemSeed, randomAt } from '/scenes/_kit/rng.mjs'
 import { applyTheme } from '/scenes/_kit/theme.mjs'
 import { applySafeArea } from '/scenes/_kit/safe-area.mjs'
@@ -7,21 +8,6 @@ const containers = { front: document.querySelector('#front'), behind: document.q
 let instances = []
 const tag = document.querySelector('#tag')
 const tagContext = tag.getContext('2d', { alpha: false })
-
-function transcriptWindow(transcript, { start, end }) {
-  const clip = (entry) => ({
-    ...entry, start: Math.max(start, entry.start) - start, end: Math.min(end, entry.end) - start,
-  })
-  const overlaps = (entry) => entry.start < end && entry.end > start
-  const source = transcript?.segments ?? []
-  return {
-    words: source.flatMap((segment) => segment.words).filter(overlaps).map(clip),
-    segments: source.filter(overlaps).map((segment) => ({
-      ...clip(segment), words: segment.words.filter(overlaps).map(clip),
-    })),
-  }
-}
-
 
 function sceneError(code, message) {
   return Object.assign(new Error(message), { code })
@@ -52,9 +38,10 @@ async function setup({ plan, catalog, transcript, track }) {
     document.fonts.load('700 48px Pretendard', '한글 Aa'),
   ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  const overlay = plan.items.filter(({ sceneId }) => manifests.get(sceneId)?.kind === 'overlay')
+  const overlay = plan.items.flatMap((item, index) => manifests.get(item.sceneId)?.kind === 'overlay'
+    ? [{ item, spans: plan.layouts?.[index] }] : [])
   const warningByIndex = []
-  const loaded = await Promise.all(overlay.map(async (item, index) => {
+  const loaded = await Promise.all(overlay.map(async ({ item, spans }, index) => {
     const scene = manifests.get(item.sceneId)
     const host = document.createElement('div')
     host.className = 'item'
@@ -64,6 +51,7 @@ async function setup({ plan, catalog, transcript, track }) {
     root.append(inner)
     containers[item.layer ?? scene.layerHint].append(host)
     let instance
+    let layout = spans?.[0]?.box
     let cancelled = false
     const base = new URL(`/scenes/${scene.directory}/`, document.baseURI)
     try {
@@ -83,6 +71,8 @@ async function setup({ plan, catalog, transcript, track }) {
         }
         const seed = itemSeed(plan.seed, item.id)
         instance = create(inner, {
+          get layout() { return layout },
+          measureInk: plan.measureInk,
           params: item.params,
           size: { width: plan.output.width, height: plan.output.height },
           duration: item.end - item.start,
@@ -102,7 +92,14 @@ async function setup({ plan, catalog, transcript, track }) {
         await Promise.all([instance.ready, cssReady])
         await document.fonts.ready
       })())
-      return { item, host, instance }
+      return { item, host, instance, spans, setLayout(box) {
+        if (layout === box && host.style.width) return
+        layout = box
+        if (box) Object.assign(host.style, {
+          inset: 'auto', left: `${(box.x * 100).toFixed(7)}%`, top: `${(box.y * 100).toFixed(7)}%`,
+          width: `${(box.width * 100).toFixed(7)}%`, height: `${(box.height * 100).toFixed(7)}%`,
+        })
+      } }
     } catch {
       cancelled = true
       instance?.dispose?.()
@@ -118,10 +115,12 @@ async function setup({ plan, catalog, transcript, track }) {
 
 function seek({ time, layer, frame, height }) {
   for (const [name, container] of Object.entries(containers)) container.hidden = name !== layer
-  for (const { item, host, instance } of instances) {
-    const active = item.start <= time && time < item.end
+  for (const { item, host, instance, spans, setLayout } of instances) {
+    const span = spans?.find((entry) => entry.start <= time && time < entry.end)
+    const active = item.start <= time && time < item.end && (!spans || !!span)
     host.hidden = !active
     if (!active) continue
+    if (span) setLayout(span.box)
     try {
       instance.seek(time - item.start)
     } catch {

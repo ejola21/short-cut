@@ -46,6 +46,7 @@
     "additionalProperties": false
   },
   "license": "own",
+  "layout": {"preferredHeight": 196, "minScale": 0.55},
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",
