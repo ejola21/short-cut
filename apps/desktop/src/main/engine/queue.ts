@@ -4,7 +4,7 @@ import type { JobHandler, PythonWorkerClient } from './handlers.ts'
 import { engineLogger } from './logger.ts'
 import { RunningJob, notWaiting } from './running-job.ts'
 import type { Store } from './store.ts'
-import type { Job, JobType } from './types.ts'
+import type { Job, JobStart, JobType } from '@short-cut/schema'
 import { ajv } from './validation.ts'
 
 const minute = 60_000
@@ -57,7 +57,7 @@ export class JobQueue {
     this.handlers.set(handler.type, { handler: handler as JobHandler, validate: ajv.compile(handler.inputSchema) })
   }
 
-  async start(input: Pick<Job, 'projectId' | 'type' | 'input'>) {
+  async start(input: JobStart) {
     const entry = this.handlers.get(input.type)
     if (!entry) throw new ApiError(400, 'job_type_unavailable', '이 종류의 작업 처리기를 사용할 수 없습니다.')
     if (!entry.validate(input.input)) throw invalidInput()

@@ -453,7 +453,7 @@ test('화면 IPC와 HTTP가 상태 코드와 응답 본문을 공유한다', asy
   const project = await createProject(call)
   for (const [method, path, json] of [
     ['GET', '/v1/health'], ['GET', '/v1/projects'], ['GET', `/v1/projects/${project.id}`],
-    ['POST', '/v1/projects', { kind: 'invalid' }], ['POST', '/v1/projects', { kind: 'reel', title: 'x'.repeat(1024 * 1024) }],
+    ['POST', '/v1/projects', { kind: 'invalid' }],
     ['POST', '/v1/jobs', { projectId: project.id, type: 'render', input: {} }],
     ['GET', '/v1/jobs/00000000000000000000000000/result'],
   ]) {
@@ -461,6 +461,14 @@ test('화면 IPC와 HTTP가 상태 코드와 응답 본문을 공유한다', asy
     const ipc = await invokeEngineRoute(engine.route, method, path, json)
     assert.deepEqual(ipc, { status: http.status, body: http.body })
   }
+  const oversized = { kind: 'reel', title: 'x'.repeat(1024 * 1024) }
+  const path = '/v1/projects'
+  const http = await call(path, {
+    method: 'POST', headers: { 'Content-Length': String(Buffer.byteLength(JSON.stringify(oversized))) },
+  })
+  const ipc = await invokeEngineRoute(engine.route, 'POST', path, oversized)
+  expectError(http, 413, 'body_too_large')
+  assert.deepEqual(ipc, { status: http.status, body: http.body })
 })
 
 test('작업 변경 푸시는 250ms 간격을 지키고 종결 상태를 전달한다', async () => {

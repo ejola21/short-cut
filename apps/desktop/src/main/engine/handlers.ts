@@ -1,5 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
-import type { Artifact, Job, JobType } from './types.ts'
+import type { Artifact, Job, JobType } from '@short-cut/schema'
 
 export type Lane = 'analysis' | 'render' | 'ai'
 export type JSONSchema = Record<string, unknown>

@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const { test } = require('node:test')
+const Ajv = require('ajv')
+const { parse } = require('yaml')
+
+const read = (path) => readFileSync(join(__dirname, '..', path))
+const readJson = (path) => JSON.parse(read(path))
+
+test('API 계약 사본은 아키텍처 계약 정본과 바이트 단위로 같다', () => {
+  assert.deepEqual(
+    read('contract.yaml'),
+    read('../../_bmad-output/arch-epic-e1-engine-host/contract.yaml'),
+    '작업 API 계약 사본을 정본과 동기화해 주세요.',
+  )
+})
+
+test('작업 API 요청과 응답 예제가 OpenAPI 스키마를 따른다', () => {
+  const { components } = parse(read('contract.yaml').toString('utf8'))
+  const ajv = new Ajv()
+  ajv.addKeyword('components')
+  ajv.addFormat('date-time', (value) => /^\d{4}-\d{2}-\d{2}T.*Z$/.test(value) && !Number.isNaN(Date.parse(value)))
+  ajv.addSchema({ components }, 'urn:short-cut:api')
+  const id = '01K8M000000000000000000001'
+  const time = '2026-12-06T00:00:00.000Z'
+  const artifact = { kind: 'text', path: '/jobs/result.txt', bytes: 9, label: '점검 결과' }
+  const job = { id, projectId: id, type: 'selftest', status: 'completed', input: {},
+    progress: { stage: 'completed', percent: 100, message: '작업을 완료했습니다.' },
+    createdAt: time, updatedAt: time, artifacts: [artifact] }
+  const samples = {
+    Health: { apiVersion: 'v1', engineVersion: '0.0.0', runtime: { python: 'ready', models: 'missing' } },
+    ProjectCreate: { kind: 'reel', sourcePath: '/input.mp4' },
+    Project: { id, kind: 'reel', title: '제목 없는 프로젝트', createdAt: time, updatedAt: time },
+    JobStart: { projectId: id, type: 'selftest', input: {} },
+    Job: job,
+    Artifact: artifact,
+    ErrorBody: { error: { code: 'worker_crashed', message: '작업을 다시 시도해 주세요.', retryable: true } },
+  }
+  for (const [name, value] of Object.entries(samples)) {
+    const validate = ajv.getSchema(`urn:short-cut:api#/components/schemas/${name}`)
+    assert.ok(validate(value), `${name}: ${JSON.stringify(validate.errors)}`)
+  }
+  assert.equal(ajv.getSchema('urn:short-cut:api#/components/schemas/Job')({ ...job, status: 'queued' }), false)
+})
+
+test('계획 v1은 정상 예제를 받고 잘못된 예제를 거부한다', () => {
+  const schema = readJson('plan.schema.json')
+  const validate = new Ajv({ allErrors: true }).compile(schema)
+  const valid = readJson('examples/plan.valid.json')
+  assert.ok(validate(valid), JSON.stringify(validate.errors))
+  assert.equal(validate(readJson('examples/plan.invalid.json')), false)
+  const defaulted = structuredClone(valid)
+  assert.ok(new Ajv({ useDefaults: true }).compile(schema)(defaulted))
+  assert.equal(defaulted.items[0].layer, 0)
+  assert.equal(validate({ ...valid, seed: 2147483648 }), false)
+  assert.equal(validate({ ...valid, output: { ...valid.output, fps: 0 } }), false)
+  assert.equal(validate({ ...valid, items: [{ ...valid.items[0], other: true }] }), false)
+  assert.ok(validate({ ...valid, items: [{ ...valid.items[0], start: 60, end: 30 }] }))
+})

@@ -4,11 +4,9 @@ import { directories, readJson, writeJson } from './files.ts'
 import { notFound } from './errors.ts'
 import type { enginePaths } from './paths.ts'
 import { isId } from './types.ts'
-import type { Job, JobStatus, Project } from './types.ts'
+import type { Job, JobStart, JobStatus, Project, ProjectCreate } from '@short-cut/schema'
 
 type Paths = ReturnType<typeof enginePaths>
-type ProjectInput = Pick<Project, 'kind' | 'sourcePath'> & { title?: string }
-type JobInput = Pick<Job, 'projectId' | 'type' | 'input'>
 const nextId = monotonicFactory()
 
 function newestFirst<T extends { id: string; updatedAt: string }>(left: T, right: T) {
@@ -59,7 +57,7 @@ export class Store {
     return store
   }
 
-  async createProject(input: ProjectInput): Promise<Project> {
+  async createProject(input: ProjectCreate): Promise<Project> {
     const now = new Date().toISOString()
     const project = { ...input, id: nextId(), title: input.title ?? '제목 없는 프로젝트', createdAt: now, updatedAt: now }
     const paths = this.paths.project(project.id)
@@ -79,7 +77,7 @@ export class Store {
     return project
   }
 
-  async createJob(input: JobInput): Promise<Job> {
+  async createJob(input: JobStart): Promise<Job> {
     this.getProject(input.projectId)
     const now = new Date().toISOString()
     const job: Job = {

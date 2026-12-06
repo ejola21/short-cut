@@ -1,4 +1,4 @@
-import type { Job } from '../main/engine/types.ts'
+import type { Job } from '@short-cut/schema'
 
 export const requestChannel = 'shortcut:api:request'
 export const updateChannel = 'shortcut:api:job-update'

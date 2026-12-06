@@ -62,7 +62,8 @@
   - 검증: Python 3.12 ping, 진행률·요청 ID 연결, 유휴 종료, 비정상 종료 후 재시작 및 런타임 없음 테스트 통과.
 - [x] **E1-S5 — 화면 연결:** preload IPC 다리(AD-21), 임시 화면에 엔진 상태와 selftest 진행률
   - 검증: IPC·HTTP 응답 일치와 알림 간격 테스트 통과. macOS 화면에서 자체 점검 진행률·완료·결과·취소, Python 상태 준비됨·미설치 표시 확인.
-- [ ] **E1-S6 — 계약 파일:** `packages/schema` 에 계약 타입, `plan.schema.json` v1 초안
+- [x] **E1-S6 — 계약 파일:** `packages/schema` 에 계약 타입, `plan.schema.json` v1 초안
+  - 검증: 계약 사본 바이트 일치, OpenAPI 예제, 계획 정상·실패 예제와 기본 레이어 확인. Node 26개·Python 3개 테스트 통과.
 
 ### Claude Code — 설계
 

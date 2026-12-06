@@ -1,0 +1,57 @@
+export type Ulid = string
+export type Timestamp = string
+export type JobType = 'analyze' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
+export type JobStatus = 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
+export type RuntimeStatus = 'ready' | 'missing' | 'installing'
+
+export interface Health {
+  apiVersion: 'v1'
+  engineVersion: string
+  runtime: { python: RuntimeStatus; models: RuntimeStatus }
+}
+
+export interface ProjectCreate {
+  kind: 'reel' | 'cardnews'
+  title?: string
+  sourcePath?: string
+}
+
+export interface Project extends ProjectCreate {
+  id: Ulid
+  title: string
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+export interface Artifact {
+  kind: 'video' | 'image' | 'json' | 'text'
+  path: string
+  bytes: number
+  label: string
+}
+
+export interface JobStart {
+  projectId: Ulid
+  type: JobType
+  input: Record<string, unknown>
+}
+
+export interface ErrorBody {
+  error: { code: string; message: string; retryable: boolean }
+}
+
+export interface Job extends JobStart {
+  id: Ulid
+  status: JobStatus
+  progress: { stage: string; percent: number | null; message: string }
+  createdAt: Timestamp
+  updatedAt: Timestamp
+  error?: ErrorBody['error']
+  question?: { prompt: string; schema: Record<string, unknown> }
+  timings?: Record<string, number>
+  artifacts?: Artifact[]
+}
+
+export interface JobResult {
+  artifacts: Artifact[]
+}

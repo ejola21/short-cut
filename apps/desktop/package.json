@@ -19,6 +19,7 @@
     "ulid": "3.0.2"
   },
   "devDependencies": {
+    "@short-cut/schema": "workspace:*",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

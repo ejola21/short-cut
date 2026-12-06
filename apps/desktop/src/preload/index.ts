@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { IpcRendererEvent } from 'electron'
 import { requestChannel, updateChannel } from '../shared/api.ts'
 import type { ShortcutApi } from '../shared/api.ts'
-import type { Job } from '../main/engine/types.ts'
+import type { Job } from '@short-cut/schema'
 
 const api: ShortcutApi = {
   request: (method, path, body) => ipcRenderer.invoke(requestChannel, method, path, body),

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "kind": "reel",
+  "output": { "width": 0, "height": 1920, "fps": 30 },
+  "source": { "path": "/media/source.mp4", "durationSec": 20 },
+  "seed": 42,
+  "items": []
+}

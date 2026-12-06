@@ -10,6 +10,6 @@
     "build": "pnpm --filter @short-cut/desktop build",
     "lint": "pnpm --filter @short-cut/desktop lint",
     "typecheck": "pnpm --filter @short-cut/desktop typecheck",
-    "test": "pnpm --filter @short-cut/desktop test"
+    "test": "pnpm --filter @short-cut/schema test && pnpm --filter @short-cut/desktop test"
   }
 }

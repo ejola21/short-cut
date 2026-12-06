@@ -4,7 +4,7 @@ import { ApiError, invalidInput } from './errors.ts'
 import type { JobContext, JobHandler, JobOutput, PythonWorkerClient } from './handlers.ts'
 import { engineLogger } from './logger.ts'
 import type { Store } from './store.ts'
-import type { Job } from './types.ts'
+import type { Job } from '@short-cut/schema'
 import { ajv } from './validation.ts'
 
 export type TaskTiming = { workingMs: number; inputMs: number; cancelGraceMs: number }

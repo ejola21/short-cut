@@ -3,11 +3,11 @@ import { ApiError, invalidInput, notFound } from './errors.ts'
 import type { Route } from './transport.ts'
 import type { JobQueue } from './queue.ts'
 import type { Store } from './store.ts'
-import type { Job, Project } from './types.ts'
+import type { Health, JobResult, JobStart, ProjectCreate } from '@short-cut/schema'
 import { isId, jobStatuses, jobTypes, ulidPattern } from './types.ts'
 import { ajv } from './validation.ts'
 
-const validateProject = ajv.compile<Pick<Project, 'kind' | 'sourcePath'> & { title?: string }>({
+const validateProject = ajv.compile<ProjectCreate>({
   type: 'object', required: ['kind'], additionalProperties: false,
   properties: {
     kind: { enum: ['reel', 'cardnews'] },
@@ -16,7 +16,7 @@ const validateProject = ajv.compile<Pick<Project, 'kind' | 'sourcePath'> & { tit
   },
 })
 
-const validateJob = ajv.compile<Pick<Job, 'projectId' | 'type' | 'input'>>({
+const validateJob = ajv.compile<JobStart>({
   type: 'object', required: ['projectId', 'type', 'input'], additionalProperties: false,
   properties: {
     projectId: { type: 'string', pattern: ulidPattern },
@@ -38,7 +38,8 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
   return async ({ method, url, body }) => {
     const path = url.pathname
     if (method === 'GET' && path === '/v1/health') {
-      return { status: 200, body: { apiVersion: 'v1', engineVersion, runtime: { python: pythonReady ? 'ready' : 'missing', models: 'missing' } } }
+      const health: Health = { apiVersion: 'v1', engineVersion, runtime: { python: pythonReady ? 'ready' : 'missing', models: 'missing' } }
+      return { status: 200, body: health }
     }
     if (path === '/v1/projects') {
       if (method === 'GET') return { status: 200, body: store.listProjects() }
@@ -75,7 +76,7 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         if (job.status !== 'completed') {
           throw new ApiError(409, 'job_not_completed', '아직 작업 결과를 받을 수 없습니다.')
         }
-        return { status: 200, body: { artifacts: job.artifacts ?? [] } }
+        return { status: 200, body: { artifacts: job.artifacts ?? [] } satisfies JobResult }
       }
       if (method === 'POST' && operation === 'cancel') {
         return { status: 202, body: await queue.cancel(id) }

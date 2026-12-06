@@ -1,3 +1,5 @@
+import type { ErrorBody } from '@short-cut/schema'
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
@@ -10,7 +12,7 @@ export class ApiError extends Error {
     this.retryable = retryable
   }
 
-  get body() {
+  get body(): ErrorBody {
     return { error: { code: this.code, message: this.message, retryable: this.retryable } }
   }
 }

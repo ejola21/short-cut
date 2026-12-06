@@ -1,4 +1,4 @@
-import type { Job } from './types.ts'
+import type { Job } from '@short-cut/schema'
 
 type Listener = (job: Job) => void
 const intervalMs = 250
