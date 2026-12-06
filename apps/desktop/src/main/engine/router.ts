@@ -3,7 +3,7 @@ import { ApiError, invalidInput, notFound } from './errors.ts'
 import type { Route } from './transport.ts'
 import type { JobQueue } from './queue.ts'
 import type { Store } from './store.ts'
-import type { Health, JobResult, JobStart, ProjectCreate } from '@short-cut/schema'
+import type { Health, Job, JobResult, JobStart, ProjectCreate } from '@short-cut/schema'
 import { isId, jobStatuses, jobTypes, ulidPattern } from './types.ts'
 import { ajv } from './validation.ts'
 
@@ -34,7 +34,7 @@ export function requireId(id: string) {
   return id
 }
 
-export function createRouter(store: Store, queue: JobQueue, engineVersion: string, runtimeStatus: () => Promise<Health['runtime']>, extension?: Route): Route {
+export function createRouter(store: Store, queue: JobQueue, engineVersion: string, runtimeStatus: () => Promise<Health['runtime']>, extension?: Route, openResult?: (job: Job) => string | undefined): Route {
   return async (request) => {
     const { method, url, body } = request
     const path = url.pathname
@@ -67,7 +67,7 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 202, body: await queue.start(body) }
       }
     }
-    const jobPath = /^\/v1\/jobs\/([^/]+)(?:\/(result|cancel|input))?$/.exec(path)
+    const jobPath = /^\/v1\/jobs\/([^/]+)(?:\/(result|cancel|input|open))?$/.exec(path)
     if (jobPath) {
       const id = requireId(jobPath[1])
       const operation = jobPath[2]
@@ -82,6 +82,14 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
           ...(job.planId && { planId: job.planId }), ...(job.deckId && { deckId: job.deckId }),
           ...(job.type === 'compose' && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }
+      }
+      if (method === 'POST' && operation === 'open' && openResult) {
+        const job = store.getJob(id)
+        if (job.status !== 'completed') throw new ApiError(409, 'job_not_completed', '아직 열 수 있는 작업 결과가 없습니다.')
+        if (!['render', 'cardnews'].includes(job.type)) throw invalidInput('완성된 릴스나 카드뉴스 작업 번호를 보내 주세요.')
+        const path = openResult(job)
+        if (!path) throw notFound('완성 파일을 찾을 수 없습니다.')
+        return { status: 200, body: { path } }
       }
       if (method === 'POST' && operation === 'cancel') {
         return { status: 202, body: await queue.cancel(id) }

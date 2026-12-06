@@ -1,6 +1,7 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
+import { openRenderedResult } from './electron/open-result.ts'
 import { connectUpdates } from './electron/update.ts'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
@@ -104,7 +105,7 @@ async function startEngineHost(): Promise<void> {
   const installation = setup
   startup = startEngine({
     nativeEnvironment, modelInstalling: installation.installing,
-    composition: settings.composition, settings: settings.route,
+    composition: settings.composition, settings: settings.route, openResult: openRenderedResult,
     dataDirectory, engineVersion: app.getVersion(),
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
     rendering: catalog && {

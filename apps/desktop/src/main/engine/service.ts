@@ -1,4 +1,5 @@
 import { workflowRoute } from './workflow.ts'
+import type { Job } from '@short-cut/schema'
 import type { Route } from './transport.ts'
 import { randomBytes } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
@@ -22,7 +23,7 @@ import { renderHandler } from './render/render-job.ts'
 import type { RenderDependencies } from './render/render-job.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings, modelInstalling }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings, modelInstalling, openResult }: {
   dataDirectory: string
   engineVersion: string
   resourcesDirectory?: string
@@ -32,6 +33,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   composition?: ProviderConfiguration
   settings?: Route
   modelInstalling?: (model: WhisperModel) => boolean
+  openResult?: (job: Job) => string | undefined
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const updates = new JobUpdates()
@@ -53,7 +55,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
     if (modelInstalling?.('small')) runtime.models.whisperSmall = 'installing'
     if (modelInstalling?.('medium')) runtime.models.whisperMedium = 'installing'
     return runtime
-  }, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings))
+  }, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings), openResult)
   const server = await startHttp(token, route)
 
   try {

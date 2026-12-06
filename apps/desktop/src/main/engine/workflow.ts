@@ -1,3 +1,5 @@
+import { readTranscript } from './analysis/transcript.ts'
+import { compositionSubmission } from './compose/submissions.ts'
 import type { CutList, SceneCatalog, Transcript } from '@short-cut/schema'
 import type { GuideState } from '../../shared/workflow.ts'
 import { invalidInput, notFound } from './errors.ts'
@@ -10,10 +12,6 @@ import { isId, ulidPattern } from './types.ts'
 import { ajv } from './validation.ts'
 
 type Paths = ReturnType<typeof enginePaths>
-export const readTranscript = async (paths: Paths, id: string) =>
-  await readJson<Transcript>(paths.analysisFile(id, 'transcript.edited.json')) ??
-  readJson<Transcript>(paths.analysisFile(id, 'transcript.json'))
-
 const guideSchema = ajv.compile<GuideState>({
   type: 'object', additionalProperties: false, required: ['kind', 'step', 'choices', 'topic', 'keyword', 'template', 'jobs'],
   properties: {
@@ -63,7 +61,7 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       if (!settings) throw notFound()
       return settings(request)
     }
-    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|decks(?:\/latest)?|ui-state)$/u.exec(pathname)
+    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
     if (!entry) throw notFound()
     const [, id, endpoint] = entry
     if (!isId(id)) throw invalidInput()
@@ -86,6 +84,8 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       case 'GET decks/latest': return { status: 200, body: await readDeck(paths, id) }
       case 'POST plans': return { status: 201, body: { id: await savePlan(paths, id, body) } }
       case 'POST decks': return { status: 201, body: { id: await saveDeck(paths, id, body) } }
+      case 'POST composition/brief':
+      case 'POST composition/submit': return compositionSubmission(paths, id, catalog, endpoint, body, settings)
       case 'GET ui-state': return { status: 200, body: await readJson(paths.project(id).uiState) ?? null }
       case 'PUT ui-state':
         if (!guideSchema(body)) throw invalidInput()

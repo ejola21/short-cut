@@ -177,3 +177,36 @@ test('직접 선택한 카드 템플릿은 규칙 대체에서도 장면 순서�
   assert.deepEqual(saved.slides.map(({ cardId }) => cardId), chosen.deck.slides.map(({ cardId }) => cardId))
   assert.ok(saved.title.includes('내부 시험 문구'))
 })
+
+test('MCP 제출은 앱의 요청서·검증기를 공유하고 파손된 계획과 덱은 저장하지 않는다', async (t) => {
+  const { request, dataDirectory, project } = await fixture(t)
+  const { composePrompt, reelExample } = require('../src/main/engine/compose/rules.ts')
+  const line = { start: 3, end: 5, language: 'en', text: 'Count on me.' }
+  const analysis = join(dataDirectory, 'projects', project.id, 'analysis')
+  await mkdir(analysis, { recursive: true })
+  await writeFile(join(analysis, 'transcript.json'), JSON.stringify({ durationSec: 20, segments: [line] }))
+  for (const name of ['track.json', 'mask.mkv']) await writeFile(join(analysis, name), '{}')
+  const path = `projects/${project.id}/composition`
+  const brief = { topic: '영어 표현', keyword: '표현', look: 'bold' }
+  const prompt = await request(path + '/brief', { target: 'reel', brief })
+  const expected = composePrompt(catalog, { target: 'reel', lines: [line], duration: 20, hasTrack: true, brief })
+  assert.equal(prompt.status, 200)
+  assert.equal(prompt.body.text, expected.system + '\n\n' + expected.user)
+  for (const [target, folder] of [['reel', 'plans'], ['cardnews', 'decks']]) {
+    const broken = await request(path + '/submit', { target, document: { schemaVersion: 1 } })
+    assert.equal(broken.status, 400)
+    assert.match(broken.body.error.message, /다시 제출/u)
+    await assert.rejects(readFile(join(dataDirectory, 'projects', project.id, folder, 'latest')), { code: 'ENOENT' })
+  }
+  const reel = await request(path + '/submit', { target: 'reel', brief, document: { ...reelExample,
+    items: reelExample.items.filter(({ sceneId }) => sceneId !== 'title.hook') } })
+  assert.equal(reel.status, 201)
+  assert.ok(reel.body.warnings.some((warning) => warning.includes('훅')))
+  const snapshot = await request(`projects/${project.id}/plans/latest`)
+  assert.equal(snapshot.body.id, reel.body.planId)
+  assert.equal(snapshot.body.plan.theme.preset, 'bold')
+  const deck = await request(path + '/submit', { target: 'cardnews', document: { ...template, slides: template.slides.slice(0, 1) } })
+  assert.equal(deck.status, 201)
+  assert.ok(deck.body.warnings.some((warning) => warning.includes('5~8장')))
+  assert.equal((await request(`projects/${project.id}/decks/latest`)).body.id, deck.body.deckId)
+})

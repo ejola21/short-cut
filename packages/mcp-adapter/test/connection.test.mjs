@@ -43,7 +43,7 @@ printf '%s' '${info}' > "$SHORTCUT_ENGINE_FILE"
   assert.equal(JSON.parse(await readFile(file, 'utf8')).port, fake.address().port)
   assert.ok(!JSON.stringify(status).includes(token))
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(({ name }) => name).sort(), ['scenes_list', 'shortcut_status'])
+  assert.ok(['scenes_list', 'shortcut_status'].every((name) => tools.some((tool) => tool.name === name)))
   const list = await client.callTool({ name: 'scenes_list', arguments: { use: 'hook' } })
   assert.deepEqual(list.structuredContent.scenes.map(({ id }) => id), ['title.hook'])
 })

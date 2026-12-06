@@ -1,7 +1,8 @@
 import { performance } from 'node:perf_hooks'
 import { join } from 'node:path'
-import type { SceneCatalog, Transcript } from '@short-cut/schema'
+import type { SceneCatalog } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
+import { readTranscript } from '../analysis/transcript.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobHandler } from '../handlers.ts'
 import { isReadableFile } from '../paths.ts'
@@ -12,7 +13,7 @@ import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
-import { checkDeckRules, checkReelRules, composePrompt, extractJsonObject } from './rules.ts'
+import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject } from './rules.ts'
 import type { Brief, ComposeInput, Target } from './rules.ts'
 import { composeDeckByRules, composeReelByRules } from './rules-composer.ts'
 
@@ -27,10 +28,7 @@ const inputSchema = {
   type: 'object', additionalProperties: false, required: ['target'],
   properties: {
     target: { enum: ['reel', 'cardnews'] },
-    brief: { type: 'object', additionalProperties: false, properties: {
-      topic: { type: 'string', maxLength: 200 }, keyword: { type: 'string', maxLength: 60 },
-      look: { enum: ['clean', 'bold', 'friendly', 'mono'] }, notes: { type: 'string', maxLength: 2000 },
-    } },
+    brief: briefSchema,
     templateId: { type: 'string', maxLength: 100 },
     provider: { enum: ['auto', ...providerIds, 'rules'] }, quality: { enum: ['fast', 'best'] },
   },
@@ -63,8 +61,6 @@ const retryMessages = {
 }
 
 export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration): JobHandler {
-  const readTranscript = async (id: string) =>
-    await readJson<Transcript>(paths.analysisFile(id, 'transcript.edited.json')) ?? readJson<Transcript>(paths.analysisFile(id, 'transcript.json'))
   const today = join(sceneDirectory, 'card', 'templates', 'tpl.today-expression.json')
   return {
     type: 'compose', lane: 'ai', inputSchema,
@@ -73,7 +69,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       if (input.templateId && (input.target !== 'cardnews' || !catalog.templates?.some(({ id, deck }) => id === input.templateId && deck))) {
         throw invalidInput('카드뉴스 템플릿을 확인해 주세요.')
       }
-      const script = await readTranscript(project.id)
+      const script = await readTranscript(paths, project.id)
       if (input.target === 'reel' && (!script || !(script.durationSec > 0))) throw invalidInput('먼저 대본 분석을 끝내 주세요.')
       if (input.target === 'cardnews' && !script?.segments.length && !input.brief?.topic?.trim()) {
         throw invalidInput('카드뉴스 주제를 넣거나 대본 분석을 끝내 주세요.')
@@ -84,7 +80,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
       const { projectId, id } = ctx.job
       const [script, hasTrack, hasMask] = await Promise.all([
-        readTranscript(projectId),
+        readTranscript(paths, projectId),
         isReadableFile(paths.analysisFile(projectId, 'track.json').file),
         isReadableFile(paths.analysisFile(projectId, 'mask.mkv').file),
       ])

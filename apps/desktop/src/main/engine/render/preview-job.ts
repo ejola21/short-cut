@@ -102,7 +102,9 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       const emptyCells = cols * rows - times.length
       const sheetFilter = ['scale=270:-1',
         ...(emptyCells ? [`tpad=stop=${emptyCells}:color=0xF0F0F0`] : []),
-        `tile=${cols}x${rows}`].join(',')
+        `tile=${cols}x${rows}`,
+        ...(ctx.input.compactContact ? ["scale='min(iw,1080)':'min(ih,1080)':force_original_aspect_ratio=decrease"] : []),
+      ].join(',')
       await tools.ffmpeg(['-y', '-v', 'error', '-start_number', '1', '-i', artifact('stills/still-%02d.png'),
         '-vf', sheetFilter, '-frames:v', '1', '-c:v', 'mjpeg',
         '-update', '1', contact], native)

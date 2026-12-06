@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
+import { registerWorkflow } from './workflow.mjs'
 import { EngineError } from './engine.mjs'
 import { readFileSync } from 'node:fs'
 
@@ -11,11 +12,13 @@ export const answer = (summary, data) => ({ content: [text(summary)], ...(data &
 export function createServer(engine) {
   const server = new McpServer({ name: 'short-cut', version })
 
-  function tool(name, description, inputSchema, run) {
+  function tool(name, description, inputSchema, run, timeout = () => 1_850) {
     server.registerTool(name, { description, inputSchema }, async (input, context) => {
-      const signal = AbortSignal.any([context.mcpReq.signal, AbortSignal.timeout(1_850)])
+      const duration = timeout(input)
+      const budget = performance.now() + duration
+      const signal = AbortSignal.any([context.mcpReq.signal, AbortSignal.timeout(duration)])
       try {
-        return await run(input, (method, path, body) => engine.call(method, path, body, signal))
+        return await run(input, (method, path, body) => engine.call(method, path, body, signal), budget, signal)
       } catch (error) {
         const summary = signal.aborted
           ? '앱 응답을 기다리는 중이에요. 잠시 뒤 작업 상태를 확인해 주세요.'
@@ -42,5 +45,6 @@ export function createServer(engine) {
     return answer(scenes.map(({ id, name }) => `${id} · ${name}`).join('\n') || '조건에 맞는 장면이 없어요.', { scenes })
   })
 
+  registerWorkflow(tool, answer)
   return server
 }

@@ -4,6 +4,10 @@ import deckSchema from '../../../../../../packages/schema/deck.schema.json' with
 
 export type Target = 'reel' | 'cardnews'
 export type Brief = { topic?: string; keyword?: string; look?: PlanTheme['preset']; notes?: string }
+export const briefSchema = { type: 'object', additionalProperties: false, properties: {
+  topic: { type: 'string', maxLength: 200 }, keyword: { type: 'string', maxLength: 60 },
+  look: { enum: ['clean', 'bold', 'friendly', 'mono'] }, notes: { type: 'string', maxLength: 2000 },
+} }
 export type ScriptLine = Pick<TranscriptSegment, 'start' | 'end' | 'language' | 'text'>
 export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean; cardSequence?: string[] }
 export type RuleFinding = { code: string; message: string }
