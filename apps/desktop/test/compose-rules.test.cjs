@@ -1,0 +1,31 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { extractJsonObject, composePrompt, checkDeckRules, checkReelRules } = require('../src/main/engine/compose/rules.ts')
+
+test('설명과 코드 블록에서 이스케이프된 JSON 객체를 읽는다', () => {
+  const object = { text: '따옴표 "와 {강조}', slides: [{ id: 's1' }] }
+  assert.deepEqual(extractJsonObject('예시 {아님}\n' + JSON.stringify(object)), object)
+  assert.throws(() => extractJsonObject('{"미완성":'), /JSON/u)
+})
+
+test('요청에는 허용된 대본과 메모만 넣는다', () => {
+  const input = { target: 'reel', brief: { topic: '표현', audio: '/private.aac' }, lines: [
+    { text: '가'.repeat(20001), start: 0, end: 2, language: 'ko', path: '/private.mov' },
+  ], duration: 15, hasTrack: false, face: [12, 14] }
+  const request = composePrompt({ scenes: [] }, input, ['항목 시간을 확인해 주세요.'])
+  assert.equal(request.truncated, true)
+  assert.equal(request.user.match(/가/gu).length, 20000)
+  assert.doesNotMatch(request.user, /private/u)
+  assert.match(request.system, /뒤 층은 지원하지/u)
+  assert.match(request.user, /이전 출력 오류/u)
+})
+
+test('녹화 응답의 구성 오류를 찾아낸다', () => {
+  const reel = extractJsonObject('결과 {"items":[{"sceneId":"title.hook","start":-1,"end":9,"params":{},"layer":"behind"},{"sceneId":"title.hook","start":2,"end":3,"params":{},"layer":"behind"}]}')
+  const scenes = [{ id: 'title.hook', kind: 'overlay', uses: ['hook'], textSlots: ['text'] }]
+  const lines = [{ text: 'Practice together.', language: 'en', start: 2, end: 3 }]
+  assert.deepEqual(checkReelRules(reel, { scenes }, { duration: 15, hasTrack: false, brief: {}, lines }).map(({ code }) => code),
+    ['caption', 'hook', 'density', 'cta', 'full', 'behind', 'overlap', 'time', 'expression'])
+  const deck = extractJsonObject('{"slides":[{"id":"s1","cardId":"card.unknown","params":{"text":"연습"}}]}')
+  assert.deepEqual(checkDeckRules(deck, { scenes }).map(({ code }) => code), ['deck_count', 'deck_order', 'deck_emphasis', 'deck_card'])
+})
