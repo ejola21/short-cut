@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict')
+const { test } = require('node:test')
+const { cameraCrop, interpolateCamera } = require('../src/main/engine/render/camera.ts')
+
+test('카메라 키프레임은 양끝을 유지하고 중간을 선형 보간한다', () => {
+  const first = { t: 0, scale: 1, cx: 0.5, cy: 0.5, rotate: 0 }
+  const last = { t: 2, scale: 2, cx: 0.75, cy: 0.25, rotate: 0.2 }
+  assert.deepEqual(interpolateCamera([first, last], 1), { t: 1, scale: 1.5, cx: 0.625, cy: 0.375, rotate: 0.1 })
+  assert.deepEqual(interpolateCamera([first, last], -1), { ...first, t: -1 })
+  assert.deepEqual(interpolateCamera([first, last], 3), { ...last, t: 3 })
+  assert.deepEqual(interpolateCamera([], 1), { ...first, t: 1 })
+})
+
+test('얼굴이 가장자리에 있어도 프레임 밖으로 자르지 않는다', () => {
+  assert.deepEqual(cameraCrop({ t: 0, cx: 0.99, cy: 0.01, scale: 2, rotate: 0 }, { width: 1080, height: 1920 }),
+    { w: 540, h: 960, x: 540, y: 0, angle: '0.00000000' })
+})

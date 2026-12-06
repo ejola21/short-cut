@@ -27,7 +27,7 @@ async function fixture(t) {
   })
   const catalog = JSON.parse(await readFile(join(root, 'packages/scenes/dist/catalog.json'), 'utf8'))
   engine = await startEngine({ dataDirectory: directory, engineVersion: 'test', resourcesDirectory: root,
-    rendering: { catalog, outputDir, worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
+    rendering: { catalog, outputDir, sceneDirectory: join(root, 'packages/scenes/dist'), worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
   const info = JSON.parse(await readFile(join(directory, 'engine.json'), 'utf8'))
   async function call(path, body) {
     const response = await fetch(`http://127.0.0.1:${info.port}/v1/${path}`, {
@@ -110,4 +110,40 @@ test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출
   assert.ok(behind[1] > 500)
   assert.ok(front[0] > 500 && front[1] > 500)
   t.diagnostic(JSON.stringify({ behind, front, timings: result.timings }))
+})
+
+test('카메라 확대를 적용한 격자의 간격은 계획 배율과 1% 이내에서 일치한다', { timeout: 80_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { directory, tools, nativeCtx, source, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=1080x1920:r=30:d=3,drawgrid=w=60:h=60:t=3:c=white',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  const result = await job('render', {
+    plan: { ...plan, items: [{ id: 'zoom', sceneId: 'camera.zoom-in', start: 0, end: 2, params: { scale: 2 } }] },
+    outputName: '격자',
+  })
+  const final = result.artifacts.find(({ kind }) => kind === 'video').path
+  async function period(at) {
+    const file = join(directory, 'grid.gray')
+    await tools.ffmpeg(['-y', '-v', 'error', '-ss', at, '-i', final, '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', file], nativeCtx)
+    const image = await readFile(file)
+    const lines = []
+    let brightBefore = false
+    for (let x = 0; x < 1080; x++) {
+      let brightCount = 0
+      for (let y = 0; y < 180; y++) brightCount += Number(image[y * 1080 + x] > 160)
+      const bright = brightCount > 100
+      if (bright && !brightBefore) lines.push(x)
+      brightBefore = bright
+    }
+    const gaps = lines.slice(1).map((x, i) => x - lines[i]).sort((a, b) => a - b)
+    return gaps[Math.floor(gaps.length / 2)]
+  }
+  const measurements = []
+  for (const [at, expected] of [['0.0', 60], ['1.0', 90], ['1.5', 110.625], ['2.4', 60]]) {
+    const measured = await period(at)
+    assert.ok(Math.abs(measured / expected - 1) <= 0.01, `${at}s: ${measured}px, 기대값 ${expected}px`)
+    measurements.push({ at, measured, expected })
+  }
+  t.diagnostic(JSON.stringify(measurements))
 })

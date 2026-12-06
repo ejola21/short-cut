@@ -7,6 +7,7 @@ import type { SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/sch
 import { ApiError } from '../../engine/errors.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
 import page from './compositor-page.mjs?asset'
+import faceModule from '../../../shared/scene-face.mjs?asset'
 
 const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'"
@@ -42,6 +43,8 @@ export async function openCompositor(
       response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': policy }).end(document)
     } else if (request.url === '/compositor.mjs') {
       send(page, 'text/javascript')
+    } else if (request.url === '/scene-face.mjs') {
+      send(faceModule, 'text/javascript')
     } else {
       void (async () => {
         const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)

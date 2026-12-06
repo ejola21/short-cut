@@ -8,6 +8,7 @@ import type { JobContext, JobHandler, JobOutput } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
+import { writeCameraCommands } from './camera.ts'
 import { composite } from './composite.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
@@ -17,6 +18,7 @@ export type RenderDependencies = {
   worker: Parameters<typeof composite>[1]
   catalog: SceneCatalog
   outputDir: string
+  sceneDirectory: string
 }
 
 export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>) {
@@ -87,6 +89,9 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       const [encoder] = await availableH264Encoders(tools, { ...ctx, cwd: ctx.jobDir })
       const fps = preparation.setup.plan.output.fps
       const count = Math.ceil(preparation.duration * fps - 1e-7)
+      const camera = await writeCameraCommands(preparation.setup.plan, dependencies.catalog, dependencies.sceneDirectory,
+        preparation.setup.track, { ...preparation.setup.plan.output, fps }, preparation.duration,
+        paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
       const final = paths.artifact(projectId, id, 'final.mp4').file
       const poster = paths.artifact(projectId, id, 'poster.jpg').file
       const plan = paths.artifact(projectId, id, 'plan.json')
@@ -94,7 +99,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       phase = performance.now()
       ctx.progress('load', 2, '장면을 준비하는 중입니다.')
       await composite(tools, dependencies.worker, ctx, {
-        ...preparation, count, fps, encoder, output: final, poster,
+        ...preparation, count, fps, camera, encoder, output: final, poster,
         filterFile: paths.jobFile(projectId, id, 'composite.filter'),
       }, () => {
         timings.load = (performance.now() - phase) / 1000

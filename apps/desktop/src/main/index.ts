@@ -55,7 +55,7 @@ async function startEngineHost(): Promise<void> {
     dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(),
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
     rendering: catalog && {
-      catalog, outputDir: join(app.getPath('videos'), 'short-cut'),
+      catalog, sceneDirectory: compositorAssetsPath(resourcesDirectory, app.isPackaged), outputDir: join(app.getPath('videos'), 'short-cut'),
       worker: { executable: process.execPath, appPath: app.isPackaged ? undefined : app.getAppPath() },
     },
   })

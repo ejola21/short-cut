@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "camera.follow-face",
+  "name": "얼굴 따라가기",
+  "kind": "camera",
+  "category": "camera",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 2,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "scale": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 4,
+        "default": 1.5
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own"
+}
