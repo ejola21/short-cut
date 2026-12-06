@@ -1,0 +1,12 @@
+{
+  "providers": {
+    "cli": { "release": false },
+    "priority": ["claude-cli", "codex-cli", "anthropic-api", "openai-api"],
+    "models": {
+      "claude-cli": { "fast": "sonnet", "best": "opus" },
+      "codex-cli": { "fast": "gpt-5.4-mini", "best": "gpt-5.4" },
+      "anthropic-api": { "fast": "claude-sonnet-4-6", "best": "claude-opus-4-6" },
+      "openai-api": { "fast": "gpt-5-mini", "best": "gpt-5.2" }
+    }
+  }
+}

@@ -119,7 +119,9 @@ export function enginePaths(dataDirectory: string) {
   }
 
   return {
-    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'), projects, project, plan, deck, source, job, jobFile, artifact, analysisFile,
+    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'),
+    composeSettings: jsonFile(dataDirectory, 'compose-settings.json'),
+    composeCredentials: jsonFile(dataDirectory, 'compose-credentials.json'), projects, project, plan, deck, source, job, jobFile, artifact, analysisFile,
     logs, engineLog: (date: string) => join(logs, `engine-${date}.jsonl`),
   }
 }
