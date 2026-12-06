@@ -4,7 +4,7 @@ template: arch-epic
 label: "Epic Technical Design"
 version: 1.1.0
 category: delivery
-status: draft
+status: final
 created: "2026-12-06"
 updated: "2026-12-06"
 sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-output/arch-epic-e3-render/arch-epic-e3-render.md", "packages/scenes/", "docs/spike-s6-real-render.md", "https://openfontlicense.org/ofl-faq/", "https://github.com/orioncactus/pretendard", "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/OFL.txt", "https://seed.line.me/index_en.html", "https://kenney.nl/support", "https://freesound.org/help/faq/", "https://github.com/chr15m/jsfxr"]
@@ -24,7 +24,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - [남은 질문](#남은-질문)
 
 ## 맥락과 물려받은 뼈대
-<!-- open -->
 
 상위 문서:
 - [아키텍처 뼈대](../arch-spine-short-cut/arch-spine-short-cut.md): AD-4 HTML 장면, AD-8 매니페스트, AD-12 LGPL ffmpeg, INV-5 남의 코드 미사용
@@ -49,7 +48,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - AI 자동 구성: E6
 
 ## 현재 코드 기반
-<!-- open -->
 
 - `packages/scenes/`: 장면 4개가 있다(`caption.basic`, `fx.title-basic`, `camera.zoom-in`, `camera.follow-face`). `build.mjs` 가 매니페스트 검사, 금지 API 검사, `catalog.json` 생성을 한다. `camera/motion.mjs` 에 카메라 감속 함수가 있다.
 - 자막 묶음·강조 로직은 지금 `caption.basic` 안에 있다. 여러 자막 장면이 같은 규칙을 쓰도록 도구 모음으로 옮긴다(AD-43).
@@ -57,7 +55,6 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - 효과음과 색 보정은 아직 없다. E3 의 ffmpeg 합성 그래프에 소리 섞기와 색 필터 단계를 더한다(AD-47, AD-48).
 
 ## 이야기 사이 계약
-<!-- open -->
 
 ### 장면 도구 모음 (`packages/scenes/_kit/`)
 
@@ -98,7 +95,7 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - `friendly`: LINE Seed Sans KR, 둥근 상자, 밝은 색
 - `mono`: 흑백과 강조색 하나
 
-장면 매니페스트의 옵션이 룩 값보다 우선한다(옵션 > 룩 > 장면 기본값).
+장면 매니페스트의 옵션이 룩 값보다 우선한다(옵션 > 룩 > 장면 기본값). 기본 룩은 `clean` 이다(2026-12-06 사용자 확정).
 
 ### 효과음 신호
 
@@ -109,7 +106,7 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 ```
 
 - `at` 은 `"start"`, `"end"`, 또는 항목 시작 기준 초다.
-- 계획 항목의 `params.sfx: false` 는 그 항목의 효과음을 끈다. 계획 최상위 `sfx: false` 는 전부 끈다.
+- 효과음은 기본으로 켜져 있다(2026-12-06 사용자 확정). 계획 항목의 `params.sfx: false` 는 그 항목의 효과음을 끈다. 계획 최상위 `sfx: false` 는 전부 끈다.
 - 소리 파일은 `packages/sounds/<id>.wav`(48 kHz 스테레오)이고, 출처·라이선스는 `packages/sounds/sources.json` 에 파일마다 적는다(AD-46).
 
 ### 색 보정 장면 종류 `grade`
@@ -130,7 +127,7 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 
 ## 장면 목록 1차
 
-영어 표현 숏폼 기준이다. [ASSUMPTION: 사용자 확인 필요]
+영어 표현 숏폼 기준이다. 사용자가 2026-12-06 에 네 묶음(자막·제목, 표현, 권유·카메라·색, 전체 화면)을 모두 1차로 확정했다.
 
 | 분류 | id | 이름 | 쓰임 | 층 |
 |---|---|---|---|---|
@@ -157,7 +154,6 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 | 전체 화면 | `full.chat` | 메신저 대화 장면(영어 대화 예문) | body | front |
 
 ## 불변 조건과 결정
-<!-- open -->
 
 상위·형제 문서의 마지막 번호는 AD-42(E3)다. 그래서 AD-43 부터 쓴다.
 
@@ -228,9 +224,8 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
   - 앱 정보 화면에 글꼴 저작권을 표시한다(E8).
 
 ## 기술 스택과 자원
-<!-- open -->
 
-**글꼴 후보** (모두 OFL, 2026-12-06 조사. 공식 라이선스 파일로 다시 확인하는 일은 E4-S1 첫 단계)
+**글꼴** (2026-12-06 사용자가 아래 조합을 확정. 모두 OFL. 공식 라이선스 파일로 다시 확인하는 일은 E4-S1 첫 단계)
 
 | 글꼴 | 쓰임 | 굵기 | 확인 상태 |
 |---|---|---|---|
@@ -246,7 +241,6 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 **효과음:** Kenney.nl 오디오 묶음(CC0)과 Freesound CC0 를 고르고, 부족한 짧은 소리(팝, 딩, 클릭)는 직접 합성한다. 1차 소리는 약 12개다. 목록: whoosh-soft, whoosh-fast, pop, ding, click, tick, swipe, riser-short, impact-soft, correct, wrong, sparkle.
 
 ## 뼈대 영향과 미룬 것
-<!-- open -->
 
 **상위 문서에 반영할 것**
 - 계획 v1 보강: 최상위 `theme`, `sfx`(전체 켜기/끄기)를 추가한다. 장면 매니페스트에 `sfx`, `sample`, `kind: "grade"` 를 추가한다(`scene.schema.json`).
@@ -274,7 +268,5 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 
 ## 남은 질문
 
-- **Q-E4-1 — 장면 목록 1차:** 위 표가 맞는지, 더하거나 뺄 장면이 있는지 사용자가 답한다.
-- **Q-E4-2 — 글꼴:** Pretendard(자막), Black Han Sans(제목), LINE Seed Sans KR(친근), SUIT(대안)로 시작하는지. 잘난체는 공식 확인 뒤에 넣는다.
-- **Q-E4-3 — 효과음 기본값:** 효과음을 기본으로 켤지, 끌지.
-- **Q-E4-4 — 기본 룩:** `clean` 을 기본으로 할지.
+- **Q-E4-1 — 잘난체:** 공식 라이선스 파일을 확인하면 귀여운 제목 글꼴로 넣는다. 확인 전에는 넣지 않는다.
+- **Q-E4-2 — 인스타 가림 영역:** AD-45 비율은 E4-S1 에서 실제 화면으로 확인한다.

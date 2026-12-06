@@ -302,8 +302,9 @@ erDiagram
 |---|---|---|---|
 | 작업 API v1 | 구현됨(E1), health 는 E2 에서 변경 | E1 | [contract.yaml](../arch-epic-e1-engine-host/contract.yaml) |
 | 분석 결과 파일(대본·컷 목록·추적) | 구현됨 | E2 | [E2 설계 — 분석 결과 파일](../arch-epic-e2-analysis/arch-epic-e2-analysis.md#분석-결과-파일-다른-묶음이-읽는-계약), 스키마는 `packages/schema` |
-| 장면 모듈과 매니페스트(scene.schema.json) | 확정(구현 전) | E3 | [E3 설계 — 장면 모듈](../arch-epic-e3-render/arch-epic-e3-render.md#장면-모듈-e4e5-가-지킬-규칙) |
-| 계획 v1 보강(층 front/behind, source.kind) | 확정(구현 전) | E3 | [E3 설계 — 계획 v1 보강](../arch-epic-e3-render/arch-epic-e3-render.md#계획-v1-보강-planschemajson) |
+| 장면 모듈과 매니페스트(scene.schema.json) | 구현됨 | E3 | [E3 설계 — 장면 모듈](../arch-epic-e3-render/arch-epic-e3-render.md#장면-모듈-e4e5-가-지킬-규칙) |
+| 계획 v1 보강(층 front/behind, source.kind) | 구현됨 | E3 | [E3 설계 — 계획 v1 보강](../arch-epic-e3-render/arch-epic-e3-render.md#계획-v1-보강-planschemajson) |
+| 장면 도구 모음·룩·효과음 신호·grade 종류 | 확정(구현 전) | E4 | [E4 설계 — 이야기 사이 계약](../arch-epic-e4-scenes/arch-epic-e4-scenes.md#이야기-사이-계약) |
 
 ## 기능 지도
 
@@ -345,4 +346,4 @@ erDiagram
 - **Q-2 — OpenAI 확인:** 유료 앱이 사용자의 `codex exec` 로그인을 쓰는 것이 허용되는가? "Sign in with ChatGPT – 요금제 사용" 신청이 필요한가? OpenAI 에 묻는다. CLI 공급자 출시 전 필수다.
 - **Q-3 — ffmpeg·코덱 법률 검토:** LGPL 고지 방식과 H.264 특허 문제를 확인한다. 출시 전 필수다.
 - **Q-4 — 제품 이름과 브랜드:** "short-cut" 을 제품 이름으로 쓸지, 한국어 이름을 따로 둘지 정한다. 사용자가 답한다.
-- **Q-5 — 글꼴 라이선스:** 장면에 쓸 한글 글꼴(상업 사용과 앱 내장이 가능한 것)을 고른다. E4 착수 전에 정한다.
+- **Q-5 — 글꼴 라이선스:** (닫힘 2026-12-06) E4 AD-50 — OFL 글꼴만 원본 그대로. Pretendard, Black Han Sans, LINE Seed Sans KR, SUIT.
