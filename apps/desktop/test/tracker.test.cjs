@@ -57,6 +57,10 @@ test('같은 영상의 GPU·CPU 마스크가 IoU 0.99 이상이고 외부 요청
   const pixels = 540 * 360
   assert.equal(gpu.length, 60 * pixels)
   assert.equal(gpu.length, cpu.length)
+  for (const mask of [gpu, cpu]) {
+    assert.equal(mask[0], 0, '합성 영상 왼쪽 위의 배경은 검정이어야 합니다.')
+    assert.equal(mask[539], 0, '합성 영상 오른쪽 위의 배경은 검정이어야 합니다.')
+  }
   let iouSum = 0
   let nonempty = 0
   for (let offset = 0; offset < gpu.length; offset += pixels) {

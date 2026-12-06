@@ -2,7 +2,8 @@ import { FaceDetector, FilesetResolver, ImageSegmenter } from '/vision_bundle.mj
 
 function lutMask(source) {
   const pixels = new Uint8Array(source.length)
-  for (let i = 0; i < source.length; i++) pixels[i] = source[i] ? 255 : 0
+  // selfie.tflite의 단일 범주 0은 사람이다. 저장 마스크에서는 사람을 흰색으로 표시한다.
+  for (let i = 0; i < source.length; i++) pixels[i] = source[i] === 0 ? 255 : 0
   return pixels.buffer
 }
 
