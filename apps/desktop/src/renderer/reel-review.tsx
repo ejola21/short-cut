@@ -52,38 +52,38 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
     {editing && <div className="panel stack">
       <div className="row" role="group" aria-label={ko.edit}>
         {([['captions', ko.captions], ['scenes', ko.sceneEdit], ['cuts', ko.cutEdit], ['looks', ko.looks]] as const).map(([id, name]) =>
-          <button key={id} aria-pressed={panel === id} onClick={() => { setPanel(id); setPick(false) }}>{name}</button>)}
+          <button key={id} disabled={busy} aria-pressed={panel === id} onClick={() => { setPanel(id); setPick(false) }}>{name}</button>)}
       </div>
       {panel === 'captions' && <section><h2>{ko.captions}</h2>{segments.length ? segments.map((segment, index) =>
         <label key={segment.id}>{ko.sentenceNumber(index + 1)} · {ko.time(segment.start)}
-          <input maxLength={2000} value={segment.text} placeholder={ko.captionsPlaceholder} onChange={(event) =>
+          <input disabled={busy} maxLength={2000} value={segment.text} placeholder={ko.captionsPlaceholder} onChange={(event) =>
             setSegments(segments.map((entry) => entry.id === segment.id ? { ...entry, text: event.target.value } : entry))}/></label>) : <p>{ko.noCaptions}</p>}
         <div><button className="primary" disabled={busy || !segments.length} onClick={() => onCaptions(segments.map(({ id, text }) => ({ id, text })))}>{ko.save}</button></div>
       </section>}
       {panel === 'scenes' && <section><h2>{ko.sceneEdit}</h2>
         {draft.items.map((entry, index) => <div className="timeline" key={entry.id}>
-          <button aria-pressed={entry.id === selected} aria-label={`${ko.sceneNumber(index + 1)} ${catalog.scenes.find(({ id }) => id === entry.sceneId)?.name ?? entry.sceneId}`}
+          <button disabled={busy} aria-pressed={entry.id === selected} aria-label={`${ko.sceneNumber(index + 1)} ${catalog.scenes.find(({ id }) => id === entry.sceneId)?.name ?? entry.sceneId}`}
             style={{ left: percent(entry.start, draft.source.durationSec), width: percent(entry.end - entry.start, draft.source.durationSec) }}
             onClick={() => { setSelected(entry.id); setPick(false) }}>{catalog.scenes.find(({ id }) => id === entry.sceneId)?.name ?? entry.sceneId}</button></div>)}
-        <div className="row"><button onClick={() => { setAdding(true); setPick(true) }}>{ko.sceneAdd}</button>
-          {item && <><button onClick={() => { setAdding(false); setPick(true) }}>{ko.sceneReplace}</button>
-            <button onClick={() => { setDraft({ ...draft, items: draft.items.filter(({ id }) => id !== selected) }); setSelected(undefined) }}>{ko.sceneDelete}</button></>}
+        <div className="row"><button disabled={busy} onClick={() => { setAdding(true); setPick(true) }}>{ko.sceneAdd}</button>
+          {item && <><button disabled={busy} onClick={() => { setAdding(false); setPick(true) }}>{ko.sceneReplace}</button>
+            <button disabled={busy} onClick={() => { setDraft({ ...draft, items: draft.items.filter(({ id }) => id !== selected) }); setSelected(undefined) }}>{ko.sceneDelete}</button></>}
           <button className="primary" disabled={busy || draft === plan} onClick={() => onPlan(draft)}>{ko.save}</button>
         </div>
         {item && <div className="grid">
-          <label>{ko.sceneTime}<input type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.start} onChange={(event) => setItem({ start: numeric(event.target.value) })}/></label>
-          <label>{ko.sceneEnd}<input type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.end} onChange={(event) => setItem({ end: numeric(event.target.value) })}/></label>
+          <label>{ko.sceneTime}<input disabled={busy} type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.start} onChange={(event) => setItem({ start: numeric(event.target.value) })}/></label>
+          <label>{ko.sceneEnd}<input disabled={busy} type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.end} onChange={(event) => setItem({ end: numeric(event.target.value) })}/></label>
           {scene?.textSlots.flatMap((slot, index) => textFields(item.params, slot).map(({ keys, value }, field) =>
-            <label key={keys.join('.')}>{ko.textField(index + field + 1)}<input value={value} maxLength={250}
+            <label key={keys.join('.')}>{ko.textField(index + field + 1)}<input disabled={busy} value={value} maxLength={250}
               onChange={(event) => setItem({ params: editTextField(item.params, keys, event.target.value) })}/></label>))}
         </div>}
         {pick && <section aria-label={ko.sceneList}><h3>{ko.chooseScene}</h3><div className="grid catalog">
-          {catalog.scenes.filter(({ kind }) => kind !== 'card').map((entry) => <button key={entry.id} onClick={() => choose(entry)}>
+          {catalog.scenes.filter(({ kind }) => kind !== 'card').map((entry) => <button key={entry.id} disabled={busy} onClick={() => choose(entry)}>
             {entry.preview && <img loading="lazy" alt="" src={imageUrl(entry.preview.still)}/>}<span>{entry.name}</span></button>)}
         </div></section>}
       </section>}
       {panel === 'cuts' && <section><h2>{ko.cutEdit}</h2>{analysis.cuts?.cuts.length ? analysis.cuts.cuts.map((cut, index) =>
-        <div className="timeline" key={cut.start}><button className="cut" aria-pressed={restored.has(index)}
+        <div className="timeline" key={cut.start}><button className="cut" disabled={busy} aria-pressed={restored.has(index)}
           style={{ left: percent(cut.start, analysis.cuts!.sourceDurationSec), width: percent(cut.end - cut.start, analysis.cuts!.sourceDurationSec) }}
           aria-label={`${ko.time(cut.start)} · ${restored.has(index) ? ko.restoreCut : ko.keepCut}`}
           onClick={() => { const next = new Set(restored); if (next.has(index)) next.delete(index); else next.add(index); setRestored(next) }}>

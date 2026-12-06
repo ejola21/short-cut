@@ -55,6 +55,8 @@ async function launchMain(t, hasLock, background = false) {
     app,
     BrowserWindow,
     ipcMain: { handle() {} },
+    protocol: { registerSchemesAsPrivileged() {}, handle() {} },
+
     Menu: {
       setApplicationMenu() {},
       buildFromTemplate: (items) => items,

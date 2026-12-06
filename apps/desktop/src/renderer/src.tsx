@@ -65,7 +65,7 @@ export function App() {
             const image = job.artifacts?.find(({ path }) => /(?:poster\.jpg|한눈에보기\.jpg)$/u.test(path))
             if (image && !covers[job.projectId]) covers[job.projectId] = image.path
           }
-          setPosters(covers); setProjects(list.slice(0, 12)); setSettings(prefs); setCatalog(scenes)
+          setError(undefined); setPosters(covers); setProjects(list.slice(0, 12)); setSettings(prefs); setCatalog(scenes)
         }
       } catch (cause) {
         if (live) { retry.current = () => { void load() }; setError(cause instanceof RequestError ? cause.code : 'internal') }
@@ -242,14 +242,21 @@ export function App() {
           const finished = job.status === 'working' ? await api.wait(job.id, display) : job
           if (finished.status === 'completed') {
             setCards(finished)
-            if (loaded.step === 2) await save(record.id, { ...loaded, step: 3 })
+            const step = finished.input.export === true ? 4 : 3
+            if (loaded.step !== step) await save(record.id, { ...loaded, step })
           }
         }
       }
       if (loaded?.kind === 'reel' && loaded.step >= 5) {
         if (loaded.planId) await loadReview(record.id)
-        if (loaded.jobs.stills) setStills(await api.currentJob(loaded.jobs.stills))
-        if (loaded.jobs.video) setVideo(await api.currentJob(loaded.jobs.video))
+        if (loaded.jobs.stills) {
+          const job = await api.currentJob(loaded.jobs.stills)
+          setStills(job.status === 'working' ? await api.wait(job.id, display) : job)
+        }
+        if (loaded.jobs.video) {
+          const job = await api.currentJob(loaded.jobs.video)
+          setVideo(job.status === 'working' ? await api.wait(job.id, display) : job)
+        }
         if (loaded.jobs.render) {
           const active = await api.currentJob(loaded.jobs.render)
           if (active.status === 'working') setRender(await api.wait(active.id, display))
@@ -276,7 +283,7 @@ export function App() {
         else { backView.current = view; setView('settings') }
       }}>{view === 'settings' ? ko.back : ko.settings}</button></nav></header>
     <main>{message && <div className="error row" role="alert"><span>{message}</span><button onClick={() => retry.current()}>{ko.retry}</button>
-      {error === 'runtime_missing' && <button onClick={() => setView('settings')}>{ko.settings}</button>}</div>}
+      {error === 'runtime_missing' && <button onClick={() => { backView.current = view === 'guide' ? 'guide' : 'home'; setView('settings') }}>{ko.settings}</button>}</div>}
       {view === 'home' ? <section><h1>{ko.homeTitle}</h1><div className="grid">
         <button className="tile" disabled={!settings} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>
@@ -333,4 +340,5 @@ export function App() {
     </main>
   </div>
 }
+document.title = ko.app
 createRoot(document.getElementById('root')!).render(<App/>)

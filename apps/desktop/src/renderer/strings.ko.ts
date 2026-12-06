@@ -1,5 +1,5 @@
 export const ko = {
-  app: '쇼트컷', home: '처음으로', settings: '설정', homeTitle: '무엇을 만들까요?', recent: '최근 프로젝트',
+  app: '쇼트컷', trayProduct: 'short-cut', trayOpen: '창 열기', trayQuit: '종료', videoFile: '영상', home: '처음으로', settings: '설정', homeTitle: '무엇을 만들까요?', recent: '최근 프로젝트',
   noRecent: '아직 만든 프로젝트가 없어요.', reel: '릴스 만들기', cardnews: '카드뉴스 만들기',
   reelHint: '말하는 영상에서 짧은 릴스를 만들어요.', cardHint: '표현과 예문을 저장하기 좋은 카드로 정리해요.',
   reelSteps: ['영상', '만드는 방법', '자료', '만들기', '확인', '완성'],

@@ -557,6 +557,11 @@ components:
           properties:
             prompt: { type: string, description: 한국어 }
             schema: { type: object, description: 답의 JSON Schema }
+        # E7-PENDING-PROPERTIES-START
+        exportPath:
+          type: string
+          description: 내보내기에 성공한 영상 또는 카드뉴스 폴더의 절대 경로
+        # E7-PENDING-PROPERTIES-END
         artifacts:
           type: array
           description: status=completed 일 때만. job.json 에 영속

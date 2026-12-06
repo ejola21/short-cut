@@ -28,6 +28,7 @@
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "oxlint": "1.96.0",
+    "playwright": "1.65.2",
     "typescript": "7.0.2",
     "vite": "8.4.1"
   }

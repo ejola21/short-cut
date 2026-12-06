@@ -52,7 +52,7 @@ export function projectMedia(projectDirectory: string) {
   return async (request: Request) => {
     try {
       const url = new URL(request.url)
-      if (url.protocol !== 'sc-media:' || url.hostname !== 'project' || url.username || url.password || url.hash ||
+      if (url.protocol !== 'sc-media:' || url.hostname !== 'project' || url.pathname !== '/' || url.username || url.password || url.hash ||
           [...url.searchParams.keys()].join() !== 'path') return new Response(null, { status: 403 })
       const root = await realpath(projectDirectory)
       const original = url.searchParams.get('path') ?? ''
@@ -72,10 +72,9 @@ export function bundledAssets(sceneDirectory: string) {
       const url = new URL(request.url)
       if (url.hostname !== 'bundle') return new Response(null, { status: 403 })
       const path = decodeURIComponent(url.pathname)
-      const font = /^\/_fonts\/pretendard\/Pretendard-(?:Regular|Bold)\.otf$/u.test(path)
-      if (!font && !/^\/_previews\/[a-z0-9.-]+\.(?:png|webp)$/u.test(path)) return new Response(null, { status: 403 })
+      if (!/^\/_previews\/[a-z0-9.-]+\.(?:png|webp)$/u.test(path)) return new Response(null, { status: 403 })
       const root = await realpath(sceneDirectory)
-      return await serve(request, root, join(root, path), font ? 'font/otf' : mediaTypes[extname(path)])
+      return await serve(request, root, join(root, path), mediaTypes[extname(path)])
     } catch { return new Response(null, { status: 404 }) }
   }
 }

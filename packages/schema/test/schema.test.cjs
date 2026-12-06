@@ -12,7 +12,7 @@ test('API 계약은 정본과 일치하며 E7 반영 대기 구간만 따로 비
   const local = read('contract.yaml').toString()
   const canonical = read('../../_bmad-output/arch-epic-e1-engine-host/contract.yaml').toString()
   if (local === canonical) return
-  const summary = local.replace(/^  +# E7-PENDING-(PATHS|SCHEMAS)-START\n[\s\S]*?^  +# E7-PENDING-\1-END\n/gmu, '')
+  const summary = local.replace(/^  +# E7-PENDING-(PATHS|SCHEMAS|PROPERTIES)-START\n[\s\S]*?^  +# E7-PENDING-\1-END\n/gmu, '')
   assert.equal(summary, canonical, '작업 API 계약 사본을 정본과 동기화해 주세요.')
   const { paths } = parse(local)
   for (const [method, path] of [

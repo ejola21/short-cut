@@ -1,0 +1,85 @@
+const { app, BrowserWindow, ipcMain, protocol } = require('electron')
+const { resolve } = require('node:path')
+const desktop = resolve(__dirname, '../../apps/desktop')
+const catalog = require('../../packages/scenes/dist/catalog.json')
+const deck = require('../../packages/scenes/card/templates/tpl.today-expression.json')
+const id = '01' + 'A'.repeat(24)
+const project = { id, kind: 'reel', title: '시험 영상', createdAt: '2026-12-07', updatedAt: '2026-12-07' }
+const settings = { outputDir: '/tmp', fps: 30, sfx: true, model: 'medium', look: 'clean', consentAt: null,
+  priority: ['claude-cli', 'codex-cli', 'anthropic-api', 'openai-api'] }
+const transcript = { durationSec: 12, segments: [{ id: 's1', start: 1, end: 3, text: '한 문장을 연습해요.' }] }
+const cuts = { schemaVersion: 1, sourceDurationSec: 13, keeps: [{ start: 0, end: 4 }, { start: 5, end: 13 }],
+  cuts: [{ start: 4, end: 5, reason: 'silence', detail: '쉼' }], outputDurationSec: 12, params: {} }
+let state = null, plan, added = false, failOnce = process.argv.includes('--fake-render-error')
+let currentDeck = deck
+const jobs = []
+const artifact = (kind, path) => ({ kind, path, bytes: 4, label: '시험 결과' })
+const result = (body, status = 200) => ({ status, body })
+const fail = (code, status = 400) => result({ error: { code } }, status)
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'sc-media', privileges: { standard: true, secure: true, stream: true } }])
+ipcMain.handle('shortcut:desktop', (_event, request) => request === 'video' ? '/tmp/시험 영상.mov' : true)
+ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
+  const pathOnly = path.split('?')[0]
+  if (pathOnly === '/v1/projects' && globalThis.nextUiError) {
+    const code = globalThis.nextUiError
+    globalThis.nextUiError = undefined
+    return fail(code)
+  }
+  if (pathOnly === '/v1/projects') {
+    if (method === 'POST') { added = true; return result(project, 201) }
+    return result(added ? [project] : [])
+  }
+  if (path === '/v1/settings') {
+    if (method === 'PUT') Object.assign(settings, input)
+    return result(settings)
+  }
+  if (path === '/v1/catalog') return result(catalog)
+  if (path === '/v1/providers') return result(settings.priority.map((id) => ({ id, status: 'ready' })))
+  if (path === '/v1/health') return result({ engineVersion: '0.0.0', runtime: { models: { whisperMedium: 'ready', whisperSmall: 'ready' } } })
+  if (path.startsWith('/v1/secrets/')) return result({ saved: true })
+  if (path.endsWith('/ui-state')) {
+    if (method === 'PUT') state = input
+    return result(state)
+  }
+  if (path.endsWith('/analysis')) return result({ transcript, cuts, steps: {} })
+  if (path.endsWith('/transcript')) {
+    for (const { id, text } of input.segments) transcript.segments.find((item) => item.id === id).text = text
+    return result(transcript)
+  }
+  if (path.endsWith('/plans') && method === 'POST') { plan = input; return result({ id: 'saved-plan' }, 201) }
+  if (path.endsWith('/plans/latest')) return result({ id: 'saved-plan', plan })
+  if (path.endsWith('/decks') && method === 'POST') { currentDeck = input; return result({ id: 'saved-deck' }, 201) }
+  if (path.endsWith('/decks/latest')) return result({ id: 'saved-deck', deck: currentDeck })
+  if (pathOnly === '/v1/jobs' && method === 'GET') return result(jobs)
+  if (pathOnly === '/v1/jobs' && method === 'POST') {
+    if (input.type === 'render' && failOnce) { failOnce = false; return fail('runtime_missing', 503) }
+    const job = { id: `job-${jobs.length}`, status: 'completed', progress: { stage: 'completed', percent: 100 }, ...input, artifacts: [] }
+    if (job.type === 'compose') {
+      if (job.input.target === 'cardnews') job.deckId = 'saved-deck'
+      else job.planId = 'saved-plan'
+    } else if (job.type === 'preview') {
+      job.artifacts = job.input.mode === 'stills' ? [artifact('image', '/contact.jpg')] : [artifact('video', '/preview.mp4')]
+    } else if (job.type === 'render') {
+      job.artifacts = [artifact('video', '/final.mp4'), artifact('image', '/poster.jpg')]
+    } else if (job.type === 'cardnews') {
+      job.artifacts = [...currentDeck.slides.map((_, index) => artifact('image', `/0${index + 1}.png`)),
+        artifact('image', '/한눈에보기.jpg'), artifact('text', '/caption.txt')]
+    }
+    jobs.push(job)
+    return result(job, 202)
+  }
+  if (path.startsWith('/v1/jobs/')) {
+    const job = jobs.find(({ id }) => id === path.split('/').at(-1))
+    return job ? result(job) : fail('not_found', 404)
+  }
+  return fail('not_found', 404)
+})
+app.whenReady().then(async () => {
+  protocol.handle('sc-media', () => new Response(null, { status: 404 }))
+  const window = new BrowserWindow({ width: 980, height: 760, show: false, webPreferences: {
+    sandbox: true, contextIsolation: true, preload: resolve(desktop, 'out/preload/index.js'),
+  } })
+  await window.loadFile(resolve(desktop, 'out/renderer/index.html'))
+})
+app.on('window-all-closed', () => app.quit())

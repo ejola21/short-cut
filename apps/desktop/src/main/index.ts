@@ -13,6 +13,7 @@ import { dirname, extname } from 'node:path'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { desktopChannel, requestChannel, updateChannel } from '../shared/api.ts'
+import { ko } from '../renderer/strings.ko.ts'
 import trayIconPath from './tray.png?asset'
 
 declare const __SHORTCUT_CLI_RELEASE_APPROVED__: boolean
@@ -104,10 +105,10 @@ async function startEngineHost(): Promise<void> {
   const icon = nativeImage.createFromPath(trayIconPath)
   if (process.platform === 'darwin') icon.setTemplateImage(true)
   tray = new Tray(icon)
-  tray.setToolTip('short-cut')
+  tray.setToolTip(ko.trayProduct)
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: '창 열기', click: openWindow },
-    { label: '종료', click: () => app.quit() },
+    { label: ko.trayOpen, click: openWindow },
+    { label: ko.trayQuit, click: () => app.quit() },
   ]))
   if (background) app.dock?.hide()
   else openWindow()
@@ -123,7 +124,7 @@ if (process.argv.includes('--shortcut-render-worker')) {
     if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) return null
     if (action === 'video' || action === 'directory') {
       const result = await dialog.showOpenDialog(window, action === 'video'
-        ? { properties: ['openFile'], filters: [{ name: '영상', extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'] }] }
+        ? { properties: ['openFile'], filters: [{ name: ko.videoFile, extensions: ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'] }] }
         : { properties: ['openDirectory', 'createDirectory'] })
       return result.filePaths[0] ?? null
     }

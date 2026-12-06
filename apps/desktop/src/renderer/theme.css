@@ -1,5 +1,5 @@
-@font-face{font-family:Pretendard;src:url("sc-assets://bundle/_fonts/pretendard/Pretendard-Regular.otf") format("opentype");font-display:swap}
-@font-face{font-family:Pretendard;src:url("sc-assets://bundle/_fonts/pretendard/Pretendard-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:Pretendard;src:url("../../../../packages/scenes/_fonts/pretendard/Pretendard-Regular.otf") format("opentype");font-display:swap}
+@font-face{font-family:Pretendard;src:url("../../../../packages/scenes/_fonts/pretendard/Pretendard-Bold.otf") format("opentype");font-weight:700;font-display:swap}
 :root{font-family:Pretendard,system-ui,sans-serif;color:#161f2d;background:#f6f7f9;--paper:#fff;--ink:#161f2d;--muted:#506175;--line:#d5dce6;--accent:#184a9e;--tint:#eaf1ff;--error:#922828;line-height:1.55;font-synthesis:none}
 *{box-sizing:border-box}
 body{margin:0}

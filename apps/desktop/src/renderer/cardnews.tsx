@@ -40,10 +40,10 @@ export function Cardnews({ state, catalog, busy, fromReel, deck, cards, progress
     <div className="preview-grid">{sheet && <img alt={ko.cardsOverview} src={window.shortcut.media.url(sheet.path)}/>}
       {card && <img alt={ko.cardNumber(selected + 1)} src={window.shortcut.media.url(card.path)}/>}</div>
     {draft && <div className="panel stack"><h2>{ko.cardEditor}</h2><div className="row" role="group" aria-label={ko.chooseCard}>
-      {draft.slides.map(({ id }, index) => <button aria-pressed={index === selected} key={id}
+      {draft.slides.map(({ id }, index) => <button disabled={busy} aria-pressed={index === selected} key={id}
         onClick={() => setSelected(index)}>{ko.cardNumber(index + 1)}</button>)}</div>
       {slide && manifest?.textSlots.flatMap((slot, index) => textFields(slide.params, slot).map(({ keys, value }, field) =>
-        <label key={keys.join('.')}>{ko.textField(index + field + 1)}<input maxLength={360} value={value} onChange={(event) => {
+        <label key={keys.join('.')}>{ko.textField(index + field + 1)}<input disabled={busy} maxLength={360} value={value} onChange={(event) => {
           const params = editTextField(slide.params, keys, event.target.value)
           setDraft({ ...draft, slides: draft.slides.map((entry) => entry.id === slide.id ? { ...entry, params } : entry) })
         }}/></label>))}
