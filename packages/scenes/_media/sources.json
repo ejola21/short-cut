@@ -1,0 +1,132 @@
+[
+  {
+    "path": "photos/001.jpg",
+    "kind": "photo",
+    "reelycutId": "001",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "햇살 드는 방에 서 있는 여성",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "1cd6e18c21151cd660544eeb333e4e60acc1e1fa3db2872f718a72f13464d149"
+  },
+  {
+    "path": "photos/014.jpg",
+    "kind": "photo",
+    "reelycutId": "014",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "흰 식탁에 놓인 한식 세 그릇",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "f1ff9d9c33013642c7983944a57ce33dd006cc2341d1d22e6e72e04fa2a776bc"
+  },
+  {
+    "path": "photos/027.jpg",
+    "kind": "photo",
+    "reelycutId": "027",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "주황색 벽 앞에 앉아 웃는 여성",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "97fcffda6aa49531c4316819aa925964c025323c52de6d051d82af147cd47800"
+  },
+  {
+    "path": "photos/041.jpg",
+    "kind": "photo",
+    "reelycutId": "041",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "나무 탁자 위의 보온병과 크루아상",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "3a53be7148990d61a764ea8c7cead2246347933597fd3a8b3ba6787a721b7c4f"
+  },
+  {
+    "path": "photos/058.jpg",
+    "kind": "photo",
+    "reelycutId": "058",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "흐린 날 해변에 서 있는 여성",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "0c511b24eaa5dbffbef8dc3b2d04a461ecc83e117bc092bce19f0fdf83905867"
+  },
+  {
+    "path": "photos/073.jpg",
+    "kind": "photo",
+    "reelycutId": "073",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "화선지에 그린 먹 원과 붓",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "a67b5eb7efc84d3b5ec35ee4a5c6e328af441fd5303b1ec33aaf7528748af310"
+  },
+  {
+    "path": "photos/after.jpg",
+    "kind": "photo",
+    "reelycutId": "after",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "창가의 커피와 크루아상 보정 후",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "5654f8a44331dd20eac3f15d77c19735bbc7a466996598394374e35982c60fcc"
+  },
+  {
+    "path": "photos/before.jpg",
+    "kind": "photo",
+    "reelycutId": "before",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "창가의 커피와 크루아상 보정 전",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "07f1f00ab75ba0fcfe6a7dc70baab5c5810fe00476db7158ea267a7176cc990a"
+  },
+  {
+    "path": "broll/001.jpg",
+    "kind": "broll",
+    "reelycutId": "001",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "햇살 드는 창가의 공책과 커피",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "ff71da86f50d605bb0b3b629f2ec65369059f211afa1a19956c7f3adf90721df"
+  },
+  {
+    "path": "broll/014.jpg",
+    "kind": "broll",
+    "reelycutId": "014",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "펼친 잡지와 커피가 놓인 식탁",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "719e9735bfb436e1a297a0cd3518b0aabab2b3fbb92748294055b998fdec83a7"
+  },
+  {
+    "path": "broll/027.jpg",
+    "kind": "broll",
+    "reelycutId": "027",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "창가 사무실에서 노트북을 보는 남성",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "8fce4a779442a548b5c814690f4b29681d7a1624e7c676824b5fd40e4d24e8ae"
+  },
+  {
+    "path": "broll/041.jpg",
+    "kind": "broll",
+    "reelycutId": "041",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "색연필 그림과 펜이 놓인 공책",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "8ccad5e304945a47a5c296411e34917657da39e6dc5356706378ad821835a988"
+  },
+  {
+    "path": "broll/058.jpg",
+    "kind": "broll",
+    "reelycutId": "058",
+    "origin": "Alibaba Wan 2.7 이미지 생성(사용자 생성, 2026-12-07)",
+    "description": "카페에서 커피를 준비하는 손",
+    "width": 1080,
+    "height": 1920,
+    "sha256": "cf227d5af3912a78e30ba10eba0d6734084c5ce5aef79f251d9b3d3804eda5be"
+  }
+]

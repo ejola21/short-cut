@@ -8,7 +8,7 @@ const sha = /^[a-f0-9]{64}$/u
 const present = (value) => typeof value === 'string' && value.trim()
 const lines = (values) => values.map(escape).join(' · ')
 
-function documentNotices({ fonts, sounds, native, downloads, packages }) {
+function documentNotices({ fonts, photos, sounds, native, downloads, packages }) {
   const incomplete = (name) => { throw new Error(`설치 고지에 필요한 출처나 라이선스가 없습니다. ${name}`) }
   const blocks = []
   function entry(title, content, details) {
@@ -28,6 +28,13 @@ function documentNotices({ fonts, sounds, native, downloads, packages }) {
     if (![sound.url, sound.license, sound.processing].every(present) || !sha.test(sound.originalSha256)) incomplete(name)
     entry(name, [sound.license, sound.url, sound.originalSha256], sound.processing)
   }
+  if (!photos?.length) incomplete('사진')
+  const photoEntries = photos.map(({ path, description, origin, reelycutId, sha256 }) => {
+    if (![path, description, origin, reelycutId].every(present) || !sha.test(sha256)) incomplete(path)
+    const number = { before: '보정 전', after: '보정 후' }[reelycutId] ?? reelycutId
+    return `<li>${escape(description)} (릴리컷 ${escape(number)})<br>${escape(origin)}</li>`
+  })
+  blocks.push(`<section><h2>사진</h2><ul>${photoEntries.join('')}</ul></section>`)
   const platforms = Object.keys(native).filter((name) => /^(darwin|win32|linux)-/u.test(name))
   if (!platforms.length || !native.models?.['face.tflite'] || !native.models?.['selfie.tflite']) incomplete('native')
   for (const platform of platforms) {
@@ -52,14 +59,15 @@ function documentNotices({ fonts, sounds, native, downloads, packages }) {
     entry(pkg.name, [pkg.version, pkg.license, pkg.source ?? ''], pkg.text)
   }
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>사용한 글꼴과 소리 안내</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>사용한 글꼴·소리·사진 안내</title>
 <style>body{max-width:72ch;margin:3rem auto;padding:0 1rem;font:16px/1.65 system-ui;color:#162333}section{border-top:1px solid #dde2e8}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}p{overflow-wrap:anywhere}</style></head><body><h1>사용한 글꼴과 소리 안내</h1>${blocks.join('')}</body></html>`
+pre{white-space:pre-wrap;overflow-wrap:anywhere}p{overflow-wrap:anywhere}</style></head><body><h1>사용한 글꼴·소리·사진 안내</h1>${blocks.join('')}</body></html>`
 }
 
 async function generate() {
-  const [fonts, sounds, native, downloads] = await Promise.all([
-    read('packages/scenes/_fonts/sources.json'), read('packages/sounds/sources.json'), read('native/manifest.json'), read('apps/desktop/downloads.json'),
+  const [fonts, photos, sounds, native, downloads] = await Promise.all([
+    read('packages/scenes/_fonts/sources.json'), read('packages/scenes/_media/sources.json'),
+    read('packages/sounds/sources.json'), read('native/manifest.json'), read('apps/desktop/downloads.json'),
   ])
   for (const [name, font] of Object.entries(fonts)) {
     font.text = await readFile(join(root, 'packages/scenes/_fonts', name, 'OFL.txt'), 'utf8')
@@ -89,7 +97,7 @@ async function generate() {
   const output = join(root, 'apps/desktop/out/notices.html')
   await mkdir(dirname(output), { recursive: true })
   const temporary = output + '.' + process.pid + '.tmp'
-  await writeFile(temporary, documentNotices({ fonts, sounds, native, downloads, packages: [...packages.values()] }))
+  await writeFile(temporary, documentNotices({ fonts, photos, sounds, native, downloads, packages: [...packages.values()] }))
   await rename(temporary, output)
 }
 if (require.main === module) generate().catch((error) => { console.error(error.message); process.exitCode = 1 })

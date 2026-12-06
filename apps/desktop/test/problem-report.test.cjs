@@ -11,6 +11,7 @@ test('고지 생성은 출처와 라이선스가 없는 항목을 거절하고 H
   const hash = 'a'.repeat(64), source = 'https://example.test/source'
   const tool = { version: '1', source, sha256: hash, flags: ['--disable-gpl'] }
   const entries = { fonts: { trial: { family: '시험 <글꼴>', version: '2', copyright: '제작자', text: 'OFL 조건', license: { id: 'OFL-1.1', url: source } } },
+    photos: [{ path: 'photos/001.jpg', description: '시험 <사진>', origin: '사용자 생성', reelycutId: '001', sha256: hash }],
     sounds: { test: { url: source, license: 'own', originalSha256: hash, processing: '원본' } },
     native: { 'darwin-arm64': { ffmpeg: tool, ffprobe: tool, 'whisper-cli': tool },
       models: { 'face.tflite': tool, 'selfie.tflite': tool } },
@@ -19,6 +20,8 @@ test('고지 생성은 출처와 라이선스가 없는 항목을 거절하고 H
   }
   const html = documentNotices(entries)
   assert.match(html, /시험 &lt;글꼴&gt;/u)
+  assert.match(html, /<h2>사진<\/h2>.*시험 &lt;사진&gt; \(릴리컷 001\).*사용자 생성/u)
+  assert.throws(() => documentNotices({ ...entries, photos: [{ ...entries.photos[0], origin: '' }] }), /라이선스/u)
   assert.match(html, /LGPL-2.1-or-later/u)
   assert.throws(() => documentNotices({ ...entries, sounds: { missing: {} } }), /라이선스/u)
   assert.throws(() => documentNotices({ ...entries, packages: [{ name: 'missing', version: '1' }] }), /라이선스/u)

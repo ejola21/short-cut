@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { checkSceneGlyphs, verifyFallbackGlyphs, verifyImportedGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
 import { lookNames } from './_kit/theme.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
+import { checkMedia } from './check-media.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 import deckSchema from '../schema/deck.schema.json' with { type: 'json' }
 
@@ -126,9 +127,16 @@ if (grades.length) {
   }
 }
 const output = join(root, 'dist')
+const shared = await readdir(root)
+const media = join(root, '_media')
+if (shared.includes('_media')) {
+  await noSymlinks(media)
+  await checkMedia(media)
+}
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
-const hasKit = (await readdir(root)).includes('_kit')
+if (shared.includes('_media')) await cp(media, join(output, '_media'), { recursive: true })
+const hasKit = shared.includes('_kit')
 if (hasKit) {
   const kit = join(root, '_kit')
   await noSymlinks(kit)
@@ -150,7 +158,7 @@ for (const scene of scenes) {
     await writeFile(entry, source.replace(/(['"])\.\.\/\.\.\/_kit\//g, '$1./_kit/'))
   }
 }
-if ((await readdir(root)).includes('_fonts')) {
+if (shared.includes('_fonts')) {
   await noSymlinks(join(root, '_fonts'))
   const fonts = await checkFonts(pathToFileURL(join(root, '_fonts') + '/'))
   const fallback = fonts.pretendard.files.find(({ weight }) => weight === 700)

@@ -33,7 +33,7 @@ export async function openCompositor(
   signal.throwIfAborted()
   const root = await realpath(compositorAssetsPath(resources, packaged))
   const catalog: SceneCatalog = JSON.parse(await readFile(join(root, 'catalog.json'), 'utf8'))
-  const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts', '_kit'])
+  const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts', '_kit', '_media'])
   const server = createServer((request, response) => {
     const send = (file: string, type: string) => {
       response.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' })
