@@ -149,6 +149,7 @@ export interface SceneCatalogEntry {
 }
 export interface SceneCatalog {
   schemaVersion: 1
+  looks: { id: NonNullable<PlanTheme['preset']>; name: string }[]
   scenes: SceneCatalogEntry[]
 }
 

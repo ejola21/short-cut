@@ -5,6 +5,7 @@ import Ajv from 'ajv'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkSceneGlyphs, verifyFallbackGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
+import { lookNames } from './_kit/theme.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 
@@ -152,4 +153,4 @@ if ((await readdir(root)).includes('_fonts')) {
     `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))
   await writeFile(join(output, '_fonts', 'fonts.css'), css.join('\n') + '\n')
 }
-await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, scenes }, null, 2) + '\n')
+await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks: Object.entries(lookNames).map(([id, name]) => ({ id, name })), scenes }, null, 2) + '\n')

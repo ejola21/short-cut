@@ -3,6 +3,8 @@ const clean = {
   surface: '#0A0D12', surfaceOpacity: 0.84, stroke: '#101722', radius: 0.16,
 }
 
+export const lookNames = { clean: '클린', bold: '볼드', friendly: '프렌들리', mono: '화이트' }
+
 export const presets = {
   clean,
   bold: { ...clean, fontDisplay: 'Black Han Sans', text: '#FFF7E6', textOnVideo: '#FFF7E6', accent: '#FC9B24',

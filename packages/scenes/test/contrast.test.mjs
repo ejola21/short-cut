@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { presets } from '../_kit/theme.mjs'
+import { lookNames, presets } from '../_kit/theme.mjs'
 
 function luminance(color) {
   const components = color.slice(1).match(/../g).map((hex) => {
@@ -28,4 +28,11 @@ test('네 룩의 영상 위 제목은 밝은 바탕과 어두운 바탕에서 �
     assert.ok(edges.every((value) => value >= 4.5), preset)
     t.diagnostic(`${preset} ${edges.map((value) => value.toFixed(2)).join(' / ')}`)
   }
+})
+
+test('카탈로그는 mono 식별자를 화이트로 표시하고 흑백 색 보정과 구분한다', async () => {
+  const { looks, scenes } = JSON.parse(await readFile(new URL('../dist/catalog.json', import.meta.url), 'utf8'))
+  assert.deepEqual(looks.find(({ id }) => id === 'mono'), { id: 'mono', name: lookNames.mono })
+  assert.equal(lookNames.mono, '화이트')
+  assert.equal(scenes.find(({ id }) => id === 'grade.mono').name, '흑백')
 })
