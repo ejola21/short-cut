@@ -6,6 +6,7 @@ export function create(root, ctx) {
   return {
     ready: Promise.resolve(),
     seek(t) {
+      if (ctx.params.frameNumberFps) title.textContent = String(Math.round(t * ctx.params.frameNumberFps))
       const progress = Math.min(1, Math.max(0, t / 0.42))
       const remaining = (1 - progress) ** 3
       title.style.opacity = String(1 - remaining)

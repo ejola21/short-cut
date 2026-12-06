@@ -6,10 +6,9 @@ import { BrowserWindow, MessageChannelMain, session } from 'electron'
 import type { SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { ApiError } from '../../engine/errors.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
-import { trackerDeadline } from '../../engine/analysis/track-video.ts'
 import page from './compositor-page.mjs?asset'
 
-const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><script type="module" src="/compositor.mjs"></script></html>'
+const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'"
 const types: Record<string, string> = {
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -23,10 +22,10 @@ export type CompositorPlan = {
 }
 
 export async function openCompositor(
-  resources: string, size: { width: number; height: number }, signal: AbortSignal,
+  resources: string, size: { width: number; height: number }, signal: AbortSignal, tagged = false, packaged = false,
 ) {
   signal.throwIfAborted()
-  const root = await realpath(compositorAssetsPath(resources))
+  const root = await realpath(compositorAssetsPath(resources, packaged))
   const catalog: SceneCatalog = JSON.parse(await readFile(join(root, 'catalog.json'), 'utf8'))
   const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts'])
   const server = createServer((request, response) => {
@@ -89,27 +88,38 @@ export async function openCompositor(
     isolated.webRequest.onBeforeRequest(null)
     signal.removeEventListener('abort', close)
   }
-  function receive<T>(message?: unknown, timeout = 30_000) {
-    return trackerDeadline(new Promise<T>((resolveResponse, reject) => {
-      const onClose = () => {
+  let nextId = 0
+  function receive<T>(message?: { type: string; payload: unknown }, timeout = 30_000) {
+    const id = message ? ++nextId : 0
+    return new Promise<T>((resolveResponse, reject) => {
+      const onClose = () => finish(new ApiError(503, 'renderer_unresponsive', '렌더 창 연결이 종료되었습니다.', true))
+      const onAbort = () => finish(signal.reason)
+      const timer = setTimeout(() => finish(new ApiError(503, 'renderer_unresponsive', '렌더 창이 응답하지 않습니다.', true)), timeout)
+      const onMessage = ({ data }: { data: { id: number; ok: boolean; result: T; code?: string; message?: string } }) => {
+        if (data.id !== id) return
+        const error = data.ok ? undefined : new ApiError(500, data.code ?? 'scene_load_failed', data.message ?? '장면을 불러오지 못했습니다.')
+        finish(error, data.result)
+      }
+      function finish(error?: unknown, result?: T) {
+        clearTimeout(timer)
         port1.off('message', onMessage)
-        reject(new ApiError(503, 'renderer_unresponsive', '렌더 창 연결이 종료되었습니다.', true))
-      }
-      const onMessage = ({ data }: { data: { ok: boolean; result: T; code?: string; message?: string } }) => {
         port1.off('close', onClose)
-        if (data.ok) resolveResponse(data.result)
-        else reject(new ApiError(500, data.code ?? 'scene_load_failed', data.message ?? '장면을 불러오지 못했습니다.'))
+        signal.removeEventListener('abort', onAbort)
+        if (error) reject(error)
+        else resolveResponse(result as T)
       }
-      port1.once('message', onMessage)
+      port1.on('message', onMessage)
       port1.once('close', onClose)
-      if (message) port1.postMessage(message)
-    }), close, signal, timeout)
+      signal.addEventListener('abort', onAbort, { once: true })
+      if (signal.aborted) onAbort()
+      else if (message) port1.postMessage({ ...message, id })
+    })
   }
   try {
     signal.throwIfAborted()
     signal.addEventListener('abort', close, { once: true })
     window = new BrowserWindow({
-      show: false, transparent: true, useContentSize: true, ...size,
+      show: false, transparent: true, useContentSize: true, width: size.width, height: size.height + (tagged ? 2 : 0),
       webPreferences: {
         sandbox: true, contextIsolation: true, nodeIntegration: false, offscreen: true, session: isolated,
         backgroundThrottling: false, preload: join(__dirname, '../preload/compositor.js'),
@@ -118,7 +128,7 @@ export async function openCompositor(
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     window.webContents.on('will-navigate', (event) => event.preventDefault())
     window.webContents.on('will-redirect', (event) => event.preventDefault())
-    await trackerDeadline(window.loadURL(`${origin}/`), close, signal)
+    await window.loadURL(`${origin}/`)
     port1.start()
     const ready = receive<void>()
     window.webContents.postMessage('compositor:port', null, [port2])
@@ -126,8 +136,9 @@ export async function openCompositor(
     return {
       window, catalog, close,
       setup: (plan: CompositorPlan, transcript?: Transcript, track?: Track) =>
-        receive<{ warnings: string[] }>({ type: 'setup', payload: { plan, catalog, transcript, track } }),
-      seek: (time: number, layer: SceneLayer) => receive<void>({ type: 'seek', payload: { time, layer } }),
+        receive<{ warnings: string[]; hasBehind: boolean }>({ type: 'setup', payload: { plan, catalog, transcript, track } }),
+      seek: (time: number, layer: SceneLayer, frame?: number, timeout?: number) =>
+        receive<void>({ type: 'seek', payload: { time, layer, frame, height: size.height } }, timeout),
     }
   } catch (error) {
     close()

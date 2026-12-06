@@ -11,7 +11,7 @@
   "textSlots": ["text"],
   "options": {
     "type": "object",
-    "properties": { "text": { "type": "string", "maxLength": 120, "default": "오늘의 이야기" } },
+    "properties": { "text": { "type": "string", "maxLength": 120, "default": "오늘의 이야기" }, "frameNumberFps": { "enum": [30, 60] } },
     "additionalProperties": false
   },
   "license": "own"

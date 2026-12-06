@@ -75,7 +75,10 @@ async function startEngineHost(): Promise<void> {
   else openWindow()
 }
 
-if (!app.requestSingleInstanceLock()) {
+if (process.argv.includes('--shortcut-render-worker')) {
+  app.disableHardwareAcceleration()
+  void import('./electron/render/worker-entry.ts').then(({ startRenderWorker }) => startRenderWorker())
+} else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   ipcMain.handle(requestChannel, async (event, method, path, body) => {

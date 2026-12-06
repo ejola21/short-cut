@@ -1,5 +1,7 @@
 const containers = { front: document.querySelector('#front'), behind: document.querySelector('#behind') }
 let instances = []
+const tag = document.querySelector('#tag')
+const tagContext = tag.getContext('2d', { alpha: false })
 
 function itemSeed(seed, id) {
   for (const character of id) seed = Math.imul(seed ^ character.codePointAt(0), 16777619)
@@ -54,8 +56,8 @@ async function setup({ plan, catalog, transcript, track }) {
   instances = []
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const overlay = plan.items.filter(({ sceneId }) => manifests.get(sceneId)?.kind === 'overlay')
-  const warnings = []
-  const loaded = await Promise.all(overlay.map(async (item) => {
+  const warningByIndex = []
+  const loaded = await Promise.all(overlay.map(async (item, index) => {
     const scene = manifests.get(item.sceneId)
     const host = document.createElement('div')
     host.className = 'item'
@@ -100,23 +102,24 @@ async function setup({ plan, catalog, transcript, track }) {
           },
         })
         if (!instance?.ready || typeof instance.seek !== 'function') throw new Error('장면 실행 규칙을 확인해 주세요.')
-        await Promise.all([instance.ready, cssReady, document.fonts.ready])
+        await Promise.all([instance.ready, cssReady])
+        await document.fonts.ready
       })())
       return { item, host, instance }
     } catch {
       cancelled = true
       instance?.dispose?.()
       host.remove()
-      warnings.push(`장면 ${item.sceneId}을(를) 불러오지 못해 건너뛰었습니다.`)
+      warningByIndex[index] = `장면 ${item.sceneId}을(를) 불러오지 못해 건너뛰었습니다.`
       return undefined
     }
   }))
   instances = loaded.filter(Boolean)
   if (overlay.length && !instances.length) throw sceneError('scene_load_failed', '불러올 수 있는 장면이 없습니다.')
-  return { warnings }
+  return { warnings: warningByIndex.filter(Boolean), hasBehind: instances.some(({ host }) => host.parentNode === containers.behind) }
 }
 
-function seek({ time, layer }) {
+function seek({ time, layer, frame, height }) {
   for (const [name, container] of Object.entries(containers)) container.hidden = name !== layer
   for (const { item, host, instance } of instances) {
     const active = item.start <= time && time < item.end
@@ -128,6 +131,16 @@ function seek({ time, layer }) {
       throw sceneError('scene_error', `장면 ${item.sceneId}의 ${time}초 화면을 그리지 못했습니다.`)
     }
   }
+  if (frame !== undefined) {
+    tag.style.top = `${height}px`
+    tag.hidden = false
+    const marker = (frame * 2 + Number(layer === 'behind')) ^ 0x6d38c1
+    for (const [row, value] of [marker, marker ^ 0xffffff].entries()) {
+      tagContext.fillStyle = `rgb(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255})`
+      tagContext.fillRect(0, row, 1, 1)
+    }
+  }
+
 }
 
 window.addEventListener('message', (event) => {
@@ -136,10 +149,10 @@ window.addEventListener('message', (event) => {
   port.onmessage = async ({ data }) => {
     try {
       const result = data.type === 'setup' ? await setup(data.payload) : seek(data.payload)
-      port.postMessage({ ok: true, result })
+      port.postMessage({ id: data.id, ok: true, result })
     } catch (error) {
-      port.postMessage({ ok: false, code: error.code ?? 'scene_load_failed', message: error.message })
+      port.postMessage({ id: data.id, ok: false, code: error.code ?? 'scene_load_failed', message: error.message })
     }
   }
-  port.postMessage({ ok: true })
+  port.postMessage({ id: 0, ok: true })
 })
