@@ -81,3 +81,19 @@ export interface Transcript {
   durationSec: number
   segments: TranscriptSegment[]
 }
+
+export interface CutSpan {
+  start: number
+  end: number
+}
+
+export type CutReason = 'retake' | 'filler' | 'silence' | 'lead_trail' | 'manual'
+
+export interface CutList {
+  schemaVersion: 1
+  sourceDurationSec: number
+  keeps: CutSpan[]
+  cuts: (CutSpan & { reason: CutReason; detail: string })[]
+  params: Record<string, unknown>
+  outputDurationSec: number
+}
