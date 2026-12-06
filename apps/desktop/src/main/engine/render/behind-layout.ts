@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import type { Plan, SceneCatalog, Track, Transcript } from '@short-cut/schema'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
-import { faceUnion, safe } from './layout.ts'
-import type { CameraCrop, LayoutBox, LayoutSpan } from './layout.ts'
+import { faceUnion, intersectBoxes, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
+import type { CameraCrop, LayoutBox, Layouts } from './layout.ts'
 import { renderFrames } from './frame-worker.ts'
 
 const sampleFps = 5
@@ -46,16 +46,15 @@ export function inkVisibility(rgba: Buffer, mask: Buffer) {
 export async function resolveBehind(
   plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined, track: Track | undefined,
   faces: FaceFrames, output: { width: number; height: number; fps: number }, maskFile: string | undefined, crops: CameraCrop[],
-  tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>,
+  tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>, layouts: Layouts,
 ) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.flatMap((item, index) => {
     const scene = scenes.get(item.sceneId)
     return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout }] : []
   })
-  const layouts = new Map<number, LayoutSpan[]>()
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
-  if (!entries.length || !maskFile) return { layouts, warnings: [], decisions }
+  if (!entries.length || !maskFile) return { warnings: [], decisions }
 
   // 렌더와 같은 카메라 시각을 먼저 적용하고, 그 프레임들 중 초당 다섯 장을 검사한다.
   const width = Math.min(540, output.width)
@@ -84,7 +83,9 @@ export async function resolveBehind(
         const start = end > first ? first / sampleFps : (item.start + item.end) / 2
         const reports = []
         let best: { candidate: Candidate; ratio: number; area: number } | undefined
+        const occupied = occupiedBoxes(layouts.flatMap((spans) => spans ?? []), item)
         for (const candidate of candidatesFor(face, size.preferredHeight)) {
+          if (occupied.some((box) => intersectBoxes(box, candidate.box))) continue
           const measure = { ...plan, output: { width, height }, measureInk: true,
             items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
           let minimum: number | undefined
@@ -103,15 +104,17 @@ export async function resolveBehind(
           }
         }
         if (best) {
-          layouts.set(index, [{ start: item.start, end: item.end, box: best.candidate.box }])
+          layouts[index] = [{ start: item.start, end: item.end, box: best.candidate.box }]
           decisions.push({ id: item.id, position: best.candidate.position, ratio: best.ratio, candidates: reports })
         } else {
           plan.items[index] = { ...item, layer: 'front' }
-          warnings.push(fallback)
+          const moved = resolveLayouts(plan, catalog, transcript, faces, output.fps, layouts)
+          layouts[index] = moved.layouts[index]
+          warnings.push(fallback, ...moved.warnings)
           decisions.push({ id: item.id, position: 'front', ratio: null, candidates: reports })
         }
       }
     } finally { await file.close() }
   } finally { await rm(scratch, { force: true }) }
-  return { layouts, warnings, decisions }
+  return { warnings, decisions }
 }

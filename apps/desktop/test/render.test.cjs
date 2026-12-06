@@ -326,3 +326,28 @@ test('사람 마스크가 글자 전체를 가리면 앞 층으로 옮기고 경
   assert.ok((await readFile(pixels)).filter((value) => value > 180).length > 30)
 
 })
+
+test('사람 뒤 제목과 앞 자막의 시간이 겹쳐도 같은 상자를 쓰지 않는다', { timeout: 80_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { directory, project, tools, nativeCtx, source, mask, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=320x568:r=30:d=2',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=54x96:r=30:d=2',
+    '-c:v', 'ffv1', '-pix_fmt', 'gray', mask], nativeCtx)
+  const analysis = join(directory, 'projects', project.id, 'analysis')
+  await writeFile(join(analysis, 'transcript.json'), JSON.stringify({ segments: [
+    { start: 0, end: 1.5, words: [{ start: 0, end: 1.5, text: '앞 자막' }] },
+  ] }))
+  await writeFile(join(analysis, 'track.json'), JSON.stringify({ fps: 30, frames: [] }))
+  const result = await job('render', { plan: { ...plan, sfx: false, items: [
+    { id: 'behind', layer: 'behind', sceneId: 'title.behind', start: 0, end: 2, params: { text: '뒤 제목' } },
+    { id: 'caption', sceneId: 'caption.pop', start: 0, end: 2, params: { position: 'top' } },
+  ] }, outputName: '층 사이 충돌 검사' })
+  const used = result.artifacts.find(({ kind }) => kind === 'json').path
+  const audit = JSON.parse(await readFile(join(dirname(dirname(used)), 'layout.json'), 'utf8'))
+  const { intersectBoxes } = require('../src/main/engine/render/layout.ts')
+  assert.equal(audit.behind[0].ratio, 1)
+  assert.notEqual(audit.behind[0].position, 'top')
+  assert.equal(intersectBoxes(audit.layouts[0][0].box, audit.layouts[1][0].box), false)
+})

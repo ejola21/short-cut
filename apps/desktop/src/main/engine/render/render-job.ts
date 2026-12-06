@@ -66,9 +66,9 @@ export async function prepareVisualLayout(
   const { track, transcript } = preparation.setup
   const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
   const faces = frameFaces(track, output.fps, preparation.duration, output, crops)
-  const behind = await resolveBehind(plan, dependencies.catalog, transcript, track, faces, output, preparation.mask, crops, tools, dependencies.worker, ctx)
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
-  for (const [index, spans] of behind.layouts) layouts[index] = spans
+  const behind = await resolveBehind(plan, dependencies.catalog, transcript, track, faces, output, preparation.mask,
+    crops, tools, dependencies.worker, ctx, layouts)
   warnings.push(...behind.warnings)
   await ctx.warn(warnings)
   await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings, behind: behind.decisions }))

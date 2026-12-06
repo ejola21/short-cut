@@ -18,6 +18,15 @@ const bottom = (box: Rect) => box.y + box.height
 const right = (box: Rect) => box.x + box.width
 const overlaps = (a: Range, b: Range) => a.start < b.end && b.start < a.end
 
+export function intersectBoxes(a: Rect, b: Rect) {
+  return a.x < right(b) - 1e-9 && right(a) > b.x + 1e-9 &&
+    a.y < bottom(b) - 1e-9 && bottom(a) > b.y + 1e-9
+}
+
+export function occupiedBoxes(placed: LayoutSpan[], range: Range) {
+  return placed.filter((other) => overlaps(other, range)).map(({ box }) => box)
+}
+
 export function faceOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
   const { width, height } = size
   const halfWidth = face.w * (0.5 + margin)
@@ -108,21 +117,21 @@ function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
 }
 
 export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined,
-  faces: (Rect | undefined)[], fps: number) {
+  faces: (Rect | undefined)[], fps: number, assigned?: Layouts) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.map((item, index) => ({ item, index, scene: scenes.get(item.sceneId) }))
-    .filter(({ item, scene }) => item.layer === 'front' && scene?.layout)
+    .filter(({ item, scene, index }) => item.layer === 'front' && scene?.layout && !assigned?.[index])
   const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
     ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
-  const placed: LayoutSpan[] = []
-  const layouts: Layouts = plan.items.map(() => undefined)
+  const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)
+  const placed = layouts.flatMap((spans) => spans ?? [])
   const warnings: string[] = []
   for (const { item, index, scene } of ordered) {
     const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]
     const spans = ranges.map(({ start, end }) => {
       const range = { start, end }
       const obstacle = faceUnion(faces, range, fps)
-      const occupied = placed.filter((other) => overlaps(other, range)).map(({ box }) => box)
+      const occupied = occupiedBoxes(placed, range)
       const result = locate(obstacle, occupied, scene!.layout!, item.params.position)
       if (result.warning) {
         const warning = `얼굴이 커서 ${scene!.name} 장면이 얼굴과 겹칠 수 있어요`
