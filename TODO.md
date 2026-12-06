@@ -2,14 +2,13 @@
 
 ## 현황
 
-- pnpm 워크스페이스와 Electron 앱 뼈대를 추가했다. BMad 7.2.0 설치·설정 완료(`_bmad/`).
-- Electron 엔진 서비스, 프로젝트·작업 파일 저장소, 세 차선 대기열과 자체 점검 작업을 구현했다.
-- 분석은 LGPL FFmpeg와 whisper.cpp로 실행한다. 원본 가져오기, 오디오 추출, 무음 감지, 한국어 받아쓰기를 구현했다.
-- 조사 완료:
-  - [릴리컷 내부 구조](_bmad-output/research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)
-  - [Claude Desktop 과 Electron 비교](_bmad-output/research-claude-desktop-vs-electron-delivery-for/research-claude-desktop-vs-electron-delivery-for.md)
-- 아키텍처 뼈대 확정: [arch-spine-short-cut.md](_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md)
-  - 형태는 혼합형이다. 1단계는 Electron 앱과 엔진 호스트, 2단계는 MCP 어댑터다.
+- 1단계(Electron 앱)와 2단계(MCP 어댑터) 구현 완료, main 반영(2026-12-07, 커밋 ef389f4). 테스트 155건 통과(맥).
+  - E1 엔진 호스트·작업 API, E2 분석(whisper.cpp·MediaPipe 웹, 한·영 받아쓰기, 컷, 추적), E3 렌더(장면 HTML·오프스크린 캡처·ffmpeg 합성)
+  - E4 장면 25종·룩 4종·효과음·얼굴 피하기 배치, E5 카드뉴스(카드 9종·템플릿 5개), E6 AI 구성(공급자 4종, 평가 관문 통과)
+  - E7 화면(단계 흐름·고치기·설정), E8 설치·첫 실행·고지·업데이트(맥 DMG 165MB), E9 MCP 도구 13개(.mcpb, Claude Code 플러그인)
+- 설계 문서: [arch-spine](_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md), E1~E9 `_bmad-output/arch-epic-*`
+- 출시 점검: [docs/release/0.1.0.md](docs/release/0.1.0.md). 맥은 통과, 정식 서명·공증·윈도우는 남음.
+- 사용자 촬영본 `sample_movie.MOV` 는 `.git/info/exclude` 로 커밋 제외.
 
 ## 남은 작업
 
