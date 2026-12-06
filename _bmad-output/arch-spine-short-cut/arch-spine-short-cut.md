@@ -54,7 +54,7 @@ PRD 는 아직 없다. 아래 불변 조건(INV)은 사용자가 2026-12-06 에 
 | 구성 요소 | 실행 위치 | 맡는 일 | 맡지 않는 일 |
 |---|---|---|---|
 | **엔진 호스트** | Electron 메인 프로세스(Node). 창 없이도 돈다 | 작업 API(HTTP), 작업 큐, 작업 상태 저장, 워커 감독, AI 연결 어댑터, 계획 검증기 | 화면 그리기, 받아쓰기 계산 |
-| **분석 워커** | Python 자식 프로세스(표준입출력 JSON-RPC) | 받아쓰기, 컷 계획, 얼굴·사람 추적, 마스크 만들기 | 렌더링, 네트워크 |
+| **분석 도구** | whisper.cpp 실행 파일(자식 프로세스) + Electron 숨은 분석 창(MediaPipe 웹) + 엔진 호스트의 컷 계획 코드 | 받아쓰기, 컷 계획, 얼굴·사람 추적, 마스크 만들기 | 렌더링, 네트워크 |
 | **렌더 워커** | Electron 숨은 창(Chromium) + ffmpeg | 장면 HTML 을 시간 t 로 찍어 프레임 만들기, 합성, 인코딩 | 작업 순서 결정 |
 | **화면(UI)** | Electron 창 | 영상 고르기, 미리보기, 진행 표시, 결과 열기 | 작업 실행 로직 |
 | **MCP 어댑터** (2단계) | Node stdio MCP 서버 | MCP 도구 ↔ 작업 API 변환, 엔진 호스트가 꺼져 있으면 띄우기 | 작업 실행 |
@@ -65,7 +65,8 @@ flowchart LR
   UI[화면 UI] -->|작업 API HTTP| HOST[엔진 호스트]
   MCP[MCP 어댑터 2단계] -->|작업 API HTTP| HOST
   CLAUDE[Claude Desktop / Claude Code] -->|stdio MCP| MCP
-  HOST -->|JSON-RPC stdio| PY[분석 워커 Python]
+  HOST -->|자식 프로세스| WC[whisper.cpp]
+  HOST -->|IPC| AW[분석 창 MediaPipe 웹]
   HOST -->|IPC| RW[렌더 워커 숨은 창]
   RW -->|장면 로드| SCN[장면 라이브러리]
   RW -->|프레임 파이프| FF[ffmpeg]
@@ -76,7 +77,7 @@ flowchart LR
 
 **핵심 개체의 주인**
 - 작업(Job), 프로젝트(Project), 계획(Plan): 엔진 호스트
-- 대본(Transcript), 컷 목록(CutList), 추적 데이터(Track): 분석 워커가 만들고, 엔진 호스트가 프로젝트 폴더에 저장
+- 대본(Transcript), 컷 목록(CutList), 추적 데이터(Track): 분석 도구가 만들고, 엔진 호스트가 프로젝트 폴더에 저장
 - 장면(Scene): 장면 라이브러리
 
 **인증과 감사**
@@ -141,13 +142,18 @@ flowchart LR
   - 렌더 워커는 장면을 투명 배경 프레임으로 찍는다.
   - ffmpeg 가 원본 영상 위에 그 프레임을 합성한다.
   - 확대·흔들림 같은 화면 움직임은 계획에서 계산한 ffmpeg 필터로 처리한다.
-  - "사람 뒤 글자" 같은 효과는 분석 워커가 만든 사람 마스크 영상을 합성 단계에서 쓴다.
+  - "사람 뒤 글자" 같은 효과는 분석 도구가 만든 사람 마스크 영상을 합성 단계에서 쓴다.
 - **Why:** 원본 영상을 Chromium 으로 다시 보내지 않아도 되고, 원본 화질이 유지된다. [ASSUMPTION: S-1 에서 속도 확인]
 
-### AD-6 — 분석 워커는 Python 하나, 표준입출력 JSON-RPC 로만 말한다
-- **Binds:** E1, E2
-- **Prevents:** Python 쪽이 네트워크 포트를 따로 열거나, 엔진 호스트를 거치지 않고 파일을 덮어쓰는 문제.
-- **Rule:** 엔진 호스트는 분석 워커를 자식 프로세스로 띄운다. 분석 워커는 결과를 엔진 호스트가 지정한 작업 폴더에만 쓴다. 분석 워커는 네트워크에 접속하지 않는다. 예외는 모델 내려받기이며, 내려받기는 엔진 호스트가 맡는다(AD-10).
+### AD-6 — 분석은 Python 없이 whisper.cpp 와 MediaPipe 웹으로 한다 (2026-12-06 S-4 결과로 개정)
+- **Binds:** E1, E2, E8
+- **Prevents:** 약 2GB Python 런타임 배포·서명 부담, PyAV 에 든 GPL 코덱(libx264·libx265) 문제, 분석 도구가 네트워크나 작업 폴더 밖 파일을 건드리는 문제.
+- **Rule:**
+  - 받아쓰기는 우리가 빌드해 앱에 넣은 whisper.cpp 실행 파일(MIT)을 작업마다 자식 프로세스로 실행한다.
+  - 얼굴 검출과 사람 마스크는 Electron 숨은 분석 창에서 `@mediapipe/tasks-vision`(Apache-2.0)을 앱에 든 WASM·모델로 실행한다. 분석 창은 외부 주소를 요청하지 않는다.
+  - 컷 계획은 엔진 호스트의 TypeScript 코드가 결정적으로 계산한다.
+  - 분석 도구는 엔진 호스트가 지정한 작업 폴더와 프로젝트 분석 폴더에만 쓴다.
+- **Why:** S-4 에서 맥 기준 받아쓰기 약 4배 빠름, 설치 450~550MB 감소, 마스크 결과 일치도 0.997 이상. 대신 단어 끝 시각 오차가 커서(평균 약 0.5초) E2 가 소리 크기로 보정한다. 처음 결정(Python 분석 워커)은 S-4 결과로 사용자가 바꿨다.
 
 ### AD-7 — 계획은 하나의 JSON 스키마로 정하고, 검증기를 반드시 거친다
 - **Binds:** E1, E3, E4, E6, E9
@@ -164,23 +170,22 @@ flowchart LR
 - **Prevents:** 같은 폴더로 동시에 부르면 `plan.json` 과 결과물이 서로 덮어써지는 문제(내부 조사 11번).
 - **Rule:** 엔진 호스트는 작업마다 `projects/<프로젝트id>/jobs/<작업id>/` 폴더를 만든다. 완성 파일만 사용자가 고른 결과 폴더로 복사한다. 렌더 작업은 한 번에 하나만 실행하고, 나머지는 대기열에서 기다린다.
 
-### AD-10 — Python 런타임과 모델은 첫 실행 때 내려받아 앱 밖에 둔다
+### AD-10 — whisper 모델은 첫 실행 때 내려받아 앱 밖에 둔다 (2026-12-06 S-4 결과로 개정)
 - **Binds:** E8
-- **Prevents:** 설치 파일이 수 GB 가 되는 문제, 작은 코드 수정에도 업데이트가 수 GB 가 되는 문제(비교 조사 2번).
+- **Prevents:** 설치 파일이 수백 MB 더 커지는 문제, 작은 코드 수정에도 업데이트가 커지는 문제(비교 조사 2번).
 - **Rule:**
-  - 설치 파일에는 Electron 앱, 장면 라이브러리, ffmpeg 만 넣는다.
-  - 엔진 호스트는 첫 실행 때 Python 런타임(python-build-standalone), 꾸러미 묶음, whisper 모델을 데이터 폴더에 내려받는다.
+  - 설치 파일에는 Electron 앱, 장면 라이브러리, LGPL ffmpeg, whisper.cpp 실행 파일, MediaPipe 웹 WASM·모델(약 31MB)을 넣는다.
+  - 엔진 호스트는 첫 실행 때 whisper 모델(기본 small 약 488MB, 선택 medium 약 1.5GB)을 데이터 폴더에 내려받는다. Python 런타임은 배포하지 않는다.
   - 각 묶음은 버전과 SHA-256 으로 확인한다.
   - 내려받기는 화면에 진행률을 보여 주고, 끊기면 이어서 받는다.
 
 ### AD-11 — 한글 경로를 피하는 작업 경로를 쓴다
 - **Binds:** all
-- **Prevents:** 한글 사용자 이름 경로에서 Python, ffmpeg 이 깨지는 문제(비교 조사 [23]).
+- **Prevents:** 한글 사용자 이름 경로에서 네이티브 도구(ffmpeg, whisper.cpp)가 깨지는 문제(비교 조사 [23]).
 - **Rule:**
   - 엔진 호스트는 시작할 때 데이터 폴더 경로가 ASCII 인지 확인한다.
   - ASCII 가 아니면 엔진 호스트는 캐시, 임시 파일, 런타임을 ASCII 경로에 둔다. Windows 는 `C:\ProgramData\ShortCut\<사용자 해시>`, macOS 는 `/Users/Shared/ShortCut/<사용자 해시>` 다.
-  - Python 은 항상 UTF-8 모드(`PYTHONUTF8=1`)로 띄운다.
-  - ffmpeg 에 넘기는 경로는 작업 폴더 안의 ASCII 이름만 쓴다.
+  - ffmpeg 와 whisper.cpp 에 넘기는 경로는 작업 폴더 안의 ASCII 이름만 쓴다.
   - 사용자 결과 폴더는 한글이어도 되며, 마지막에 복사만 한다.
 - [ASSUMPTION: 공용 폴더 권한은 E8 에서 확인]
 
@@ -192,14 +197,14 @@ flowchart LR
   - H.264 인코딩은 macOS 에서 VideoToolbox, Windows 에서 Media Foundation 을 쓴다.
   - 하드웨어 인코더가 없으면 OpenH264 로 대신한다.
   - 앱 정보 화면에 ffmpeg 고지를 넣는다.
-  - 분석 워커는 오디오를 앱의 LGPL ffmpeg 로 16kHz PCM 으로 풀어 받아쓰기에 넘긴다. PyAV 공식 휠은 libx264·libx265 를 포함하므로(S-3) 그대로 배포 묶음에 넣지 않는다. [ASSUMPTION: faster-whisper 를 PyAV 없이 쓰거나 LGPL PyAV 를 만드는 방법은 E2·E8 에서 정함]
+  - 받아쓰기용 오디오는 앱의 LGPL ffmpeg 로 16kHz 모노 WAV 로 풀어 whisper.cpp 에 넘긴다.
 - [ASSUMPTION: 화질·속도는 S-2 에서 확인, 법률 검토는 Q-3]
 
 ### AD-13 — 모든 실행 파일을 서명한다
 - **Binds:** E8
 - **Prevents:** 공증 실패, 백신 오탐, 설치 경고로 비개발자가 포기하는 문제.
 - **Rule:**
-  - macOS 는 Developer ID 서명과 공증을 한다. 내려받는 Python 실행 파일과 라이브러리도 하나하나 서명한 묶음만 배포한다.
+  - macOS 는 Developer ID 서명과 공증을 한다. 앱에 든 ffmpeg·whisper.cpp 실행 파일과 라이브러리도 하나하나 서명한다.
   - Windows 는 Azure Artifact Signing 으로 설치 파일과 모든 exe·dll 을 서명한다.
   - PyInstaller 한 파일 빌드는 쓰지 않는다.
 
@@ -225,19 +230,18 @@ flowchart LR
 | 오류 형식 | 작업 API 오류는 `{ "error": { "code": "<영문_코드>", "message": "<한국어 문장>", "retryable": true/false } }` |
 | 작업 API 경로 | `/v1/...`. 버전이 바뀌면 경로 접두사를 올린다 |
 | 파일 쓰기 | 결과 파일은 `.part` 로 쓴 뒤 이름을 바꾼다. 완성되지 않은 파일을 다른 쪽이 읽지 않게 한다 |
-| 로그 | 엔진 호스트, 분석 워커, 렌더 워커가 한 줄 JSON 로그를 데이터 폴더 `logs/` 에 쓴다. 대본 본문과 API 키는 기록하지 않는다 |
+| 로그 | 엔진 호스트, 분석 도구, 렌더 워커가 한 줄 JSON 로그를 데이터 폴더 `logs/` 에 쓴다. 대본 본문과 API 키는 기록하지 않는다 |
 | 설정 | 사용자 설정은 데이터 폴더 `settings.json`. 비밀 값은 운영체제 자격 증명 저장소에만 둔다 |
 | 장면 결정성 | 장면 코드는 `Date.now()`, `Math.random()`, CSS 애니메이션, 타이머를 쓰지 않는다. 난수는 계획의 seed 로 만든다 |
-| 경로 | 프로세스 사이에 넘기는 경로는 절대 경로. ffmpeg·Python 에 넘기는 경로는 AD-11 을 따른다 |
+| 경로 | 프로세스 사이에 넘기는 경로는 절대 경로. ffmpeg·whisper.cpp 에 넘기는 경로는 AD-11 을 따른다 |
 
 ## 기술 스택
 
 | 이름 | 버전 | 비고 |
 |---|---|---|
-| Python | 3.12 | 분석 워커. python-build-standalone 으로 배포 |
-| faster-whisper | 1.2.1 | 받아쓰기. 2026년 릴리컷이 고정한 버전 |
-| mediapipe | 1.2.0 | 사람 마스크 |
-| opencv-python | 5.0.0.93 | YuNet 얼굴 검출 |
+| whisper.cpp | v1.9.6 | 받아쓰기. MIT. 우리가 빌드(macOS Metal, Windows 는 E2 에서 결정) |
+| whisper 모델 | GGML small / medium | MIT. 첫 실행 때 내려받기 |
+| @mediapipe/tasks-vision | 1.3.0 | 얼굴 검출(BlazeFace)·사람 마스크(Selfie Segmenter). Apache-2.0 |
 | Electron | 45.6.1 | 엔진 호스트, UI, 렌더 워커. electron-vite 6.0.0 으로 빌드 |
 | TypeScript | 7.0.2 | Node 쪽 전부 |
 | React + Vite | React 19.3.1, Vite 8.4.1 | UI [ASSUMPTION: Sally 의 UX 결정 전 임시] |
@@ -258,7 +262,7 @@ short-cut/
   packages/schema/         # plan.schema.json, scene.schema.json, 작업 API 타입
   packages/scenes/         # 장면 라이브러리: fx/, motion/, caption/, card/ (각 폴더에 scene.json)
   packages/mcp-adapter/    # 2단계 MCP 서버 (Node, .mcpb 로 배포)
-  engine-py/               # 분석 워커: transcribe, cut, track
+  tools/native/            # whisper.cpp·ffmpeg 빌드 스크립트 (engine-py 는 S-4 결정으로 폐기)
   tools/                   # 런타임 묶음 만들기, 서명, 장면 미리보기
   docs/                    # 결정 기록
 ```
@@ -266,7 +270,7 @@ short-cut/
 **배포와 환경**
 - 배포 채널은 웹사이트에서 받는 설치 파일이다(macOS dmg/zip, Windows NSIS).
 - 자동 업데이트는 electron-builder 의 차등 업데이트를 쓴다.
-- Python 런타임과 모델 묶음은 정적 파일 서버(CDN)에 둔다. 앱 업데이트와 따로 버전을 올린다.
+- whisper 모델은 정적 파일 서버(CDN)에 둔다. 앱 업데이트와 따로 버전을 올린다.
 - 환경은 개발과 출시 두 가지다. 서버는 묶음 배포용 정적 저장소 하나뿐이다.
 
 **운영 범위**
@@ -303,19 +307,20 @@ erDiagram
 | 묶음 | 내용 | 위치 | 따르는 결정 | 단계 |
 |---|---|---|---|---|
 | **E1 — 엔진 호스트와 작업 API** | 작업 큐, 상태, 폴더, 토큰, 트레이 실행 | `apps/desktop/main` | AD-1, AD-2, AD-3, AD-9 | 1 |
-| **E2 — 분석 워커** | 받아쓰기, 컷 계획(침묵·더듬음·다시 찍기), 얼굴·사람 추적 | `engine-py` | AD-6, AD-11 | 1 |
+| **E2 — 분석** | 받아쓰기, 컷 계획(침묵·더듬음·다시 찍기), 얼굴·사람 추적 | `apps/desktop/src/main/engine/analysis`, 분석 창, `tools/native` | AD-6, AD-11 | 1 |
 | **E3 — 렌더 워커** | 숨은 창 렌더, 합성, 인코딩, 미리보기 정지 화면 | `apps/desktop/render-worker` | AD-4, AD-5, AD-12 | 1 |
 | **E4 — 장면 라이브러리** | 자막, 화면 효과, 모션 그래픽 장면 (직접 제작) | `packages/scenes` | AD-4, AD-8 | 1 |
 | **E5 — 카드뉴스** | 카드 장면, 여러 장 PNG, 한눈에보기, 캡션 글 | `packages/scenes/card` + E3 | AD-4, AD-8, AD-9 | 1 |
 | **E6 — AI 연결과 자동 구성** | 공급자 4종, 계획 검증기, 규칙 기반 구성기 | `apps/desktop/main/ai` | AD-7, AD-14 | 1 |
 | **E7 — 화면(UI)** | 영상 고르기, 컷 확인, 효과 고르기, 미리보기, 진행 표시 | `apps/desktop/renderer` | AD-2 | 1 |
-| **E8 — 설치·첫 실행·업데이트·서명** | 런타임·모델 내려받기, 한글 경로, 서명, 자동 업데이트 | `tools`, `apps/desktop` | AD-10, AD-11, AD-12, AD-13 | 1 |
+| **E8 — 설치·첫 실행·업데이트·서명** | 모델 내려받기, 한글 경로, 서명, 자동 업데이트 | `tools`, `apps/desktop` | AD-10, AD-11, AD-12, AD-13 | 1 |
 | **E9 — MCP 어댑터** | 작업 API 를 MCP 도구로 제공, .mcpb·Claude Code 플러그인 배포 | `packages/mcp-adapter` | AD-2, AD-3 | 2 |
 
 **먼저 할 시험(spike)** — 각 묶음 착수 전에 결과를 `docs/` 에 남긴다.
 - **S-1 — 정확한 프레임 렌더:** Electron 숨은 창에서 `seek(t)` 장면을 투명 PNG 로 1080×1920·30fps 로 뽑는다. 1분 분량이 OKR-2 안에 드는지 잰다.
 - **S-2 — LGPL 인코더 품질:** VideoToolbox·Media Foundation·OpenH264 의 화질과 속도를 비교한다.
-- **S-3 — 한글 경로:** 한글 사용자 이름 계정에서 python-build-standalone, faster-whisper, ffmpeg 가 도는지 확인한다.
+- **S-3 — 한글 경로:** 한글 사용자 이름 계정에서 python-build-standalone, faster-whisper, ffmpeg 가 도는지 확인한다. (완료)
+- **S-4 — 분석 엔진 비교:** whisper.cpp·MediaPipe 웹 대 Python 조합. 결과로 AD-6·AD-10 개정(완료, `docs/spike-s4-analysis-engine.md`).
 
 ## 명시적으로 미룬 결정
 
@@ -325,7 +330,7 @@ erDiagram
 | 계획 스키마의 필드 | E1·E3 arch-epic | S-1 결과 후 |
 | 장면 목록(몇 개, 무엇)과 디자인 | E4·E5, Sally(UX) | 장면 매니페스트 확정 후 |
 | 화면 흐름과 디자인 | E7, Sally(UX) | E1 작업 API 확정 후 |
-| whisper 모델 크기 | E2 | S-3(2026-12-06) 결과로 기본 `small`(486 MB, CER 1.45%), 선택 `medium`(1,531 MB, CER 0.72%). 실제 촬영 음성으로 다시 잼 |
+| whisper 모델 크기 | E2 | 기본 small(GGML 약 488MB, S-4 CER 1.45~3.26%), 선택 medium(약 1.5GB). 실제 촬영 음성으로 다시 잰다 |
 | CLI 공급자의 정확한 실행 플래그와 출력 파싱 | E6 | Q-1, Q-2 답 이후 |
 | 우리 서버 중계와 결제 | 3단계 이후 | 사용자 요청이 있을 때 |
 | MCP 도구 목록과 MCP Apps 화면 | E9 | 1단계 출시 후 |
