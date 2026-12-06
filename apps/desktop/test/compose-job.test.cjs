@@ -150,3 +150,21 @@ test('구성 규칙은 한 프레임 이내로 보정된 자막과 권유 끝점
   assert.equal(value.items.find(({ id }) => id === 'cta').end, duration)
   assert.ok(warnings.every((warning) => !warning.includes('영상 길이')))
 })
+
+test('릴스와 카드뉴스 결과의 룩은 요청을 따르며 모델 색상 덮어쓰기는 무시한다', async (t) => {
+  const { reelExample } = require('../src/main/engine/compose/rules.ts')
+  const { validateComposition } = require('../src/main/engine/compose/compose-job.ts')
+  const unexpected = { preset: 'mono', overrides: { surface: '#FFFFFF', text: '#000000' } }
+  for (const [target, value] of [['reel', reelExample], ['cardnews', template]]) {
+    for (const [brief, preset] of [[{ look: 'clean' }, 'clean'], [{ look: 'friendly' }, 'friendly'], [{}, 'clean']]) {
+      const result = validateComposition({ ...value, theme: unexpected }, catalog,
+        { target, brief, duration: 20, hasTrack: true, lines: [{ start: 3, end: 5, language: 'en', text: 'Count on me.' }] }, true)
+      assert.deepEqual(result.value.theme, { preset })
+    }
+  }
+  const { run } = await fixture(t, [provider('codex-cli', async () => ({
+    text: JSON.stringify({ ...template, theme: unexpected }),
+  }))])
+  const { saved } = await run({ brief: { topic: '연습', look: 'bold' } })
+  assert.deepEqual(saved.theme, { preset: 'bold' })
+})

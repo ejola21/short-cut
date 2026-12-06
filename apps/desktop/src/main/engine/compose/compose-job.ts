@@ -36,8 +36,10 @@ const inputSchema = {
 }
 
 export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean) {
+  const themed = raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? { ...raw, theme: { preset: input.brief.look ?? 'clean' } } : raw
   if (input.target === 'reel') {
-    const parsed = parsePlan(raw)
+    const parsed = parsePlan(themed)
     for (const item of parsed.items) item.end = snapPlanEnd(item.end, input.duration, parsed.output.fps)
     const findings = checkReelRules(parsed, catalog, input)
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
@@ -46,7 +48,7 @@ export function validateComposition(raw: unknown, catalog: SceneCatalog, input: 
     const checked = checkReelRules(plan, catalog, input)
     return { target: 'reel' as const, value: plan, warnings, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
   }
-  const { deck, warnings } = validateDeck(raw, catalog)
+  const { deck, warnings } = validateDeck(themed, catalog)
   return { target: 'cardnews' as const, value: deck, warnings, findings: checkDeckRules(deck, catalog) }
 }
 
