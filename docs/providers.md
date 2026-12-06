@@ -12,3 +12,5 @@
 직접 API는 사용자 키로 고정 HTTPS 주소에 요청한다. Anthropic Messages에는 도구를 등록하지 않고, OpenAI Responses에는 도구를 등록하지 않으며 `store: false`를 지정한다. 키는 Electron safeStorage로 암호화해 보관한다. [Anthropic Messages](https://platform.claude.com/docs/en/api/messages), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses/create)
 
 모델과 우선순위는 `apps/desktop/src/main/engine/compose/default-settings.json`의 기본 설정과 사용자 데이터 폴더의 `compose-settings.json`에서 읽는다. 출시 빌드는 [CLI 공급자 확인 기록](legal/cli-providers.md)과 빌드 설정이 모두 갖춰질 때만 CLI를 켠다.
+
+이 Mac에서 계정과 합성 응답을 확인한 Codex 모델은 빠른 등급의 `gpt-5.6-sol`과 높은 등급의 `gpt-6.2-sol`이다. 모델 기본값을 그 이름으로 맞췄다. 다른 계정에서는 데이터 폴더의 설정으로 모델을 선택할 수 있다.

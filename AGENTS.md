@@ -55,6 +55,7 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 린트 | `pnpm lint` |
 | 앱 수명 주기·엔진 API·스키마 테스트 | `pnpm test` |
 | 작업 API 계약과 계획 스키마만 검사 | `pnpm --filter @short-cut/schema test` |
+| 고정 대본 구성 평가(외부 호출 없이) | `pnpm --filter @short-cut/scenes build && node --experimental-strip-types tools/compose/evaluate.cjs --rules-only` |
 | 빌드된 앱을 트레이로 시작 | `pnpm build && pnpm --filter @short-cut/desktop exec electron . --background` |
 | macOS arm64 네이티브 도구 빌드 | `tools/native/build-macos.sh` |
 | 오프라인 추적 모델과 WASM 준비 | `tools/native/install-tracking-models.sh` |
