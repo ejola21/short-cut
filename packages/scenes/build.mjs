@@ -2,6 +2,9 @@ import { spawnSync } from 'node:child_process'
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import Ajv from 'ajv'
+import { basename } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 
 const ajv = new Ajv()
@@ -81,6 +84,14 @@ if (cameraMotion && scenes.some(({ kind }) => kind === 'camera')) {
 }
 if ((await readdir(root)).includes('_fonts')) {
   await noSymlinks(join(root, '_fonts'))
+  const fonts = await checkFonts(pathToFileURL(join(root, '_fonts') + '/'))
   await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
+  const css = Object.entries(fonts).flatMap(([id, family]) => family.files.map(({ file, weight }) =>
+    `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))
+  await writeFile(join(output, '_fonts', 'fonts.css'), css.join('\n') + '\n')
+}
+if ((await readdir(root)).includes('_kit')) {
+  await noSymlinks(join(root, '_kit'))
+  await cp(join(root, '_kit'), join(output, '_kit'), { recursive: true })
 }
 await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, scenes }, null, 2) + '\n')

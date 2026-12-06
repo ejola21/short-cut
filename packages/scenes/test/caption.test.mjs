@@ -42,7 +42,7 @@ test('따옴표와 겹치는 말줄임을 정리하고 지정 단어와 라틴 �
   const sample = caption([
     word('“Focus”라고', 0, 0.2), word('(지금!)', 0.2, 0.3), word('잠시………', 0.4, 0.5),
   ], { wordsPerChunk: 2, emphasis: ['지금'] })
-  assert.deepEqual(sample(0.1), { hidden: false, color: '#FFE14D', words: [['Focus라고', true], ['지금!', true]] })
+  assert.deepEqual(sample(0.1), { hidden: false, color: 'var(--sc-accent, #FFE14D)', words: [['Focus라고', true], ['지금!', true]] })
   assert.deepEqual(sample(0.4).words, [['잠시…', false]])
   const manual = caption([word("don't", 0, 0.3), word('그래~~~', 0.3, 0.4)], { autoEmphasis: 'none', emphasis: ['그래'] })
   assert.deepEqual(manual(0).words, [["don't", false], ['그래~', true]])

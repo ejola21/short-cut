@@ -1,10 +1,14 @@
 :host strong {
   position: absolute;
   top: 25%;
-  left: 50%;
-  width: 82%;
-  color: white;
-  font-family: system-ui, sans-serif;
+  left: calc(50% - var(--sc-safe-right) / 2);
+  width: min(82%, calc(96% - var(--sc-safe-right)));
+  color: var(--sc-text);
+  -webkit-text-stroke: .045em var(--sc-stroke);
+  paint-order: stroke fill;
+  font-family: var(--sc-font-display);
+  font-weight: 700;
+  font-synthesis: none;
   line-height: 1.1;
   text-align: center;
   text-shadow: 0 2px 12px rgba(0, 0, 0, .8);

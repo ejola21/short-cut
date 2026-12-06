@@ -1,3 +1,5 @@
+import { captionAnchor } from '../../_kit/safe-area.mjs'
+
 const edgeQuotes = /^['"“”‘’「」()]+|['"“”‘’「」()]+(?=[.!?…~]*$)/gu
 const sentenceEnd = /[.!?…][~]*$/u
 const latin = /\p{Script=Latin}/u
@@ -34,7 +36,7 @@ export function create(root, ctx) {
   const autoLatin = (ctx.params.autoEmphasis ?? 'latin') === 'latin'
   const fontSize = ctx.size.width * (ctx.params.size ?? 0.066)
   caption.style.fontSize = `${fontSize}px`
-  caption.style.setProperty('--emphasis-color', ctx.params.emphasisColor ?? '#FFE14D')
+  caption.style.setProperty('--emphasis-color', ctx.params.emphasisColor ?? 'var(--sc-accent, #FFE14D)')
   let displayed
   return {
     ready: Promise.resolve(),
@@ -51,8 +53,7 @@ export function create(root, ctx) {
       }
       const face = ctx.face(t)
       const margin = fontSize / ctx.size.height
-      const overlaps = (anchor) => face && Math.abs(face.cy - anchor) < face.h / 2 + margin
-      const anchor = [0.83, 0.16, 0.5].find((candidate) => !overlaps(candidate))
+      const anchor = captionAnchor(face, margin)
       caption.hidden = !chunk || anchor === undefined
       caption.style.top = `${(anchor ?? 0.83) * 100}%`
     },

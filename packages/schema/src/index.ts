@@ -149,11 +149,20 @@ export interface PlanItem {
   layer?: SceneLayer
   params: Record<string, unknown>
 }
+export type ThemeFont = 'Pretendard' | 'Black Han Sans' | 'LINE Seed Sans KR' | 'SUIT'
+export interface PlanTheme {
+  preset?: 'clean' | 'bold' | 'friendly' | 'mono'
+  overrides?: Partial<{
+    fontBody: ThemeFont; fontDisplay: ThemeFont; text: string; accent: string
+    surface: string; surfaceOpacity: number; stroke: string; radius: number
+  }>
+}
 export interface Plan {
   schemaVersion: 1
   kind: 'reel'
   output: { width: number; height: number; fps: 30 | 60 }
   source: { kind: 'analysis'; path: string; durationSec: number }
   seed: number
+  theme?: PlanTheme
   items: PlanItem[]
 }

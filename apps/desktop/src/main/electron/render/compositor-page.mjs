@@ -1,3 +1,5 @@
+import { applyTheme } from '/scenes/_kit/theme.mjs'
+import { applySafeArea } from '/scenes/_kit/safe-area.mjs'
 import { smoothedFace } from '/scene-face.mjs'
 
 const containers = { front: document.querySelector('#front'), behind: document.querySelector('#behind') }
@@ -48,6 +50,12 @@ async function setup({ plan, catalog, transcript, track }) {
     previous.host.remove()
   }
   instances = []
+  const theme = applyTheme(document.documentElement.style, plan.theme)
+  applySafeArea(document.documentElement.style)
+  await Promise.all([
+    document.fonts.load(`700 48px "${theme.fontBody}"`, '한글 Aa'),
+    document.fonts.load(`700 48px "${theme.fontDisplay}"`, '한글 Aa'),
+  ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const overlay = plan.items.filter(({ sceneId }) => manifests.get(sceneId)?.kind === 'overlay')
   const warningByIndex = []

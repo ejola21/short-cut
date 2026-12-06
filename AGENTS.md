@@ -48,6 +48,7 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 의존성과 Electron 바이너리 설치 | `pnpm install --frozen-lockfile` |
 | 개발 앱 실행 | `pnpm dev` |
 | 장면 카탈로그 생성 | `pnpm --filter @short-cut/scenes build` |
+| 동봉 글꼴 해시 확인 | `node tools/fonts/fetch.mjs --check` |
 | Electron 메인과 렌더러 빌드 | `pnpm build` |
 | 타입 검사 | `pnpm typecheck` |
 | 린트 | `pnpm lint` |

@@ -3,13 +3,13 @@ import { readFile, realpath } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { BrowserWindow, MessageChannelMain, session } from 'electron'
-import type { SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
+import type { PlanTheme, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { ApiError } from '../../engine/errors.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
 import page from './compositor-page.mjs?asset'
 import faceModule from '../../../shared/scene-face.mjs?asset'
 
-const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
+const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><link rel="stylesheet" href="/scenes/_fonts/fonts.css"><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#behind{--sc-safe-top:0%;--sc-safe-bottom:0%;--sc-safe-right:0%}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'"
 const types: Record<string, string> = {
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -18,6 +18,7 @@ const types: Record<string, string> = {
 }
 export type CompositorPlan = {
   seed: number
+  theme?: PlanTheme
   output: { width: number; height: number }
   items: { id: string; sceneId: string; start: number; end: number; layer?: SceneLayer; params: Record<string, unknown> }[]
 }
@@ -28,7 +29,7 @@ export async function openCompositor(
   signal.throwIfAborted()
   const root = await realpath(compositorAssetsPath(resources, packaged))
   const catalog: SceneCatalog = JSON.parse(await readFile(join(root, 'catalog.json'), 'utf8'))
-  const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts'])
+  const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts', '_kit'])
   const server = createServer((request, response) => {
     const send = (file: string, type: string) => {
       response.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' })

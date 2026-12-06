@@ -1,16 +1,18 @@
 :host .caption {
   position: absolute;
-  left: 50%;
+  left: calc(50% - var(--sc-safe-right) / 2);
   transform: translate(-50%, -50%);
   will-change: transform;
   width: max-content;
-  max-width: 90%;
+  max-width: calc(96% - var(--sc-safe-right));
+  box-sizing: border-box;
   padding: .14em .36em;
-  border-radius: .16em;
-  color: white;
-  background: rgba(10, 13, 18, .84);
-  font-family: system-ui, sans-serif;
+  border-radius: var(--sc-radius);
+  color: var(--sc-text);
+  background: color-mix(in srgb, var(--sc-surface) calc(var(--sc-surface-opacity) * 100%), transparent);
+  font-family: var(--sc-font-body);
   font-weight: 700;
+  font-synthesis: none;
   line-height: 1.2;
   text-align: center;
   word-break: keep-all;

@@ -70,6 +70,28 @@
       "minimum": 0,
       "maximum": 2147483647
     },
+    "theme": {
+      "type": "object",
+      "default": { "preset": "clean" },
+      "additionalProperties": false,
+      "properties": {
+        "preset": { "enum": ["clean", "bold", "friendly", "mono"], "default": "clean" },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fontBody": { "enum": ["Pretendard", "Black Han Sans", "LINE Seed Sans KR", "SUIT"] },
+            "fontDisplay": { "enum": ["Pretendard", "Black Han Sans", "LINE Seed Sans KR", "SUIT"] },
+            "text": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "surface": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "stroke": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$" },
+            "surfaceOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "radius": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
     "items": {
       "type": "array",
       "items": {

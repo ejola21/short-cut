@@ -16,7 +16,7 @@
       "wordsPerChunk": { "type": "integer", "minimum": 2, "maximum": 3, "default": 3 },
       "emphasis": { "type": "array", "items": { "type": "string", "minLength": 1 }, "default": [] },
       "autoEmphasis": { "enum": ["latin", "none"], "default": "latin" },
-      "emphasisColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#FFE14D" }
+      "emphasisColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
     },
     "additionalProperties": false
   },

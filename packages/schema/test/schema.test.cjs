@@ -73,3 +73,13 @@ test('대본 구간은 한국어 또는 영어 언어 코드를 저장한다', (
   assert.equal(validate(withSegment({ ...core, language: 'de' })), false)
   assert.equal(validate(withSegment(core)), false)
 })
+
+test('계획 룩은 clean으로 기본 설정되고 등록한 토큰만 덮어쓸 수 있다', () => {
+  const validate = new Ajv({ useDefaults: true }).compile(readJson('plan.schema.json'))
+  const plan = readJson('examples/plan.valid.json')
+  assert.ok(validate(plan))
+  assert.deepEqual(plan.theme, { preset: 'clean' })
+  assert.ok(validate({ ...plan, theme: { preset: 'friendly', overrides: { accent: '#FF77CC', surfaceOpacity: 0 } } }))
+  assert.equal(validate({ ...plan, theme: { preset: 'bold', overrides: { fontBody: 'Verdana' } } }), false)
+  assert.equal(validate({ ...plan, theme: { preset: 'bold', overrides: { accent: 'url(http://example.com)' } } }), false)
+})
