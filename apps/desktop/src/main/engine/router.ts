@@ -76,7 +76,11 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         if (job.status !== 'completed') {
           throw new ApiError(409, 'job_not_completed', '아직 작업 결과를 받을 수 없습니다.')
         }
-        return { status: 200, body: { artifacts: job.artifacts ?? [] } satisfies JobResult }
+        return { status: 200, body: {
+          artifacts: job.artifacts ?? [],
+          ...(job.planId && { planId: job.planId }), ...(job.deckId && { deckId: job.deckId }),
+          ...(job.type === 'compose' && { warnings: job.warnings ?? [] }),
+        } satisfies JobResult }
       }
       if (method === 'POST' && operation === 'cancel') {
         return { status: 202, body: await queue.cancel(id) }

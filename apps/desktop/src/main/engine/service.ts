@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import type { OpenTrackingWindow } from './analysis/track-video.ts'
 import { analyzeHandler } from './analysis/analyze.ts'
+import { composeHandler } from './compose/compose-job.ts'
+import type { ProviderConfiguration } from './compose/compose-job.ts'
 import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
 import { JobUpdates } from './job-updates.ts'
@@ -17,13 +19,14 @@ import { renderHandler } from './render/render-job.ts'
 import type { RenderDependencies } from './render/render-job.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition }: {
   dataDirectory: string
   engineVersion: string
   resourcesDirectory?: string
   nativeEnvironment?: NodeJS.ProcessEnv
   openTrackingWindow?: OpenTrackingWindow
   rendering?: RenderDependencies
+  composition?: ProviderConfiguration
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const updates = new JobUpdates()
@@ -35,7 +38,9 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const render = rendering && !handlers.some(({ type }) => type === 'render') ? [renderHandler(paths, tools, rendering)] : []
   const preview = rendering && !handlers.some(({ type }) => type === 'preview') ? [previewHandler(paths, tools, rendering)] : []
   const cardnews = rendering && !handlers.some(({ type }) => type === 'cardnews') ? [cardnewsHandler(paths, rendering)] : []
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...handlers], timing })
+  const compose = rendering && !handlers.some(({ type }) => type === 'compose')
+    ? [composeHandler(paths, rendering.catalog, rendering.sceneDirectory, composition)] : []
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, tools.runtimeStatus)

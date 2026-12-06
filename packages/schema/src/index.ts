@@ -54,10 +54,15 @@ export interface Job extends JobStart {
   timings?: Record<string, number>
   warnings?: string[]
   artifacts?: Artifact[]
+  planId?: Ulid
+  deckId?: Ulid
 }
 
 export interface JobResult {
   artifacts: Artifact[]
+  planId?: Ulid
+  deckId?: Ulid
+  warnings?: string[]
 }
 
 export interface TranscriptWord {

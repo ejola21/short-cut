@@ -1,14 +1,18 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, safeStorage, Tray } from 'electron'
 import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import type { SceneCatalog } from '@short-cut/schema'
-import { compositorAssetsPath, devResourcesPath, soundAssetsPath } from './engine/paths.ts'
+import { compositorAssetsPath, devResourcesPath, enginePaths, soundAssetsPath } from './engine/paths.ts'
+import { composeCredentials } from './engine/compose/credentials.ts'
+import { loadComposeSettings, makeProviders } from './engine/compose/settings.ts'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { requestChannel, updateChannel } from '../shared/api.ts'
 import trayIconPath from './tray.png?asset'
+
+declare const __SHORTCUT_CLI_RELEASE_APPROVED__: boolean
 
 let window: BrowserWindow | undefined
 let tray: Tray
@@ -51,8 +55,18 @@ async function startEngineHost(): Promise<void> {
   const resourcesDirectory = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
   const catalog: SceneCatalog | undefined = await readFile(join(compositorAssetsPath(resourcesDirectory, app.isPackaged), 'catalog.json'), 'utf8')
     .then((data) => JSON.parse(data)).catch(() => undefined)
+  const dataDirectory = app.getPath('userData')
+  const paths = enginePaths(dataDirectory)
+  const credentials = composeCredentials(paths.composeCredentials, {
+    usable: () => safeStorage.isEncryptionAvailable() &&
+      (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
+    encrypt: (key) => safeStorage.encryptString(key),
+    decrypt: (encrypted) => safeStorage.decryptString(encrypted),
+  })
+  const settings = await loadComposeSettings(paths.composeSettings).catch(() => ({}))
   startup = startEngine({
-    dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(),
+    composition: makeProviders(settings, credentials, !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__),
+    dataDirectory, engineVersion: app.getVersion(),
     resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
     rendering: catalog && {
       catalog, sceneDirectory: compositorAssetsPath(resourcesDirectory, app.isPackaged), outputDir: join(app.getPath('videos'), 'short-cut'),

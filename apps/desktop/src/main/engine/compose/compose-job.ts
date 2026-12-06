@@ -1,0 +1,153 @@
+import { performance } from 'node:perf_hooks'
+import { join } from 'node:path'
+import type { SceneCatalog, Transcript } from '@short-cut/schema'
+import { invalidInput } from '../errors.ts'
+import { readJson, writeJson } from '../files.ts'
+import type { JobHandler } from '../handlers.ts'
+import { isReadableFile } from '../paths.ts'
+import type { enginePaths } from '../paths.ts'
+import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
+import { savePlan } from '../render/plans.ts'
+import { fileArtifact } from '../render/render-job.ts'
+import { parsePlan, validatePlan } from '../render/validate-plan.ts'
+import { providerIds, providerTokenLimit } from './providers.ts'
+import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
+import { checkDeckRules, checkReelRules, composePrompt, extractJsonObject } from './rules.ts'
+import type { Brief, ComposeInput, Target } from './rules.ts'
+import { composeDeckByRules, composeReelByRules } from './rules-composer.ts'
+
+type Paths = ReturnType<typeof enginePaths>
+export type ProviderConfiguration = {
+  priority: ProviderId[]
+  providers: ComposeProvider[]
+  model(id: ProviderId, tier: Tier): string | undefined
+}
+type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier }
+const inputSchema = {
+  type: 'object', additionalProperties: false, required: ['target'],
+  properties: {
+    target: { enum: ['reel', 'cardnews'] },
+    brief: { type: 'object', additionalProperties: false, properties: {
+      topic: { type: 'string', maxLength: 200 }, keyword: { type: 'string', maxLength: 60 },
+      look: { enum: ['clean', 'bold', 'friendly', 'mono'] }, notes: { type: 'string', maxLength: 2000 },
+    } },
+    provider: { enum: ['auto', ...providerIds, 'rules'] }, quality: { enum: ['fast', 'best'] },
+  },
+}
+
+export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean) {
+  if (input.target === 'reel') {
+    const parsed = parsePlan(raw)
+    const findings = checkReelRules(parsed, catalog, input)
+    parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
+    const { plan, warnings } = validatePlan(parsed, catalog,
+      { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
+    const checked = checkReelRules(plan, catalog, input)
+    return { target: 'reel' as const, value: plan, warnings, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
+  }
+  const { deck, warnings } = validateDeck(raw, catalog)
+  return { target: 'cardnews' as const, value: deck, warnings, findings: checkDeckRules(deck, catalog) }
+}
+
+const retryMessages = {
+  network: '이전 응답을 받지 못했어요. 요청 형식에 맞는 JSON 객체 하나를 보내 주세요.',
+  json: '완전한 JSON 객체 하나를 반환해 주세요.',
+  schema: '출력 스키마의 필수 키, 값 범위, 장면 또는 카드 옵션을 확인해 주세요.',
+}
+
+export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration): JobHandler {
+  const readTranscript = (id: string) => readJson<Transcript>(paths.analysisFile(id, 'transcript.json'))
+  const today = join(sceneDirectory, 'card', 'templates', 'tpl.today-expression.json')
+  return {
+    type: 'compose', lane: 'ai', inputSchema,
+    async preflight(raw, project) {
+      const input = raw as Input
+      const script = await readTranscript(project.id)
+      if (input.target === 'reel' && (!script || !(script.durationSec > 0))) throw invalidInput('먼저 대본 분석을 끝내 주세요.')
+      if (input.target === 'cardnews' && !script?.segments.length && !input.brief?.topic?.trim()) {
+        throw invalidInput('카드뉴스 주제를 넣거나 대본 분석을 끝내 주세요.')
+      }
+    },
+    async run(ctx) {
+      const started = performance.now()
+      const { target, brief = {}, quality = 'fast', provider = 'auto' } = ctx.input as Input
+      const { projectId, id } = ctx.job
+      const [script, hasTrack, hasMask] = await Promise.all([
+        readTranscript(projectId),
+        isReadableFile(paths.analysisFile(projectId, 'track.json').file),
+        isReadableFile(paths.analysisFile(projectId, 'mask.mkv').file),
+      ])
+      const input: ComposeInput = { target, brief, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+      const available = new Map(config?.providers.map((item) => [item.id, item]))
+      const warnings: string[] = []
+      const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]
+      const discovery = AbortSignal.any([ctx.signal, AbortSignal.timeout(12_000)])
+      let selected: ComposeProvider | undefined
+      let model: string | undefined
+      ctx.progress('select', 5, '사용할 구성 공급자를 확인하고 있어요.')
+      for (const id of candidates) {
+        const candidate = available.get(id)
+        const configuredModel = config?.model(id, quality)
+        if (!candidate || !configuredModel || !/^[a-z0-9][a-z0-9._:/-]{0,127}$/iu.test(configuredModel) || discovery.aborted) continue
+        try {
+          if (!(await candidate.detect(discovery, ctx.trackChild)).available) continue
+        } catch {
+          ctx.signal.throwIfAborted()
+          continue
+        }
+        selected = candidate
+        model = configuredModel
+        break
+      }
+      ctx.signal.throwIfAborted()
+      let attempts = 0
+      let usage: Usage | undefined
+      let validated: ReturnType<typeof validateComposition> | undefined
+      const retryErrors: string[] = []
+      if (selected) {
+        const remaining = Math.max(1, Math.floor(175_000 - (performance.now() - started)))
+        const signal = AbortSignal.any([ctx.signal, AbortSignal.timeout(remaining)])
+        while (attempts < 2 && !signal.aborted && !validated) {
+          const { system, user, truncated } = composePrompt(catalog, input, retryErrors)
+          if (!attempts && truncated) warnings.push('공급자에게 보낸 대본은 2만 자로 제한했어요.')
+          ctx.progress('compose', 20 + attempts * 25, attempts ? '출력 형식을 고쳐 다시 요청하고 있어요.' : '공급자에게 구성을 요청하고 있어요.')
+          attempts++
+          let completion
+          try {
+            completion = await selected.complete({ system, user, tier: quality, maxOutputTokens: providerTokenLimit },
+              { signal, trackChild: ctx.trackChild })
+          } catch {
+            ctx.signal.throwIfAborted()
+            retryErrors.push(retryMessages.network)
+            continue
+          }
+          if (completion.usage) usage = {
+            input: (usage?.input ?? 0) + completion.usage.input, output: (usage?.output ?? 0) + completion.usage.output,
+          }
+          let raw: unknown
+          try { raw = extractJsonObject(completion.text) } catch { retryErrors.push(retryMessages.json); continue }
+          try { validated = validateComposition(raw, catalog, input, hasMask) } catch { retryErrors.push(retryMessages.schema) }
+        }
+      }
+      ctx.signal.throwIfAborted()
+      const fallback = !validated && provider !== 'rules'
+      if (fallback) warnings.push(selected ? '공급자 응답을 사용할 수 없어 규칙으로 구성했어요.' : '쓸 수 있는 공급자가 없어 규칙으로 구성했어요.')
+      if (!validated) {
+        const raw = target === 'reel' ? composeReelByRules(input) :
+          composeDeckByRules(input, parseDeck(await readJson({ file: today, temp: today })))
+        validated = validateComposition(raw, catalog, input, hasMask)
+      }
+      ctx.progress('save', 90, '검증을 마친 구성을 저장하고 있어요.')
+      await ctx.warn([...new Set([...warnings, ...validated.warnings, ...validated.findings.map(({ message }) => message)])])
+      ctx.signal.throwIfAborted()
+      const reference = validated.target === 'reel'
+        ? { planId: await savePlan(paths, projectId, validated.value) }
+        : { deckId: await saveDeck(paths, projectId, validated.value) }
+      const file = paths.jobFile(projectId, id, 'compose-log.json')
+      await writeJson({ file, temp: `${file}.part` }, {
+        provider: selected?.id ?? 'rules', model, attempts, elapsedMs: Math.round(performance.now() - started), usage, fallback,
+      })
+      return { ...reference, artifacts: [await fileArtifact(file, 'json', '구성 기록')] }
+    },
+  }
+}

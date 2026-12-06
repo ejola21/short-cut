@@ -15,7 +15,7 @@ export type ProviderContext = { signal: AbortSignal; trackChild: (child: ChildPr
 export type ApiProviderId = 'anthropic-api' | 'openai-api'
 export interface ComposeProvider {
   id: ProviderId
-  detect(signal?: AbortSignal): Promise<{ available: boolean; reason?: string; version?: string }>
+  detect(signal?: AbortSignal, trackChild?: ProviderContext['trackChild']): Promise<{ available: boolean; reason?: string; version?: string }>
   complete(request: ProviderRequest, context: ProviderContext): Promise<Completion>
 }
 export type Credentials = { get(provider: ApiProviderId): Promise<string | undefined> }
@@ -166,9 +166,9 @@ export function cliProvider(id: 'claude-cli' | 'codex-cli', model: Model, allowe
   }
   return {
     id,
-    async detect(signal = new AbortController().signal) {
+    async detect(signal = new AbortController().signal, trackChild = () => () => {}) {
       if (!allowed) return { available: false, reason: '출시 설정에서 명령줄 공급자가 꺼져 있어요.' }
-      const context = { signal, trackChild: () => () => {} }
+      const context = { signal, trackChild }
       try {
         const file = await binary()
         if (!file) return { available: false, reason: 'AI 명령줄 프로그램을 찾지 못했어요.' }
