@@ -1,0 +1,15 @@
+{
+  "name": "short-cut",
+  "private": true,
+  "packageManager": "pnpm@11.28.2",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @short-cut/desktop dev",
+    "build": "pnpm --filter @short-cut/desktop build",
+    "lint": "pnpm --filter @short-cut/desktop lint",
+    "typecheck": "pnpm --filter @short-cut/desktop typecheck",
+    "test": "pnpm --filter @short-cut/desktop test"
+  }
+}

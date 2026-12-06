@@ -1,1 +1,10 @@
 .DS_Store
+node_modules/
+dist/
+out/
+.venv/
+__pycache__/
+release/
+*.dmg
+*.exe
+*.blockmap

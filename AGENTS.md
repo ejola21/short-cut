@@ -27,7 +27,7 @@ short-cut 은 말하는 영상으로 인스타 릴스와 카드뉴스를 만드�
 - **한글 경로:** Python 과 ffmpeg 에 한글 경로를 넘기지 않는다(AD-11). Python 은 `PYTHONUTF8=1` 로 실행한다.
 - **사용자에게 보이는 문구는 한국어로 쓴다.** 코드 식별자, 로그 키, 파일 이름은 영어로 쓴다.
 
-## 폴더 구조 (예정, 설계의 "구조 씨앗")
+## 폴더 구조 (설계의 "구조 씨앗")
 
 ```
 apps/desktop/          Electron: main(엔진 호스트), renderer(UI), render-worker
@@ -42,7 +42,19 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 
 ## 실행·검증 명령
 
-아직 코드가 없다. 첫 구현 작업에서 이 절을 채운다(설치, 개발 실행, 테스트, 빌드 명령).
+저장소 루트에서 Node.js 22.13 이상과 pnpm 11.28.2로 실행한다.
+
+| 작업 | 명령 |
+|---|---|
+| 의존성과 Electron 바이너리 설치 | `pnpm install --frozen-lockfile` |
+| 개발 앱 실행 | `pnpm dev` |
+| Electron 메인과 렌더러 빌드 | `pnpm build` |
+| 타입 검사 | `pnpm typecheck` |
+| 린트 | `pnpm lint` |
+| 앱 수명 주기 테스트 | `pnpm test` |
+| Python 3.12 환경 설치 | `PYTHONUTF8=1 uv --directory engine-py sync --python 3.12` |
+
+개발 앱 창을 닫으면 트레이에 남는다. 트레이 메뉴에서 `창 열기` 또는 `종료`를 선택한다.
 
 ## 함정
 

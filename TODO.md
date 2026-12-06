@@ -2,7 +2,7 @@
 
 ## 현황
 
-- 코드 없음. BMad 7.2.0 설치·설정 완료(`_bmad/`).
+- pnpm 워크스페이스, Electron 앱 뼈대, Python 3.12 분석 워커용 패키지를 추가했다. BMad 7.2.0 설치·설정 완료(`_bmad/`).
 - 조사 완료:
   - [릴리컷 내부 구조](_bmad-output/research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)
   - [Claude Desktop 과 Electron 비교](_bmad-output/research-claude-desktop-vs-electron-delivery-for/research-claude-desktop-vs-electron-delivery-for.md)
@@ -15,7 +15,7 @@
 
 ### Codex — 바로 착수 가능
 
-- [ ] **T-1 — 저장소 뼈대와 스택 고정** (구조 씨앗, 기술 스택, AD-1)
+- [x] **T-1 — 저장소 뼈대와 스택 고정** (구조 씨앗, 기술 스택, AD-1)
   - 할 일:
     - `apps/desktop`, `packages/schema`, `packages/scenes`, `engine-py`, `tools`, `docs` 폴더를 만든다.
     - Electron·TypeScript·Vite 최신 안정판으로 빈 앱을 띄운다.
@@ -24,6 +24,7 @@
     - 확정한 버전으로 arch-spine "기술 스택" 표의 "착수 시 최신 안정판" 칸을 고친다. 문서 수정이 필요하면 Claude 에게 넘긴다.
     - `AGENTS.md` "실행·검증 명령" 절을 채운다.
   - 완료 조건: macOS·Windows 에서 개발 실행으로 빈 창이 뜬다. 창을 닫아도 트레이에 남는다.
+  - 검증: 설치·타입 검사·린트·빌드·테스트 2개 통과. macOS에서 창 열기·닫기, 트레이 유지·다시 열기·종료, 중복 실행 시 기존 창 복원 확인. Windows 실기 검증은 남아 있다.
   - 범위 밖: 작업 API, UI 디자인.
 - [ ] **T-2 — 시험 S-1: 정확한 프레임 렌더** (AD-4, AD-5, 기능 지도 S-1)
   - 할 일:
@@ -63,4 +64,4 @@
 
 ## 검증·배포
 
-아직 없음. T-1 에서 개발 실행·테스트 명령을, E8 에서 서명·배포 명령을 채운다.
+설치·개발 실행·빌드·검사·테스트 명령은 [AGENTS.md](AGENTS.md)의 실행·검증 명령 절을 따른다. 서명·배포 명령은 E8에서 추가한다.
