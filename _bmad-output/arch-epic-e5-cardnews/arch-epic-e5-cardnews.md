@@ -28,7 +28,7 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 - E3 장면 모듈 규칙(AD-33), 목록(AD-34), 결정성(AD-41), 렌더 워커
 - E4 도구 모음(AD-43), 룩(AD-44), 글꼴(AD-50), 얼굴 피하기 자리 계산(AD-51)
 
-**사용자 결정과 판단 기준:** 사용자는 2026-12-07 "멈추지 말고 진행하고, 판단이 어려우면 릴리컷 규칙을 따르라"고 했다. 이 문서의 결과물 형식(1080×1350, 한눈에보기, 캡션 글)은 [릴리컷 조사 7번](../research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)의 동작을 따른다. 코드와 템플릿은 새로 만든다(INV-5).
+**사용자 결정과 판단 기준:** 사용자는 2026-12-07 "멈추지 말고 진행하고, 판단이 어려우면 릴리컷 규칙을 따르라"고 했다. 이 문서의 결과물 형식(1080×1350, 한눈에보기, 캡션 글)은 [릴리컷 조사 7번](../research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md)의 동작을 따른다. 릴리컷 템플릿 100종을 덱 형식으로 옮겨 넣는 일은 업그레이드 계획에서 정한다(INV-5).
 
 **주 콘텐츠:** 영어 표현 숏폼 크리에이터가 같은 주제로 인스타 피드용 카드뉴스를 만든다.
 

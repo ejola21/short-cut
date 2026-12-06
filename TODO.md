@@ -8,6 +8,7 @@
   - E7 화면(단계 흐름·고치기·설정), E8 설치·첫 실행·고지·업데이트(맥 DMG 165MB), E9 MCP 도구 13개(.mcpb, Claude Code 플러그인)
 - 설계 문서: [arch-spine](_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md), E1~E9 `_bmad-output/arch-epic-*`
 - 출시 점검: [docs/release/0.1.0.md](docs/release/0.1.0.md). 맥은 통과, 정식 서명·공증·윈도우는 남음.
+- 쇼트컷은 릴리컷 업그레이드다. 사용자가 릴리컷 코드·자원 사용 권리를 확인했다(2026-12-07). 복사 금지 규칙을 없애고 INV-5 를 "릴리컷 계승"으로 바꿨다.
 - 사용자 촬영본 `sample_movie.MOV` 는 `.git/info/exclude` 로 커밋 제외.
 
 ## 남은 작업
@@ -181,6 +182,11 @@
 - [x] **E9-S2 — 작업 도구** (AD-82, AD-83, AD-84) — 도구 13개, 공용 검증, 한눈에보기 및 2초 응답 검증.
 - [x] **E9-S3 — 배포 묶음** (AD-85) — MCPB 0.4와 Claude Code 플러그인을 생성하고 공식 도구로 검증. [설치 안내](docs/mcp.md).
 - [x] **E9-S4 — 사용자 검토** — Claude Code 플러그인으로 촬영본 완성·앱 창 열기 검증. 최대 호출 36.554초. Claude Desktop 채팅은 사용자 확인 대기.
+
+### 다음 — 릴리컷 업그레이드 (2026-12-07 사용자 지시)
+
+- [ ] **U-1 — 기능 비교표와 업그레이드 계획 (Claude):** 릴리컷 기능(효과 119종, 세트 12/24, 룩 6, 모션 에셋 100, 카드뉴스 템플릿 100, 효과음 50, 그래픽만 릴스, 질문 흐름)과 쇼트컷 현황을 비교하고, 가져올 것·개선할 것·순서를 정한다. 문서: `_bmad-output/upgrade-plan-reelycut/`.
+- [ ] **U-2 — 사용자에게 보이는 설명 다듬기:** 앱 화면 문구(`strings.ko.ts`), 장면 이름·설명(`scene.json`), 안내 문서(`docs/mcp.md`, `docs/windows-check.md`, 설치 안내)를 "릴리컷 업그레이드" 관점의 쉬운 말로 바꾼다. 개발 용어(작업, 계획, 렌더, 매니페스트 등)를 화면에서 쓰지 않는다.
 
 ### Claude Code — 설계
 

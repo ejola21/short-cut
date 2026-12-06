@@ -30,7 +30,7 @@ sources: ["_bmad-output/research-reelycut-local-plugin-internals/research-reelyc
 
 short-cut 은 말하는 영상으로 인스타 릴스와 카드뉴스를 만드는 데스크톱 도구다. 모든 영상 처리는 사용자 컴퓨터에서 한다. 이 문서는 두 조사에 근거한다.
 
-- [릴리컷 내부 구조 조사](../research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md): 같은 종류 도구가 어떻게 동작하는지에 대한 근거. 라이선스가 UNLICENSED 이므로 코드와 자원(템플릿, 모션 에셋, 효과음)은 하나도 가져오지 않는다.
+- [릴리컷 내부 구조 조사](../research-reelycut-local-plugin-internals/research-reelycut-local-plugin-internals.md): 쇼트컷이 업그레이드하는 원래 제품(릴리컷)의 동작 조사.
 - [Claude Desktop 과 Electron 비교 조사](../research-claude-desktop-vs-electron-delivery-for/research-claude-desktop-vs-electron-delivery-for.md): 형태 결정의 근거. 결정은 혼합형이며 단계를 나눈다.
 
 PRD 는 아직 없다. 아래 불변 조건(INV)은 사용자가 2026-12-06 에 확인한 요구 사항이다.
@@ -39,7 +39,7 @@ PRD 는 아직 없다. 아래 불변 조건(INV)은 사용자가 2026-12-06 에 
 - **INV-2 — 비개발자 설치:** 사용자는 설치 프로그램 실행과 화면 안내만으로 첫 영상을 만든다. 터미널, 설정 파일 편집, 별도 Python 설치를 요구하지 않는다.
 - **INV-3 — 로컬 처리:** 영상과 음성은 사용자 컴퓨터를 떠나지 않는다. AI 에는 대본 글과 효과 목록만 보낸다.
 - **INV-4 — 구독 자격 중계 금지:** short-cut 은 Claude.ai 나 ChatGPT 로그인 정보를 받거나 저장하거나 중계하지 않는다. 근거는 [Anthropic 법률·준수 문서](https://code.claude.com/docs/en/legal-and-compliance)다.
-- **INV-5 — 남의 코드 미사용:** 릴리컷의 코드와 자원을 복사하지 않는다.
+- **INV-5 — 릴리컷 계승:** 쇼트컷은 릴리컷을 업그레이드한 제품이다. 권리자가 릴리컷의 코드와 자원(효과, 템플릿, 모션 에셋, 효과음) 사용을 허락했다(2026-12-07 사용자 확인). 릴리컷 기능은 가져와 개선한다. 사용자에게 보이는 설명은 "릴리컷 기능을 더 쉽고 좋게 업그레이드"라는 관점으로 쓴다.
 - **INV-6 — 한국어:** 화면, 안내, 오류 문구는 한국어다. 한글 사용자 이름이 들어간 경로에서도 동작한다.
 
 수치 목표(OKR)는 PRD 가 없어 아직 없다. 아래 값은 사용자가 2026-12-06 에 확인한 설계 목표다.

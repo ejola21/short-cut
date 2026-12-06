@@ -26,12 +26,12 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 ## 맥락과 물려받은 뼈대
 
 상위 문서:
-- [아키텍처 뼈대](../arch-spine-short-cut/arch-spine-short-cut.md): AD-4 HTML 장면, AD-8 매니페스트, AD-12 LGPL ffmpeg, INV-5 남의 코드 미사용
+- [아키텍처 뼈대](../arch-spine-short-cut/arch-spine-short-cut.md): AD-4 HTML 장면, AD-8 매니페스트, AD-12 LGPL ffmpeg, INV-5 릴리컷 계승
 - [E3 설계](../arch-epic-e3-render/arch-epic-e3-render.md): AD-33 장면 모듈 규칙, AD-34 빌드 시 목록, AD-35 층, AD-39 카메라, AD-40 사람 뒤 효과, AD-41 결정성, "시험 장면 기본값"
 
 **사용자와 콘텐츠:** 주 사용자는 한국어로 영어 표현을 가르치는 숏폼 크리에이터다. 촬영본(2026-12-06)에는 한·영 혼합 발화, 퀴즈("정답은?"), 비교("I'm bored / I'm boring")가 있었다. 1차 장면 목록은 이 콘텐츠에 맞춘다.
 
-**릴리컷과의 관계:** 릴리컷의 효과 이름, 디자인, 템플릿, 효과음, 모션 에셋은 쓰지 않는다(INV-5). 같은 종류의 쓰임(훅 제목, 자막, 퀴즈 등)은 일반적인 숏폼 문법이며, 디자인과 코드는 새로 만든다.
+**릴리컷과의 관계:** 쇼트컷은 릴리컷 업그레이드다(INV-5). 지금 장면은 쇼트컷 장면 체계로 만들었다. 릴리컷의 효과 119종, 세트, 룩, 모션 에셋 100편, 효과음을 장면 체계로 옮겨 넣는 일은 업그레이드 계획에서 정한다.
 
 **이 묶음이 만드는 것**
 - 장면 도구 모음(`_kit`)
