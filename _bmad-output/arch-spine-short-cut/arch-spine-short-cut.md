@@ -236,15 +236,15 @@ flowchart LR
 | faster-whisper | 1.2.1 | 받아쓰기. 2026년 릴리컷이 고정한 버전 |
 | mediapipe | 1.2.0 | 사람 마스크 |
 | opencv-python | 5.0.0.93 | YuNet 얼굴 검출 |
-| Electron | 착수 시 최신 안정판 | 엔진 호스트, UI, 렌더 워커. [ASSUMPTION: 버전 미확인, E1 착수 때 고정] |
-| TypeScript | 착수 시 최신 안정판 | Node 쪽 전부 |
-| React + Vite | 착수 시 최신 안정판 | UI [ASSUMPTION: Sally 의 UX 결정 전 임시] |
-| electron-builder | 착수 시 최신 안정판 | 설치 파일, 자동 업데이트 |
+| Electron | 45.6.1 | 엔진 호스트, UI, 렌더 워커. electron-vite 6.0.0 으로 빌드 |
+| TypeScript | 7.0.2 | Node 쪽 전부 |
+| React + Vite | React 19.3.1, Vite 8.4.1 | UI [ASSUMPTION: Sally 의 UX 결정 전 임시] |
+| electron-builder | 26.18.0 | 설치 파일, 자동 업데이트 |
 | MCP TypeScript SDK | 착수 시 최신 안정판 | 2단계 MCP 어댑터. 규격 2026-07-28 대상 |
 | ffmpeg | LGPL 빌드, 착수 시 최신 | AD-12 |
 | JSON Schema 검증기 | 착수 시 결정(예: ajv) | AD-7 |
 
-착수 시 버전을 고정하는 일은 E1 의 첫 작업이다. 버전을 고정하면 이 표를 고친다.
+Node.js 22.13 이상, pnpm 11.28.2 로 개발한다. 위 버전은 T-1(2026-12-06)에서 npm 으로 확인해 고정했다. 남은 "착수 시" 항목은 해당 묶음을 시작할 때 고정한다.
 
 ## 구조 씨앗과 운영
 
