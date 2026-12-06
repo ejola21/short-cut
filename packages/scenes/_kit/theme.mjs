@@ -17,7 +17,7 @@ export function applyTheme(style, theme) {
   const colors = { ...(presets[theme?.preset] ?? clean), ...theme?.overrides }
   for (const [key, value] of Object.entries(colors)) {
     const name = key.replace(/[A-Z]/g, (character) => '-' + character.toLowerCase())
-    const css = key.startsWith('font') ? `"${value}", sans-serif` : key === 'radius' ? `${value}em` : String(value)
+    const css = key.startsWith('font') ? `"${value}"${value === 'Pretendard' ? '' : ', "Pretendard"'}, sans-serif` : key === 'radius' ? `${value}em` : String(value)
     style.setProperty(`--sc-${name}`, css)
   }
   return colors

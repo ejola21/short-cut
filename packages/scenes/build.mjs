@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import Ajv from 'ajv'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { checkSceneGlyphs, verifyFallbackGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 
@@ -46,7 +47,9 @@ async function checkScene(root, category, name) {
   const id = `${category}.${name}`
   const directory = join(root, category, name)
   await noSymlinks(directory)
-  const manifest = JSON.parse(await readFile(join(directory, 'scene.json'), 'utf8'))
+  const manifestSource = await readFile(join(directory, 'scene.json'), 'utf8')
+  checkSceneGlyphs(manifestSource, `${id}/scene.json`)
+  const manifest = JSON.parse(manifestSource)
   if (!validate(manifest) || manifest.id !== id || manifest.category !== category) {
     throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
   }
@@ -77,6 +80,11 @@ async function checkScene(root, category, name) {
   const forbidden = forbiddenJs.find((pattern) => pattern.test(js))
   if (forbidden) throw new Error(`금지 API를 발견했습니다. ${id}/${module} (${js.match(forbidden)[0]})`)
   const css = (await readOptional(join(directory, 'scene.css'))).replace(/\/\*[\s\S]*?\*\//g, '')
+  checkSceneGlyphs(js, `${id}/${module}`)
+  checkSceneGlyphs(css, `${id}/scene.css`)
+  for (const file of await readdir(directory, { recursive: true })) {
+    if (/\.(?:svg|html)$/iu.test(file)) checkSceneGlyphs(await readFile(join(directory, file), 'utf8'), `${id}/${file}`)
+  }
   if (forbiddenCss.test(css)) throw new Error(`금지 CSS를 발견했습니다. ${id}/scene.css`)
   return { ...manifest, directory: `${category}/${name}`, module, ...(css.trim() && { css: 'scene.css' }) }
 }
@@ -119,6 +127,7 @@ if (hasKit) {
   for (const file of await readdir(kit)) {
     if (!file.endsWith('.mjs')) continue
     const source = await readFile(join(kit, file), 'utf8')
+    checkSceneGlyphs(source, `_kit/${file}`)
     if (forbiddenJs.some((pattern) => pattern.test(source))) throw new Error(`장면 도구 모음에 금지 API가 있습니다. ${file}`)
   }
   await cp(kit, join(output, '_kit'), { recursive: true })
@@ -136,6 +145,8 @@ for (const scene of scenes) {
 if ((await readdir(root)).includes('_fonts')) {
   await noSymlinks(join(root, '_fonts'))
   const fonts = await checkFonts(pathToFileURL(join(root, '_fonts') + '/'))
+  const fallback = fonts.pretendard.files.find(({ weight }) => weight === 700)
+  verifyFallbackGlyphs(await readFile(join(root, '_fonts', 'pretendard', fallback.file)))
   await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
   const css = Object.entries(fonts).flatMap(([id, family]) => family.files.map(({ file, weight }) =>
     `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))

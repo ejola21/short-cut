@@ -46,3 +46,23 @@ test('지원 목록에 없는 색 보정 필터는 빌드를 실패시킨다', a
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /not_available/)
 })
+
+test('장면 빌드는 직접 쓴 기호와 유니코드 이스케이프를 막고 SVG 그림은 받는다', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'short-cut-glyphs-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const scene = join(root, 'fx', 'title-basic')
+  await cp(new URL('../fx/title-basic/', import.meta.url), scene, { recursive: true })
+  const build = () => spawnSync(process.execPath, [join(import.meta.dirname, '../build.mjs'), root], { encoding: 'utf8' })
+  for (const glyph of ['☞', '\\u{1f449}', '&#128073;', '&rarr;']) {
+    await writeFile(join(scene, 'scene.js'), `export function create(root) { root.innerHTML = '${glyph}' }`)
+    const result = build()
+    assert.notEqual(result.status, 0, glyph)
+    assert.match(result.stderr, /동봉 글꼴 범위 밖/)
+  }
+  const css = join(scene, 'scene.css')
+  await writeFile(join(scene, 'scene.js'), 'export function create(root) { root.innerHTML = \'한글 ABC 12… <svg><path d="M1 1L5 5"/></svg>\' }')
+  await writeFile(css, String.raw`span::before { content: "\261e"; }`)
+  assert.match(build().stderr, /동봉 글꼴 범위 밖/)
+  await writeFile(css, '')
+  assert.equal(build().status, 0)
+})

@@ -49,6 +49,7 @@ async function setup({ plan, catalog, transcript, track }) {
   await Promise.all([
     document.fonts.load(`700 48px "${theme.fontBody}"`, '한글 Aa'),
     document.fonts.load(`700 48px "${theme.fontDisplay}"`, '한글 Aa'),
+    document.fonts.load('700 48px Pretendard', '한글 Aa'),
   ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const overlay = plan.items.filter(({ sceneId }) => manifests.get(sceneId)?.kind === 'overlay')
