@@ -13,7 +13,7 @@ async function fixture(t, options = {}) {
     await engine?.stop()
     await rm(directory, { recursive: true, force: true })
   })
-  engine = await startEngine({ dataDirectory: directory, engineVersion: '0.1.0', ...options })
+  engine = await startEngine({ dataDirectory: directory, engineVersion: '0.1.0', nativeEnvironment: {}, ...options })
   const file = join(directory, 'engine.json')
   const info = JSON.parse(await readFile(file, 'utf8'))
   return { directory, engine, file, info, call: makeClient(info) }
@@ -64,7 +64,7 @@ test('엔진 파일의 정확한 필드와 권한, 상태 응답 및 정상 종�
   const response = await call('/v1/health')
   assert.equal(response.status, 200)
   assert.deepEqual(response.body, {
-    apiVersion: 'v1', engineVersion: '0.1.0', runtime: { python: 'missing', models: 'missing' },
+    apiVersion: 'v1', engineVersion: '0.1.0', runtime: { tools: { ffmpeg: 'missing', whisper: 'missing' }, models: { whisperSmall: 'missing', whisperMedium: 'missing' } },
   })
   await engine.stop()
   await assert.rejects(stat(file), { code: 'ENOENT' })

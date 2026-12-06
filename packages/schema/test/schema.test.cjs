@@ -29,7 +29,7 @@ test('작업 API 요청과 응답 예제가 OpenAPI 스키마를 따른다', () 
     progress: { stage: 'completed', percent: 100, message: '작업을 완료했습니다.' },
     createdAt: time, updatedAt: time, artifacts: [artifact] }
   const samples = {
-    Health: { apiVersion: 'v1', engineVersion: '0.0.0', runtime: { python: 'ready', models: 'missing' } },
+    Health: { apiVersion: 'v1', engineVersion: '0.0.0', runtime: { tools: { ffmpeg: 'ready', whisper: 'missing' }, models: { whisperSmall: 'installing', whisperMedium: 'missing' } } },
     ProjectCreate: { kind: 'reel', sourcePath: '/input.mp4' },
     Project: { id, kind: 'reel', title: '제목 없는 프로젝트', createdAt: time, updatedAt: time },
     JobStart: { projectId: id, type: 'selftest', input: {} },

@@ -3,30 +3,29 @@ import { mkdir, rm } from 'node:fs/promises'
 import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
 import { JobUpdates } from './job-updates.ts'
-import { enginePaths } from './paths.ts'
-import type { PythonCommand } from './paths.ts'
-import { engineLogger } from './logger.ts'
-import { PythonSupervisor } from './python-worker.ts'
+import { enginePaths, nativePaths } from './paths.ts'
+import { createNativeTools } from './native-tools.ts'
 import { JobQueue } from './queue.ts'
 import type { QueueOptions } from './queue.ts'
 import { createRouter } from './router.ts'
 import { selftestHandler } from './selftest.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, python, pythonCommand }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment }: {
   dataDirectory: string
   engineVersion: string
-  pythonCommand?: PythonCommand
+  resourcesDirectory?: string
+  nativeEnvironment?: NodeJS.ProcessEnv
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const updates = new JobUpdates()
   const store = await Store.load(paths, (job) => updates.publish(job))
   await mkdir(paths.logs, { recursive: true })
-  const supervisor = new PythonSupervisor(pythonCommand, { log: engineLogger(paths) })
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...handlers], timing, python: python ?? supervisor })
+  const tools = createNativeTools(nativePaths(dataDirectory, resourcesDirectory, nativeEnvironment))
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
-  const route = createRouter(store, queue, engineVersion, supervisor.ready)
+  const route = createRouter(store, queue, engineVersion, tools.runtimeStatus)
   const server = await startHttp(token, route)
 
   try {
@@ -51,7 +50,6 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
           await Promise.all([rm(paths.engineInfo.file, { force: true }), queue.stop()])
         } finally {
           updates.close()
-          await supervisor.stop()
         }
       }),
   }

@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import type { ValidateFunction } from 'ajv'
 import { ApiError, invalidInput } from './errors.ts'
-import type { JobContext, JobHandler, JobOutput, PythonWorkerClient } from './handlers.ts'
+import type { JobContext, JobHandler, JobOutput } from './handlers.ts'
 import { engineLogger } from './logger.ts'
 import type { Store } from './store.ts'
 import type { Job } from '@short-cut/schema'
@@ -151,7 +151,7 @@ export class RunningJob {
     }
   }
 
-  async execute(handler: JobHandler, python: PythonWorkerClient) {
+  async execute(handler: JobHandler) {
     try {
       const current = await this.store.updateJob(this.id, (job) => this.reason ? job : ({
         ...job, progress: { stage: 'starting', percent: null, message: '작업을 시작하는 중입니다.' },
@@ -172,9 +172,7 @@ export class RunningJob {
         ask: (question) => this.ask(question),
         trackChild: (child) => this.trackChild(child),
         log,
-        python,
       }
-      context.python = python.forJob?.(context) ?? python
       this.startWorkClock()
       const completion = Promise.resolve().then(() => {
         this.controller.signal.throwIfAborted()

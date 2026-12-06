@@ -82,12 +82,12 @@ function App() {
     }
   }
 
-  const python = { ready: '준비됨', missing: '설치되지 않음', installing: '설치 중' }
+  const runtimeLabels = { ready: '준비됨', missing: '설치되지 않음', installing: '설치 중' }
 
   return (
     <main>
       <h1>short-cut</h1>
-      <p>{health ? `엔진 연결됨 · Python ${python[health.runtime.python]}` : '엔진 준비 중'}</p>
+      <p>{health ? `엔진 연결됨 · FFmpeg ${runtimeLabels[health.runtime.tools.ffmpeg]} · 받아쓰기 ${runtimeLabels[health.runtime.tools.whisper]}` : '엔진 준비 중'}</p>
       <button type="button" disabled={!health || busy || active} onClick={() => { void start() }}>자체 점검 시작</button>
       {active && <button type="button" disabled={busy} onClick={() => { void cancel() }}>취소</button>}
       {job && (

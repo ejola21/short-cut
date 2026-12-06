@@ -24,7 +24,7 @@ short-cut 은 말하는 영상으로 인스타 릴스와 카드뉴스를 만드�
 - **ffmpeg 라이선스:** LGPL 빌드만 쓴다. libx264 등 GPL 구성 요소를 넣지 않는다(AD-12).
 - **장면 결정성:** 장면 코드에서 `Date.now()`, `Math.random()`, CSS 애니메이션, 타이머를 쓰지 않는다. 같은 `seek(t)` 에는 항상 같은 화면이 나와야 한다.
 - **응답 시간:** 작업 API 는 모든 요청에 2초 안에 응답한다. 긴 일은 작업 번호로 처리한다(AD-2).
-- **한글 경로:** Python 과 ffmpeg 에 한글 경로를 넘기지 않는다(AD-11). Python 은 `PYTHONUTF8=1` 로 실행한다.
+- **한글 경로:** FFmpeg와 whisper.cpp에 ASCII 작업 경로만 넘긴다(AD-11).
 - **사용자에게 보이는 문구는 한국어로 쓴다.** 코드 식별자, 로그 키, 파일 이름은 영어로 쓴다.
 
 ## 폴더 구조 (설계의 "구조 씨앗")
@@ -34,7 +34,6 @@ apps/desktop/          Electron: main(엔진 호스트), renderer(UI), render-wo
 packages/schema/       plan.schema.json, scene.schema.json, 작업 API 타입
 packages/scenes/       장면 라이브러리 (폴더마다 scene.json)
 packages/mcp-adapter/  2단계 MCP 서버
-engine-py/             Python 분석 워커
 tools/                 런타임 묶음, 서명, 장면 미리보기
 docs/                  시험 결과와 결정 기록
 _bmad-output/          조사·설계 문서 (BMad 산출물)
@@ -54,8 +53,9 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 앱 수명 주기·엔진 API·스키마 테스트 | `pnpm test` |
 | 작업 API 계약과 계획 스키마만 검사 | `pnpm --filter @short-cut/schema test` |
 | 빌드된 앱을 트레이로 시작 | `pnpm build && pnpm --filter @short-cut/desktop exec electron . --background` |
-| Python 3.12 환경 설치 | `PYTHONUTF8=1 uv --directory engine-py sync --python 3.12` |
-| Python 분석 워커 테스트 | `PYTHONUTF8=1 uv --directory engine-py run --no-sync python -m unittest discover -s tests` |
+| macOS arm64 네이티브 도구 빌드 | `tools/native/build-macos.sh` |
+
+개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
 
 개발 앱 창을 닫으면 트레이에 남는다. 트레이 메뉴에서 `창 열기` 또는 `종료`를 선택한다.
 

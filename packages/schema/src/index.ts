@@ -7,7 +7,10 @@ export type RuntimeStatus = 'ready' | 'missing' | 'installing'
 export interface Health {
   apiVersion: 'v1'
   engineVersion: string
-  runtime: { python: RuntimeStatus; models: RuntimeStatus }
+  runtime: {
+    tools: { ffmpeg: RuntimeStatus; whisper: RuntimeStatus }
+    models: { whisperSmall: RuntimeStatus; whisperMedium: RuntimeStatus }
+  }
 }
 
 export interface ProjectCreate {

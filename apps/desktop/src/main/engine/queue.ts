@@ -1,6 +1,6 @@
 import type { ValidateFunction } from 'ajv'
 import { ApiError, invalidInput } from './errors.ts'
-import type { JobHandler, PythonWorkerClient } from './handlers.ts'
+import type { JobHandler } from './handlers.ts'
 import { engineLogger } from './logger.ts'
 import { RunningJob, notWaiting } from './running-job.ts'
 import type { Store } from './store.ts'
@@ -16,15 +16,8 @@ export const workingLimits = {
   cardnews: 10 * minute,
   selftest: minute,
 }
-const defaultPython: PythonWorkerClient = {
-  async request() {
-    throw new ApiError(503, 'runtime_missing', 'Python 실행 환경이 준비되지 않았습니다.', true)
-  },
-}
-
 export interface QueueOptions {
   handlers: readonly JobHandler[]
-  python?: PythonWorkerClient
   timing?: { workingMs?: Partial<Record<JobType, number>>; inputMs?: number; cancelGraceMs?: number }
 }
 
@@ -98,7 +91,7 @@ export class JobQueue {
           inputMs: configured?.inputMs ?? 60 * minute,
           cancelGraceMs: configured?.cancelGraceMs ?? 5000,
         })
-        const done = run.execute(entry.handler, this.options.python ?? defaultPython).catch(async () => {
+        const done = run.execute(entry.handler).catch(async () => {
           const log = engineLogger(this.store.paths, id)
           log.error('job_execution_failed')
           try {

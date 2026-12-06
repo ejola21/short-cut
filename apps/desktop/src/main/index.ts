@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
 import { startEngine } from './engine/service.ts'
-import { devEnginePath, resolvePython } from './engine/paths.ts'
+import { devResourcesPath } from './engine/paths.ts'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { requestChannel, updateChannel } from '../shared/api.ts'
@@ -45,12 +45,10 @@ function openWindow(): void {
 }
 
 async function startEngineHost(): Promise<void> {
-  startup = resolvePython({
-    devEngineDirectory: app.isPackaged ? undefined : devEnginePath(app.getAppPath()),
-    override: process.env.SHORTCUT_PYTHON,
-  }).then((pythonCommand) => startEngine({
-    dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(), pythonCommand,
-  }))
+  startup = startEngine({
+    dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(),
+    resourcesDirectory: app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath()),
+  })
   try {
     const engine = await startup
     engine.onJobUpdate((job) => {

@@ -2,32 +2,40 @@ import { constants } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-export interface PythonCommand {
-  executable: string
-  args: string[]
-  pythonPath?: string
-}
+export type NativeTool = 'ffmpeg' | 'ffprobe' | 'whisper'
+export type WhisperModel = 'small' | 'medium'
 
-export async function resolvePython({ devEngineDirectory, override }: {
-  devEngineDirectory?: string
-  override?: string
-}): Promise<PythonCommand | undefined> {
-  const executable = override ? resolve(override) : devEngineDirectory && join(devEngineDirectory, '.venv',
-    ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']))
-  const pythonPath = devEngineDirectory && join(devEngineDirectory, 'src')
-  const ascii = /^[\x20-\x7E]+$/
-  if (!executable || !ascii.test(executable) || (pythonPath && !ascii.test(pythonPath))) return
-  try {
-    if (!(await stat(executable)).isFile()) return
-    await access(executable, constants.X_OK)
-    return { executable, args: ['-m', 'shortcut_engine.worker'], pythonPath }
-  } catch {
-    return undefined
+const overrides = { ffmpeg: 'SHORTCUT_FFMPEG', ffprobe: 'SHORTCUT_FFPROBE', whisper: 'SHORTCUT_WHISPER' }
+export const isAsciiPath = (path: string) => /^[\x20-\x7E]+$/.test(path)
+
+export function nativePaths(dataDirectory: string, resourcesDirectory?: string, env = process.env) {
+  const platformDirectory = resourcesDirectory && join(resourcesDirectory, 'native', `${process.platform}-${process.arch}`)
+  const modelDirectory = env.SHORTCUT_MODELS_DIR ? resolve(env.SHORTCUT_MODELS_DIR) : join(dataDirectory, 'models')
+
+  return {
+    executable(tool: NativeTool) {
+      const name = tool === 'whisper' ? 'whisper-cli' : tool
+      const override = env[overrides[tool]]
+      if (override) return resolve(override)
+      if (platformDirectory) return join(platformDirectory, process.platform === 'win32' ? `${name}.exe` : name)
+    },
+    model: (size: WhisperModel) => join(modelDirectory, `ggml-${size}.bin`),
   }
 }
 
-export function devEnginePath(appDirectory: string) {
-  return resolve(appDirectory, '..', '..', 'engine-py')
+export function devResourcesPath(appDirectory: string) {
+  return resolve(appDirectory, '..', '..')
+}
+
+export async function isReadableFile(file: string | undefined, mode = constants.R_OK): Promise<boolean> {
+  if (!file) return false
+  try {
+    if (!(await stat(file)).isFile()) return false
+    await access(file, mode)
+    return true
+  } catch {
+    return false
+  }
 }
 
 function jsonFile(directory: string, name: string) {

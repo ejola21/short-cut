@@ -34,11 +34,11 @@ export function requireId(id: string) {
   return id
 }
 
-export function createRouter(store: Store, queue: JobQueue, engineVersion: string, pythonReady = false): Route {
+export function createRouter(store: Store, queue: JobQueue, engineVersion: string, runtimeStatus: () => Promise<Health['runtime']>): Route {
   return async ({ method, url, body }) => {
     const path = url.pathname
     if (method === 'GET' && path === '/v1/health') {
-      const health: Health = { apiVersion: 'v1', engineVersion, runtime: { python: pythonReady ? 'ready' : 'missing', models: 'missing' } }
+      const health: Health = { apiVersion: 'v1', engineVersion, runtime: await runtimeStatus() }
       return { status: 200, body: health }
     }
     if (path === '/v1/projects') {
