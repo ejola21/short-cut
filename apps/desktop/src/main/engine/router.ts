@@ -34,11 +34,11 @@ export function requireId(id: string) {
   return id
 }
 
-export function createRouter(store: Store, queue: JobQueue, engineVersion: string): Route {
+export function createRouter(store: Store, queue: JobQueue, engineVersion: string, pythonReady = false): Route {
   return async ({ method, url, body }) => {
     const path = url.pathname
     if (method === 'GET' && path === '/v1/health') {
-      return { status: 200, body: { apiVersion: 'v1', engineVersion, runtime: { python: 'missing', models: 'missing' } } }
+      return { status: 200, body: { apiVersion: 'v1', engineVersion, runtime: { python: pythonReady ? 'ready' : 'missing', models: 'missing' } } }
     }
     if (path === '/v1/projects') {
       if (method === 'GET') return { status: 200, body: store.listProjects() }

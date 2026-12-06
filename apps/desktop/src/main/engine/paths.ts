@@ -1,4 +1,34 @@
-import { join } from 'node:path'
+import { constants } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+
+export interface PythonCommand {
+  executable: string
+  args: string[]
+  pythonPath?: string
+}
+
+export async function resolvePython({ devEngineDirectory, override }: {
+  devEngineDirectory?: string
+  override?: string
+}): Promise<PythonCommand | undefined> {
+  const executable = override ? resolve(override) : devEngineDirectory && join(devEngineDirectory, '.venv',
+    ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']))
+  const pythonPath = devEngineDirectory && join(devEngineDirectory, 'src')
+  const ascii = /^[\x20-\x7E]+$/
+  if (!executable || !ascii.test(executable) || (pythonPath && !ascii.test(pythonPath))) return
+  try {
+    if (!(await stat(executable)).isFile()) return
+    await access(executable, constants.X_OK)
+    return { executable, args: ['-m', 'shortcut_engine.worker'], pythonPath }
+  } catch {
+    return undefined
+  }
+}
+
+export function devEnginePath(appDirectory: string) {
+  return resolve(appDirectory, '..', '..', 'engine-py')
+}
 
 function jsonFile(directory: string, name: string) {
   return { file: join(directory, name), temp: join(directory, `${name}.tmp`) }

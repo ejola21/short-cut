@@ -21,6 +21,7 @@ async function launchMain(t, hasLock, background = false) {
     requestSingleInstanceLock: () => hasLock,
     whenReady: () => Promise.resolve(),
     getPath: () => directory,
+    getAppPath: () => path.resolve(mainDirectory, '../..'),
     getVersion: () => '0.1.0',
     quit: () => {
       let prevented = false

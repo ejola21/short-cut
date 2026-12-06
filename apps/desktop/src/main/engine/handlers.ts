@@ -11,6 +11,7 @@ export interface Logger {
 
 export interface PythonWorkerClient {
   request(method: string, params?: unknown, signal?: AbortSignal): Promise<unknown>
+  forJob?(hooks: PythonJobHooks): PythonWorkerClient
 }
 
 export interface JobContext<I> {
@@ -28,6 +29,8 @@ export interface JobContext<I> {
 export interface JobOutput {
   artifacts: Artifact[]
 }
+
+export type PythonJobHooks = Pick<JobContext<unknown>, 'trackChild' | 'progress' | 'signal'>
 
 export interface JobHandler<I = Record<string, unknown>, O extends JobOutput = JobOutput> {
   type: JobType

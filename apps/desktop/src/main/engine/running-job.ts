@@ -37,7 +37,7 @@ export class RunningJob {
   private readonly controller = new AbortController()
   private readonly forced = deferred<void>()
   private readonly quiet = deferred<void>()
-  private readonly children = new Map<ChildProcess, () => void>()
+  private readonly children = new Map<ChildProcess, { references: number; forget: () => void }>()
   private reason?: StopReason
   private workingTimer?: ReturnType<typeof setTimeout>
   private inputTimer?: ReturnType<typeof setTimeout>
@@ -94,18 +94,27 @@ export class RunningJob {
       return () => {}
     }
     if (child.exitCode !== null || child.signalCode !== null) return () => {}
-    const existing = this.children.get(child)
-    if (existing) return existing
-    const forget = () => {
-      child.off('exit', forget)
-      child.off('error', forget)
-      this.children.delete(child)
-      this.notifyQuiet()
+    let tracked = this.children.get(child)
+    if (!tracked) {
+      const forget = () => {
+        child.off('exit', forget)
+        child.off('error', forget)
+        this.children.delete(child)
+        this.notifyQuiet()
+      }
+      tracked = { references: 0, forget }
+      this.children.set(child, tracked)
+      child.once('exit', forget)
+      child.once('error', forget)
     }
-    this.children.set(child, forget)
-    child.once('exit', forget)
-    child.once('error', forget)
-    return forget
+    const registration = tracked
+    registration.references++
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      if (--registration.references === 0) registration.forget()
+    }
   }
 
   private async ask(question: Question): Promise<unknown> {
@@ -165,6 +174,7 @@ export class RunningJob {
         log,
         python,
       }
+      context.python = python.forJob?.(context) ?? python
       this.startWorkClock()
       const completion = Promise.resolve().then(() => {
         this.controller.signal.throwIfAborted()
@@ -202,7 +212,7 @@ export class RunningJob {
       clearTimeout(this.inputTimer)
       clearTimeout(this.forceTimer)
       this.pending?.reject(new Error('작업이 종료되었습니다.'))
-      for (const forget of this.children.values()) forget()
+      for (const { forget } of this.children.values()) forget()
     }
   }
 

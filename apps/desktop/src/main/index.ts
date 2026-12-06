@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron'
 import { startEngine } from './engine/service.ts'
+import { devEnginePath, resolvePython } from './engine/paths.ts'
 import trayIconPath from './tray.png?asset'
 
 let window: BrowserWindow | undefined
@@ -36,7 +37,12 @@ function openWindow(): void {
 }
 
 async function startEngineHost(): Promise<void> {
-  startup = startEngine({ dataDirectory: app.getPath('userData'), engineVersion: app.getVersion() })
+  startup = resolvePython({
+    devEngineDirectory: app.isPackaged ? undefined : devEnginePath(app.getAppPath()),
+    override: process.env.SHORTCUT_PYTHON,
+  }).then((pythonCommand) => startEngine({
+    dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(), pythonCommand,
+  }))
   try {
     await startup
   } catch {

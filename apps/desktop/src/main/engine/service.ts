@@ -3,23 +3,28 @@ import { mkdir, rm } from 'node:fs/promises'
 import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
 import { enginePaths } from './paths.ts'
+import type { PythonCommand } from './paths.ts'
+import { engineLogger } from './logger.ts'
+import { PythonSupervisor } from './python-worker.ts'
 import { JobQueue } from './queue.ts'
 import type { QueueOptions } from './queue.ts'
 import { createRouter } from './router.ts'
 import { selftestHandler } from './selftest.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, python }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, python, pythonCommand }: {
   dataDirectory: string
   engineVersion: string
+  pythonCommand?: PythonCommand
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
   const store = await Store.load(paths)
   await mkdir(paths.logs, { recursive: true })
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...handlers], timing, python })
+  const supervisor = new PythonSupervisor(pythonCommand, { log: engineLogger(paths) })
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...handlers], timing, python: python ?? supervisor })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
-  const route = createRouter(store, queue, engineVersion)
+  const route = createRouter(store, queue, engineVersion, supervisor.ready)
   const server = await startHttp(token, route)
 
   try {
@@ -39,7 +44,11 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
     registerHandler: queue.register.bind(queue),
     stop: () => stopped ??= server.close()
       .finally(async () => {
-        await Promise.all([rm(paths.engineInfo.file, { force: true }), queue.stop()])
+        try {
+          await Promise.all([rm(paths.engineInfo.file, { force: true }), queue.stop()])
+        } finally {
+          await supervisor.stop()
+        }
       }),
   }
 }
