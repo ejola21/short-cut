@@ -172,3 +172,14 @@ test('클로즈업이면 최소 배율과 경고를 적용하고 수동 위치�
   assert.equal(fixed.layouts[0][0].box.scale, 1)
   assert.equal(fixed.warnings.length, 1)
 })
+
+test('연속 알약 제목은 새 제목 시작에서 교대해 두 문구의 시간이 겹치지 않는다', () => {
+  const catalog = { scenes: [overlay('title.pill')] }
+  const raw = create([
+    item('title.pill', { start: 0, end: 2, id: 'first' }),
+    item('title.pill', { start: 1.5, end: 2.5, id: 'second' }),
+    item('title.pill', { start: 2.5, end: 3, id: 'third' }),
+  ])
+  const { plan } = validatePlan(raw, catalog, analyze)
+  assert.deepEqual(plan.items.map(({ start, end }) => [start, end]), [[0, 1.5], [1.5, 2.5], [2.5, 3]])
+})

@@ -107,6 +107,12 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       previousEnd = camera.end
     }
   }
+  const pills = plan.items.filter(({ sceneId }) => sceneId === 'title.pill').sort((a, b) => a.start - b.start)
+  for (let i = 1; i < pills.length; i++) {
+    const previous = pills[i - 1]
+    previous.end = Math.min(previous.end, pills[i].start)
+    if (tooShort(previous)) dropped.add(previous)
+  }
   plan.items = plan.items.filter((item) => !dropped.has(item))
   return { plan, warnings }
 }
