@@ -1,7 +1,9 @@
-:host span {
+:host .caption {
   position: absolute;
   left: 50%;
   transform: translate(-50%, -50%);
+  will-change: transform;
+  width: max-content;
   max-width: 90%;
   padding: .14em .36em;
   border-radius: .16em;
@@ -11,4 +13,8 @@
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
+
+:host .emphasis { color: var(--emphasis-color); }

@@ -12,7 +12,7 @@ app.on('window-all-closed', () => {})
 app.whenReady().then(async () => {
   const output = { width: 360, height: 640 }
   const transcript = { segments: [{ words: [
-    { start: 0.1, end: 0.8, text: '하나', p: 1 },
+    { start: 0.1, end: 0.8, text: '하나!', p: 1 },
     { start: 0.8, end: 1.4, text: '둘', p: 1 },
   ] }] }
   const track = { fps: 30, frames: Array.from({ length: 60 }, () => ({
