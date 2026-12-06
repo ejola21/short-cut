@@ -73,14 +73,16 @@ sources: ["_bmad-output/arch-spine-short-cut/arch-spine-short-cut.md", "_bmad-ou
 
 ```json
 {
-  "steps": ["audio", "transcribe", "silences", "plan_cuts", "apply_cuts", "track"],
+  "steps": ["audio", "silences", "transcribe", "plan_cuts", "apply_cuts", "track"],
   "model": "small",
   "cut": { "enabled": true, "params": {} },
   "cutListOverride": null
 }
 ```
 
-- `steps` 는 생략하면 전부 실행한다. 일부만 주면 그 단계만 실행한다. 앞 단계 결과는 프로젝트 분석 폴더에 있어야 한다.
+- 실행 순서는 항상 `audio` → `silences` → `transcribe` → `plan_cuts` → `apply_cuts` → `track` 이다. `steps` 에 적은 순서와 관계없이 이 순서로 정렬한다.
+- `steps` 는 생략하면 구현된 단계 전부를 실행한다. 일부만 주면 그 단계만 실행한다. 앞 단계 결과는 프로젝트 분석 폴더에 있어야 한다.
+- 엔진 호스트는 다음 요청을 요청 시점에 400 `invalid_input` 으로 거절하고, 메시지에 단계 이름을 넣는다: 구현되지 않은 단계, 앞 단계 파일이 없는 단계, 프로젝트 원본이 없는 요청. `job_type_unavailable` 은 작업 종류 전용이다.
   - 예: 화면에서 컷을 고친 뒤 `["apply_cuts", "track"]` 만 다시 실행한다.
 - `model` 은 `small` 또는 `medium` 이다. 기본은 `small` 이다.
 - `cut.enabled` 가 `false` 이면 컷 계획은 빈 컷 목록을 만든다. `apply_cuts` 는 원본을 그대로 쓴다.
@@ -219,8 +221,10 @@ projects/<projectId>/
 ```mermaid
 flowchart LR
   SRC[inputs/source] -->|ffmpeg| AUD[audio.wav]
-  AUD -->|whisper-cli| TS[transcript.source.json]
-  AUD -->|ffmpeg silencedetect + 소리 크기| SIL[silences.json]
+  AUD -->|ffmpeg silencedetect| SIL[silences.json]
+  SIL --> WC[조각 나누기]
+  AUD --> WC
+  WC -->|whisper-cli| TS[transcript.source.json]
   TS --> PC[컷 계획기 TS]
   SIL --> PC
   PC --> CL[cutlist.json]
@@ -238,8 +242,8 @@ flowchart LR
 | 단계 | 하는 일 | 비중 |
 |---|---|---|
 | `audio` | 원본 → 16 kHz 모노 WAV | 5 |
-| `transcribe` | whisper-cli. 표준오류의 진행 표시를 해석 | 45 |
-| `silences` | ffmpeg `silencedetect` 와 소리 크기 곡선 | 5 |
+| `silences` | ffmpeg `silencedetect`(초기값 -35 dB, 최소 0.25초) | 5 |
+| `transcribe` | 조각 나누기와 whisper-cli. 표준오류의 진행 표시를 해석 | 45 |
 | `plan_cuts` | 순수 함수. 1초 미만 | 1 |
 | `apply_cuts` | 컷 영상 인코딩(AD-12 인코더) | 20 |
 | `track` | 프레임 분석과 마스크 영상 | 24 |
@@ -285,7 +289,7 @@ flowchart LR
 - **Binds:** E2
 - **Prevents:** whisper.cpp 단어 끝이 실제보다 늦어(S-4 평균 약 0.5초) 컷과 자막 끝이 밀리는 문제.
 - **Rule:**
-  - 처리기는 20ms 창의 RMS 소리 크기 곡선을 만든다.
+  - 처리기는 `audio.wav` 에서 20ms 창의 RMS 소리 크기 곡선을 필요할 때 계산한다. 곡선은 계약 파일로 저장하지 않는다.
   - 각 단어의 끝을 다음 기준으로 바꾼다. 단어 시작부터 다음 단어 시작까지 사이에서, 소리 크기가 침묵 기준보다 큰 마지막 창의 끝.
   - 침묵 기준은 해당 영상의 소리 크기 분포 하위 20% 값에 6dB 를 더한 값이다.
   - 보정한 끝은 단어 시작보다 0.05초 이상 뒤여야 한다. 아니면 원래 값을 쓴다.
@@ -344,6 +348,7 @@ flowchart LR
 
 | 규칙 | 기본값 | 설명 |
 |---|---|---|
+| 침묵 찾기 기준 | -35 dB, 0.25초 이상 | `silencedetect` 값. 컷 매개변수와 같은 파일에 둔다 |
 | 긴 침묵 | 0.6초 초과 | 단어 사이 간격. 양쪽에 0.2초씩 남기고 자른다 |
 | 앞뒤 침묵 | 첫 말 0.3초 전, 마지막 말 0.5초 뒤 | 그 밖은 자른다 |
 | 군말 | 0.6초 미만이고 목록에 있는 단어 | 목록: 어, 음, 아, 그, 저, 에, 으 등. 목록은 `cut-params.ts` |
