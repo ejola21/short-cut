@@ -23,18 +23,25 @@ export function chunkCaption(root, ctx, pop) {
           caption.line(chunk.words.join(' '), { body: true, height: 150 })
         } else {
           const line = caption.line(chunk.words.join(' '), { body: true, height: 143 })
+          const fittedLines = line.textContent.split('\n')
+          line.style.whiteSpace = 'pre'
           line.replaceChildren()
-          wordsInLine = chunk.words.map((text, index) => {
-            if (index) line.append(' ')
-            const word = document.createElement('span')
-            const highlight = emphasized(text)
-            word.textContent = text
-            if (highlight) {
-              word.style.color = params.emphasisColor ?? '#FFE14D'
-              word.style.display = 'inline-block'
-            }
-            line.append(word)
-            return { word, highlight, start: chunk.starts[index] }
+          let index = 0
+          wordsInLine = fittedLines.flatMap((fittedLine, row) => {
+            if (row) line.append('\n')
+            return fittedLine.split(' ').map((text, column) => {
+              if (column) line.append(' ')
+              const start = chunk.starts[index++]
+              const word = document.createElement('span')
+              const highlight = emphasized(text)
+              word.textContent = text
+              if (highlight) {
+                word.style.color = params.emphasisColor ?? '#FFE14D'
+                word.style.display = 'inline-block'
+              }
+              line.append(word)
+              return { word, highlight, start }
+            })
           })
         }
       }
@@ -42,7 +49,7 @@ export function chunkCaption(root, ctx, pop) {
         if (!highlight) continue
         const since = t - start
         const scale = since >= 0 && since < 0.2 ? 1 + 0.2 * (1 - since / 0.2) ** 2 : 1
-        word.style.transform = `scale(${scale})`
+        word.style.transform = `scaleY(${scale})`
       }
     },
   }

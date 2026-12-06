@@ -53,6 +53,71 @@ app.whenReady().then(async () => {
       if (bitmapOnly) return bitmap
       return createHash('sha256').update(bitmap).digest('hex')
     }
+    async function checkCaptionSpacing(scene) {
+      const rendered = await compositor.window.webContents.executeJavaScript(`(async ({ directory, module, output }) => {
+        const { create } = await import('/scenes/' + directory + '/' + module)
+        const host = document.createElement('div')
+        host.style.cssText = 'position:absolute;inset:0'
+        document.body.append(host)
+        const root = host.attachShadow({ mode: 'open' })
+        if (directory.endsWith('/basic')) {
+          const css = document.createElement('link')
+          css.rel = 'stylesheet'
+          css.href = '/scenes/' + directory + '/scene.css'
+          const loaded = new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject })
+          root.append(css)
+          await loaded
+        }
+        const content = document.createElement('div')
+        root.append(content)
+        const english = 'Practice a little'
+        const korean = '매일 조금씩 연습해요'
+        const words = (text, start) => text.split(' ').map((text, index) => ({
+          text, start: start + index * 0.24, end: start + (index + 1) * 0.24,
+        }))
+        const instance = create(content, {
+          params: { emphasis: ['조금씩'], meanings: [{ start: 0, end: 0.8, text: korean }] },
+          size: output, face: () => null, transcript: {
+            words: [...words(english, 0), ...words(korean, 2)],
+            segments: [{ start: 0, end: 0.8, text: english, language: 'en' }],
+          },
+        })
+        await instance.ready
+        const samples = []
+        for (const t of directory.endsWith('/dual') ? [0.25] : [0.25, 2.25]) {
+          instance.seek(t)
+          const text = content.innerText.trim().replace(/\\s+/gu, ' ')
+          const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT)
+          const spaces = []
+          while (walker.nextNode()) {
+            const node = walker.currentNode
+            for (const match of node.data.matchAll(/ /gu)) {
+              const range = document.createRange()
+              range.setStart(node, match.index)
+              range.setEnd(node, match.index + 1)
+              spaces.push(range.getBoundingClientRect().width)
+            }
+          }
+          const spans = Array.from(content.querySelectorAll('span > span, div > span'))
+          const popClearance = directory.endsWith('/pop') ? spans.slice(1).map((word, index) => {
+            const previous = spans[index].getBoundingClientRect()
+            const current = word.getBoundingClientRect()
+            return current.x - previous.right
+          }) : []
+          samples.push({ text, spaces, popClearance })
+        }
+        host.remove()
+        return samples
+      })(${JSON.stringify({ directory: scene.directory, module: scene.module, output })})`)
+      const expected = scene.id === 'caption.dual'
+        ? ['Practice a little 매일 조금씩 연습해요']
+        : ['Practice a little', '매일 조금씩 연습해요']
+      assert.deepEqual(rendered.map(({ text }) => text), expected, scene.id)
+      for (const { spaces, popClearance } of rendered) {
+        assert.ok(spaces.length >= 2 && spaces.every((width) => width > 0), JSON.stringify({ scene: scene.id, spaces }))
+        assert.ok(popClearance.every((gap) => gap > 0), JSON.stringify({ scene: scene.id, popClearance }))
+      }
+    }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
     for (const scene of overlays) {
       const item = scene.sample?.items[0] ?? { id: 'sample', sceneId: scene.id, start: 0, end: 2, params: {} }
@@ -106,6 +171,7 @@ app.whenReady().then(async () => {
         assert.deepEqual((await compositor.setup(longMeaning, transcript, track)).warnings, [])
         await capture(scene, time, true)
       }
+      if (scene.id.startsWith('caption.')) await checkCaptionSpacing(scene)
       console.log(`${scene.id}: ${hashes[0]} ${hashes[1]}`)
     }
   } finally {
