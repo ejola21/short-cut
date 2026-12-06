@@ -3,7 +3,7 @@ const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const { mkdtemp, mkdir, readFile, writeFile, rm } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
-const { join, resolve } = require('node:path')
+const { dirname, join, resolve } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
 const { test } = require('node:test')
 const { startEngine } = require('../src/main/engine/service.ts')
@@ -99,13 +99,15 @@ test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출
     await tools.ffmpeg(['-y', '-v', 'error', '-ss', time, '-i', final, '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', raw], nativeCtx)
     const pixels = await readFile(raw)
     const counts = [0, 0]
-    for (let y = 360; y < 710; y++) {
+    for (let y = 0; y < 1920; y++) {
       for (let x = 0; x < 1080; x++) {
         if (Math.abs(x - 540) > 24 && pixels[y * 1080 + x] > 180) counts[Number(x >= 540)]++
       }
     }
     return counts
   }
+  const audit = JSON.parse(await readFile(join(dirname(dirname(final)), 'layout.json'), 'utf8'))
+  assert.ok(audit.behind[0].ratio >= 0.7)
   const behind = await brightAt('0.75')
   const front = await brightAt('1.75')
   assert.equal(behind[0], 0)
@@ -298,4 +300,23 @@ test('색 보정 세 가지가 지정 구간의 픽셀만 바꾼다', async (t) 
   assert.ok(range(mono) <= 3)
   assert.ok(range(vivid) > range(regular) + 8)
   assert.ok(after.every((value, i) => Math.abs(value - regular[i]) <= 3))
+})
+
+test('사람 마스크가 글자 전체를 가리면 앞 층으로 옮기고 경고한다', { timeout: 80_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { tools, nativeCtx, source, mask, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=320x568:r=30:d=1',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=white:s=54x96:r=30:d=1',
+    '-c:v', 'ffv1', '-pix_fmt', 'gray', mask], nativeCtx)
+  const result = await job('render', { plan: { ...plan, source: { ...plan.source, durationSec: 1 }, sfx: false, items: [
+    { id: 'behind', sceneId: 'title.behind', start: 0, end: 1, params: { text: '짧은 제목' } },
+  ] }, outputName: '앞으로 이동' })
+  assert.ok(result.warnings.includes('사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요'))
+  const used = result.artifacts.find(({ kind }) => kind === 'json').path
+  assert.equal(JSON.parse(await readFile(used, 'utf8')).items[0].layer, 'front')
+  const audit = JSON.parse(await readFile(join(dirname(dirname(used)), 'layout.json'), 'utf8'))
+  assert.equal(audit.behind[0].position, 'front')
+  assert.ok(audit.behind[0].candidates.every(({ ratio }) => ratio === 0))
 })

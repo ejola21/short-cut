@@ -10,6 +10,7 @@ import type { NativeTools } from '../native-tools.ts'
 import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
+import { resolveBehind } from './behind-layout.ts'
 import { frameFaces, resolveLayouts } from './layout.ts'
 import type { CameraCrop } from './layout.ts'
 import { buildGradeFilters } from './grade.ts'
@@ -59,14 +60,18 @@ export async function prepareComposite(
 
 export async function prepareVisualLayout(
   preparation: Awaited<ReturnType<typeof prepareComposite>>,
-  catalog: SceneCatalog, crops: CameraCrop[],
+  dependencies: RenderDependencies, tools: NativeTools, crops: CameraCrop[],
   output: { width: number; height: number; fps: number }, ctx: JobContext<Record<string, unknown>>,
 ) {
-  const { plan, track, transcript } = preparation.setup
+  const { track, transcript } = preparation.setup
+  const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
   const faces = frameFaces(track, output.fps, preparation.duration, output, crops)
-  const { layouts, warnings } = resolveLayouts(plan, catalog, transcript, faces, output.fps)
+  const behind = await resolveBehind(plan, dependencies.catalog, transcript, track, faces, output, preparation.mask, crops, tools, dependencies.worker, ctx)
+  const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
+  for (const [index, spans] of behind.layouts) layouts[index] = spans
+  warnings.push(...behind.warnings)
   await ctx.warn(warnings)
-  await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings }))
+  await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings, behind: behind.decisions }))
   return { ...preparation.setup, plan: { ...plan, output, layouts } }
 }
 
@@ -116,7 +121,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       const crops = await writeCameraCommands(preparation.setup.plan, dependencies.catalog, dependencies.sceneDirectory,
         preparation.setup.track, { ...preparation.setup.plan.output, fps }, preparation.duration,
         paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
-      const setup = await prepareVisualLayout(preparation, dependencies.catalog, crops, { ...preparation.setup.plan.output, fps }, ctx)
+      const setup = await prepareVisualLayout(preparation, dependencies, tools, crops, { ...preparation.setup.plan.output, fps }, ctx)
       const camera = crops.length > 0
       const final = paths.artifact(projectId, id, 'final.mp4').file
       const poster = paths.artifact(projectId, id, 'poster.jpg').file
@@ -138,7 +143,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       timings.frames = (performance.now() - phase) / 1000
       phase = performance.now()
       ctx.progress('finalize', 95, '완성 영상을 보관하는 중입니다.')
-      await writeJson(plan, preparation.setup.plan)
+      await writeJson(plan, { ...preparation.setup.plan, items: setup.plan.items })
       try {
         await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName), ctx.signal)
       } catch {

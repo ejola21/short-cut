@@ -1,0 +1,117 @@
+import { open, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Plan, SceneCatalog, Track, Transcript } from '@short-cut/schema'
+import type { JobContext } from '../handlers.ts'
+import type { NativeTools } from '../native-tools.ts'
+import { faceUnion, safe } from './layout.ts'
+import type { CameraCrop, LayoutBox, LayoutSpan } from './layout.ts'
+import { renderFrames } from './frame-worker.ts'
+
+const sampleFps = 5
+const fallback = '사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요'
+type FaceFrames = Parameters<typeof faceUnion>[0]
+type Candidate = { position: string; box: LayoutBox }
+
+function candidatesFor(face: ReturnType<typeof faceUnion>, preferredHeight: number): Candidate[] {
+  const height = preferredHeight / 1920
+  const right = safe.x + safe.width, bottom = safe.y + safe.height
+  const head = face ?? { x: 0.36, y: 0.39, width: 0.28, height: 0.18 }
+  const top = Math.max(safe.y, Math.min(bottom, head.y))
+  const left = Math.max(safe.x, Math.min(right, head.x))
+  const headRight = Math.max(safe.x, Math.min(right, head.x + head.width))
+  const shoulders = Math.min(bottom, Math.max(safe.y, head.y + head.height + 0.08))
+  function candidate(position: string, x: number, y: number, width: number, space: number): Candidate {
+    const h = Math.min(height, space)
+    return { position, box: { x, y, width, height: h, scale: Math.min(h / height, width / safe.width) } }
+  }
+  const sideY = Math.max(safe.y, Math.min(bottom - height, head.y + head.height / 2 - height / 2))
+  return [
+    candidate('top', safe.x, safe.y, safe.width, top - safe.y),
+    candidate('left', safe.x, sideY, left - safe.x, bottom - sideY),
+    candidate('right', headRight, sideY, right - headRight, bottom - sideY),
+    candidate('shoulders', safe.x, Math.max(safe.y, shoulders - height), safe.width, shoulders - safe.y),
+  ].filter(({ box }) => box.width > 0 && box.height > 0)
+}
+
+export function inkVisibility(rgba: Buffer, mask: Buffer) {
+  let ink = 0, visible = 0
+  for (let i = 0; i < mask.length; i++) {
+    if (rgba[i * 4 + 3] <= 127) continue
+    ink++
+    if (mask[i] <= 127) visible++
+  }
+  return ink ? visible / ink : undefined
+}
+
+export async function resolveBehind(
+  plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined, track: Track | undefined,
+  faces: FaceFrames, output: { width: number; height: number; fps: number }, maskFile: string | undefined, crops: CameraCrop[],
+  tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>,
+) {
+  const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
+  const entries = plan.items.flatMap((item, index) => {
+    const scene = scenes.get(item.sceneId)
+    return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout }] : []
+  })
+  const layouts = new Map<number, LayoutSpan[]>()
+  const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
+  if (!entries.length || !maskFile) return { layouts, warnings: [], decisions }
+
+  // 렌더와 같은 카메라 시각을 먼저 적용하고, 그 프레임들 중 초당 다섯 장을 검사한다.
+  const width = Math.min(540, output.width)
+  const height = Math.round(output.height * width / output.width)
+  const bytes = width * height
+  const scratch = join(ctx.jobDir, 'layout-mask.gray')
+  const camera = crops.length
+    ? `,sendcmd=f=camera-mask.cmd,rotate@mask=0:ow=iw:oh=ih,crop@mask=iw:ih:0:0:exact=1,scale=${output.width}:${output.height}`
+    : ''
+  const step = output.fps / sampleFps
+  const filters = `fps=${output.fps},scale=${output.width}:${output.height}${camera},format=gray,gblur=sigma=1,` +
+    `select=not(mod(n\\,${step})),scale=${width}:${height}`
+  const warnings = []
+  try {
+    await tools.ffmpeg(['-y', '-v', 'error', '-i', maskFile, '-vf', filters, '-fps_mode', 'passthrough',
+      '-pix_fmt', 'gray', '-f', 'rawvideo', scratch], { ...ctx, cwd: ctx.jobDir })
+    const file = await open(scratch, 'r')
+    try {
+      const frameCount = Math.floor((await file.stat()).size / bytes)
+      const mask = Buffer.alloc(bytes)
+      for (const { item, index, size } of entries) {
+        const face = faceUnion(faces, item, output.fps)
+        const first = Math.ceil(item.start * sampleFps - 1e-8)
+        const end = Math.min(frameCount, Math.ceil(item.end * sampleFps - 1e-8))
+        const count = Math.max(1, end - first)
+        const start = end > first ? first / sampleFps : (item.start + item.end) / 2
+        const reports = []
+        let best: { candidate: Candidate; ratio: number; area: number } | undefined
+        for (const candidate of candidatesFor(face, size.preferredHeight)) {
+          const measure = { ...plan, output: { width, height }, measureInk: true,
+            items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
+          let minimum: number | undefined
+          if (frameCount) await renderFrames(worker, ctx, { plan: measure, transcript, track }, { fps: sampleFps, count, start },
+            async ({ frame, rgba }) => {
+              const index = Math.min(frameCount - 1, Math.round((start + frame / sampleFps) * sampleFps))
+              const { bytesRead } = await file.read(mask, 0, bytes, index * bytes)
+              if (bytesRead !== bytes) return
+              const ratio = inkVisibility(rgba, mask)
+              if (ratio !== undefined) minimum = Math.min(minimum ?? 1, ratio)
+            })
+          reports.push({ position: candidate.position, ratio: minimum ?? null })
+          const area = candidate.box.width * candidate.box.height
+          if (minimum !== undefined && minimum >= 0.7 && (!best || area > best.area)) {
+            best = { candidate, ratio: minimum, area }
+          }
+        }
+        if (best) {
+          layouts.set(index, [{ start: item.start, end: item.end, box: best.candidate.box }])
+          decisions.push({ id: item.id, position: best.candidate.position, ratio: best.ratio, candidates: reports })
+        } else {
+          plan.items[index] = { ...item, layer: 'front' }
+          warnings.push(fallback)
+          decisions.push({ id: item.id, position: 'front', ratio: null, candidates: reports })
+        }
+      }
+    } finally { await file.close() }
+  } finally { await rm(scratch, { force: true }) }
+  return { layouts, warnings, decisions }
+}

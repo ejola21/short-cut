@@ -12,7 +12,7 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
     height: `${height * scale}px`, transform: 'translate(-50%, -50%)', boxSizing: 'border-box',
     display: 'grid', alignContent: 'center', gap: `${16 * scale}px`, textAlign: 'center',
     fontSize: `${80 * scale}px`, padding: `${18 * scale}px`,
-    ...(boxed && !ctx.measureInk ? { background: 'color-mix(in srgb, var(--sc-surface) calc(var(--sc-surface-opacity) * 100%), transparent)',
+    ...(boxed ? { background: ctx.measureInk ? 'transparent' : 'color-mix(in srgb, var(--sc-surface) calc(var(--sc-surface-opacity) * 100%), transparent)',
       borderRadius: 'var(--sc-radius)', color: 'var(--sc-text)' }
       : { color: 'var(--sc-text-on-video)', textShadow: `0 ${3 * scale}px ${9 * scale}px var(--sc-stroke)`,
         paintOrder: 'stroke fill', webkitTextStroke: `${5 * scale}px var(--sc-stroke)` }),
@@ -30,7 +30,7 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
       left: '50%', top: '50%', width: `${100 * fraction}%`, height: '100%',
       gap: `${16 * scale}px`, fontSize: `${80 * scale}px`, padding: `${18 * scale}px`,
     })
-    if (!boxed || ctx.measureInk) {
+    if (!boxed) {
       element.style.webkitTextStrokeWidth = `${5 * scale}px`
       element.style.textShadow = `0 ${3 * scale}px ${9 * scale}px var(--sc-stroke)`
     }

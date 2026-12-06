@@ -82,7 +82,7 @@ try {
       await delay(100, undefined, { signal })
       current = await request(`jobs/${id}`)
     } while (current.status === 'working')
-    const unexpected = current.warnings?.filter((message) => !message.startsWith('얼굴이 커서 ')) ?? []
+    const unexpected = current.warnings?.filter((message) => !message.startsWith('얼굴이 커서 ') && message !== '사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요') ?? []
     if (current.status !== 'completed' || unexpected.length) {
       throw new Error(`장면 미리보기를 확인해 주세요. ${scene.id} ${JSON.stringify(current.error ?? unexpected)}`)
     }
