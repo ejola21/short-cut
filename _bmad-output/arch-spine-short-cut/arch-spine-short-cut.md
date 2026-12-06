@@ -175,7 +175,7 @@ flowchart LR
 - **Prevents:** 설치 파일이 수백 MB 더 커지는 문제, 작은 코드 수정에도 업데이트가 커지는 문제(비교 조사 2번).
 - **Rule:**
   - 설치 파일에는 Electron 앱, 장면 라이브러리, LGPL ffmpeg, whisper.cpp 실행 파일, MediaPipe 웹 WASM·모델(약 31MB)을 넣는다.
-  - 엔진 호스트는 첫 실행 때 whisper 모델(기본 small 약 488MB, 선택 medium 약 1.5GB)을 데이터 폴더에 내려받는다. Python 런타임은 배포하지 않는다.
+  - 엔진 호스트는 첫 실행 때 whisper 모델(기본 medium 약 1.5GB, 선택 small 약 488MB)을 데이터 폴더에 내려받는다. Python 런타임은 배포하지 않는다.
   - 각 묶음은 버전과 SHA-256 으로 확인한다.
   - 내려받기는 화면에 진행률을 보여 주고, 끊기면 이어서 받는다.
 
@@ -331,7 +331,7 @@ erDiagram
 | 계획 스키마의 필드 | E1·E3 arch-epic | S-1 결과 후 |
 | 장면 목록(몇 개, 무엇)과 디자인 | E4·E5, Sally(UX) | 장면 매니페스트 확정 후 |
 | 화면 흐름과 디자인 | E7, Sally(UX) | E1 작업 API 확정 후 |
-| whisper 모델 크기 | E2 | 기본 small(GGML 약 488MB, S-4 CER 1.45~3.26%), 선택 medium(약 1.5GB). 실제 촬영 음성으로 다시 잰다 |
+| whisper 모델 크기 | E2 | 기본 medium(약 1.5GB), 선택 small(약 488MB). 2026-12-06 실제 촬영본(영어 섞인 말)에서 medium 이 맞아 사용자가 결정 |
 | CLI 공급자의 정확한 실행 플래그와 출력 파싱 | E6 | Q-1, Q-2 답 이후 |
 | 우리 서버 중계와 결제 | 3단계 이후 | 사용자 요청이 있을 때 |
 | MCP 도구 목록과 MCP Apps 화면 | E9 | 1단계 출시 후 |
