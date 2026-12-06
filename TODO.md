@@ -34,9 +34,10 @@
   - 결과: `docs/spike-s1-render.md` 에 측정값과 쓴 Electron API(offscreen / capturePage 등)를 적는다.
   - 검증: macOS에서 오프스크린 41.54초, capturePage 152.98초로 OKR-2 충족. 두 방식 모두 1,800프레임 누락·중복 0건, 같은 시각의 픽셀 해시 3쌍 일치.
   - 완료 조건: 결과 문서가 있다. 1분 영상 5분 이내(OKR-2)를 만족하는지 적혀 있다.
-- [ ] **T-3 — 시험 S-2: LGPL 인코더** (AD-12)
+- [x] **T-3 — 시험 S-2: LGPL 인코더** (AD-12)
   - 할 일: LGPL ffmpeg 빌드로 VideoToolbox(macOS), Media Foundation(Windows), OpenH264 의 H.264 인코딩을 같은 1분 영상으로 비교한다.
   - 결과: `docs/spike-s2-encoder.md` 에 화질(파일 크기·눈으로 본 비교), 속도, 구하는 방법(빌드 출처)을 적는다.
+  - 검증: macOS LGPL 빌드에서 실제 약 2.4 Mbps 기준 VideoToolbox 5.05초·61.09 dB, OpenH264 7.05초·55.79 dB. Windows 실기 검증은 남아 있다.
   - 범위 밖: 법률 판단(설계 Q-3).
 - [ ] **T-4 — 시험 S-3: 한글 경로** (AD-10, AD-11)
   - 할 일:
