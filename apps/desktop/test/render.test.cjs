@@ -141,7 +141,7 @@ test('카메라 확대를 적용한 격자의 간격은 계획 배율과 1% 이�
     return gaps[Math.floor(gaps.length / 2)]
   }
   const measurements = []
-  for (const [at, expected] of [['0.0', 60], ['1.0', 90], ['1.5', 110.625], ['2.4', 60]]) {
+  for (const [at, expected] of [['0.0', 60], ['1.0', 66], ['1.5', 63], ['2.4', 60]]) {
     const measured = await period(at)
     assert.ok(Math.abs(measured / expected - 1) <= 0.01, `${at}s: ${measured}px, 기대값 ${expected}px`)
     measurements.push({ at, measured, expected })

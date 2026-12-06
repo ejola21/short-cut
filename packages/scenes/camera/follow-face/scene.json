@@ -21,7 +21,8 @@
         "minimum": 1,
         "maximum": 4,
         "default": 1.5
-      }
+      },
+      "rampSec": { "type": "number", "minimum": 0.6, "default": 0.6 }
     },
     "additionalProperties": false
   },

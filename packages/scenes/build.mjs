@@ -74,6 +74,11 @@ const output = join(root, 'dist')
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
 for (const scene of scenes) await cp(join(root, scene.directory), join(output, scene.directory), { recursive: true })
+const cameraMotion = await readOptional(join(root, 'camera', 'motion.mjs'))
+if (cameraMotion && scenes.some(({ kind }) => kind === 'camera')) {
+  if (forbiddenJs.some((pattern) => pattern.test(cameraMotion))) throw new Error('카메라 공용 모듈에 금지 API가 있습니다.')
+  await writeFile(join(output, 'camera', 'motion.mjs'), cameraMotion)
+}
 if ((await readdir(root)).includes('_fonts')) {
   await noSymlinks(join(root, '_fonts'))
   await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
