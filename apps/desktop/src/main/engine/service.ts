@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import { writeJson } from './files.ts'
 import { startHttp } from './http.ts'
+import { JobUpdates } from './job-updates.ts'
 import { enginePaths } from './paths.ts'
 import type { PythonCommand } from './paths.ts'
 import { engineLogger } from './logger.ts'
@@ -18,7 +19,8 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   pythonCommand?: PythonCommand
 } & Partial<QueueOptions>) {
   const paths = enginePaths(dataDirectory)
-  const store = await Store.load(paths)
+  const updates = new JobUpdates()
+  const store = await Store.load(paths, (job) => updates.publish(job))
   await mkdir(paths.logs, { recursive: true })
   const supervisor = new PythonSupervisor(pythonCommand, { log: engineLogger(paths) })
   const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...handlers], timing, python: python ?? supervisor })
@@ -41,12 +43,14 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   let stopped: Promise<void> | undefined
   return {
     route,
+    onJobUpdate: updates.subscribe.bind(updates),
     registerHandler: queue.register.bind(queue),
     stop: () => stopped ??= server.close()
       .finally(async () => {
         try {
           await Promise.all([rm(paths.engineInfo.file, { force: true }), queue.stop()])
         } finally {
+          updates.close()
           await supervisor.stop()
         }
       }),

@@ -17,17 +17,19 @@ function newestFirst<T extends { id: string; updatedAt: string }>(left: T, right
 
 export class Store {
   readonly paths: Paths
+  private readonly onJobChange?: (job: Job) => void
   private readonly projects = new Map<string, Project>()
   private readonly jobs = new Map<string, Job>()
   private readonly writes = new Map<string, Promise<Job>>()
   private readonly lastProgressWrite = new Map<string, number>()
 
-  private constructor(paths: Paths) {
+  private constructor(paths: Paths, onJobChange?: (job: Job) => void) {
     this.paths = paths
+    this.onJobChange = onJobChange
   }
 
-  static async load(paths: Paths) {
-    const store = new Store(paths)
+  static async load(paths: Paths, onJobChange?: (job: Job) => void) {
+    const store = new Store(paths, onJobChange)
     await mkdir(paths.projects, { recursive: true })
     for (const id of (await directories(paths.projects)).filter(isId)) {
       const projectPaths = paths.project(id)
@@ -89,6 +91,7 @@ export class Store {
     await mkdir(paths.artifacts, { recursive: true })
     await writeJson(paths.info, job)
     this.jobs.set(job.id, job)
+    this.onJobChange?.(job)
     return job
   }
 
@@ -122,6 +125,7 @@ export class Store {
       const job = { ...next, updatedAt: new Date().toISOString() }
       await writeJson(this.paths.job(job.projectId, job.id).info, job)
       this.jobs.set(id, job)
+      if (job.status !== current.status || job.progress !== current.progress) this.onJobChange?.(job)
       if (job.status === 'completed' || job.status === 'failed' || job.status === 'cancelled') {
         this.lastProgressWrite.delete(id)
       }

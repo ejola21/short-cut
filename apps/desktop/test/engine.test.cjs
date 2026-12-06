@@ -446,3 +446,41 @@ test('별도 스레드에서 CPU 렌더 작업 중 모든 API 경로가 200ms �
   renderFinished()
   await waitForJob(call, render, ['completed'])
 })
+
+test('화면 IPC와 HTTP가 상태 코드와 응답 본문을 공유한다', async (t) => {
+  const { call, engine } = await fixture(t)
+  const { invokeEngineRoute } = require('../src/main/engine/transport.ts')
+  const project = await createProject(call)
+  for (const [method, path, json] of [
+    ['GET', '/v1/health'], ['GET', '/v1/projects'], ['GET', `/v1/projects/${project.id}`],
+    ['POST', '/v1/projects', { kind: 'invalid' }], ['POST', '/v1/projects', { kind: 'reel', title: 'x'.repeat(1024 * 1024) }],
+    ['POST', '/v1/jobs', { projectId: project.id, type: 'render', input: {} }],
+    ['GET', '/v1/jobs/00000000000000000000000000/result'],
+  ]) {
+    const http = await call(path, { method, json })
+    const ipc = await invokeEngineRoute(engine.route, method, path, json)
+    assert.deepEqual(ipc, { status: http.status, body: http.body })
+  }
+})
+
+test('작업 변경 푸시는 250ms 간격을 지키고 종결 상태를 전달한다', async () => {
+  const { JobUpdates } = require('../src/main/engine/job-updates.ts')
+  const updates = new JobUpdates()
+  try {
+    const observed = []
+    const read = new Promise((resolve) => {
+      updates.subscribe((job) => {
+        observed.push({ job, at: performance.now() })
+        if (observed.length === 2) resolve()
+      })
+    })
+    updates.publish({ id: 'job', status: 'working' })
+    updates.publish({ id: 'job', status: 'working' })
+    updates.publish({ id: 'job', status: 'completed' })
+    await Promise.race([read, delay(1000).then(() => assert.fail('종결 알림이 없습니다.'))])
+    assert.deepEqual(observed.map(({ job }) => job.status), ['working', 'completed'])
+    assert.ok(observed[1].at - observed[0].at >= 249)
+  } finally {
+    updates.close()
+  }
+})

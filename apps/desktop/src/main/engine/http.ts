@@ -2,22 +2,10 @@ import { timingSafeEqual } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { ApiError, invalidInput } from './errors.ts'
+import { bodyLimit, bodyTooLarge, errorResponse, routeUrl } from './transport.ts'
+import type { Route, RouteResponse } from './transport.ts'
 
-const bodyLimit = 1024 * 1024
 const loopback = '127.0.0.1'
-
-export interface RouteRequest {
-  method: string
-  url: URL
-  body: unknown
-}
-
-export interface RouteResponse {
-  status: number
-  body: unknown
-}
-
-export type Route = (request: RouteRequest) => RouteResponse | Promise<RouteResponse>
 
 function authenticate(request: IncomingMessage, token: Buffer, port: number) {
   const candidate = /^Bearer ([A-Za-z0-9_-]+)$/i.exec(request.headers.authorization ?? '')?.[1] ?? ''
@@ -31,10 +19,6 @@ function authenticate(request: IncomingMessage, token: Buffer, port: number) {
   if (Object.hasOwn(request.headers, 'origin')) {
     throw new ApiError(403, 'forbidden_origin', '출처 헤더가 있는 요청은 허용하지 않습니다.')
   }
-}
-
-function bodyTooLarge() {
-  return new ApiError(413, 'body_too_large', '요청 본문은 최대 1 MiB까지 받을 수 있습니다.')
 }
 
 function readBody(request: IncomingMessage): Promise<unknown> {
@@ -96,8 +80,7 @@ export async function startHttp(token: string, route: Route) {
     try {
       authenticate(request, expected, port)
       if (Number(request.headers['content-length']) > bodyLimit) throw bodyTooLarge()
-      if (!request.url?.startsWith('/')) throw invalidInput()
-      const url = new URL(`http://${loopback}:${port}${request.url}`)
+      const url = routeUrl(request.url)
       const body = await readBody(request)
       send(response, await route({ method: request.method ?? '', url, body }))
     } catch (cause) {
@@ -106,10 +89,7 @@ export async function startHttp(token: string, route: Route) {
         response.setHeader('Connection', 'close')
         request.resume()
       }
-      const error = cause instanceof ApiError
-        ? cause
-        : new ApiError(500, 'internal', '엔진에서 요청을 처리하지 못했습니다.')
-      send(response, { status: error.status, body: error.body })
+      send(response, errorResponse(cause))
     }
   }
 

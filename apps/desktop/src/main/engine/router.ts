@@ -1,6 +1,6 @@
 import { isAbsolute } from 'node:path'
 import { ApiError, invalidInput, notFound } from './errors.ts'
-import type { Route } from './http.ts'
+import type { Route } from './transport.ts'
 import type { JobQueue } from './queue.ts'
 import type { Store } from './store.ts'
 import type { Job, Project } from './types.ts'

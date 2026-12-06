@@ -1,7 +1,10 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, Menu, nativeImage, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
 import { startEngine } from './engine/service.ts'
 import { devEnginePath, resolvePython } from './engine/paths.ts'
+import { ApiError } from './engine/errors.ts'
+import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
+import { requestChannel, updateChannel } from '../shared/api.ts'
 import trayIconPath from './tray.png?asset'
 
 let window: BrowserWindow | undefined
@@ -24,8 +27,13 @@ function openWindow(): void {
   window = new BrowserWindow({
     width: 640,
     height: 400,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      preload: join(__dirname, '../preload/index.js'),
+    },
   })
+  window.webContents.on('will-navigate', (event) => event.preventDefault())
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.on('closed', () => { window = undefined })
 
   const devUrl = process.env.ELECTRON_RENDERER_URL
@@ -44,7 +52,10 @@ async function startEngineHost(): Promise<void> {
     dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(), pythonCommand,
   }))
   try {
-    await startup
+    const engine = await startup
+    engine.onJobUpdate((job) => {
+      if (window && !window.webContents.isDestroyed()) window.webContents.send(updateChannel, job)
+    })
   } catch {
     console.error('엔진을 시작하지 못했습니다.')
     app.quit()
@@ -67,6 +78,18 @@ async function startEngineHost(): Promise<void> {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  ipcMain.handle(requestChannel, async (event, method, path, body) => {
+    if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) {
+      return errorResponse(new ApiError(403, 'forbidden_origin', '앱 화면에서 요청해 주세요.'))
+    }
+    try {
+      const engine = await startup
+      if (!engine) throw new ApiError(503, 'internal', '엔진을 준비하는 중입니다.', true)
+      return await invokeEngineRoute(engine.route, method, path, body)
+    } catch (cause) {
+      return errorResponse(cause)
+    }
+  })
   app.on('second-instance', (_event, argv) => {
     if (!shuttingDown && !argv.includes('--background')) openWindow()
   })

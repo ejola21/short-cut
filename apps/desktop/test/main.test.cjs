@@ -38,6 +38,9 @@ async function launchMain(t, hasLock, background = false) {
   class BrowserWindow extends EventEmitter {
     constructor() {
       super()
+      this.webContents = Object.assign(new EventEmitter(), {
+        setWindowOpenHandler() {},
+      })
       windows.push(this)
     }
 
@@ -50,6 +53,7 @@ async function launchMain(t, hasLock, background = false) {
   const electron = {
     app,
     BrowserWindow,
+    ipcMain: { handle() {} },
     Menu: {
       setApplicationMenu() {},
       buildFromTemplate: (items) => items,
@@ -70,6 +74,8 @@ async function launchMain(t, hasLock, background = false) {
     Buffer,
     URL,
     console,
+    setTimeout,
+    clearTimeout,
   })
   if (hasLock) await until(() => menu)
 

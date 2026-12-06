@@ -60,7 +60,8 @@
   - 검증: 테스트 16개 통과. CPU 렌더 작업 중 API 10개 최대 1.56ms, 5초 후 등록된 하위 프로세스 강제 종료와 재시작 후 결과 조회 확인.
 - [x] **E1-S4 — 분석 워커 감독기:** `engine-py` JSON-RPC 진입점(`ping`, `shutdown`), Node 감독기(AD-20)
   - 검증: Python 3.12 ping, 진행률·요청 ID 연결, 유휴 종료, 비정상 종료 후 재시작 및 런타임 없음 테스트 통과.
-- [ ] **E1-S5 — 화면 연결:** preload IPC 다리(AD-21), 임시 화면에 엔진 상태와 selftest 진행률
+- [x] **E1-S5 — 화면 연결:** preload IPC 다리(AD-21), 임시 화면에 엔진 상태와 selftest 진행률
+  - 검증: IPC·HTTP 응답 일치와 알림 간격 테스트 통과. macOS 화면에서 자체 점검 진행률·완료·결과·취소, Python 상태 준비됨·미설치 표시 확인.
 - [ ] **E1-S6 — 계약 파일:** `packages/schema` 에 계약 타입, `plan.schema.json` v1 초안
 
 ### Claude Code — 설계
