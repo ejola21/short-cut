@@ -84,6 +84,7 @@
             "fontBody": { "enum": ["Pretendard", "Black Han Sans", "LINE Seed Sans KR", "SUIT"] },
             "fontDisplay": { "enum": ["Pretendard", "Black Han Sans", "LINE Seed Sans KR", "SUIT"] },
             "text": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "textOnVideo": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
             "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
             "surface": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
             "stroke": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$" },

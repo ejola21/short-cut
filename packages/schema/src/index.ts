@@ -159,7 +159,7 @@ export type ThemeFont = 'Pretendard' | 'Black Han Sans' | 'LINE Seed Sans KR' | 
 export interface PlanTheme {
   preset?: 'clean' | 'bold' | 'friendly' | 'mono'
   overrides?: Partial<{
-    fontBody: ThemeFont; fontDisplay: ThemeFont; text: string; accent: string
+    fontBody: ThemeFont; fontDisplay: ThemeFont; text: string; textOnVideo: string; accent: string
     surface: string; surfaceOpacity: number; stroke: string; radius: number
   }>
 }

@@ -13,7 +13,7 @@
 - 소스는 `../../_kit/`를 상대 경로로 가져온다. 빌드된 장면에는 `./_kit/`가 동봉된다.
 - `ease.mjs`, `rng.mjs`, `timeline.mjs`는 감속, 고정 시드 난수, 등장·유지·퇴장 계산을 제공한다. `text-fit.mjs`는 로컬 캔버스로 글자 크기를 재고 한국어 어절과 영어 단어를 유지하며 줄을 나눈다.
 - `captions.mjs`로 자막 묶음, 문장부호 정리, 강조를 계산하고 `safe-area.mjs`로 얼굴과 릴스 UI를 피한다. 앞 층의 글자는 위 8%, 아래 20%, 오른쪽 12%를 비운다.
-- CSS에서 `--sc-font-body`, `--sc-font-display`, `--sc-text`, `--sc-accent`, `--sc-surface`, `--sc-surface-opacity`, `--sc-stroke`, `--sc-radius`를 쓴다. 명시한 장면 옵션이 룩보다 우선한다.
+- CSS에서 `--sc-font-body`, `--sc-font-display`, `--sc-text`(상자 위), `--sc-text-on-video`(영상 위), `--sc-accent`, `--sc-surface`, `--sc-surface-opacity`, `--sc-stroke`, `--sc-radius`를 쓴다. 명시한 장면 옵션이 룩보다 우선한다.
 
 ## 견본 계획
 
