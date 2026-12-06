@@ -5,12 +5,13 @@ import trayIconPath from './tray.png?asset'
 
 let window: BrowserWindow | undefined
 let tray: Tray
-const background = process.argv.includes('--background')
+let background = process.argv.includes('--background')
 let startup: ReturnType<typeof startEngine> | undefined
 let shuttingDown = false
 let cleanedUp = false
 
 function openWindow(): void {
+  background = false
   if (window) {
     if (window.isMinimized()) window.restore()
     if (process.platform === 'darwin') app.focus({ steal: true })

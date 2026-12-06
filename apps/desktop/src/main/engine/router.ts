@@ -1,12 +1,11 @@
-import Ajv from 'ajv'
 import { isAbsolute } from 'node:path'
-import { invalidInput, notFound } from './errors.ts'
+import { ApiError, invalidInput, notFound } from './errors.ts'
 import type { Route } from './http.ts'
+import type { JobQueue } from './queue.ts'
 import type { Store } from './store.ts'
-import type { Project } from './types.ts'
-import { isId } from './types.ts'
-
-export const ajv = new Ajv({ strict: true, ownProperties: true })
+import type { Job, Project } from './types.ts'
+import { isId, jobStatuses, jobTypes, ulidPattern } from './types.ts'
+import { ajv } from './validation.ts'
 
 const validateProject = ajv.compile<Pick<Project, 'kind' | 'sourcePath'> & { title?: string }>({
   type: 'object', required: ['kind'], additionalProperties: false,
@@ -17,12 +16,25 @@ const validateProject = ajv.compile<Pick<Project, 'kind' | 'sourcePath'> & { tit
   },
 })
 
+const validateJob = ajv.compile<Pick<Job, 'projectId' | 'type' | 'input'>>({
+  type: 'object', required: ['projectId', 'type', 'input'], additionalProperties: false,
+  properties: {
+    projectId: { type: 'string', pattern: ulidPattern },
+    type: { enum: jobTypes },
+    input: { type: 'object' },
+  },
+})
+
+const validateAnswer = ajv.compile<{ answer: unknown }>({
+  type: 'object', required: ['answer'], properties: { answer: {} },
+})
+
 export function requireId(id: string) {
   if (!isId(id)) throw invalidInput('식별자 형식을 확인해 주세요.')
   return id
 }
 
-export function createRouter(store: Store, engineVersion: string): Route {
+export function createRouter(store: Store, queue: JobQueue, engineVersion: string): Route {
   return async ({ method, url, body }) => {
     const path = url.pathname
     if (method === 'GET' && path === '/v1/health') {
@@ -40,6 +52,39 @@ export function createRouter(store: Store, engineVersion: string): Route {
     }
     const project = /^\/v1\/projects\/([^/]+)$/.exec(path)
     if (method === 'GET' && project) return { status: 200, body: store.getProject(requireId(project[1])) }
+    if (path === '/v1/jobs') {
+      if (method === 'GET') {
+        const projectId = url.searchParams.get('projectId')
+        const requestedStatus = url.searchParams.get('status')
+        const status = jobStatuses.find((status) => status === requestedStatus)
+        if (requestedStatus !== null && !status) throw invalidInput('작업 상태를 확인해 주세요.')
+        return { status: 200, body: store.listJobs(projectId === null ? undefined : requireId(projectId), status) }
+      }
+      if (method === 'POST') {
+        if (!validateJob(body)) throw invalidInput()
+        return { status: 202, body: await queue.start(body) }
+      }
+    }
+    const jobPath = /^\/v1\/jobs\/([^/]+)(?:\/(result|cancel|input))?$/.exec(path)
+    if (jobPath) {
+      const id = requireId(jobPath[1])
+      const operation = jobPath[2]
+      if (method === 'GET' && !operation) return { status: 200, body: store.getJob(id) }
+      if (method === 'GET' && operation === 'result') {
+        const job = store.getJob(id)
+        if (job.status !== 'completed') {
+          throw new ApiError(409, 'job_not_completed', '아직 작업 결과를 받을 수 없습니다.')
+        }
+        return { status: 200, body: { artifacts: job.artifacts ?? [] } }
+      }
+      if (method === 'POST' && operation === 'cancel') {
+        return { status: 202, body: await queue.cancel(id) }
+      }
+      if (method === 'POST' && operation === 'input') {
+        if (!validateAnswer(body)) throw invalidInput('질문에 대한 답을 보내 주세요.')
+        return { status: 202, body: await queue.answer(id, body.answer) }
+      }
+    }
     throw notFound()
   }
 }

@@ -83,8 +83,9 @@ function readBody(request: IncomingMessage): Promise<unknown> {
 }
 
 function send(response: ServerResponse, { status, body }: RouteResponse) {
+  const payload = JSON.stringify(body)
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
-  response.end(JSON.stringify(body))
+  response.end(payload)
 }
 
 export async function startHttp(token: string, route: Route) {

@@ -35,4 +35,5 @@ export interface Job {
 }
 
 export const ulidPattern = '^[0-9A-HJKMNP-TV-Z]{26}$'
-export const isId = (value: string) => new RegExp(ulidPattern).test(value)
+const ulidRegex = new RegExp(ulidPattern)
+export const isId = (value: string) => ulidRegex.test(value)

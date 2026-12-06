@@ -8,9 +8,12 @@ const { startEngine } = require('../src/main/engine/service.ts')
 
 async function fixture(t, options = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'short-cut-engine-'))
-  t.after(() => rm(directory, { recursive: true, force: true }))
-  const engine = await startEngine({ dataDirectory: directory, engineVersion: '0.1.0', ...options })
-  t.after(() => engine.stop())
+  let engine
+  t.after(async () => {
+    await engine?.stop()
+    await rm(directory, { recursive: true, force: true })
+  })
+  engine = await startEngine({ dataDirectory: directory, engineVersion: '0.1.0', ...options })
   const file = join(directory, 'engine.json')
   const info = JSON.parse(await readFile(file, 'utf8'))
   return { directory, engine, file, info, call: makeClient(info) }
@@ -178,4 +181,268 @@ test('진행률 파일 쓰기는 250ms 간격을 지키고 상태 전환은 즉�
   assert.equal((await saved()).progress.percent, 3)
   await store.updateJob(job.id, (current) => ({ ...current, status: 'cancelled' }))
   assert.equal((await saved()).status, 'cancelled')
+})
+
+const { performance } = require('node:perf_hooks')
+const { setTimeout: delay } = require('node:timers/promises')
+const { spawn } = require('node:child_process')
+const { once } = require('node:events')
+const { Worker } = require('node:worker_threads')
+
+const post = (call, path, json) => call(path, { method: 'POST', json })
+const createProject = async (call) => {
+  const result = await post(call, '/v1/projects', { kind: 'reel' })
+  assert.equal(result.status, 201)
+  return result.body
+}
+const startJob = (call, projectId, type, input = {}) => post(call, '/v1/jobs', { projectId, type, input })
+const jobPath = (id, suffix = '') => `/v1/jobs/${id}${suffix}`
+
+async function waitForJob(call, id, statuses, milliseconds = 6000) {
+  const end = performance.now() + milliseconds
+  do {
+    const response = await call(jobPath(id))
+    assert.equal(response.status, 200)
+    if (statuses.includes(response.body.status)) return response.body
+    await delay(10)
+  } while (performance.now() < end)
+  assert.fail(`작업 ${id}의 예상 상태에 도달하지 못했습니다.`)
+}
+
+test('selftest 응답, 입력 대기, 결과 파일, 재시작 후 결과 복원', async (t) => {
+  const { call, directory, engine, file } = await fixture(t)
+  const project = await createProject(call)
+  const response = await startJob(call, project.id, 'selftest', { ask: true })
+  assert.equal(response.status, 202)
+  const { id } = response.body
+  assert.equal(response.body.status, 'working')
+  assert.equal(response.body.progress.stage, 'queued')
+  expectError(await call(jobPath(id, '/result')), 409, 'job_not_completed')
+  expectError(await post(call, jobPath(id, '/input'), { answer: true }), 409, 'job_not_waiting')
+  const waiting = await waitForJob(call, id, ['input_required'])
+  assert.match(waiting.question.prompt, /[가-힣]/)
+  expectError(await post(call, jobPath(id, '/input'), { answer: 'invalid' }), 400, 'invalid_input')
+  assert.equal((await call(jobPath(id))).body.status, 'input_required')
+  const answer = await post(call, jobPath(id, '/input'), { answer: true })
+  assert.equal(answer.status, 202)
+  assert.equal(answer.body.status, 'working')
+  assert.equal(answer.body.question, undefined)
+  const complete = await waitForJob(call, id, ['completed'])
+  assert.equal(complete.progress.percent, 100)
+  assert.equal(complete.artifacts.length, 1)
+  assert.equal(complete.artifacts[0].kind, 'text')
+  assert.match(await readFile(complete.artifacts[0].path, 'utf8'), /[가-힣]/)
+  assert.equal((await stat(complete.artifacts[0].path)).size, complete.artifacts[0].bytes)
+  const result = await call(jobPath(id, '/result'))
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { artifacts: complete.artifacts })
+  expectError(await post(call, jobPath(id, '/cancel')), 409, 'job_already_finished')
+  assert.deepEqual((await call(`/v1/jobs?projectId=${project.id}&status=completed`)).body, [complete])
+  assert.deepEqual((await call(`/v1/jobs?projectId=${project.id}&status=failed`)).body, [])
+  await engine.stop()
+  const restart = await startEngine({ dataDirectory: directory, engineVersion: '0.1.0' })
+  try {
+    const info = JSON.parse(await readFile(file, 'utf8'))
+    assert.deepEqual((await makeClient(info)(jobPath(id, '/result'))).body, result.body)
+  } finally {
+    await restart.stop()
+  }
+})
+
+test('작업 계약의 유효하지 않은 입력, 미등록 처리기, 없는 작업', async (t) => {
+  const { call } = await fixture(t)
+  const project = await createProject(call)
+  expectError(await startJob(call, project.id, 'selftest', { ask: 'yes' }), 400, 'invalid_input')
+  expectError(await startJob(call, project.id, 'unknown'), 400, 'invalid_input')
+  expectError(await startJob(call, project.id, 'render'), 400, 'job_type_unavailable')
+  expectError(await startJob(call, '00000000000000000000000000', 'selftest'), 404, 'not_found')
+  expectError(await call('/v1/jobs?projectId=invalid'), 400, 'invalid_input')
+  expectError(await call('/v1/jobs?status=done'), 400, 'invalid_input')
+  expectError(await call('/v1/jobs/invalid'), 400, 'invalid_input')
+  const absent = '00000000000000000000000000'
+  for (const suffix of ['', '/result']) expectError(await call(jobPath(absent, suffix)), 404, 'not_found')
+  expectError(await post(call, jobPath(absent, '/cancel')), 404, 'not_found')
+  expectError(await post(call, jobPath(absent, '/input'), { answer: true }), 404, 'not_found')
+})
+
+const handler = (type, lane, run) => ({ type, lane, inputSchema: { type: 'object' }, run })
+const nothing = { artifacts: [] }
+
+test('각 차선은 FIFO로 하나씩 실행하고 다른 차선은 동시에 실행한다', async (t) => {
+  const seen = []
+  const gates = new Map()
+  const run = (ctx) => new Promise((resolve) => {
+    seen.push(ctx.input.name)
+    const finish = () => resolve(nothing)
+    gates.set(ctx.input.name, finish)
+    ctx.signal.addEventListener('abort', finish, { once: true })
+  })
+  const { call } = await fixture(t, { handlers: [
+    handler('analyze', 'analysis', run), handler('render', 'render', run), handler('compose', 'ai', run),
+  ] })
+  const project = await createProject(call)
+  const a = await startJob(call, project.id, 'analyze', { name: 'a' })
+  const b = await startJob(call, project.id, 'analyze', { name: 'b' })
+  const c = await startJob(call, project.id, 'analyze', { name: 'c' })
+  const r = await startJob(call, project.id, 'render', { name: 'r' })
+  const i = await startJob(call, project.id, 'compose', { name: 'i' })
+  for (const name of ['a', 'r', 'i']) {
+    for (let attempt = 0; attempt < 100 && !gates.has(name); attempt++) await delay(2)
+    assert.ok(gates.has(name), name)
+  }
+  assert.deepEqual(seen, ['a', 'r', 'i'])
+  assert.equal((await post(call, jobPath(b.body.id, '/cancel'))).status, 202)
+  assert.equal((await waitForJob(call, b.body.id, ['cancelled'])).status, 'cancelled')
+  gates.get('a')()
+  await waitForJob(call, a.body.id, ['completed'])
+  for (let attempt = 0; attempt < 100 && !gates.has('c'); attempt++) await delay(2)
+  assert.deepEqual(seen, ['a', 'r', 'i', 'c'])
+  for (const name of ['c', 'r', 'i']) gates.get(name)()
+  await Promise.all([c, r, i].map(({ body }) => waitForJob(call, body.id, ['completed'])))
+})
+
+test('입력 대기 중 실행 제한을 멈추고 독립적인 대기 제한을 적용한다', async (t) => {
+  const { call } = await fixture(t, {
+    timing: { workingMs: { analyze: 140, compose: 30 }, inputMs: 550 },
+    handlers: [
+      handler('analyze', 'analysis', async (ctx) => {
+        await ctx.ask({ prompt: '계속할까요?', schema: { type: 'boolean' } })
+        return nothing
+      }),
+      handler('compose', 'ai', async (ctx) => {
+        await delay(200, undefined, { signal: ctx.signal })
+        return nothing
+      }),
+    ],
+  })
+  const project = await createProject(call)
+  const first = (await startJob(call, project.id, 'analyze')).body.id
+  await waitForJob(call, first, ['input_required'])
+  await delay(210)
+  assert.equal((await call(jobPath(first))).body.status, 'input_required')
+  assert.equal((await post(call, jobPath(first, '/input'), { answer: true })).status, 202)
+  await waitForJob(call, first, ['completed'])
+  const waiting = (await startJob(call, project.id, 'analyze')).body.id
+  const running = (await startJob(call, project.id, 'compose')).body.id
+  const expiredWhileRunning = await waitForJob(call, running, ['failed'])
+  const expiredWhileWaiting = await waitForJob(call, waiting, ['failed'])
+  assert.equal(expiredWhileRunning.error.code, 'job_timeout')
+  assert.equal(expiredWhileWaiting.error.code, 'job_timeout')
+  assert.equal(expiredWhileWaiting.question, undefined)
+})
+
+test('입력 대기 중 취소하고 자체 점검의 실행 제한을 적용한다', async (t) => {
+  const { workingLimits } = require('../src/main/engine/queue.ts')
+  assert.equal(workingLimits.selftest, 60_000)
+  const { call } = await fixture(t, {
+    timing: { workingMs: { selftest: 40 } },
+    handlers: [handler('analyze', 'analysis', async (ctx) => {
+      await ctx.ask({ prompt: '계속할까요?', schema: { type: 'boolean' } })
+      return nothing
+    })],
+  })
+  const project = await createProject(call)
+  const waiting = (await startJob(call, project.id, 'analyze')).body.id
+  const selftest = (await startJob(call, project.id, 'selftest')).body.id
+  await waitForJob(call, waiting, ['input_required'])
+  assert.equal((await post(call, jobPath(waiting, '/cancel'))).status, 202)
+  const cancelled = await waitForJob(call, waiting, ['cancelled'])
+  assert.equal(cancelled.question, undefined)
+  const timedOut = await waitForJob(call, selftest, ['failed'])
+  assert.equal(timedOut.error.code, 'job_timeout')
+})
+
+test('5초 뒤 등록된 하위 프로세스 전체를 강제 종료한다', async (t) => {
+  const children = []
+  let started
+  const ready = new Promise((resolve) => { started = resolve })
+  const { call } = await fixture(t, {
+    handlers: [handler('render', 'render', async (ctx) => {
+      for (let index = 0; index < 2; index++) {
+        const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' })
+        children.push(once(child, 'exit'))
+        ctx.trackChild(child)
+      }
+      started()
+      await new Promise(() => {})
+      return nothing
+    })],
+  })
+  const project = await createProject(call)
+  const { id } = (await startJob(call, project.id, 'render')).body
+  await ready
+  const begin = performance.now()
+  assert.equal((await post(call, jobPath(id, '/cancel'))).status, 202)
+  await waitForJob(call, id, ['cancelled'], 6500)
+  assert.ok(performance.now() - begin >= 4900)
+  for (const exit of children) {
+    const [code, signal] = await exit
+    assert.equal(code, null)
+    assert.ok(signal === 'SIGKILL' || (process.platform === 'win32' && signal === 'SIGTERM'))
+  }
+})
+
+test('별도 스레드에서 CPU 렌더 작업 중 모든 API 경로가 200ms 안에 응답한다', { timeout: 4000 }, async (t) => {
+  let renderStarted
+  let renderFinished
+  let rendering = false
+  const active = new Promise((resolve) => { renderStarted = resolve })
+  const { call } = await fixture(t, {
+    handlers: [
+      handler('render', 'render', async (ctx) => {
+        const flag = new Int32Array(new SharedArrayBuffer(4))
+        const thread = new Worker(`
+          const { parentPort, workerData } = require('node:worker_threads')
+          parentPort.postMessage('working')
+          let count = 0
+          while (Atomics.load(workerData, 0) === 0) count++
+          parentPort.postMessage(count)
+        `, { eval: true, workerData: flag })
+        const done = once(thread, 'exit')
+        renderFinished = () => Atomics.store(flag, 0, 1)
+        ctx.signal.addEventListener('abort', renderFinished, { once: true })
+        await once(thread, 'message')
+        rendering = true
+        renderStarted()
+        await done
+        rendering = false
+        return nothing
+      }),
+      handler('analyze', 'analysis', async (ctx) => {
+        await ctx.ask({ prompt: '계속할까요?', schema: { type: 'boolean' } })
+        return nothing
+      }),
+    ],
+  })
+  const project = await createProject(call)
+  const render = (await startJob(call, project.id, 'render')).body.id
+  await active
+  const measurements = []
+  const measure = async (label, expected, action) => {
+    assert.ok(rendering)
+    const start = performance.now()
+    const response = await action()
+    const milliseconds = performance.now() - start
+    assert.ok(rendering)
+    assert.equal(response.status, expected)
+    assert.ok(milliseconds < 200, `${label}: ${milliseconds.toFixed(2)}ms`)
+    measurements.push(`${label}=${milliseconds.toFixed(2)}ms`)
+    return response.body
+  }
+  await measure('GET /v1/health', 200, () => call('/v1/health'))
+  await measure('GET /v1/projects', 200, () => call('/v1/projects'))
+  await measure('POST /v1/projects', 201, () => post(call, '/v1/projects', { kind: 'cardnews' }))
+  await measure('GET /v1/projects/{id}', 200, () => call(`/v1/projects/${project.id}`))
+  await measure('GET /v1/jobs', 200, () => call('/v1/jobs'))
+  const input = await measure('POST /v1/jobs', 202, () => startJob(call, project.id, 'analyze'))
+  await waitForJob(call, input.id, ['input_required'])
+  await measure('GET /v1/jobs/{id}', 200, () => call(jobPath(input.id)))
+  await measure('POST /v1/jobs/{id}/input', 202, () => post(call, jobPath(input.id, '/input'), { answer: true }))
+  await waitForJob(call, input.id, ['completed'])
+  await measure('GET /v1/jobs/{id}/result', 200, () => call(jobPath(input.id, '/result')))
+  const queued = (await startJob(call, project.id, 'render')).body.id
+  await measure('POST /v1/jobs/{id}/cancel', 202, () => post(call, jobPath(queued, '/cancel')))
+  t.diagnostic(measurements.join(', '))
+  renderFinished()
+  await waitForJob(call, render, ['completed'])
 })
