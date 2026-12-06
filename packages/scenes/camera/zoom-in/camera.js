@@ -1,4 +1,4 @@
-import { motion } from '../motion.mjs'
+import { motion } from '../../_kit/ease.mjs'
 
 export function keyframes(params, ctx) {
   const count = Math.ceil(ctx.duration * 30)

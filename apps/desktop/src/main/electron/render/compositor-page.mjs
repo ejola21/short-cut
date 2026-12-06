@@ -1,3 +1,4 @@
+import { itemSeed, randomAt } from '/scenes/_kit/rng.mjs'
 import { applyTheme } from '/scenes/_kit/theme.mjs'
 import { applySafeArea } from '/scenes/_kit/safe-area.mjs'
 import { smoothedFace } from '/scene-face.mjs'
@@ -6,19 +7,6 @@ const containers = { front: document.querySelector('#front'), behind: document.q
 let instances = []
 const tag = document.querySelector('#tag')
 const tagContext = tag.getContext('2d', { alpha: false })
-
-function itemSeed(seed, id) {
-  for (const character of id) seed = Math.imul(seed ^ character.codePointAt(0), 16777619)
-  return seed >>> 0
-}
-
-// 같은 seed와 번호를 주면 호출 순서와 관계없이 같은 값을 돌려준다.
-function randomAt(seed, index) {
-  let value = (seed + Math.imul(index, 0x9e3779b1)) | 0
-  value = Math.imul(value ^ (value >>> 16), 0x7feb352d)
-  value = Math.imul(value ^ (value >>> 15), 0x846ca68b)
-  return ((value ^ (value >>> 16)) >>> 0) / 2 ** 32
-}
 
 function transcriptWindow(transcript, { start, end }) {
   return {

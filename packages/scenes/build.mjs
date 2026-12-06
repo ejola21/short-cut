@@ -76,11 +76,26 @@ for (const category of await names(root)) {
 const output = join(root, 'dist')
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
-for (const scene of scenes) await cp(join(root, scene.directory), join(output, scene.directory), { recursive: true })
-const cameraMotion = await readOptional(join(root, 'camera', 'motion.mjs'))
-if (cameraMotion && scenes.some(({ kind }) => kind === 'camera')) {
-  if (forbiddenJs.some((pattern) => pattern.test(cameraMotion))) throw new Error('카메라 공용 모듈에 금지 API가 있습니다.')
-  await writeFile(join(output, 'camera', 'motion.mjs'), cameraMotion)
+const hasKit = (await readdir(root)).includes('_kit')
+if (hasKit) {
+  const kit = join(root, '_kit')
+  await noSymlinks(kit)
+  for (const file of await readdir(kit)) {
+    if (!file.endsWith('.mjs')) continue
+    const source = await readFile(join(kit, file), 'utf8')
+    if (forbiddenJs.some((pattern) => pattern.test(source))) throw new Error(`장면 도구 모음에 금지 API가 있습니다. ${file}`)
+  }
+  await cp(kit, join(output, '_kit'), { recursive: true })
+}
+for (const scene of scenes) {
+  const folder = join(output, scene.directory)
+  await cp(join(root, scene.directory), folder, { recursive: true })
+  if (hasKit) {
+    await cp(join(root, '_kit'), join(folder, '_kit'), { recursive: true })
+    const entry = join(folder, scene.module)
+    const source = await readFile(entry, 'utf8')
+    await writeFile(entry, source.replace(/(['"])\.\.\/\.\.\/_kit\//g, '$1./_kit/'))
+  }
 }
 if ((await readdir(root)).includes('_fonts')) {
   await noSymlinks(join(root, '_fonts'))
@@ -89,9 +104,5 @@ if ((await readdir(root)).includes('_fonts')) {
   const css = Object.entries(fonts).flatMap(([id, family]) => family.files.map(({ file, weight }) =>
     `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))
   await writeFile(join(output, '_fonts', 'fonts.css'), css.join('\n') + '\n')
-}
-if ((await readdir(root)).includes('_kit')) {
-  await noSymlinks(join(root, '_kit'))
-  await cp(join(root, '_kit'), join(output, '_kit'), { recursive: true })
 }
 await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, scenes }, null, 2) + '\n')

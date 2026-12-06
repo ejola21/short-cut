@@ -1,4 +1,4 @@
-import { motion } from '../motion.mjs'
+import { motion } from '../../_kit/ease.mjs'
 
 function averageCenter(ctx, t) {
   let cx = 0
