@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "kind": "reel",
   "output": { "width": 1080, "height": 1920, "fps": 30 },
-  "source": { "path": "/media/source.mp4", "durationSec": 20 },
+  "source": { "kind": "analysis", "path": "/media/source.mp4", "durationSec": 20 },
   "seed": 42,
   "items": [
     {
       "id": "opening",
-      "sceneId": "caption.opening",
+      "sceneId": "fx.title-basic",
       "start": 0.3,
       "end": 1.8,
       "params": { "text": "오늘의 이야기" }

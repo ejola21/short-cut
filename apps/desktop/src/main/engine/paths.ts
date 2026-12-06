@@ -69,6 +69,12 @@ export function enginePaths(dataDirectory: string) {
     }
   }
 
+  function plan(projectId: string, planId: string) {
+    const directory = join(project(projectId).directory, 'plans')
+    return { directory, info: jsonFile(directory, `${planId}.json`),
+      latest: { file: join(directory, 'latest'), temp: join(directory, `latest-${planId}.tmp`) } }
+  }
+
   function source(projectId: string, original: string) {
     const extension = extname(original).toLowerCase()
     return join(project(projectId).inputs, `source${/^\.[a-z0-9]+$/.test(extension) ? extension : '.bin'}`)
@@ -95,7 +101,7 @@ export function enginePaths(dataDirectory: string) {
   }
 
   return {
-    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'), projects, project, source, job, jobFile, artifact, analysisFile,
+    dataDirectory, engineInfo: jsonFile(dataDirectory, 'engine.json'), projects, project, plan, source, job, jobFile, artifact, analysisFile,
     logs, engineLog: (date: string) => join(logs, `engine-${date}.jsonl`),
   }
 }

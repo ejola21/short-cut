@@ -15,6 +15,7 @@ export interface JobContext<I> {
   jobDir: string
   signal: AbortSignal
   progress(stage: string, percent: number | null, message: string): void
+  warn(warnings: string[]): Promise<void>
   ask(question: { prompt: string; schema: JSONSchema }): Promise<unknown>
   trackChild(child: ChildProcess): () => void
   log: Logger

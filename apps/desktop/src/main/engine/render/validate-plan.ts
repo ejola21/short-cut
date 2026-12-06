@@ -1,0 +1,106 @@
+import Ajv from 'ajv'
+import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
+import schema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
+import { invalidInput } from '../errors.ts'
+
+const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
+const checkPlan = ajv.compile<Plan>(schema)
+const minDuration = 0.15
+const tooShort = ({ start, end }: PlanItem) => end <= start || end - start + 1e-9 < minDuration
+export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean }
+
+export function parsePlan(raw: unknown): Plan {
+  const plan = structuredClone(raw)
+  if (!checkPlan(plan)) throw invalidInput('계획 형식을 확인해 주세요.')
+  return plan
+}
+
+function normalizeOptions(item: PlanItem, scene: SceneCatalogEntry, warn: (message: string) => void) {
+  const validator = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
+    .compile(scene.options)
+  const properties = scene.options.properties as Record<string, { default?: unknown }> | undefined
+  const patterns = Object.keys((scene.options.patternProperties ?? {}) as object).map((pattern) => new RegExp(pattern, 'u'))
+  const keys = new Set(Object.keys(item.params))
+  for (const key of keys) {
+    if (Object.hasOwn(properties ?? {}, key) || patterns.some((pattern) => pattern.test(key))) continue
+    delete item.params[key]
+    warn(`모르는 옵션 ${key}을(를) 지웠습니다.`)
+  }
+
+  const fixed = new Set<string>()
+  const isValid: (params: unknown) => boolean = validator
+  while (!isValid(item.params)) {
+    const key = validator.errors?.find(({ instancePath }) => instancePath)?.instancePath.split('/')[1]
+      ?.replaceAll('~1', '/').replaceAll('~0', '~')
+    if (!key || fixed.has(key) || !Object.hasOwn(item.params, key)) return false
+    fixed.add(key)
+    const property = properties && Object.hasOwn(properties, key) ? properties[key] : undefined
+    if (property && Object.hasOwn(property, 'default')) {
+      item.params[key] = structuredClone(property.default)
+      warn(`값이 잘못된 옵션 ${key}을(를) 기본값으로 바꿨습니다.`)
+    } else {
+      delete item.params[key]
+      warn(`값이 잘못된 옵션 ${key}을(를) 지웠습니다.`)
+    }
+  }
+  for (const key of Object.keys(item.params)) {
+    if (!keys.has(key)) warn(`옵션 ${key}에 기본값을 채웠습니다.`)
+  }
+  return true
+}
+
+export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: PlanAnalysis) {
+  const plan = parsePlan(raw)
+  const warnings: string[] = []
+  const scenes = new Map(catalog.scenes.map((entry) => [entry.id, entry]))
+  if (!Number.isFinite(analysis.durationSec) || analysis.durationSec <= 0) {
+    throw invalidInput('먼저 분석을 끝내 주세요')
+  }
+
+  plan.items = plan.items.filter((item) => {
+    const warn = (message: string) => warnings.push(`장면 ${item.sceneId} (${item.id}) ${message}`)
+    const scene = scenes.get(item.sceneId)
+    if (!scene) {
+      warn('목록에 없어 건너뛰었습니다.')
+      return false
+    }
+    if (!normalizeOptions(item, scene, warn)) {
+      warn('필요한 옵션을 채우지 못해 건너뛰었습니다.')
+      return false
+    }
+    const start = Math.min(analysis.durationSec, item.start)
+    const end = Math.min(analysis.durationSec, item.end)
+    if (start !== item.start || end !== item.end) warn('시작 또는 끝을 영상 길이에 맞췄습니다.')
+    item.start = start
+    item.end = end
+    if (tooShort(item)) {
+      warn('시간이 뒤집혔거나 0.15초보다 짧아 건너뛰었습니다.')
+      return false
+    }
+    const missing = scene.needs.filter((need) => !analysis[need])
+    if (missing.length) {
+      warn(`${missing.map((need) => need === 'transcript' ? '대본' : '얼굴 추적').join('·')} 결과가 없어 건너뛰었습니다.`)
+      return false
+    }
+    item.layer ??= scene.layerHint
+    return true
+  })
+
+  const cameras = plan.items.filter((item) => scenes.get(item.sceneId)?.kind === 'camera').sort((a, b) => a.start - b.start)
+  let previousEnd = 0
+  const dropped = new Set<PlanItem>()
+  for (const camera of cameras) {
+    if (camera.start < previousEnd) {
+      camera.start = previousEnd
+      warnings.push(`카메라 장면 ${camera.id}의 시작을 앞 장면 끝으로 옮겼습니다.`)
+    }
+    if (tooShort(camera)) {
+      dropped.add(camera)
+      warnings.push(`카메라 장면 ${camera.id}의 남은 구간이 너무 짧아 건너뛰었습니다.`)
+    } else {
+      previousEnd = camera.end
+    }
+  }
+  plan.items = plan.items.filter((item) => !dropped.has(item))
+  return { plan, warnings }
+}

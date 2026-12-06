@@ -169,6 +169,13 @@ export class RunningJob {
             void this.store.updateProgress(this.id, { stage, percent, message }).catch(() => log.error('progress_write_failed'))
           }
         },
+        warn: async (warnings) => {
+          if (!warnings.length || this.reason || this.finishing) return
+          await this.store.updateJob(this.id, (state) => this.reason ? state : ({
+            ...state, warnings: [...(state.warnings ?? []), ...warnings],
+            progress: { ...state.progress, message: warnings.join(' ') },
+          }))
+        },
         ask: (question) => this.ask(question),
         trackChild: (child) => this.trackChild(child),
         log,
@@ -197,7 +204,8 @@ export class RunningJob {
       } else if ('output' in outcome && !this.pending) {
         await this.store.updateJob(this.id, (state) => ({
           ...state, status: 'completed', timings: { ...timings, ...outcome.output.timings }, artifacts: outcome.output.artifacts,
-          progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ?? '작업을 완료했습니다.' },
+          progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ??
+            (state.warnings?.length ? `작업을 완료했습니다. 경고 ${state.warnings.length}건을 확인해 주세요.` : '작업을 완료했습니다.') },
         }))
       } else {
         const error = 'failure' in outcome && outcome.failure instanceof ApiError

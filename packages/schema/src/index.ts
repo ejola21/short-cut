@@ -52,6 +52,7 @@ export interface Job extends JobStart {
   error?: ErrorBody['error']
   question?: { prompt: string; schema: Record<string, unknown> }
   timings?: Record<string, number>
+  warnings?: string[]
   artifacts?: Artifact[]
 }
 
@@ -135,4 +136,21 @@ export interface SceneCatalogEntry {
 export interface SceneCatalog {
   schemaVersion: 1
   scenes: SceneCatalogEntry[]
+}
+
+export interface PlanItem {
+  id: string
+  sceneId: string
+  start: number
+  end: number
+  layer?: SceneLayer
+  params: Record<string, unknown>
+}
+export interface Plan {
+  schemaVersion: 1
+  kind: 'reel'
+  output: { width: number; height: number; fps: 30 | 60 }
+  source: { kind: 'analysis'; path: string; durationSec: number }
+  seed: number
+  items: PlanItem[]
 }

@@ -225,7 +225,7 @@ components:
               description: >-
                 영문 코드. 예: unauthorized, forbidden_host, forbidden_origin, not_found, invalid_input,
                 body_too_large, job_type_unavailable, job_not_completed, job_already_finished, job_not_waiting,
-                job_timeout, worker_crashed, engine_restarted, runtime_missing, no_audio, tracker_unresponsive, internal
+                job_timeout, worker_crashed, engine_restarted, runtime_missing, no_audio, tracker_unresponsive, scene_load_failed, scene_error, renderer_unresponsive, internal
             message:
               type: string
               description: 사용자에게 보여 줄 수 있는 한국어 문장

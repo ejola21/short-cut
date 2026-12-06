@@ -1,0 +1,128 @@
+const assert = require('node:assert/strict')
+const { mkdtemp, mkdir, readFile, rm, writeFile } = require('node:fs/promises')
+const { tmpdir } = require('node:os')
+const { join } = require('node:path')
+const { test } = require('node:test')
+const { enginePaths } = require('../src/main/engine/paths.ts')
+const { prepareRenderPlan, readPlan } = require('../src/main/engine/render/plans.ts')
+const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
+
+const overlay = (id, options = { type: 'object' }, other = {}) => ({
+  id, kind: 'overlay', layerHint: 'front', needs: [], options, ...other,
+})
+const create = (items) => ({
+  schemaVersion: 1, kind: 'reel', seed: 7, output: { width: 1080, height: 1920 },
+  source: { kind: 'analysis', path: '이전 원본.mp4', durationSec: 90 }, items,
+})
+const item = (sceneId, fields = {}) => ({ id: sceneId, sceneId, start: 0, end: 2, params: {}, ...fields })
+const analyze = { durationSec: 10, transcript: true, track: true }
+const assertKorean = (messages) => assert.ok(messages.length && messages.every((warning) => /[가-힣]/.test(warning)))
+
+test('규칙 1: 구조가 맞으면 기본 30 fps와 명시 60 fps를 사용하고 잘못된 계획은 거부한다', () => {
+  const catalog = { scenes: [overlay('fx.allowed')] }
+  const plan = create([item('fx.allowed')])
+  assert.equal(validatePlan(plan, catalog, analyze).plan.output.fps, 30)
+  assert.equal(plan.output.fps, undefined)
+  assert.equal(validatePlan({ ...plan, output: { ...plan.output, fps: 60 } }, catalog, analyze).plan.output.fps, 60)
+  assert.throws(() => validatePlan({ ...plan, output: { ...plan.output, fps: 15 } }, catalog, analyze), {
+    status: 400, code: 'invalid_input',
+  })
+})
+
+test('규칙 2: 카탈로그에 있는 장면만 남기고 원래 그리기 순서를 유지한다', () => {
+  const catalog = { scenes: [overlay('fx.allowed', undefined, { layerHint: 'behind' })] }
+  const input = create([item('fx.allowed'), item('fx.unknown'), item('fx.allowed', { id: 'last', layer: 'front' })])
+  const { plan, warnings } = validatePlan(input, catalog, analyze)
+  assert.deepEqual(plan.items.map(({ id, layer }) => [id, layer]), [['fx.allowed', 'behind'], ['last', 'front']])
+  assertKorean(warnings)
+  assert.equal(validatePlan(create([item('fx.allowed')]), catalog, analyze).warnings.length, 0)
+})
+
+test('규칙 3: 옵션을 채우고 고치며 해결할 수 없는 필수 옵션이 있는 장면은 버린다', () => {
+  const properties = {
+    size: { type: 'number', default: 2 }, text: { type: 'string' }, position: { enum: ['top'], default: 'top' },
+    optional: { type: 'boolean' },
+  }
+  const catalog = { scenes: [overlay('fx.options', { type: 'object', properties, required: ['text'] })] }
+  const input = create([
+    item('fx.options', { id: 'valid', params: { text: '문구', size: 3, position: 'top' } }),
+    item('fx.options', { id: 'fixed', params: { text: '문구', size: '큰 값', extra: 5, optional: 7 } }),
+    item('fx.options', { id: 'dropped', params: { text: 5 } }),
+  ])
+  const { plan, warnings } = validatePlan(input, catalog, analyze)
+  assert.deepEqual(plan.items.map(({ id, params }) => [id, params]), [
+    ['valid', { text: '문구', size: 3, position: 'top' }],
+    ['fixed', { text: '문구', size: 2, position: 'top' }],
+  ])
+  assert.equal(warnings.length, 6)
+  assertKorean(warnings)
+  assert.equal(input.items[1].params.size, '큰 값')
+})
+
+test('규칙 4: 컷 영상 시간에 맞춰 자르고 뒤집혔거나 너무 짧은 항목을 버린다', () => {
+  const catalog = { scenes: [overlay('fx.time')] }
+  const result = validatePlan(create([
+    item('fx.time', { id: 'minimum', start: 0.85, end: 1 }),
+    item('fx.time', { id: 'clamped', start: 9, end: 50 }),
+    item('fx.time', { id: 'short', start: 9.9, end: 12 }),
+    item('fx.time', { id: 'reversed', start: 5, end: 4 }),
+  ]), catalog, analyze)
+  assert.deepEqual(result.plan.items.map(({ id, end }) => [id, end]), [['minimum', 1], ['clamped', 10]])
+  assertKorean(result.warnings)
+})
+
+test('규칙 5: 필요한 대본·얼굴 추적 정보가 없는 장면을 버린다', () => {
+  const catalog = { scenes: [overlay('caption.basic', undefined, { needs: ['transcript', 'track'] })] }
+  const raw = create([item('caption.basic')])
+  assert.equal(validatePlan(raw, catalog, analyze).plan.items.length, 1)
+  for (const missing of ['transcript', 'track']) {
+    const { plan, warnings } = validatePlan(raw, catalog, { ...analyze, [missing]: false })
+    assert.equal(plan.items.length, 0)
+    assertKorean(warnings)
+  }
+})
+
+test('규칙 6: 겹치는 카메라에서 뒤 항목만 밀고 잘린 뒤 너무 짧으면 버린다', () => {
+  const catalog = { scenes: [
+    overlay('camera.zoom', undefined, { kind: 'camera' }), overlay('fx.allowed'),
+  ] }
+  const camera = (id, start, end) => item('camera.zoom', { id, start, end })
+  const overlap = create([camera('second', 1, 3), item('fx.allowed'), camera('first', 0, 2), camera('drop', 2.5, 3.05)])
+  const { plan, warnings } = validatePlan(overlap, catalog, analyze)
+  assert.deepEqual(plan.items.map(({ id, start, end }) => [id, start, end]), [
+    ['second', 2, 3], ['fx.allowed', 0, 2], ['first', 0, 2],
+  ])
+  assertKorean(warnings)
+  assert.equal(validatePlan(create([camera('first', 0, 2), camera('next', 2, 3)]), catalog, analyze).warnings.length, 0)
+})
+
+test('preview와 render가 원본 계획을 새 ID로 저장하고 검증본 및 경고를 남긴다', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'short-cut-plans-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const paths = enginePaths(root)
+  const projectId = '01K8M000000000000000000001'
+  const id = '01K8M000000000000000000002'
+  const job = { projectId, id }
+  const warnings = []
+  const ctx = { job, signal: new AbortController().signal, warn: async (values) => warnings.push(...values) }
+  const raw = create([item('fx.unknown')])
+  const catalog = { scenes: [] }
+  const preview = { ...ctx, input: { plan: raw, mode: 'stills' } }
+  await assert.rejects(prepareRenderPlan(paths, preview, 'preview', catalog, analyze), { status: 400 })
+  await mkdir(paths.project(projectId).analysis, { recursive: true })
+  await mkdir(paths.job(projectId, id).directory, { recursive: true })
+  await writeFile(paths.analysisFile(projectId, 'cut.mp4').file, '')
+  const first = await prepareRenderPlan(paths, preview, 'preview', catalog, analyze)
+  const second = await prepareRenderPlan(paths, { ...ctx, input: { plan: raw, outputName: '제목' } }, 'render', catalog, analyze)
+  assert.notEqual(first.planId, second.planId)
+  assert.deepEqual(await readPlan(paths, projectId, first.planId), { id: first.planId, plan: raw })
+  assert.deepEqual(await readPlan(paths, projectId), { id: second.planId, plan: raw })
+  const reused = await prepareRenderPlan(paths, { ...ctx, input: { planId: first.planId, plan: null, mode: 'video' } },
+    'preview', catalog, analyze)
+  assert.equal(reused.planId, first.planId)
+  assert.deepEqual(JSON.parse(await readFile(paths.jobFile(projectId, id, 'plan.validated.json'), 'utf8')), reused.plan)
+  assert.deepEqual(reused.plan.items, [])
+  assert.equal(warnings.length, 3)
+  await assert.rejects(prepareRenderPlan(paths, { ...ctx, input: { plan: raw, planId: first.planId, mode: 'video' } },
+    'preview', catalog, analyze), { status: 400 })
+})

@@ -4,43 +4,110 @@
   "description": "시작과 종료의 순서 및 영상 길이 범위는 계획 검증기(AD-7)가 확인한다.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "kind", "output", "source", "seed", "items"],
+  "required": [
+    "schemaVersion",
+    "kind",
+    "output",
+    "source",
+    "seed",
+    "items"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "kind": { "enum": ["reel"] },
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "reel"
+      ]
+    },
     "output": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["width", "height", "fps"],
+      "required": [
+        "width",
+        "height"
+      ],
       "properties": {
-        "width": { "type": "integer", "minimum": 1 },
-        "height": { "type": "integer", "minimum": 1 },
-        "fps": { "type": "number", "exclusiveMinimum": 0 }
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fps": {
+          "enum": [
+            30,
+            60
+          ],
+          "default": 30
+        }
       }
     },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "durationSec"],
+      "required": [
+        "kind",
+        "path",
+        "durationSec"
+      ],
       "properties": {
-        "path": { "type": "string" },
-        "durationSec": { "type": "number", "exclusiveMinimum": 0 }
+        "kind": {
+          "const": "analysis"
+        },
+        "path": {
+          "type": "string"
+        },
+        "durationSec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
-    "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
     "items": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "sceneId", "start", "end", "params"],
+        "required": [
+          "id",
+          "sceneId",
+          "start",
+          "end",
+          "params"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "sceneId": { "type": "string" },
-          "start": { "type": "number", "minimum": 0 },
-          "end": { "type": "number", "minimum": 0 },
-          "layer": { "type": "integer", "default": 0 },
-          "params": { "type": "object" }
+          "id": {
+            "type": "string"
+          },
+          "sceneId": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "layer": {
+            "enum": [
+              "front",
+              "behind"
+            ]
+          },
+          "params": {
+            "type": "object"
+          }
         }
       }
     }
