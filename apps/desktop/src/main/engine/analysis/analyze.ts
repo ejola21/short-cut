@@ -241,6 +241,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           const stats = await trackVideo(tools, openTrackingWindow, cut, staged, mask, nativeCtx,
             (fraction) => ctx.progress(step, (done + fraction * weights[step]) / total * 100, messages[step]))
           ctx.log.info(`tracker_${stats.delegate.toLowerCase()}_external_attempted_${stats.attempted}_blocked_${stats.blocked}`)
+          ctx.log.info(`tracker_inferred_frames_${stats.inferredFrames}_output_frames_${stats.frames}`)
           timings.track_inference = stats.inferenceMs / 1000
           timings.track_transfer = (stats.copyMs + stats.messageMs) / 1000
         }

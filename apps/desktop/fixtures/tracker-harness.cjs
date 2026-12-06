@@ -9,7 +9,7 @@ const { nativePaths } = require('../src/main/engine/paths.ts')
 const { startEngine } = require('../src/main/engine/service.ts')
 const { generate, width, height, fps } = require('./synthetic-face.cjs')
 
-const [, , directory, mode = 'compare', argument] = process.argv
+const [, , directory, mode = 'compare', argument, sourceFps = String(fps)] = process.argv
 const resources = resolve(__dirname, '../../..')
 const openTrackingWindow = createTrackingWindow(resources)
 const tools = createNativeTools(nativePaths(directory, resources))
@@ -25,7 +25,7 @@ async function main() {
   const raw = join(directory, 'frames.rgb')
   const count = mode === 'compare' ? Number(argument ?? 60) : 300
   await generate(raw, count)
-  const format = ['-f', 'rawvideo', '-pixel_format', 'rgb24', '-video_size', `${width}x${height}`, '-framerate', String(fps)]
+  const format = ['-f', 'rawvideo', '-pixel_format', 'rgb24', '-video_size', `${width}x${height}`, '-framerate', sourceFps]
   const audio = mode === 'full' ? ['-i', argument, '-map', '0:v:0', '-map', '1:a:0', '-t', String(count / fps), '-c:a', 'pcm_s16le'] : []
   await tools.ffmpeg(['-y', '-v', 'error', ...format, '-i', raw, ...audio, '-c:v', 'ffv1', '-pix_fmt', 'bgr0', source], ctx)
 
