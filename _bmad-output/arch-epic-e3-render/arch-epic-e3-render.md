@@ -94,8 +94,8 @@ interface SceneContext {
   size: { width: number; height: number }  // 출력 크기 (1080×1920)
   duration: number                     // 이 항목의 길이(초) = end - start
   seed: number                         // 계획 seed 와 항목 id 로 만든 값
-  transcript?: TranscriptWindow        // needs 에 "transcript" 가 있을 때. 이 항목 구간의 단어만
-  face(t: number): FaceBox | null      // needs 에 "track" 이 있을 때. 평활한 얼굴 위치(비율)
+  transcript?: TranscriptWindow        // needs 에 "transcript" 가 있을 때. { words } 이고 항목 구간으로 자르고 시작을 0 으로 맞춤
+  face(t: number): FaceBox | null      // needs 에 "track" 이 있을 때. t 는 항목 기준 시간. 평활한 얼굴 위치(비율)
   assetUrl(path: string): string       // 장면 폴더 안 파일 주소
 }
 interface SceneInstance {
@@ -134,6 +134,7 @@ interface SceneInstance {
   - `overlay`: HTML 로 그린다.
   - `camera`: 화면 움직임이다. HTML 이 아니라 카메라 계산기가 처리한다(AD-39).
 - `needs`: 장면이 받을 데이터. `transcript`, `track` 중에서 고른다.
+- `textSlots`: 사람이 고칠 글자 옵션의 키 목록(문자열 배열).
 - `layerHint`: 기본 층. `front` 또는 `behind` 다. 계획 항목의 `layer` 가 이 값을 덮는다(AD-35).
 - `uses`: 장면을 어디에 쓰는지. `hook`, `body`, `proof`, `cta`, `any` 중에서 고른다. 자동 구성(E6)과 고르기 화면(E7)이 쓴다.
 - `license`: 장면에 든 자원의 출처. `own` 또는 SPDX 식별자다.
@@ -143,7 +144,7 @@ interface SceneInstance {
 E1-S6 초안에서 바뀌는 점:
 - `items[].layer` 는 정수에서 문자열 `"front"` 또는 `"behind"` 로 바꾼다. 같은 층 안의 그리기 순서는 `items` 배열 순서다.
 - 최상위에 `source.kind: "analysis"` 를 둔다. 렌더는 `analysis/cut.mp4` 를 원본으로 쓴다. `source.path` 는 기록용으로만 남긴다.
-- `output.fps` 의 기본은 30 이다(AD-38).
+- `output.fps` 는 30 또는 60 이고 기본은 30 이다(AD-38). 미리보기의 15fps 는 계획 값이 아니라 preview 처리기 내부 값이다.
 
 ### `preview` 작업 (차선 `render`)
 
@@ -178,12 +179,12 @@ E1-S6 초안에서 바뀌는 점:
 `validatePlan(plan, catalog, analysis) → { plan, warnings[] }` 는 순수 함수다. 하는 일은 다음과 같다.
 1. 스키마 검사. 실패하면 400 `invalid_input` 이다.
 2. 모르는 `sceneId` 항목을 버리고 경고한다.
-3. `params` 를 장면의 `options` 스키마로 검사한다. 기본값을 채우고, 모르는 키를 지우고, 맞지 않는 값은 기본값으로 바꾼다. 각각 경고한다.
+3. `params` 를 장면의 `options` 스키마로 검사한다. 기본값을 채우고, 모르는 키를 지우고, 맞지 않는 값은 기본값으로 바꾼다. 기본값이 없으면 그 키를 지운다. 그래도 필수 옵션을 채우지 못하면 항목을 버린다. 각각 경고한다.
 4. 시간을 `[0, cut.mp4 길이]` 로 자른다. `start >= end` 이거나 0.15초보다 짧은 항목은 버린다.
 5. `needs` 에 `transcript` 나 `track` 이 있는데 분석 결과가 없으면, 그 항목을 버리고 경고한다.
 6. `camera` 항목끼리 시간이 겹치면 뒤 항목의 시작을 앞 항목의 끝으로 민다.
 
-경고는 작업의 `progress.message` 와 `job.json` 에 남긴다. 화면(E7)과 MCP(E9)는 경고를 사용자에게 보여 준다.
+경고는 `Job.warnings: string[]`(선택 필드) 에 남긴다. 화면(E7)과 MCP(E9)는 경고를 사용자에게 보여 준다.
 
 ## 데이터 구조
 
@@ -315,7 +316,7 @@ flowchart LR
 ### AD-41 — 같은 계획과 같은 분석 결과는 같은 장면 프레임을 만든다
 - **Binds:** E3, E4
 - **Prevents:** 미리보기와 완성본이 다르거나, 다시 렌더할 때 결과가 바뀌는 문제.
-- **Rule:** 렌더 창은 GPU 가속을 끄고 소프트웨어로 그린다. 장치 배율은 1 로 고정한다. 글꼴은 앱에 든 글꼴만 쓴다. E3 의 회귀 시험은 고정 계획의 장면 프레임 해시를 비교한다(같은 운영체제 안에서만).
+- **Rule:** 렌더는 별도 Electron 프로세스(렌더 워커)에서 한다. 엔진 호스트는 같은 Electron 실행 파일을 렌더 전용 진입점과 `--disable-gpu`, `--force-device-scale-factor=1` 로 띄우고 `ctx.trackChild` 로 등록한다. 메인 앱의 GPU 설정과 E2 추적 창은 바꾸지 않는다. 렌더 작업이 없으면 렌더 워커는 뜨지 않는다. 제어는 IPC, RGBA 프레임은 표준출력으로 보낸다(E3-S3 구현). 글꼴은 앱에 든 글꼴만 쓴다. E3 의 회귀 시험은 고정 계획의 장면 프레임 해시를 비교한다(같은 운영체제 안에서만).
 
 ### AD-42 — 미리보기는 같은 파이프라인의 축소판이다
 - **Binds:** E3, E7, E9
