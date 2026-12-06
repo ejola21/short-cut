@@ -66,3 +66,27 @@ test('컷 결과는 스키마와 정확한 구간 분할을 만족하며 침묵�
   assert.ok(all.keptWholeSource)
   assert.deepEqual(all.cutlist.keeps, [{ start: 0, end: 0.2 }])
 })
+
+test('유지 구간을 둘 다 걸친 단어는 더 긴 교집합에 남기고 동률이면 앞쪽을 택한다', () => {
+  const { remapTranscript } = require('../src/main/engine/analysis/cut-video.ts')
+  const source = transcript([[0.5, 2.5, '동률'], [0.7, 2.8, '뒤쪽']])
+  const cutlist = {
+    keeps: [{ start: 0, end: 1 }, { start: 2, end: 5 }], outputDurationSec: 4,
+  }
+  const result = remapTranscript(source, cutlist)
+  assert.deepEqual(result.segments.map(({ start, end }) => [start, Math.round(end * 100) / 100]), [[0.5, 1], [1, 1.8]])
+})
+
+test('가변 FPS 영상은 평균을 반올림하고 60으로 제한한다', async () => {
+  const { probeVideo } = require('../src/main/engine/analysis/cut-video.ts')
+  const tools = {
+    ffprobe: async () => ({ stdout: JSON.stringify({
+      streams: [{ width: 1920, height: 1080, r_frame_rate: '120/1', avg_frame_rate: '10003/100', bit_rate: '20000000' }],
+      format: { duration: '5' },
+    }) }),
+  }
+  const result = await probeVideo(tools, 'source.mov', {})
+  assert.equal(result.fps, 60)
+  assert.equal(result.fpsExpression, '60')
+  assert.equal(result.bitrate, 20000000)
+})

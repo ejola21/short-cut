@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "fps", "analysisWidth", "frames"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "fps": { "type": "number", "exclusiveMinimum": 0 },
+    "analysisWidth": { "const": 540 },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "face"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0 },
+          "face": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["cx", "cy", "w", "h", "score"],
+                "properties": {
+                  "cx": { "$ref": "#/definitions/ratio" },
+                  "cy": { "$ref": "#/definitions/ratio" },
+                  "w": { "$ref": "#/definitions/ratio" },
+                  "h": { "$ref": "#/definitions/ratio" },
+                  "score": { "$ref": "#/definitions/ratio" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "definitions": { "ratio": { "type": "number", "minimum": 0, "maximum": 1 } }
+}

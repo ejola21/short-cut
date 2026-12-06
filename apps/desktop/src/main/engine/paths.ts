@@ -23,6 +23,17 @@ export function nativePaths(dataDirectory: string, resourcesDirectory?: string, 
   }
 }
 
+export function trackingPaths(resourcesDirectory: string, env = process.env) {
+  const models = env.SHORTCUT_TRACKING_MODELS_DIR ? resolve(env.SHORTCUT_TRACKING_MODELS_DIR) : join(resourcesDirectory, 'native', 'models')
+  const vision = join(resourcesDirectory, 'native', 'vision')
+  return {
+    face: join(models, 'face.tflite'),
+    selfie: join(models, 'selfie.tflite'),
+    bundle: join(vision, 'vision_bundle.mjs'),
+    wasm: (asset: string) => join(vision, 'wasm', asset),
+  }
+}
+
 export function devResourcesPath(appDirectory: string) {
   return resolve(appDirectory, '..', '..')
 }

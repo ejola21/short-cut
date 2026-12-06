@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const { createRequire } = require('node:module')
 const { EventEmitter } = require('node:events')
 const { readFileSync } = require('node:fs')
 const { mkdtemp, rm } = require('node:fs/promises')
@@ -67,8 +68,10 @@ async function launchMain(t, hasLock, background = false) {
     },
   }
 
-  runInNewContext(readFileSync(path.join(mainDirectory, 'index.js'), 'utf8'), {
-    require: (name) => name === 'electron' ? electron : require(name),
+  const bundle = path.join(mainDirectory, 'index.js')
+  const mockedRequire = createRequire(bundle)
+  runInNewContext(readFileSync(bundle, 'utf8'), {
+    require: (name) => name === 'electron' ? electron : mockedRequire(name),
     __dirname: mainDirectory,
     process: { pid: process.pid, env: {}, platform: 'win32', argv: background ? ['--background'] : [] },
     Buffer,

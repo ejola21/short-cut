@@ -196,7 +196,7 @@ export class RunningJob {
         await this.fail(timeout, timings)
       } else if ('output' in outcome && !this.pending) {
         await this.store.updateJob(this.id, (state) => ({
-          ...state, status: 'completed', timings, artifacts: outcome.output.artifacts,
+          ...state, status: 'completed', timings: { ...timings, ...outcome.output.timings }, artifacts: outcome.output.artifacts,
           progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ?? '작업을 완료했습니다.' },
         }))
       } else {

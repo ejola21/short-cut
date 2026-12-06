@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
+import { createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import { devResourcesPath } from './engine/paths.ts'
 import { ApiError } from './engine/errors.ts'
@@ -45,9 +46,10 @@ function openWindow(): void {
 }
 
 async function startEngineHost(): Promise<void> {
+  const resourcesDirectory = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
   startup = startEngine({
     dataDirectory: app.getPath('userData'), engineVersion: app.getVersion(),
-    resourcesDirectory: app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath()),
+    resourcesDirectory, openTrackingWindow: createTrackingWindow(resourcesDirectory),
   })
   try {
     const engine = await startup

@@ -13,6 +13,8 @@ import { detectSilences, extractAudio } from './audio.ts'
 import type { Span } from './audio.ts'
 import { analysisParams, cutParamSchema } from './cut-params.ts'
 import { applyCuts, remapTranscript } from './cut-video.ts'
+import { trackVideo } from './track-video.ts'
+import type { OpenTrackingWindow } from './track-video.ts'
 import { transcribeAudio } from './transcribe.ts'
 import { fullCutList, planCutResult, validPartition, wholeSourceMessage } from './plan-cuts.ts'
 import type { CutParams } from './cut-params.ts'
@@ -47,11 +49,11 @@ const inputSchema = {
   },
 }
 
-const available = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts'] as const
-type Available = typeof available[number]
-const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json', apply_cuts: 'cut.mp4' }
-const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1, apply_cuts: 20 }
-const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '한국어 음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.' }
+const implemented = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts', 'track'] as const
+type Available = typeof implemented[number]
+const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json', apply_cuts: 'cut.mp4', track: 'track.json' }
+const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1, apply_cuts: 20, track: 24 }
+const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '한국어 음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.', track: '얼굴과 사람 영역을 추적하는 중입니다.' }
 
 async function hashInputs(file: string, signal: AbortSignal, options?: unknown) {
   const hash = createHash('sha256')
@@ -60,19 +62,23 @@ async function hashInputs(file: string, signal: AbortSignal, options?: unknown) 
   return hash.digest('hex')
 }
 
-async function promote(source: string, target: { file: string; temp: string }, signal: AbortSignal) {
+async function promote(outputs: { source: string; target: { file: string; temp: string } }[], signal: AbortSignal) {
   try {
+    for (const { source, target } of outputs) {
+      signal.throwIfAborted()
+      await copyFile(source, target.temp)
+    }
     signal.throwIfAborted()
-    await copyFile(source, target.temp)
-    signal.throwIfAborted()
-    await rename(target.temp, target.file)
+    // 단계에 속한 파일은 모두 준비한 뒤 게시한다. 게시가 시작되면 끝까지 마친다.
+    for (const { target } of outputs) await rename(target.temp, target.file)
   } finally {
-    await rm(target.temp, { force: true })
+    await Promise.all(outputs.map(({ target }) => rm(target.temp, { force: true })))
   }
 }
 
-export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (model: WhisperModel) => string): JobHandler<AnalyzeInput> {
+export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (model: WhisperModel) => string, openTrackingWindow?: OpenTrackingWindow): JobHandler<AnalyzeInput> {
   const { paths } = store
+  const available = implemented.filter((step) => step !== 'track' || openTrackingWindow)
   function steps(input: AnalyzeInput): Available[] {
     return available.filter((step) => !input.steps || input.steps.includes(step))
   }
@@ -129,6 +135,10 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           throw invalidInput('apply_cuts 단계에 필요한 컷 목록을 먼저 만들어 주세요.')
         }
       }
+      if (selected.includes('track') && !selected.includes('apply_cuts') &&
+          !await isReadableFile(paths.analysisFile(project.id, files.apply_cuts).file)) {
+        throw invalidInput('track 단계에 필요한 컷편집 영상을 먼저 만들어 주세요.')
+      }
     },
 
     async run(ctx: JobContext<AnalyzeInput>) {
@@ -148,14 +158,22 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
         const path = paths.analysisFile(projectId, name).file
         artifacts.set(name, { kind, path, label, bytes: (await stat(path)).size })
       }
+      const timings: Record<string, number> = {}
       let done = 0
       let completionMessage: string | undefined
 
       for (const step of selected) {
+        const started = performance.now()
         ctx.signal.throwIfAborted()
         ctx.progress(step, done / total * 100, messages[step])
         const name = files[step]
         const staged = paths.jobFile(projectId, jobId, name)
+        const outputs = [{ source: staged, target: paths.analysisFile(projectId, name) }]
+        const stage = (file: string) => {
+          const source = paths.jobFile(projectId, jobId, file)
+          outputs.push({ source, target: paths.analysisFile(projectId, file) })
+          return source
+        }
         let inputsHash: string
         if (step === 'audio') {
           inputsHash = await hashInputs(source, ctx.signal)
@@ -194,7 +212,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
             }
           }
           await writeFile(staged, JSON.stringify(cutlist))
-        } else {
+        } else if (step === 'apply_cuts') {
           const transcriptFile = paths.analysisFile(projectId, files.transcribe).file
           const transcript: Transcript = JSON.parse(await readFile(transcriptFile, 'utf8'))
           const settings = ctx.input.cut
@@ -209,29 +227,39 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           const filterFile = paths.jobFile(projectId, jobId, 'cut-filter.txt')
           await applyCuts(tools, source, staged, filterFile, cutlist, nativeCtx)
           const remappedName = 'transcript.json'
-          const remapped = paths.jobFile(projectId, jobId, remappedName)
+          const remapped = stage(remappedName)
           await writeFile(remapped, JSON.stringify(remapTranscript(transcript, cutlist)))
-          await promote(remapped, paths.analysisFile(projectId, remappedName), ctx.signal)
           if (override || settings?.enabled === false) {
-            const cutlistName = files.plan_cuts
-            const planned = paths.jobFile(projectId, jobId, cutlistName)
-            await writeFile(planned, JSON.stringify(cutlist))
-            await promote(planned, paths.analysisFile(projectId, cutlistName), ctx.signal)
+            await writeFile(stage(files.plan_cuts), JSON.stringify(cutlist))
           }
-          await addArtifact(remappedName, 'json', '대본')
+        } else {
+          if (!openTrackingWindow) throw invalidInput('track 단계를 아직 실행할 수 없습니다.')
+          const cut = paths.analysisFile(projectId, files.apply_cuts).file
+          const maskName = 'mask.mkv'
+          const mask = stage(maskName)
+          inputsHash = await hashInputs(cut, ctx.signal)
+          const stats = await trackVideo(tools, openTrackingWindow, cut, staged, mask, nativeCtx,
+            (fraction) => ctx.progress(step, (done + fraction * weights[step]) / total * 100, messages[step]))
+          ctx.log.info(`tracker_${stats.delegate.toLowerCase()}_external_attempted_${stats.attempted}_blocked_${stats.blocked}`)
+          timings.track_inference = stats.inferenceMs / 1000
+          timings.track_transfer = (stats.copyMs + stats.messageMs) / 1000
+        }
+        await promote(outputs, ctx.signal)
+        if (step === 'plan_cuts') await addArtifact(name, 'json', '컷 목록')
+        if (step === 'apply_cuts') {
+          await addArtifact(name, 'video', '컷편집 영상')
+          await addArtifact('transcript.json', 'json', '대본')
           await addArtifact(files.plan_cuts, 'json', '컷 목록')
         }
-        await promote(staged, paths.analysisFile(projectId, name), ctx.signal)
-        if (step === 'plan_cuts') await addArtifact(name, 'json', '컷 목록')
-        if (step === 'apply_cuts') await addArtifact(name, 'video', '컷편집 영상')
         if (metadata.steps[step]?.inputsHash !== inputsHash) {
           for (const next of order.slice(order.indexOf(step) + 1)) delete metadata.steps[next]
         }
         metadata.steps[step] = { jobId, finishedAt: new Date().toISOString(), inputsHash }
         await writeJson(project.analysisInfo, metadata)
+        timings[step] = (performance.now() - started) / 1000
         done += weights[step]
       }
-      return { artifacts: [...artifacts.values()], completionMessage }
+      return { artifacts: [...artifacts.values()], completionMessage, timings }
     },
   }
 }

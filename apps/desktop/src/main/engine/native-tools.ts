@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process'
 import { constants } from 'node:fs'
+import type { Readable, Writable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import { createInterface } from 'node:readline'
 import type { Health } from '@short-cut/schema'
 import { ApiError } from './errors.ts'
@@ -10,6 +12,8 @@ import type { NativeTool, nativePaths } from './paths.ts'
 export type ToolState = 'ready' | 'missing'
 export type ToolContext = Pick<JobContext<unknown>, 'signal' | 'trackChild' | 'log'> & {
   cwd: string
+  stdoutTo?: Writable
+  stdinFrom?: Readable
   onStderrLine?: (line: string) => void
 }
 export type ToolResult = { stdout: string; stderr: string }
@@ -41,7 +45,7 @@ export function createNativeTools(paths: ReturnType<typeof nativePaths>): Native
     ctx.signal.throwIfAborted()
 
     return new Promise((resolve, reject) => {
-      const child = spawn(executable, args, { cwd: ctx.cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+      const child = spawn(executable, args, { cwd: ctx.cwd, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
       const release = ctx.trackChild(child)
       const terminate = () => { child.kill() }
       ctx.signal.addEventListener('abort', terminate, { once: true })
@@ -49,7 +53,18 @@ export function createNativeTools(paths: ReturnType<typeof nativePaths>): Native
       let stdout = ''
       let stderr = ''
       let failure: unknown
-      child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      const input = ctx.stdinFrom && pipeline(ctx.stdinFrom, child.stdin, { signal: ctx.signal }).catch((error) => {
+        failure ??= error
+        terminate()
+      })
+      if (!input) child.stdin.end()
+      const output = ctx.stdoutTo
+        ? pipeline(child.stdout, ctx.stdoutTo, { signal: ctx.signal }).catch((error) => {
+          failure ??= error
+          terminate()
+        })
+        : undefined
+      if (!output) child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
         stdout = (stdout + chunk).slice(-tailLength)
       })
       const lines = createInterface({ input: child.stderr })
@@ -64,7 +79,8 @@ export function createNativeTools(paths: ReturnType<typeof nativePaths>): Native
         }
       })
       child.on('error', (error) => { failure ??= error })
-      child.once('close', (code) => {
+      child.once('close', async (code) => {
+        await Promise.all([input, output])
         release()
         ctx.signal.removeEventListener('abort', terminate)
         if (ctx.signal.aborted) return reject(ctx.signal.reason)

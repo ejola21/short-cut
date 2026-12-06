@@ -54,8 +54,11 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 | 작업 API 계약과 계획 스키마만 검사 | `pnpm --filter @short-cut/schema test` |
 | 빌드된 앱을 트레이로 시작 | `pnpm build && pnpm --filter @short-cut/desktop exec electron . --background` |
 | macOS arm64 네이티브 도구 빌드 | `tools/native/build-macos.sh` |
+| 오프라인 추적 모델과 WASM 준비 | `tools/native/install-tracking-models.sh` |
 
 macOS 네이티브 빌드에는 Xcode 명령줄 도구와 CMake가 필요하다. 개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
+
+오프라인 추적 모델은 `native/models/`에 둔다. 개발할 때는 `SHORTCUT_TRACKING_MODELS_DIR`로 대체 폴더를 지정할 수 있다.
 
 실제 받아쓰기 통합 테스트는 `SHORTCUT_WHISPER`와 small 모델을 지정한 상태에서 `pnpm test`로 실행한다.
 

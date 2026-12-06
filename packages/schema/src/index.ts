@@ -97,3 +97,18 @@ export interface CutList {
   params: Record<string, unknown>
   outputDurationSec: number
 }
+
+export interface FaceBox {
+  cx: number
+  cy: number
+  w: number
+  h: number
+  score: number
+}
+
+export interface Track {
+  schemaVersion: 1
+  fps: number
+  analysisWidth: 540
+  frames: { t: number; face: FaceBox | null }[]
+}
