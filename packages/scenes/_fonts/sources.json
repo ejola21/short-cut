@@ -42,6 +42,18 @@
         "bytes": 1568512,
         "sha256": "c35fe941b7568d52a96010561540e47f9d3948dfde66ba25bc1908233e0a40cd",
         "entry": "public/static/Pretendard-ExtraBold.otf"
+      },
+      {
+        "file": "Pretendard-Black.otf",
+        "weight": 900,
+        "bytes": 1559552,
+        "sha256": "94628b0bcea8936b6e5c30d98d685eb9bbaffb0fe2ed255542ecc656c248e021",
+        "source": "ReelyCut 0.2.7 (권리자 허락) / upstream OFL",
+        "upstream": "https://github.com/orioncactus/pretendard/releases/tag/v1.3.9",
+        "notice": {
+          "file": "OFL-ReelyCut.txt",
+          "sha256": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a"
+        }
       }
     ]
   },
@@ -128,6 +140,94 @@
         "bytes": 352192,
         "sha256": "40178aa07b8ce5ef7bfe8381641272de8e6020095245995d95ed71c26f54f2a8",
         "entry": "SUIT-Bold.otf"
+      }
+    ]
+  },
+  "do-hyeon": {
+    "family": "Do Hyeon",
+    "version": "1.001",
+    "copyright": "Copyright 2018 The Do Hyeon Project Authors",
+    "reservedFontName": null,
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/dohyeon/OFL.txt",
+      "sha256": "de5ff32211a4340b01477af39ee339d639438955e409f79b666d4b9207f3c92c",
+      "bundled": true
+    },
+    "files": [
+      {
+        "file": "DoHyeon-Regular.ttf",
+        "weight": 400,
+        "bytes": 879764,
+        "sha256": "35644be7f28e0a68a447b1f7af351dcde5674b870f24f7b5f43e26d00b4ab653",
+        "source": "ReelyCut 0.2.7 (권리자 허락) / upstream OFL",
+        "upstream": "https://github.com/google/fonts/tree/main/ofl/dohyeon"
+      }
+    ]
+  },
+  "galmuri": {
+    "family": "Galmuri11",
+    "version": "2.404",
+    "copyright": "Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)",
+    "reservedFontName": null,
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://github.com/quiple/galmuri/blob/main/ofl.md",
+      "sha256": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+      "bundled": true
+    },
+    "files": [
+      {
+        "file": "Galmuri11-Bold.ttf",
+        "weight": 700,
+        "bytes": 2613660,
+        "sha256": "45d901e379138dd91873af157640f60aa4cf6beaa885c3efd2a8c279e039a237",
+        "source": "ReelyCut 0.2.7 (권리자 허락) / upstream OFL",
+        "upstream": "https://github.com/quiple/galmuri"
+      }
+    ]
+  },
+  "nanum-pen": {
+    "family": "Nanum Pen",
+    "version": "1.10",
+    "copyright": "Copyright (c) 2010, NHN Corporation. Font designed by Sandoll Communications Inc.",
+    "reservedFontName": "Nanum, Naver Nanum, NanumGothic, Naver NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen, Naver NanumPen",
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumpenscript/OFL.txt",
+      "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f",
+      "bundled": true
+    },
+    "files": [
+      {
+        "file": "NanumPenScript-Regular.ttf",
+        "weight": 400,
+        "bytes": 3201664,
+        "sha256": "6f0d1ab29c7894010dc88831fb7a0a51edb79136e450344183de5b1a8b52bd43",
+        "source": "ReelyCut 0.2.7 (권리자 허락) / upstream OFL",
+        "upstream": "https://fonts.google.com/specimen/Nanum+Pen+Script"
+      }
+    ]
+  },
+  "noto-serif-kr": {
+    "family": "Noto Serif KR",
+    "version": "2.002-H1",
+    "copyright": "(c) 2017-2023 Adobe (http://www.adobe.com/).",
+    "reservedFontName": null,
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/Serif2.002/Serif/LICENSE",
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+      "bundled": true
+    },
+    "files": [
+      {
+        "file": "NotoSerifKR-Black.ttf",
+        "weight": 900,
+        "bytes": 14061960,
+        "sha256": "1f638e72c7e0be249017d5630f39a0d3215c0cee016f4cb6b07a957cd04d4958",
+        "source": "ReelyCut 0.2.7 (권리자 허락) / upstream OFL",
+        "upstream": "https://github.com/notofonts/noto-cjk/releases/tag/Serif2.002"
       }
     ]
   }

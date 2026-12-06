@@ -17,6 +17,11 @@ function documentNotices({ fonts, sounds, native, downloads, packages }) {
   for (const [name, font] of Object.entries(fonts)) {
     if (![font.family, font.version, font.copyright, font.license?.id, font.license?.url, font.text].every(present)) incomplete(name)
     entry(font.family, [font.version, font.copyright, font.license.id, font.license.url], font.text)
+    for (const file of (font.files ?? []).filter(({ source }) => source)) {
+      if (![file.file, file.source, file.upstream].every(present) || !sha.test(file.sha256) ||
+        (file.notice && !present(file.notice.text))) incomplete(file.file)
+      entry(file.file, [font.license.id, file.source, file.upstream, file.sha256], file.notice?.text)
+    }
   }
   if (!Object.keys(fonts).length || !Object.keys(sounds).length) incomplete('fonts/sounds')
   for (const [name, sound] of Object.entries(sounds)) {
@@ -58,6 +63,9 @@ async function generate() {
   ])
   for (const [name, font] of Object.entries(fonts)) {
     font.text = await readFile(join(root, 'packages/scenes/_fonts', name, 'OFL.txt'), 'utf8')
+    for (const { notice } of font.files) {
+      if (notice) notice.text = await readFile(join(root, 'packages/scenes/_fonts', name, notice.file), 'utf8')
+    }
   }
   const [desktop] = JSON.parse(execFileSync('pnpm', ['--filter', '@short-cut/desktop', 'list', '--prod', '--depth', 'Infinity', '--json'],
     { cwd: root, encoding: 'utf8' }))

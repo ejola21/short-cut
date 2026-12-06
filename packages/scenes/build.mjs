@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import Ajv from 'ajv'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { checkSceneGlyphs, verifyFallbackGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
+import { checkSceneGlyphs, verifyFallbackGlyphs, verifyImportedGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
 import { lookNames } from './_kit/theme.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
@@ -155,6 +155,11 @@ if ((await readdir(root)).includes('_fonts')) {
   const fonts = await checkFonts(pathToFileURL(join(root, '_fonts') + '/'))
   const fallback = fonts.pretendard.files.find(({ weight }) => weight === 700)
   verifyFallbackGlyphs(await readFile(join(root, '_fonts', 'pretendard', fallback.file)))
+  for (const [id, family] of Object.entries(fonts)) {
+    for (const file of family.files.filter(({ source }) => source)) {
+      verifyImportedGlyphs(await readFile(join(root, '_fonts', id, file.file)), file.file)
+    }
+  }
   await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
   const css = Object.entries(fonts).flatMap(([id, family]) => family.files.map(({ file, weight }) =>
     `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))

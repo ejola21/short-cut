@@ -18,6 +18,16 @@ export function checkSceneGlyphs(source, file) {
 }
 
 export function verifyFallbackGlyphs(font) {
+  const codes = Array.from({ length: 0xd7a3 - 0x20 + 1 }, (_, index) => index + 0x20)
+    .filter((code) => !unsupported.test(String.fromCharCode(code)))
+  verifyFontGlyphs(font, codes, '대체 글꼴')
+}
+
+export function verifyImportedGlyphs(font, file) {
+  verifyFontGlyphs(font, [...'09Aa한글'].map((letter) => letter.codePointAt(0)).sort((a, b) => a - b), file)
+}
+
+function verifyFontGlyphs(font, codes, label) {
   const u16 = (offset) => font.readUInt16BE(offset)
   let cmap
   for (let i = 0; i < u16(4); i++) {
@@ -30,7 +40,7 @@ export function verifyFallbackGlyphs(font) {
     const start = cmap + font.readUInt32BE(record + 4)
     if (u16(record) === 3 && u16(record + 2) === 1 && u16(start) === 4) table = start
   }
-  if (table === undefined) throw new Error('대체 글꼴의 유니코드 cmap을 찾을 수 없습니다.')
+  if (table === undefined) throw new Error(`${label}의 유니코드 cmap을 찾을 수 없습니다.`)
 
   // BMP 형식 4의 끝점, 시작점, 델타, 글리프 배열 오프셋은 각각 별도 배열이다.
   const count = u16(table + 6) / 2
@@ -39,8 +49,7 @@ export function verifyFallbackGlyphs(font) {
   const deltas = startCodes + 2 * count
   const offsets = deltas + 2 * count
   let segment = 0
-  for (let code = 0x20; code <= 0xd7a3; code++) {
-    if (unsupported.test(String.fromCharCode(code))) continue
+  for (const code of codes) {
     while (segment < count - 1 && u16(endCodes + 2 * segment) < code) segment++
     const start = u16(startCodes + 2 * segment)
     const delta = u16(deltas + 2 * segment)
@@ -48,7 +57,7 @@ export function verifyFallbackGlyphs(font) {
     const distance = u16(range)
     const index = code < start ? 0 : distance ? u16(range + distance + 2 * (code - start)) : code
     if (!index || !((index + delta) & 0xffff)) {
-      throw new Error(`대체 글꼴에 글자가 없습니다. U+${code.toString(16).toUpperCase()}`)
+      throw new Error(`${label}에 글자가 없습니다. U+${code.toString(16).toUpperCase()}`)
     }
   }
 }
