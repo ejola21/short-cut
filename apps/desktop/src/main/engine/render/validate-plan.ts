@@ -7,6 +7,10 @@ const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDef
 const checkPlan = ajv.compile<Plan>(schema)
 const minDuration = 0.15
 const tooShort = ({ start, end }: PlanItem) => end <= start || end - start + 1e-9 < minDuration
+export function snapPlanEnd(end: number, duration: number, fps = 30) {
+  return Math.abs(end - duration) <= 1 / fps + 1e-9 ? duration : end
+}
+
 export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean; mask?: boolean }
 
 export function parsePlan(raw: unknown): Plan {
@@ -71,8 +75,9 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       return false
     }
     const start = Math.min(analysis.durationSec, item.start)
-    const end = Math.min(analysis.durationSec, item.end)
-    if (start !== item.start || end !== item.end) warn('시작 또는 끝을 영상 길이에 맞췄습니다.')
+    const snappedEnd = snapPlanEnd(item.end, analysis.durationSec, plan.output.fps)
+    const end = Math.min(analysis.durationSec, snappedEnd)
+    if (start !== item.start || end !== snappedEnd) warn('시작 또는 끝을 영상 길이에 맞췄습니다.')
     item.start = start
     item.end = end
     if (tooShort(item)) {

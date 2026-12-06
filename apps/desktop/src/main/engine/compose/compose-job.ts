@@ -9,7 +9,7 @@ import type { enginePaths } from '../paths.ts'
 import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
 import { fileArtifact } from '../render/render-job.ts'
-import { parsePlan, validatePlan } from '../render/validate-plan.ts'
+import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
 import { checkDeckRules, checkReelRules, composePrompt, extractJsonObject } from './rules.ts'
@@ -38,6 +38,7 @@ const inputSchema = {
 export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean) {
   if (input.target === 'reel') {
     const parsed = parsePlan(raw)
+    for (const item of parsed.items) item.end = snapPlanEnd(item.end, input.duration, parsed.output.fps)
     const findings = checkReelRules(parsed, catalog, input)
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
     const { plan, warnings } = validatePlan(parsed, catalog,

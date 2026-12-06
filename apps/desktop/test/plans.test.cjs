@@ -221,3 +221,22 @@ test('같은 띠에 배치된 두 상자는 1080 기준 24픽셀 이상 떨어�
   assert.ok(intersectBoxes(adjacent, occupied))
   assert.equal(intersectBoxes({ ...adjacent, x: adjacent.x + 1 / 1080 }, occupied), false)
 })
+
+test('영상 끝 1프레임 이내는 양방향으로 경고 없이 맞추고 그 밖의 초과는 경고한다', () => {
+  const catalog = { scenes: [overlay('fx.time')] }
+  for (const fps of [30, 60]) {
+    for (const delta of [-1 / fps, -0.0000625, 0, 1 / fps]) {
+      const raw = create([item('fx.time', { start: 5, end: 10 + delta })])
+      raw.output.fps = fps
+      const { plan, warnings } = validatePlan(raw, catalog, analyze)
+      assert.equal(plan.items[0].end, 10)
+      assert.deepEqual(warnings, [])
+    }
+    const raw = create([item('fx.time', { start: 5, end: 10 + 1.1 / fps }),
+      item('fx.time', { id: 'before', start: 5, end: 10 - 1.1 / fps })])
+    raw.output.fps = fps
+    const { plan, warnings } = validatePlan(raw, catalog, analyze)
+    assert.deepEqual(plan.items.map(({ end }) => end), [10, 10 - 1.1 / fps])
+    assert.equal(warnings.length, 1)
+  }
+})

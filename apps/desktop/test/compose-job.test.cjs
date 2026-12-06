@@ -137,3 +137,16 @@ test('공급자 작업을 취소하면 재시도나 대체 결과를 만들지 �
   assert.equal(finished.status, 'cancelled')
   assert.equal(finished.deckId, undefined)
 })
+
+test('구성 규칙은 한 프레임 이내로 보정된 자막과 권유 끝점을 경고하지 않는다', () => {
+  const { validateComposition } = require('../src/main/engine/compose/compose-job.ts')
+  const { reelExample } = require('../src/main/engine/compose/rules.ts')
+  const raw = structuredClone(reelExample)
+  const duration = 20 + 0.0000625
+  const input = { target: 'reel', duration, hasTrack: true, brief: { keyword: '표현' },
+    lines: [{ start: 3, end: 5, language: 'en', text: 'Count on me.' }] }
+  const { findings, value, warnings } = validateComposition(raw, catalog, input, true)
+  assert.deepEqual(findings, [])
+  assert.equal(value.items.find(({ id }) => id === 'cta').end, duration)
+  assert.ok(warnings.every((warning) => !warning.includes('영상 길이')))
+})
