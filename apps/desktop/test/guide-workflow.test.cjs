@@ -75,7 +75,9 @@ test('장면 바꾸기는 시간과 식별자를 유지하고 새 장면의 옵�
 })
 
 test('모션 장면은 번호로 찾고 말 사이의 빈 구간에 놓는다', () => {
-  const { matchesMotion, motionWindow, replaceScene } = require('../src/renderer/workflow.ts')
+  const { matchesMotion } = require('../src/shared/scene-ref.ts')
+  const { motionWindow } = require('../src/shared/motion-window.ts')
+  const { replaceScene } = require('../src/renderer/workflow.ts')
   const { catalogSummary } = require('../src/main/engine/compose/rules.ts')
   const scene = { id: 'motion.m01', name: '글자 한 방', category: 'motion', kind: 'overlay',
     group: '글자 모션', legacyId: 'M01', layerHint: 'front', defaultDuration: 6,
@@ -90,4 +92,17 @@ test('모션 장면은 번호로 찾고 말 사이의 빈 구간에 놓는다', 
   assert.deepEqual({ ...item, id: 'sample' }, {
     id: 'sample', sceneId: 'motion.m01', start: 4, end: 7, layer: 'front', params: { l1: '움직이면' },
   })
+})
+
+test('릴리컷 번호는 접두사를 보존하고 장면과 프리셋으로 푼다', () => {
+  const { resolveRef } = require('../src/shared/scene-ref.ts')
+  const catalog = { scenes: [
+    { id: 'camera.punch-in', presets: [{ id: 'fast', legacyId: 'R05' }] },
+    { id: 'motion.chart', legacyId: 'M03' },
+  ] }
+  for (const ref of ['R5', 'r05', 'camera.punch-in#fast']) {
+    assert.deepEqual(resolveRef(catalog, ref), { sceneId: 'camera.punch-in', presetId: 'fast' })
+  }
+  for (const ref of ['M3', 'M03']) assert.deepEqual(resolveRef(catalog, ref), { sceneId: 'motion.chart' })
+  for (const ref of ['5', 'R3', 'camera.punch-in#unknown']) assert.equal(resolveRef(catalog, ref), undefined)
 })
