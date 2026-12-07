@@ -1,0 +1,40 @@
+{
+  "id": "S4",
+  "name": "유료 vs 무료",
+  "description": "가격에 취소선을 긋고 무료라는 글과 댓글창을 보여 줘요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R49",
+      "start": 0,
+      "end": 3,
+      "params": {
+        "text": "유료"
+      }
+    },
+    {
+      "legacyId": "R18",
+      "start": 3,
+      "end": 5,
+      "params": {
+        "text": "유료 아님"
+      }
+    },
+    {
+      "legacyId": "R50",
+      "start": 5,
+      "end": 7.5,
+      "params": {
+        "text": "무료"
+      }
+    },
+    {
+      "legacyId": "R12",
+      "start": 7.5,
+      "end": 10,
+      "params": {
+        "text": "가이드"
+      }
+    }
+  ]
+}

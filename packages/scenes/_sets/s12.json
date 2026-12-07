@@ -1,0 +1,51 @@
+{
+  "id": "S12",
+  "name": "자막 중심 증거",
+  "description": "자막과 큰 숫자에 화면 캡처와 사진 설명을 더해요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R110",
+      "start": 0,
+      "end": 3,
+      "params": {
+        "text": "조회수가 확 달라졌어요|이 기능 하나로",
+        "emph": "조회수|기능"
+      }
+    },
+    {
+      "legacyId": "R112",
+      "start": 0,
+      "end": 3,
+      "params": {
+        "icon": "👁",
+        "to": "100,000"
+      }
+    },
+    {
+      "legacyId": "R114",
+      "start": 3,
+      "end": 6,
+      "params": {
+        "images": "assets/b롤"
+      }
+    },
+    {
+      "legacyId": "R115",
+      "start": 6,
+      "end": 8.5,
+      "params": {
+        "text": "이 화면 하나로",
+        "images": "assets/b롤"
+      }
+    },
+    {
+      "legacyId": "R111",
+      "start": 8.5,
+      "end": 10,
+      "params": {
+        "text": "핵심입니다"
+      }
+    }
+  ]
+}

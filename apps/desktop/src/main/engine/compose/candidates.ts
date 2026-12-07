@@ -1,11 +1,9 @@
-import type { ComposeBeat, ComposeCandidate, PlanItem, SceneCatalog, SceneCatalogEntry, ScenePreset } from '@short-cut/schema'
+import type { ComposeBeat, ComposeCandidate, PlanItem, SceneCatalog, SceneCatalogEntry, ScenePreset, SceneSet } from '@short-cut/schema'
 import { resolveRef } from '../../../shared/scene-ref.ts'
 import { beatRanges, overlaps, scriptNumbers } from './beats.ts'
 import type { BeatLine } from './beats.ts'
 import type { ComposeInput } from './rules.ts'
 
-type SetEntry = { legacyId: string; start: number; end: number; params: Record<string, unknown> }
-type SceneSet = { id: string; name: string; description: string; baseDurationSec: number; items: SetEntry[] }
 type Active = Exclude<ComposeCandidate, { tier: 'excluded' }>
 export type Candidate = Active & { scene: SceneCatalogEntry; preset?: ScenePreset }
 type Suggestion = { id: string; name: string; items: (Omit<PlanItem, 'id'> & { ref: string; candidate: Candidate })[] }
@@ -143,7 +141,7 @@ export function shortlist(catalog: SceneCatalog, beats: BeatLine[], input: Compo
     ...(beatRanges(beats, 'list').some(({ lines }) => lines.length >= 3) ? ['S13'] : []),
     ...(input.brief.keyword ? ['S1'] : ['S11', 'S19', 'S21']),
   ]
-  const sets = (catalog as SceneCatalog & { sets?: SceneSet[] }).sets ?? []
+  const sets = catalog.sets ?? []
   const suggestedSets: Suggestion[] = []
   for (const id of new Set(ids)) {
     const set = sets.find((entry) => entry.id === id)

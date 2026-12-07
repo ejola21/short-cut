@@ -61,6 +61,13 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
       check(group, path)
     }
   }
+  for (const file of (await readdir(new URL('_sets/', scenes))).filter((name) => name.endsWith('.json'))) {
+    const path = directory + '_sets/' + file
+    const { name, description } = await json(path)
+    assert.ok(name && description, path)
+    check(name, path)
+    check(description, path)
+  }
   const gallery = directory + '_kit/card-gallery.mjs'
   for (const [literal] of (await read(gallery)).matchAll(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/gsu)) {
     check(literal, gallery)

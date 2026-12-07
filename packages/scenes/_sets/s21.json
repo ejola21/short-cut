@@ -1,0 +1,39 @@
+{
+  "id": "S21",
+  "name": "글자 강조",
+  "description": "단어를 크게 띄우고 바꿔 보여 준 뒤 밑줄과 하트를 더해요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R64",
+      "start": 0,
+      "end": 3,
+      "params": {
+        "text": "댓글|한 줄이면|무료"
+      }
+    },
+    {
+      "legacyId": "R74",
+      "start": 3,
+      "end": 6,
+      "params": {
+        "text": "자료는 {무료}",
+        "words": "무료|공짜|0원"
+      }
+    },
+    {
+      "legacyId": "R76",
+      "start": 6,
+      "end": 8,
+      "params": {
+        "text": "댓글에 '폰트'"
+      }
+    },
+    {
+      "legacyId": "R95",
+      "start": 8,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

@@ -47,6 +47,10 @@
         "minimum": 1,
         "maximum": 100
       },
+      "sampleText": {
+        "type": "string",
+        "maxLength": 600
+      },
       "emphScale": {
         "type": "number",
         "minimum": 1,

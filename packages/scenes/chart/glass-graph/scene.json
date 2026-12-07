@@ -73,6 +73,11 @@
           "front"
         ],
         "default": "back"
+      },
+      "zoom": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 2
       }
     },
     "additionalProperties": false
@@ -113,7 +118,10 @@
       },
       "sfx": {
         "reelycut": "over-the-shoulder-zoom"
-      }
+      },
+      "layer": "behind",
+      "behindMask": "head",
+      "layout": false
     },
     {
       "id": "bento",
@@ -188,5 +196,20 @@
       }
     ]
   },
-  "sampleAt": 1.4
+  "sampleAt": 1.4,
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "motion": "shoulder"
+      },
+      "when": {
+        "look": "shoulder",
+        "part": "back"
+      },
+      "inherit": [
+        "zoom"
+      ]
+    }
+  ]
 }

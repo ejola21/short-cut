@@ -1,8 +1,13 @@
 import { motion } from '../../_kit/ease.mjs'
 import { insetProgress, profileGrid, splitProgress } from '../../_kit/grade-anim.mjs'
+import { photoCamera, photoOnLeft, shoulderCamera } from '../../_kit/side-camera.mjs'
 
 function framedCamera(params, ctx, t) {
   const { duration } = ctx
+  if (params.motion === 'shoulder') return shoulderCamera(ctx.face(t), Math.min(1, t / duration), params.zoom)
+  if (params.motion === 'photo-side') {
+    return photoCamera(ctx.face(t), photoOnLeft(params.side, ctx.face(0)), params.zoom)
+  }
   if (params.motion === 'reel') {
     const k = insetProgress(t, duration)
     const scale = 1 - 0.2 * k

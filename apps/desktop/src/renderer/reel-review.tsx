@@ -1,5 +1,7 @@
 import { isSceneNumber, matchesMotion, matchesSceneNumber } from '../shared/scene-ref.ts'
 import { motionWindow } from '../shared/motion-window.ts'
+import { matchesSet } from '../../../../packages/mcp-adapter/src/scene-lookup.mjs'
+import { applySet } from '../../../../packages/scenes/_sets/apply.mjs'
 import { useEffect, useRef, useState } from 'react'
 import type { Job, Plan, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import type { AnalysisSummary } from '../shared/workflow.ts'
@@ -20,11 +22,12 @@ export function LookPicker({ catalog, current, select }: { catalog: SceneCatalog
     <span className="swatch" style={surface && id !== 'mono' ? { background: surface, color: accentOnSurface } : undefined} aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
 }
 export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onRefreshStills, onPublish, onPlan, onCaptions, onCuts, onReframe }: Props) {
-  const [panel, setPanel] = useState<'captions' | 'scenes' | 'cuts' | 'looks' | null>(showScenes ? 'scenes' : null)
+  const [panel, setPanel] = useState<'captions' | 'scenes' | 'cuts' | 'looks' | 'sets' | null>(showScenes ? 'scenes' : null)
   const [selected, setSelected] = useState<string>()
   const [adding, setAdding] = useState(false)
   const [pick, setPick] = useState(false)
   const [motionSearch, setMotionSearch] = useState('')
+  const [setSearch, setSetSearch] = useState('')
   const [restored, setRestored] = useState(new Set<number>())
   const [segments, setSegments] = useState(analysis.transcript?.segments ?? [])
   const [draft, setDraft] = useState(plan)
@@ -86,6 +89,7 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
   const chooseImages = scene?.needs.includes('stills') &&
     Object.hasOwn((scene.options.properties ?? {}) as object, 'images')
   const slotLabels = scene?.options.properties as Record<string, { title?: string }> | undefined
+  const sets = (catalog.sets ?? []).filter((set) => matchesSet(set, setSearch))
   return <section className="reel-review"><h1>{ko.check}</h1>
     {contact && <div className="reel-contact">
       <img alt={ko.contact} src={window.shortcut.media.url(contact.path)}/>
@@ -107,6 +111,9 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
       {contact && !hasTimes && <button disabled={busy} onClick={onRefreshStills}>{ko.refreshContact}</button>}
       {!fast && <button disabled={busy} onClick={onPreview}>{ko.quick}</button>}
       <button aria-expanded={editing} disabled={busy} onClick={() => setEditing(!editing)}>{ko.edit}</button>
+      {Boolean(catalog.sets?.length) && <button aria-expanded={editing && panel === 'sets'} disabled={busy} onClick={() => {
+        setEditing(true); setPanel('sets'); setSetSearch('')
+      }}>{ko.chooseSet}</button>}
       <button className="primary" disabled={busy} onClick={onPublish}>{ko.approve}</button>
     </div>
     {editing && <div className="panel stack">
@@ -114,6 +121,18 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
         {([['captions', ko.captions], ['scenes', ko.sceneEdit], ['cuts', ko.cutEdit], ['looks', ko.looks]] as const).map(([id, name]) =>
           <button key={id} disabled={busy} aria-pressed={panel === id} onClick={() => { setPanel(id); setPick(false) }}>{name}</button>)}
       </div>
+      {panel === 'sets' && <section className="stack"><h2>{ko.chooseSet}</h2>
+        <label>{ko.setSearch}<input type="search" value={setSearch} placeholder="S12"
+          onChange={(event) => setSetSearch(event.target.value)}/></label>
+        <p>{ko.setReplaceHint}</p>
+        {sets.length ? <div className="grid catalog">
+          {sets.map((set) => <button key={set.id} disabled={busy} onClick={() => {
+            const next = applySet(draft, set, catalog.scenes)
+            setSelected(undefined); setPick(false); setPanel('scenes')
+            onPlan(next)
+          }}><span>{set.id} · {set.name}</span><small>{set.description}</small></button>)}
+        </div> : <p>{ko.noSets}</p>}
+      </section>}
       {panel === 'captions' && <section><h2>{ko.captions}</h2>{segments.length ? segments.map((segment, index) =>
         <label key={segment.id}>{ko.sentenceNumber(index + 1)} · {ko.time(segment.start)}
           <input disabled={busy} maxLength={2000} value={segment.text} placeholder={ko.captionsPlaceholder} onChange={(event) =>

@@ -1,0 +1,43 @@
+{
+  "id": "S16",
+  "name": "별점 증거",
+  "description": "별점과 소식 띠를 보여 준 뒤 연보라 글자와 프로필을 넣어요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R32",
+      "start": 0,
+      "end": 2,
+      "params": {}
+    },
+    {
+      "legacyId": "R103",
+      "start": 2,
+      "end": 5,
+      "params": {
+        "to": "4.9",
+        "text": "수강생 만족도"
+      }
+    },
+    {
+      "legacyId": "R102",
+      "start": 5,
+      "end": 8,
+      "params": {
+        "text": "댓글 1,000개 돌파  ·  템플릿 100개 무료  ·  오늘만",
+        "tag": "LIVE"
+      }
+    },
+    {
+      "legacyId": "R25",
+      "start": 8,
+      "end": 10,
+      "params": {
+        "text": "무료",
+        "name": "내 계정",
+        "handle": "@my.account",
+        "role": "크리에이터"
+      }
+    }
+  ]
+}

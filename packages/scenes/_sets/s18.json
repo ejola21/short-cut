@@ -1,0 +1,40 @@
+{
+  "id": "S18",
+  "name": "전후 비교",
+  "description": "잠깐 멈춘 뒤 전후 색감과 막대를 비교하고 이모지를 띄워요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R62",
+      "start": 0,
+      "end": 2,
+      "params": {
+        "text": "잠깐"
+      }
+    },
+    {
+      "legacyId": "R10",
+      "start": 2,
+      "end": 5,
+      "params": {
+        "grade": "pop"
+      }
+    },
+    {
+      "legacyId": "R100",
+      "start": 5,
+      "end": 8.5,
+      "params": {
+        "text": "유료::29,000|무료::0"
+      }
+    },
+    {
+      "legacyId": "R84",
+      "start": 8.5,
+      "end": 10,
+      "params": {
+        "text": "🔥|✅|🎁|💬|👇|⭐"
+      }
+    }
+  ]
+}

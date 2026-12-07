@@ -1,12 +1,14 @@
 import { chunkCaption } from '../../_kit/caption-panel.mjs'
-import { timedCaptionChunks, timedCaptionEmphasis } from '../../_kit/captions.mjs'
+import { sampleCaptionChunks, timedCaptionChunks, timedCaptionEmphasis } from '../../_kit/captions.mjs'
 import { back } from '../../_kit/ease.mjs'
 import { art, clamp, element, scene } from '../../_kit/reel-text.mjs'
 
 export function create(root, ctx) {
   if (ctx.params.maxChars !== undefined) {
     const emphasized = timedCaptionEmphasis(ctx.params)
-    const chunks = timedCaptionChunks(ctx.transcript?.segments ?? [], ctx.params.maxChars)
+    const segments = ctx.transcript?.segments ?? []
+    const chunks = segments.length ? timedCaptionChunks(segments, ctx.params.maxChars)
+      : sampleCaptionChunks(ctx.params.sampleText, ctx.duration)
     const scaleTo = ctx.params.emphScale ?? 1.55
     const glyphs = chunks.flatMap(({ words }) => words.map(({ text }) => text)).join(' ')
     const families = new Set([ctx.theme?.fontDisplay ?? 'Pretendard', 'Pretendard'])

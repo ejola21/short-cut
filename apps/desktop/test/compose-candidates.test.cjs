@@ -96,7 +96,7 @@ test('세트가 생기면 대본 시간에 맞추고 가림 자료 없이 뒤쪽
     items: [{ legacyId: 'R03', start: 0, end: 2, params: {} }, { legacyId: 'R13', start: 8, end: 10, params: {} }] }]
   const input = { target: 'reel', brief: { keyword: '안내' }, lines: [], duration: 12, hasTrack: true }
   const pick = (catalog, args) => shortlist(catalog, scriptBeats(args.lines, args.duration), args).suggestedSets
-  assert.deepEqual(pick(catalog, input), [])
+  assert.deepEqual(pick({ ...catalog, sets: undefined }, input), [])
   assert.deepEqual(pick({ ...catalog, sets }, { ...input, hasTrack: false }), [])
   const [short] = pick({ ...catalog, sets }, input)
   assert.equal(short.items.at(-1).start, 9.6)
@@ -116,4 +116,23 @@ test('고리 그래프의 비운 숫자 범례가 원래 견본 수치로 돌아
   assert.ok(l2.trim() && l3.trim())
   assert.doesNotMatch(l2 + l3, /[0-9]/u)
   assert.equal(normalize('24').findings[0].code, 'invented_number')
+})
+
+
+test('동봉한 세트가 있으면 자료 배포 추천과 숫자 보호가 요청서에 적용된다', () => {
+  const { composePrompt } = require(root + 'rules.ts')
+  const { shortlist } = require(root + 'candidates.ts')
+  const { scriptBeats } = require(root + 'beats.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  if (!catalog.sets?.length) return
+  assert.equal(catalog.sets.length, 23)
+  const inputs = require('../../../tools/compose/fixtures.json')
+  const giveaway = inputs.find(({ id }) => id === 'feat-kw-01')
+  const numeric = inputs.find(({ id }) => id === 'feat-num-01')
+  const noNumeric = inputs.find(({ id }) => id === 'feat-notrack-01')
+  const picks = (input) => shortlist(catalog, scriptBeats(input.lines, input.duration), input).suggestedSets
+  assert.equal(picks(giveaway)[0].id, 'S3')
+  assert.match(composePrompt(catalog, giveaway).user, /추천 조합 A.*장보기/u)
+  assert.ok(picks(numeric).some(({ id }) => ['S5', 'S9', 'S12', 'S24'].includes(id)))
+  assert.ok(picks(noNumeric).every(({ id }) => !['S5', 'S9', 'S12', 'S24'].includes(id)))
 })

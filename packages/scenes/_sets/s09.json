@@ -1,0 +1,40 @@
+{
+  "id": "S9",
+  "name": "자료 미리보기 2",
+  "description": "화면이 휙 들어오고 사진 여러 장과 네온 간판이 나와요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R56",
+      "start": 0,
+      "end": 1.2,
+      "params": {}
+    },
+    {
+      "legacyId": "R83",
+      "start": 1.2,
+      "end": 4.5,
+      "params": {
+        "text": "카드뉴스 10장",
+        "images": "assets/b롤"
+      }
+    },
+    {
+      "legacyId": "R77",
+      "start": 4.5,
+      "end": 7.5,
+      "params": {
+        "text": "템플릿|폰트|가이드",
+        "images": "assets/b롤"
+      }
+    },
+    {
+      "legacyId": "R68",
+      "start": 7.5,
+      "end": 10,
+      "params": {
+        "text": "무료 배포"
+      }
+    }
+  ]
+}

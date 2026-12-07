@@ -18,6 +18,8 @@ const token = 'fake-engine-for-workflow'
 const paused = new Set()
 const sample = { id: 'tpl.t041', legacyId: 'T041', name: '카페에서 쓰는 영어', group: 'AI 쓰는 법',
   deck: { schemaVersion: 1, kind: 'cardnews', legacyId: 'T041' } }
+const sets = [{ id: 'S1', name: '댓글 유도 기본', description: '댓글과 팔로우를 안내해요.' },
+  { id: 'S11', name: '자막 중심 기본', description: '영상 전체에 자막을 넣어요.' }]
 
 async function fakeEngine(t) {
   const folder = await mkdtemp(join(tmpdir(), 'shortcut-mcp-contract-'))
@@ -40,7 +42,7 @@ async function fakeEngine(t) {
     if (url === '/v1/health') return send({ apiVersion: 'v1', engineVersion: '0.1.0', runtime: { models: { whisperMedium: 'ready' } } })
     if (url === '/v1/settings') return send({ consentAt: state.consentAt, model: 'medium', look: 'clean' })
     if (url === '/v1/projects') return send({ id: projectId }, 201)
-    if (url === '/v1/catalog') return send({ scenes: state.scenes, templates: [sample] })
+    if (url === '/v1/catalog') return send({ scenes: state.scenes, templates: [sample], sets })
     if (url === project + '/decks') return send({ id: deckId }, 201)
     if (url === '/v1/jobs') return send({ id: jobId }, 202)
     if (url === job) return send({ id: jobId, projectId, type: state.mode, status: state.status,
@@ -49,6 +51,7 @@ async function fakeEngine(t) {
     if (url === job + '/open') return send({ path: join(folder, 'result.mp4') })
     if (url === project + '/composition/brief') return send({ text: '공용 구성 요청서', duration: 20 })
     if (url === project + '/graphic-plan') return send({ planId, plan: { source: { kind: 'graphic' } } }, 201)
+    if (url === project + '/set-plan') return send({ planId, plan: { source: { kind: 'analysis' } } }, 201)
     if (url === project + '/composition/submit') {
       if (!body.document.schemaVersion) return send({ error: { message: '필수 키를 확인하고 다시 제출해 주세요.' } }, 400)
       return send({ ...(body.target === 'reel' ? { planId } : { deckId }), warnings: ['장면 시간 경고'] }, 201)
@@ -68,7 +71,8 @@ test('MCP 도구가 등록되고 나머지 작업 도구는 엔진 계약대로 
   const { client, state, calls, sheet, picture, source } = await fakeEngine(t)
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(({ name }) => name).sort(), ['cardnews_start', 'compose_auto', 'compose_brief', 'deck_submit', 'graphic_reel_new',
-    'job_wait', 'plan_submit', 'preview_result', 'preview_start', 'reel_reframe', 'reel_start', 'render_start', 'result_open', 'scenes_list', 'shortcut_status'])
+    'job_wait', 'plan_submit', 'preview_result', 'preview_start', 'reel_reframe', 'reel_start', 'render_start', 'result_open',
+    'scenes_list', 'set_apply', 'sets_list', 'shortcut_status'])
   async function call(name, args) {
     const start = performance.now()
     const result = await client.callTool({ name, arguments: args })
@@ -87,6 +91,10 @@ test('MCP 도구가 등록되고 나머지 작업 도구는 엔진 계약대로 
   assert.equal((await call('job_wait', { jobId })).structuredContent.status, 'completed')
   assert.equal((await call('compose_brief', { projectId })).structuredContent.text, '공용 구성 요청서')
   assert.equal((await call('plan_submit', { projectId, plan: { schemaVersion: 1 } })).structuredContent.planId, planId)
+  assert.deepEqual((await call('sets_list', { query: 's01' })).structuredContent.sets, [sets[0]])
+  assert.deepEqual((await call('sets_list', {})).structuredContent.sets, sets)
+  assert.equal((await call('set_apply', { projectId, setId: 'S11', planId })).structuredContent.planId, planId)
+  assert.deepEqual(calls.at(-1), { method: 'POST', url: project + '/set-plan', body: { setId: 'S11', planId } })
   assert.equal((await call('deck_submit', { projectId, deck: { schemaVersion: 1 } })).structuredContent.deckId, deckId)
   const rejected = await client.callTool({ name: 'plan_submit', arguments: { projectId, plan: {} } })
   assert.equal(rejected.isError, true)

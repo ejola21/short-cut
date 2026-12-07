@@ -178,10 +178,10 @@ paths:
   /v1/catalog:
     get:
       operationId: getCatalog
-      summary: 장면과 룩, 카드 템플릿 목록
+      summary: 장면과 룩, 카드 템플릿과 세트 목록
       responses:
         '200':
-          description: 장면과 룩, 카드 템플릿 목록
+          description: 장면과 룩, 카드 템플릿과 세트 목록
           content:
             application/json:
               schema: { type: object }
@@ -287,6 +287,39 @@ paths:
           content:
             application/json:
               schema: { type: object, required: [id], properties: { id: { type: string } } }
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/projects/{id}/set-plan:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: applySet
+      summary: 현재 영상에 세트를 적용해 새 계획을 저장
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [setId]
+              properties:
+                setId: { type: string, pattern: '^[Ss][0-9]{1,2}$' }
+                planId: { type: string, pattern: '^[0-9A-HJKMNP-TV-Z]{26}$' }
+      responses:
+        '201':
+          description: 새 계획 식별자와 본문
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [planId, plan]
+                properties:
+                  planId: { type: string }
+                  plan: { $ref: '#/components/schemas/Plan' }
         default:
           $ref: '#/components/responses/Error'
   /v1/projects/{id}/decks:

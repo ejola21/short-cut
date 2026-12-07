@@ -138,6 +138,13 @@ export function registerWorkflow(tool, answer) {
     return started(projectId, result, '앱에서 구성을 시작했어요.')
   })
 
+  tool('set_apply', '말하는 영상에 세트의 효과를 넣고 수정할 수 있는 구성으로 저장해요.', z.object({
+    projectId: id, setId: z.string().trim().regex(/^[Ss][0-9]{1,2}$/u), planId: id.optional(),
+  }), async ({ projectId, ...input }, call) => {
+    const result = await call('POST', project(projectId) + '/set-plan', input)
+    return answer(`세트 효과를 넣었어요. preview_start로 구성 ${result.planId}을 확인해 주세요.`, result)
+  })
+
   tool('preview_start', '만들기 전에 릴스의 주요 장면을 그림으로 보여 줘요.', z.object({ projectId: id, planId: id,
     times: z.array(z.number().nonnegative()).min(1).max(12).optional(),
   }), async ({ projectId, ...input }, call) => started(projectId,

@@ -1,0 +1,41 @@
+{
+  "id": "S1",
+  "name": "댓글 유도 기본",
+  "description": "첫 화면 확대, 큰 글자, 댓글창과 팔로우 카드가 이어져요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R03",
+      "start": 0,
+      "end": 2,
+      "params": {
+        "text": "추적 중"
+      }
+    },
+    {
+      "legacyId": "R06",
+      "start": 2,
+      "end": 4.5,
+      "params": {
+        "text": "무료배포"
+      }
+    },
+    {
+      "legacyId": "R12",
+      "start": 4.5,
+      "end": 8,
+      "params": {
+        "text": "폰트"
+      }
+    },
+    {
+      "legacyId": "R13",
+      "start": 8,
+      "end": 10,
+      "params": {
+        "name": "내 계정",
+        "handle": "@my.account"
+      }
+    }
+  ]
+}
