@@ -54,6 +54,8 @@ export const ko = {
   chooseCard: '고칠 카드', copy: '게시 글 복사', copied: '게시 글을 복사했어요.',
   ai: 'AI', priority: 'AI 연결 순서', result: '결과', transcription: '받아쓰기', about: '정보',
   outputDir: '완성 파일을 둘 폴더', directory: '폴더 고르기', fps: '영상 움직임', look: '기본 분위기', sfx: '효과음 사용',
+  sceneSound: '효과음', defaultSound: '장면 기본 소리', noSound: '소리 없음',
+  originalSounds: '쇼트컷 소리', reelycutSounds: '릴리컷 소리',
   model: '받아쓰기 방식', models: { medium: '더 정확하게', small: '더 빠르게' },
   version: '앱 버전', notices: '쇼트컷에 들어 있는 글꼴, 효과음, 사진의 출처를 볼 수 있어요.',
   noticesTitle: '사용한 글꼴·소리·사진 안내', openNotices: '출처 보기', report: '문제 보고 파일 만들기',

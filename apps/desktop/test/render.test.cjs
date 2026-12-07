@@ -245,14 +245,15 @@ test('효과음이 한 프레임 안에 시작하고 음성 크기를 유지한�
     '-t', '5', '-c:v', 'h264_videotoolbox', '-c:a', 'aac', '-ar', '48000', '-ac', '2', source], nativeCtx)
   const cue = 0.6
   const items = [
-    { id: 'title', sceneId: 'fx.title-basic', start: cue, end: 1, params: { text: '시작' } },
-    { id: 'second', sceneId: 'fx.title-basic', start: 0.65, end: 1.1, params: { text: '중복' } },
+    { id: 'title', sceneId: 'fx.title-basic', start: cue, end: 1, params: { text: '시작', sfx: 'reelycut-whoosh-1' } },
+    { id: 'second', sceneId: 'fx.title-basic', start: 0.65, end: 1.1, params: { text: '중복', sfx: 'reelycut-whoosh-1' } },
     { id: 'muted', sceneId: 'fx.title-basic', start: 1, end: 1.3, params: { text: '무음', sfx: false } },
   ]
   const result = await job('render', { plan: { ...plan, items }, outputName: '효과음 시험' })
   const output = result.artifacts.find(({ kind }) => kind === 'video').path
   const used = JSON.parse(await readFile(result.artifacts.find(({ kind }) => kind === 'json').path, 'utf8'))
   assert.equal(used.sfx, true)
+  assert.equal(used.items[0].params.sfx, 'reelycut-whoosh-1')
   assert.equal(used.items[2].params.sfx, false)
   const check = await tools.ffprobe(['-v', 'error', '-select_streams', 'a:0', '-show_entries',
     'stream=codec_name,sample_rate,channels', '-of', 'json', output], nativeCtx)

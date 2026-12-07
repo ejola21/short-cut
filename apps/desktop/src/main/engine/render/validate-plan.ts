@@ -19,9 +19,11 @@ export function parsePlan(raw: unknown): Plan {
   return plan
 }
 
-export function normalizeOptions(item: { params: Record<string, unknown> }, scene: SceneCatalogEntry, warn: (message: string) => void) {
+export function normalizeOptions(item: { params: Record<string, unknown> }, scene: SceneCatalogEntry, warn: (message: string) => void,
+  soundIds: string[] = []) {
   const manifestProperties = scene.options.properties as Record<string, { default?: unknown }> | undefined
-  const properties: Record<string, { type?: unknown; default?: unknown; enum?: string[] }> = { ...manifestProperties, ...(scene.kind !== 'card' && { sfx: { type: 'boolean' } }),
+  const sfx = soundIds.length ? { anyOf: [{ type: 'boolean' }, { enum: soundIds }] } : { type: 'boolean' }
+  const properties: Record<string, { type?: unknown; default?: unknown; enum?: string[]; anyOf?: unknown[] }> = { ...manifestProperties, ...(scene.kind !== 'card' && { sfx }),
     ...(scene.layout && { position: { enum: ['top', 'bottom'] } }) }
   const validator = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
     .compile({ ...scene.options, properties })
@@ -59,6 +61,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
   const plan = parsePlan(raw)
   const warnings: string[] = []
   const scenes = new Map(catalog.scenes.map((entry) => [entry.id, entry]))
+  const soundIds = catalog.sounds?.map(({ id }) => id)
   if (!Number.isFinite(analysis.durationSec) || analysis.durationSec <= 0) {
     throw invalidInput('먼저 분석을 끝내 주세요')
   }
@@ -70,7 +73,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warn('목록에 없어 건너뛰었습니다.')
       return false
     }
-    if (!normalizeOptions(item, scene, warn)) {
+    if (!normalizeOptions(item, scene, warn, soundIds)) {
       warn('필요한 옵션을 채우지 못해 건너뛰었습니다.')
       return false
     }

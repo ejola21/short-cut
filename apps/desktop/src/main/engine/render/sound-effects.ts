@@ -7,8 +7,12 @@ const sampleRate = 48_000
 export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number): TimedSoundCue[] {
   if (plan.sfx === false) return []
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
+  const sounds = new Set(catalog.sounds?.map(({ id }) => id))
   const candidates = plan.items.flatMap((item) => {
     if (item.params.sfx === false) return []
+    if (typeof item.params.sfx === 'string' && sounds.has(item.params.sfx) && item.start < duration) {
+      return [{ time: item.start, sound: item.params.sfx, gain: 0.44 }]
+    }
     const scene = scenes.get(item.sceneId)
     const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
     return (scene?.sfx ?? []).filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)

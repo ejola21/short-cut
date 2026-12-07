@@ -166,6 +166,7 @@ export interface SceneCatalog {
   schemaVersion: 1
   looks: { id: NonNullable<PlanTheme['preset']>; name: string }[]
   scenes: SceneCatalogEntry[]
+  sounds?: { id: string; label: string; group: 'original' | 'reelycut' }[]
   templates?: { id: string; name: string; description?: string; path: string; deck?: Deck }[]
 }
 

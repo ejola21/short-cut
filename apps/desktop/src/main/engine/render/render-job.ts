@@ -55,7 +55,8 @@ export async function prepareComposite(
   return {
     setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal),
-    soundDirectory: dependencies.soundDirectory, cues: collectSoundCues(plan, dependencies.catalog, media.duration),
+    soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
+    cues: collectSoundCues(plan, dependencies.catalog, media.duration),
   }
 }
 

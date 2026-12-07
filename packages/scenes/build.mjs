@@ -8,6 +8,9 @@ import { checkSceneGlyphs, verifyFallbackGlyphs, verifyImportedGlyphs } from '..
 import { lookNames } from './_kit/theme.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import { checkMedia } from './check-media.mjs'
+import { checkReelyCutSounds } from './_sfx/check.mjs'
+import { reelycutCues } from './_sfx/reelycut-cues.mjs'
+import ownSounds from '../sounds/sources.json' with { type: 'json' }
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 import deckSchema from '../schema/deck.schema.json' with { type: 'json' }
 
@@ -142,6 +145,22 @@ if (grades.length) {
 }
 const output = join(root, 'dist')
 const shared = await readdir(root)
+const ownSoundLabels = {
+  'whoosh-soft': '부드러운 휙', 'whoosh-fast': '빠른 휙', pop: '톡', ding: '딩', correct: '정답',
+  wrong: '오답', click: '딸깍', tick: '틱', 'impact-soft': '쿵', swipe: '슥', sparkle: '반짝', 'riser-short': '짧게 올라가는 소리',
+}
+const sounds = Object.keys(ownSounds).map((id) => ({ id, label: ownSoundLabels[id] ?? id, group: 'original' }))
+const importedSounds = join(root, '_sfx', 'reelycut')
+const hasSounds = shared.includes('_sfx')
+if (hasSounds) {
+  const sources = await checkReelyCutSounds(importedSounds)
+  sounds.push(...Object.entries(sources).map(([id, { label }]) => ({ id, label, group: 'reelycut' })))
+  for (const scene of scenes.filter(({ category }) => category === 'motion')) scene.sfx ??= reelycutCues('motion', {}, 1)
+}
+const soundIds = new Set(sounds.map(({ id }) => id))
+for (const scene of scenes) {
+  if (scene.sfx?.some(({ sound }) => !soundIds.has(sound))) throw new Error(`목록에 없는 장면 효과음입니다. ${scene.id}`)
+}
 const media = join(root, '_media')
 if (shared.includes('_media')) {
   await noSymlinks(media)
@@ -149,6 +168,7 @@ if (shared.includes('_media')) {
 }
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
+if (hasSounds) await cp(importedSounds, join(output, '_sfx', 'reelycut'), { recursive: true })
 if (shared.includes('_media')) await cp(media, join(output, '_media'), { recursive: true })
 const hasKit = shared.includes('_kit')
 if (hasKit) {
@@ -211,4 +231,4 @@ if (files.length) {
     await writeFile(join(output, path), source)
   }
 }
-await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks: Object.entries(lookNames).map(([id, name]) => ({ id, name })), scenes, templates }, null, 2) + '\n')
+await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks: Object.entries(lookNames).map(([id, name]) => ({ id, name })), scenes, templates, sounds }, null, 2) + '\n')

@@ -106,6 +106,19 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
         {item && <div className="grid">
           <label>{ko.sceneTime}<input disabled={busy} type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.start} onChange={(event) => setItem({ start: numeric(event.target.value) })}/></label>
           <label>{ko.sceneEnd}<input disabled={busy} type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.end} onChange={(event) => setItem({ end: numeric(event.target.value) })}/></label>
+          {catalog.sounds?.length ? <label>{ko.sceneSound}<select disabled={busy} value={
+            typeof item.params.sfx === 'string' ? item.params.sfx : item.params.sfx === false ? 'off' : ''
+          } onChange={(event) => {
+            const sound = event.target.value
+            const { sfx: _sfx, ...params } = item.params
+            setItem({ params: sound ? { ...params, sfx: sound === 'off' ? false : sound } : params })
+          }}>
+            <option value="">{ko.defaultSound}</option><option value="off">{ko.noSound}</option>
+            {(['original', 'reelycut'] as const).map((group) => <optgroup key={group}
+              label={group === 'original' ? ko.originalSounds : ko.reelycutSounds}>
+              {catalog.sounds!.filter((entry) => entry.group === group).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </optgroup>)}
+          </select></label> : null}
           {scene?.textSlots.flatMap((slot, index) => textFields(item.params, slot).map(({ keys, value }, field) =>
             <label key={keys.join('.')}>{slotLabels?.[slot]?.title ?? ko.textField(index + field + 1)}<input disabled={busy} value={value} maxLength={250}
               onChange={(event) => setItem({ params: editTextField(item.params, keys, event.target.value) })}/></label>))}

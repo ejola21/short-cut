@@ -27,6 +27,7 @@ type CompositeOptions = {
   duration?: number
   cues?: TimedSoundCue[]
   soundDirectory?: string
+  importedSoundDirectory?: string
 }
 
 const seconds = (value: number) => value.toFixed(9)
@@ -95,7 +96,8 @@ export async function composite(
         const bus = buildEffectBus(cues, behind ? 3 : 2)
         for (const sound of bus.inputs) {
           const work = soundWavePath(ctx.jobDir, `sfx-${sound}`)
-          await copyFile(soundWavePath(options.soundDirectory!, sound), work)
+          const directory = sound.startsWith('reelycut-') ? options.importedSoundDirectory : options.soundDirectory
+          await copyFile(soundWavePath(directory!, sound), work)
           soundInputs.push('-i', work)
         }
         const probe = await tools.ffprobe(['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=index',
