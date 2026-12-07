@@ -1,0 +1,41 @@
+{
+  "id": "S17",
+  "name": "티어 표",
+  "description": "색이 어긋나는 화면으로 시작해 등급표, 가격과 공유 화면을 넣어요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R108",
+      "start": 0,
+      "end": 1.2,
+      "params": {}
+    },
+    {
+      "legacyId": "R29",
+      "start": 1.2,
+      "end": 6,
+      "params": {
+        "title": "무료 자료 티어",
+        "item": "카드뉴스 템플릿",
+        "others": "폰트 묶음|질감 소스|가이드"
+      }
+    },
+    {
+      "legacyId": "R85",
+      "start": 6,
+      "end": 8,
+      "params": {
+        "text": "0원",
+        "to": "무료"
+      }
+    },
+    {
+      "legacyId": "R90",
+      "start": 8,
+      "end": 10,
+      "params": {
+        "text": "링크 복사됨"
+      }
+    }
+  ]
+}

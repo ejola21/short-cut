@@ -1,14 +1,18 @@
 import { readTranscript } from './analysis/transcript.ts'
 import type { AnalysisInfo } from './analysis/analyze.ts'
 import { compositionSubmission } from './compose/submissions.ts'
-import type { CutList, SceneCatalog, Transcript } from '@short-cut/schema'
+import type { CutList, Plan, SceneCatalog, Transcript } from '@short-cut/schema'
+import { applySet } from '../../../../../packages/scenes/_sets/apply.mjs'
+import { matchesSet } from '../../../../../packages/mcp-adapter/src/scene-lookup.mjs'
 import type { GuideState, Settings } from '../../shared/workflow.ts'
-import { invalidInput, notFound } from './errors.ts'
+import { ApiError, invalidInput, notFound } from './errors.ts'
+import { themeForBrief } from './compose/rules.ts'
 import { readJson, writeJson } from './files.ts'
 import type { enginePaths } from './paths.ts'
 import { readDeck, saveDeck } from './render/decks.ts'
 import { readPlan, savePlan } from './render/plans.ts'
 import { buildGraphicPlan } from './render/graphic-plan.ts'
+import { parsePlan } from './render/validate-plan.ts'
 import type { Route } from './transport.ts'
 import { isId, ulidPattern } from './types.ts'
 import { ajv } from './validation.ts'
@@ -30,6 +34,11 @@ const editsSchema = ajv.compile<{ segments: { id: string; text: string }[] }>({
   type: 'object', required: ['segments'], additionalProperties: false,
   properties: { segments: { type: 'array', maxItems: 10000, items: { type: 'object', required: ['id', 'text'],
     additionalProperties: false, properties: { id: { type: 'string', maxLength: 100 }, text: { type: 'string', maxLength: 2000 } } } } },
+})
+const setInputSchema = ajv.compile<{ setId: string; planId?: string }>({
+  type: 'object', additionalProperties: false, required: ['setId'],
+  properties: { setId: { type: 'string', pattern: '^[Ss][0-9]{1,2}$' },
+    planId: { type: 'string', pattern: ulidPattern } },
 })
 
 export function editTranscript(original: Transcript, edits: { id: string; text: string }[]): Transcript {
@@ -63,7 +72,7 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       if (!settings) throw notFound()
       return settings(request)
     }
-    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|graphic-plan|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
+    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|graphic-plan|set-plan|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
     if (!entry) throw notFound()
     const [, id, endpoint] = entry
     if (!isId(id)) throw invalidInput()
@@ -85,6 +94,31 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       case 'GET plans/latest': return { status: 200, body: await readPlan(paths, id) }
       case 'GET decks/latest': return { status: 200, body: await readDeck(paths, id) }
       case 'POST plans': return { status: 201, body: { id: await savePlan(paths, id, body) } }
+      case 'POST set-plan': {
+        if (!catalog) throw notFound()
+        if (!setInputSchema(body)) throw invalidInput('세트 번호를 확인해 주세요.')
+        const set = catalog.sets?.find((entry) => matchesSet(entry, body.setId))
+        if (!set) throw notFound('세트를 찾을 수 없어요.')
+        const script = await readTranscript(paths, id)
+        if (!script || !(script.durationSec > 0)) throw invalidInput('먼저 영상의 대본 분석을 끝내 주세요.')
+        const existing = await readPlan(paths, id, body.planId).catch((error: unknown) => {
+          if (body.planId || !(error instanceof ApiError) || error.status !== 404) throw error
+        })
+        const base: Plan = existing ? parsePlan(existing.plan) : {
+          schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
+          source: { kind: 'analysis', path: '', durationSec: script.durationSec }, items: [],
+        }
+        if (base.source.kind !== 'analysis') throw invalidInput('말하는 영상에 세트를 넣을 수 있어요.')
+        base.source.durationSec = script.durationSec
+        if (!existing && settings) {
+          const { body: prefs } = await settings({ method: 'GET', url: new URL('/v1/settings', request.url), body: undefined })
+          const { look, accent, sfx } = prefs as Settings
+          base.theme = themeForBrief({ look, accent: accent ?? undefined })
+          base.sfx = sfx
+        }
+        const plan = applySet(base, set, catalog.scenes)
+        return { status: 201, body: { planId: await savePlan(paths, id, plan), plan } }
+      }
       case 'POST graphic-plan': {
         if (!catalog) throw notFound()
         const plan = buildGraphicPlan(body, catalog)

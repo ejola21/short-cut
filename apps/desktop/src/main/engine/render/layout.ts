@@ -1,5 +1,5 @@
 import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry, Track, Transcript } from '@short-cut/schema'
-import { makeChunks, timedCaptionChunks, transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
+import { makeChunks, sampleCaptionChunks, timedCaptionChunks, transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
 import { safeArea } from '../../../../../../packages/scenes/_kit/safe-area.mjs'
 import type { cameraCrop } from './camera.ts'
 
@@ -128,11 +128,16 @@ function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<Sce
 function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
   const parts = transcriptWindow(transcript, item)
   const limit = typeof item.params.wordsPerChunk === 'number' ? item.params.wordsPerChunk : 3
-  const chunks = item.sceneId === 'caption.dual'
-    ? parts.segments.filter((segment: { language?: string }) => segment.language === 'en')
-    : item.sceneId === 'caption.pop' && typeof item.params.maxChars === 'number'
-      ? timedCaptionChunks(parts.segments, item.params.maxChars)
-      : makeChunks(parts.words, limit)
+  const { maxChars, sampleText } = item.params
+  let chunks: Range[]
+  if (item.sceneId === 'caption.dual') {
+    chunks = parts.segments.filter((segment: { language?: string }) => segment.language === 'en')
+  } else if (item.sceneId === 'caption.pop' && typeof maxChars === 'number') {
+    chunks = !parts.segments.length && typeof sampleText === 'string' ? sampleCaptionChunks(sampleText, item.end - item.start)
+      : timedCaptionChunks(parts.segments, maxChars)
+  } else {
+    chunks = makeChunks(parts.words, limit)
+  }
   return chunks.map(({ start, end }: Range) => ({ start: item.start + start, end: Math.min(item.end, item.start + end) }))
 }
 

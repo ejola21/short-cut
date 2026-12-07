@@ -1,0 +1,36 @@
+{
+  "id": "S2",
+  "name": "증거 먼저",
+  "description": "숫자 그래프와 기사 제목으로 보여 주고 댓글을 받아요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R37",
+      "start": 0,
+      "end": 3.5,
+      "params": {
+        "text": "저장 수",
+        "from": "0",
+        "to": "12K"
+      }
+    },
+    {
+      "legacyId": "R33",
+      "start": 3.5,
+      "end": 7,
+      "params": {
+        "text": "댓글 1,027개::폰트 30종|댓글 2,400개::통장 쪼개기|댓글 9,300개::지원금 총정리|댓글 18,000개::캔바 템플릿",
+        "total": "27개",
+        "label": "댓글 1,000개 넘긴 글"
+      }
+    },
+    {
+      "legacyId": "R12",
+      "start": 7,
+      "end": 10,
+      "params": {
+        "text": "시트"
+      }
+    }
+  ]
+}

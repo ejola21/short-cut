@@ -1,4 +1,8 @@
 export const ko = {
+  chooseSet: '세트로 고르기',
+  setSearch: '세트 번호나 이름',
+  setReplaceHint: '세트를 고르면 지금 넣은 효과가 세트의 효과로 바뀌어요.',
+  noSets: '찾는 세트가 없어요.',
   productIntro: '릴리컷을 더 쉽고 좋게 업그레이드한 쇼트컷이에요.',
   frameRate: (count: number) => `초당 ${count}장`,
   updateCheck: '업데이트 확인', updateInstall: '다시 시작해 업데이트', updateLabel: '앱 업데이트',

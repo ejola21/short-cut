@@ -47,6 +47,7 @@
         "required": ["sceneId"],
         "properties": {
           "sceneId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$" },
+          "presetId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
           "params": { "type": "object" },
           "layer": { "enum": ["front", "behind"] },
           "behindMask": { "enum": ["person", "head"] },

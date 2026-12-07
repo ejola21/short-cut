@@ -1,4 +1,4 @@
-import { isSceneNumber, matchesSceneNumber } from './scene-lookup.mjs'
+import { isSceneNumber, matchesSceneNumber, matchesSet } from './scene-lookup.mjs'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { matchesTemplate, registerWorkflow, templateNumber } from './workflow.mjs'
@@ -79,6 +79,16 @@ export function createServer(engine) {
     ]
     return answer(labels.join('\n') || '조건에 맞는 장면이나 예시가 없어요. 다른 종류를 골라 보세요.',
       { scenes, ...(numbered && { groups }), ...(templates.length && { templates }) })
+  })
+
+  tool('sets_list', '릴스에 넣을 효과 세트를 번호나 이름으로 찾아요.', z.object({
+    query: z.string().max(100).default(''),
+  }), async ({ query }, call) => {
+    const catalog = await call('GET', '/v1/catalog')
+    const sets = (catalog.sets ?? []).filter((set) => matchesSet(set, query))
+      .map(({ id, name, description }) => ({ id, name, description }))
+    return answer(sets.map(({ id, name, description }) => `${id} · ${name}\n${description}`).join('\n') ||
+      '찾는 세트가 없어요.', { sets })
   })
 
   registerWorkflow(tool, answer)
