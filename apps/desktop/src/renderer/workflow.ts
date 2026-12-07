@@ -52,7 +52,7 @@ export function manualPlan(analysis: AnalysisSummary, settings: Settings): Plan 
 export function applyChoices(plan: Plan, guide: GuideState, settings: Settings, catalog: SceneCatalog): Plan {
   const kinds = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   return { ...plan, output: { ...plan.output, fps: settings.fps }, theme: settingsTheme(settings), sfx: settings.sfx,
-    items: plan.items.filter((item) => guide.choices.full || !item.sceneId.startsWith('full.')).map((item): PlanItem => {
+    items: plan.items.filter((item) => guide.choices.full || !/^(?:full|motion)\./u.test(item.sceneId)).map((item): PlanItem => {
       if (guide.choices.position === 'auto' || !kinds.get(item.sceneId)?.layout) return item
       return { ...item, params: { ...item.params, position: guide.choices.position } }
     }),

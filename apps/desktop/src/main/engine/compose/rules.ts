@@ -305,7 +305,7 @@ export function checkReelRules(plan: Plan, catalog: SceneCatalog,
     add('camera', '카메라 장면은 3초 이하로 하고 서로 2초 이상 띄워 주세요.')
   }
   const ctas = items.filter((item) => scene(item)?.uses.includes('cta') ||
-    (item.end > duration - 5 && draft(item)?.beats.includes('cta')))
+    (close(item.end, duration) && draft(item)?.beats.includes('cta')))
   const keyword = input.brief.keyword?.trim()
   if (ctas.length !== 1 || !close(ctas[0].end, duration) || ctas[0].end - ctas[0].start < Math.min(3, duration) - epsilon ||
       ctas[0].end - ctas[0].start > 5 + epsilon || (keyword && !scene(ctas[0])?.textSlots.some((slot) => {

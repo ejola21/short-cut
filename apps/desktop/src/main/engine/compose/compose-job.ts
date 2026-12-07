@@ -11,6 +11,8 @@ import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
 import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
+import { scriptBeats } from './beats.ts'
+import { shortlist } from './candidates.ts'
 import { normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
@@ -162,7 +164,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       const fallback = !validated && provider !== 'rules'
       if (fallback) warnings.push(selected ? '공급자 응답을 사용할 수 없어 규칙으로 구성했어요.' : '쓸 수 있는 공급자가 없어 규칙으로 구성했어요.')
       if (!validated) {
-        const raw = target === 'reel' ? composeReelByRules(input) :
+        const raw = target === 'reel' ? composeReelByRules(input, catalog) :
           composeDeckByRules(input, template ?? parseDeck(await readJson({ file: today, temp: today })))
         validated = validateComposition(raw, catalog, input, hasMask)
       }
@@ -174,6 +176,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         : { deckId: await saveDeck(paths, projectId, validated.value) }
       const file = paths.jobFile(projectId, id, 'compose-log.json')
       await writeJson({ file, temp: `${file}.part` }, {
+        ...(target === 'reel' && { suggestedSets: shortlist(catalog, scriptBeats(input.lines, input.duration), input).suggestedSets.map(({ id }) => id) }),
         provider: selected?.id ?? 'rules', model, attempts, elapsedMs: Math.round(performance.now() - started), usage, fallback,
       })
       return { ...reference, artifacts: [await fileArtifact(file, 'json', '구성 기록')] }

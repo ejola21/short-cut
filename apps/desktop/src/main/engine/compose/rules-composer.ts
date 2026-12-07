@@ -1,4 +1,8 @@
-import type { Deck, Plan, PlanItem } from '@short-cut/schema'
+import type { Deck, Plan, PlanItem, SceneCatalog } from '@short-cut/schema'
+import { motionWindow } from '../../../shared/motion-window.ts'
+import { beatRanges, overlaps, scriptBeats, scriptNumbers } from './beats.ts'
+import { fillNumbers, shortlist } from './candidates.ts'
+import type { Candidate } from './candidates.ts'
 import type { ComposeInput, ScriptLine } from './rules.ts'
 import { emphasisWords, englishFocus, reelSceneBounds, themeForBrief } from './rules.ts'
 
@@ -18,72 +22,211 @@ function openRanges(body: Range, occupied: Range[]) {
   return gaps
 }
 
-export function composeReelByRules({ lines, brief, duration }: ComposeInput): Plan {
+export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): Plan {
+  const { lines, brief, duration } = input
+  const beats = scriptBeats(lines, duration)
+  const selection = shortlist(catalog, beats, input)
   const items: PlanItem[] = []
   const texts: Range[] = []
-  function add(sceneId: string, start: number, end: number, params: PlanItem['params'] = {}) {
-    if (end - start + 1e-9 < 0.15) return false
-    items.push({ id: `item-${items.length + 1}`, sceneId, start, end, layer: 'front', params })
+  const { min, max } = reelSceneBounds(duration, brief.look)
+  const hookEnd = Math.min(duration, 2.5)
+  const body = { start: hookEnd, end: Math.max(hookEnd, duration - (selection.suggestedSets[0] && duration > 15 ? 4 : 3)) }
+  const keyword = text(brief.keyword ?? '', 60)
+  const topic = text(brief.topic || beats[0]?.text || '오늘의 이야기', 120) || '오늘의 이야기'
+  const ctaWindow = { start: body.end, end: duration }
+  const hookWindow = { start: 0, end: hookEnd }
+  const quiet = brief.look === 'calm-open' ? 1 : .5
+  const available = [...selection.allowed.values()]
+  const byRef = (ref: string) => available.find((entry) => entry.ref === ref)
+  const camera = (item: PlanItem) => item.sceneId.startsWith('camera.')
+  const visible = (item: PlanItem) => !item.sceneId.startsWith('caption.') && !item.sceneId.startsWith('grade.')
+  const used = (scene: string) => items.filter(({ sceneId }) => sceneId === scene).length
+  function localLimit(start: number) {
+    const times = [...items.filter(visible).map((item) => item.start), start, ...(items.some((item) => item.end === duration && visible(item)) ? [] : [ctaWindow.start])]
+      .sort((a, b) => a - b)
+    return times.some((time, i) => times[i + 3] !== undefined && times[i + 3] - time < 5 - 1e-6)
+  }
+  function add(sceneOrCandidate: string | Candidate, { start, end }: Range, params: PlanItem['params'] = {}) {
+    const entry = typeof sceneOrCandidate === 'string' ? undefined : sceneOrCandidate
+    const sceneId = typeof sceneOrCandidate === 'string' ? sceneOrCandidate : sceneOrCandidate.scene.id
+    const preset = entry?.preset
+    const layer = preset?.layer ?? entry?.scene.layerHint ?? 'front'
+    if (end - start < .15 - 1e-6 || (layer === 'behind' && items.some(({ layer }) => layer === 'behind'))) return false
+    items.push({ id: `item-${items.length + 1}`, sceneId, start, end, layer, params, ...(preset && { presetId: preset.id }) })
+    if (!sceneId.startsWith('caption.') && (entry?.scene.textSlots.length || !entry && !sceneId.startsWith('camera.'))) {
+      texts.push({ start, end })
+    }
     return true
   }
-  const hookEnd = Math.min(duration, 2.5)
-  const body = { start: hookEnd, end: Math.max(hookEnd, duration - 3) }
-  const keyword = text(brief.keyword ?? '', 60)
-  const topic = text(brief.topic || lines.find(({ text }) => text.trim())?.text || '오늘의 영어 표현', 120) || '오늘의 영어 표현'
-  add('caption.basic', 0, duration, { emphasis: emphasisWords(lines) })
-  add('title.hook', 0, hookEnd, { text: text(lines.find(({ text }) => text.trim())?.text || topic, 20) || topic })
-  const english = lines.filter(({ language, text }) => language === 'en' && text.trim())
+  const putText = (entry: Candidate, line: string) =>
+    entry.rulesFill ? { [entry.rulesFill]: text(line, entry.maxLen[entry.rulesFill]) || topic } : {}
+  add('caption.basic', { start: 0, end: duration }, { emphasis: emphasisWords(lines) })
+  const hookOptions = (selection.groups.get('hook') ?? []).filter((entry) => entry.rulesFill && !entry.hookAssist &&
+    entry.scene.kind === 'overlay' && /^(title\.|fx\.title)/u.test(entry.scene.id) && !entry.scene.layout?.behindPosition)
+  const set = selection.suggestedSets[0]
+  const setHook = set?.items.find(({ candidate: entry, start }) => start <= .5 && hookOptions.includes(entry))
+  const hook = setHook?.candidate ?? hookOptions[(topic.length + (beats[0]?.text.length ?? 0)) % hookOptions.length]
+  const hookText = text(beats[0]?.text || topic, 20) || topic
+  if (hook) add(hook, hookWindow, putText(hook, hookText))
+  else add('title.hook', hookWindow, { text: hookText })
+  const setAssist = set?.items.find(({ candidate: entry, start }) => entry.hookAssist && start <= .5)
+  if (setAssist && max > 4) add(setAssist.candidate, { start: setAssist.start, end: setAssist.end }, setAssist.params)
+  const setCta = set?.items.at(-1)?.candidate
+  const cta = setCta?.beats.includes('cta') && (!keyword || setCta.rulesFill) && !setCta.when?.numbers
+    ? setCta : byRef(keyword ? 'R12' : 'R13')
+  const ctaParams = keyword ? { keyword, text: keyword, ...(cta && putText(cta, keyword)) } : {}
+  const ctaFields = cta?.scene.options.properties as Record<string, unknown> | undefined
+  if (!cta || !add(cta, ctaWindow, Object.fromEntries(Object.entries(ctaParams).filter(([key]) => Object.hasOwn(ctaFields ?? {}, key))))) {
+    add(keyword ? 'cta.comment' : 'cta.follow', ctaWindow, keyword ? { keyword } : {})
+  }
+
   const [first, repeat] = englishFocus(lines)
   function expression(line: ScriptLine, repeatScene: boolean) {
     const next = lines[lines.indexOf(line) + 1]
     const meaning = next?.language === 'ko' ? text(next.text, 200) : ''
-    const gap = openRanges(body, texts).find(({ start, end }) =>
-      Math.min(end, line.end) - Math.max(start, line.start) >= 0.15)
-    if (!gap) return false
+    const gap = openRanges(body, texts).find((range) => Math.min(range.end, line.end) - Math.max(range.start, line.start) >= .15)
+    if (!gap) return
     const start = Math.max(gap.start, line.start)
-    const end = Math.min(gap.end, Math.max(line.end, meaning ? next.end : line.end, start + 1.2), start + 3)
+    const end = Math.min(gap.end, Math.max(line.end, meaning ? next.end : line.end), start + 2.4)
     const phrase = text(line.text, 200) || topic
-    const params = repeatScene
+    add(repeatScene ? 'expr.quiz' : 'expr.card', { start, end }, repeatScene
       ? { question: meaning || '방금 표현을 떠올려 보세요.', answer: phrase, revealAt: Math.min(1, (end - start) / 2) }
-      : { expression: phrase, meaning: meaning || '한 번 소리 내어 읽어 보세요.' }
-    if (!add(repeatScene ? 'expr.quiz' : 'expr.card', start, end, params)) return false
-    texts.push({ start, end })
-    return true
+      : { expression: phrase, meaning: meaning || '한 번 소리 내어 읽어 보세요.' })
   }
-  // 필수 영어 표현과 재등장을 일반 표현 카드보다 먼저 배치한다.
   if (repeat) expression(repeat, true)
   if (first) expression(first, false)
-  for (const line of english.filter((line) => line !== first && line !== repeat)) {
-    if (texts.length >= 3 || items.length >= reelSceneBounds(duration).max - 1) break
-    if (lines[lines.indexOf(line) + 1]?.language === 'ko') expression(line, false)
+
+  const content = (['number', 'list', 'compare'] as const).flatMap((beat) =>
+    beatRanges(beats, beat).map((range) => ({ ...range, beat })))
+  let inserted = false
+  for (const { beat, ...range } of content.filter(({ end, start }) => end - start >= 3)) {
+    for (const motion of selection.motion.filter(({ beats }) => beats.includes(beat))) {
+      const original = motion.scene.defaultDuration
+      if (typeof original !== 'number') continue
+      const length = Math.min(original, duration / 3, Math.max(original * .6, range.end - range.start))
+      if (length + 1e-6 < original * .6) continue
+      const fits = (gap: Range) => gap.end - gap.start >= length - 1e-6 && overlaps(gap, range)
+      const fallback = openRanges(body, texts).find(fits)
+      if (!fallback) continue
+      const timing = motionWindow(body.end, length, input.lines as Parameters<typeof motionWindow>[2], range.start)
+      const fallbackStart = Math.max(fallback.start, Math.min(range.start, fallback.end - length))
+      const preferred = timing.start >= fallback.start && timing.end <= fallback.end && timing.end - timing.start >= length - 1e-6 &&
+        overlaps(timing, range) ? timing.start : fallbackStart
+      if (localLimit(preferred)) continue
+      const numbers = range.lines.flatMap(({ text }) => scriptNumbers(text))
+      if (motion.when?.numbers && !numbers.length) continue
+      if (motion.ref === 'M29' && !numbers.some(({ token, value }) => token.endsWith('%') && value <= 100)) continue
+      if (motion.ref === 'M78' && numbers.length < 2) continue
+      const params = { ...putText(motion, topic), ...fillNumbers(motion, numbers) }
+      if (motion.ref === 'M35' || motion.ref === 'M84') {
+        for (let i = 0; i < (motion.ref === 'M35' ? 3 : 4); i++) params[`s${i + 1}`] = text(range.lines[i]?.text ?? '', 14)
+      } else if (motion.ref === 'M20') {
+        params.bw = text(range.lines[0].text.split(/보다|대신|말고|vs/iu)[0], 12)
+        params.aw = text(range.lines[0].text.split(/보다|대신|말고|vs/iu).at(-1) ?? '', 12)
+        params.bd = ''
+        params.ad = ''
+      } else if (motion.ref === 'M29') {
+        params.p = numbers.find(({ token, value }) => token.endsWith('%') && value <= 100)!.token
+        params.cap = text(range.lines[0].text, 16)
+        params.l1 = params.l2 = params.l3 = ''
+      } else if (motion.ref === 'M31') {
+        const values = numbers.map(({ value }) => String(Math.abs(value)))
+        params.vals = (values.length === 1 ? [values[0], values[0]] : values).join(' ')
+        params.goal = values[0]
+        params.labs = ''
+        params.tag = ''
+        params.gl = '기록'
+        params.unit = ''
+        params.k = ''
+      }
+      inserted = add(motion, { start: preferred, end: preferred + length }, params)
+      if (inserted) break
+    }
+    if (inserted) break
   }
-  const free = openRanges(body, texts).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]
-  if (free && free.end - free.start >= 0.15) {
-    const length = Math.min(2, (free.end - free.start) * 0.65)
-    const start = free.start + (free.end - free.start - length) / 2
-    if (add('full.title-card', start, start + length, { title: topic, subtitle: '오늘 기억할 한 문장' })) {
-      texts.push({ start, end: start + length })
+  if (!inserted) {
+    const gap = openRanges(body, texts).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]
+    if (gap && gap.end - gap.start >= .15) {
+      const length = Math.min(duration / 3, 2, (gap.end - gap.start) * .65)
+      const start = gap.start + (gap.end - gap.start - length) / 2
+      add('full.title-card', { start, end: start + length }, { title: topic, subtitle: '한눈에 보기' })
     }
   }
-  if (keyword) add('cta.comment', body.end, duration, { keyword })
-  else add('cta.follow', body.end, duration)
-  const { min, max } = reelSceneBounds(duration)
-  for (let start = 7; start + 3 <= body.end + 1e-9 && items.length - 1 < max; start += 7) {
-    add('camera.zoom-in', start, start + 3)
+
+  for (const range of content) {
+    if (items.length - 1 >= max || (range.beat === 'number' && brief.look === 'calm-open' && used('fx.counter'))) continue
+    const slot = openRanges(body, texts).find((gap) => gap.start <= range.start + .3 && overlaps(gap, range) && gap.end - gap.start >= .5)
+    if (!slot) continue
+    const start = Math.max(slot.start, range.start)
+    if (localLimit(start)) continue
+    const end = Math.min(slot.end, range.end, start + 2.6)
+    if (range.beat === 'number') {
+      const counter = byRef('R66')
+      const [number] = scriptNumbers(range.lines[0].text)
+      if (!counter || !number || used(counter.scene.id) >= 2) continue
+      const spoken = range.lines[0].text
+      const numberIndex = spoken.indexOf(number.token)
+      const label = (numberIndex > 0 ? spoken.slice(0, numberIndex).trim().split(/\s+/u).slice(-2).join(' ') : topic)
+      add(counter, { start, end }, { ...fillNumbers(counter, [number]), label: text(label, 20) })
+    } else if (range.beat === 'list') {
+      const list = (brief.look === 'typewriter' && byRef('R93')) || byRef('R11') || byRef('R72')
+      if (!list || used(list.scene.id) >= 2) continue
+      const entries = range.lines.slice(0, 5).map(({ text: line }) => text(line, 10))
+      const keepUntil = Math.min(slot.end, range.end)
+      const params = list.ref === 'R72' ? { heading: '순서대로 해 봐요', items: entries } :
+        { text: entries.join('|'), ...(list.ref === 'R93' && { ticks: range.lines.map((line) => line.start).join('|') }) }
+      add(list, { start, end: keepUntil }, params)
+    } else if (used('expr.compare') < 2) {
+      const [before, after] = range.lines[0].text.split(/보다|대신|말고|vs\b/iu)
+      if (before && after) add('expr.compare', { start, end }, { good: text(after, 40), bad: text(before, 40), note: '' })
+    }
   }
-  while (items.length - 1 < min) {
-    const gap = openRanges(body, texts).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]
-    if (!gap || gap.end - gap.start < 0.45) break
-    const length = Math.min(2, (gap.end - gap.start) / 2)
-    const start = gap.start + (gap.end - gap.start - length) / 2
-    const line = lines.find((line) => line.start <= start && start < line.end)
-    if (!add('fx.highlight', start, start + length, { text: text(line?.text ?? topic, 80) || topic })) break
-    texts.push({ start, end: start + length })
+
+  const accents = (selection.groups.get('emphasis') ?? []).filter((entry) => entry.rulesFill && entry.scene.kind === 'overlay')
+  const remaining = () => items.filter(visible).length < min
+  const cameraScene = byRef('camera.zoom-in') ?? 'camera.zoom-in'
+  function addCameras(step: number, length: number) {
+    const starts = Array.from({ length: Math.max(0, Math.floor((body.end - body.start) / step)) }, (_, i) => body.start + 2 + i * step)
+    for (const start of starts) {
+      if (!remaining()) break
+      const range = { start, end: start + length }
+      if (range.end > body.end - quiet || (silence && overlaps(range, silence)) || localLimit(start) || items.some((item) =>
+        (camera(item) && item.start < range.end + 2 - 1e-6 && range.start < item.end + 2 - 1e-6) ||
+        (/^(?:full|motion)\./u.test(item.sceneId) && overlaps(item, range)))) continue
+      add(cameraScene, range)
+    }
   }
+  const findQuiet = () => openRanges(body, items.filter(visible)).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]
+  const reserved = findQuiet()
+  const silence = reserved && reserved.end - reserved.start >= quiet ? { start: reserved.end - quiet, end: reserved.end } : undefined
+  let nextAccent = 0
+  while (remaining()) {
+    const picks = accents.length ? [...accents.slice(nextAccent % accents.length), ...accents.slice(0, nextAccent % accents.length)] : []
+    const entry = picks.find((item) => used(item.scene.id) < Math.min(2, item.limit) &&
+      ((item.preset?.layer ?? item.scene.layerHint) !== 'behind' || !items.some(({ layer }) => layer === 'behind'))) ??
+      ((!accents.length && used('fx.highlight') < 2) ? 'fx.highlight' : undefined)
+    if (!entry) break
+    const gaps = openRanges(body, silence ? [...texts, silence] : texts).sort((a, b) => (b.end - b.start) - (a.end - a.start))
+    const windows = gaps.filter((gap) => gap.end - gap.start >= .8).flatMap((gap) => {
+      const length = Math.min(1.6, (gap.end - gap.start) / 2)
+      const center = (gap.start + gap.end - length) / 2
+      return [center, gap.start, gap.end - length].map((start) => ({ start, end: start + length }))
+    })
+    const window = windows.find(({ start }) => !localLimit(start))
+    if (!window) break
+    const line = lines.find((line) => line.start <= window.start && window.start < line.end)
+    const params = typeof entry === 'string' ? { text: text(line?.text ?? topic, 40) } : putText(entry, line?.text ?? topic)
+    if (!add(entry, window, params)) break
+    nextAccent++
+  }
+  if (remaining()) addCameras(2.9, .8)
+  if (remaining()) addCameras(2.35, .35)
   return {
     schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
     source: { kind: 'analysis', path: '', durationSec: duration },
-    theme: themeForBrief(brief), sfx: true, items,
+    theme: themeForBrief(brief), sfx: input.sfx ?? true,
+    items: items.sort((a, b) => Number(!a.sceneId.startsWith('caption.')) - Number(!b.sceneId.startsWith('caption.')) ||
+      a.start - b.start),
   }
 }
 

@@ -23,7 +23,7 @@ async function evaluate(id, entries, complete) {
       const input = entries[next++]
       let phase = complete ? 'response' : 'validation'
       try {
-        let raw = input.target === 'reel' ? composeReelByRules(input) : composeDeckByRules(input, template)
+        let raw = input.target === 'reel' ? composeReelByRules(input, catalog) : composeDeckByRules(input, template)
         if (complete) {
           const { system, user } = composePrompt(catalog, input)
           const result = await complete({ system, user, maxOutputTokens: 8000, tier: 'fast' }, context())

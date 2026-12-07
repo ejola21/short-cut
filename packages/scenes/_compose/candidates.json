@@ -67,7 +67,7 @@
   {"ref":"R75","beats":["emphasis"],"tier":"auto","line":"자막의 단어가 왼쪽부터 차례로 노랗게 켜져요.","maxLen":{"text":16},"limit":2,"rulesFill":"text"},
   {"ref":"R84","beats":["emphasis"],"tier":"conditional","line":"색색의 스티커가 머리 주위에 통통 튀어 올라요.","maxLen":{"text":16},"limit":2,"when":{"track":true},"rulesFill":"text"},
   {"ref":"fx.highlight","beats":["emphasis"],"tier":"auto","line":"강조할 글 아래에 형광펜 밑줄이 그어져요.","maxLen":{"text":16},"limit":2,"rulesFill":"text"},
-  {"ref":"camera.zoom-in","beats":["emphasis"],"tier":"auto","line":"화면이 부드럽게 커졌다 원래 크기로 돌아와요.","maxLen":{},"limit":2},
+  {"ref":"camera.zoom-in","beats":["emphasis"],"tier":"auto","line":"화면이 부드럽게 커졌다 원래 크기로 돌아와요.","maxLen":{},"limit":60},
   {"ref":"R12","beats":["cta"],"tier":"auto","line":"댓글에 적을 단어나 짧은 문구를 크게 띄워요.","maxLen":{"prompt":16,"keyword":16,"text":16,"handle":16,"reply":16,"chip":16},"limit":2,"rulesFill":"keyword"},
   {"ref":"R13","beats":["cta"],"tier":"auto","line":"작게 움직이는 손과 팔로우를 부탁하는 글이 나와요.","maxLen":{"text":16,"name":16,"handle":16},"limit":2,"rulesFill":"text"},
   {"ref":"R41","beats":["cta"],"tier":"auto","line":"머리 뒤 전광판에 글자가 써지거나 네온처럼 켜져요.","maxLen":{"text":16},"limit":2,"rulesFill":"text"},

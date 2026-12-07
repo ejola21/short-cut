@@ -49,3 +49,18 @@ test('없는 성과 숫자를 표시하는 후보는 정리하며 없는 숫자�
   }
   assert.doesNotMatch(composePrompt(catalog, { ...input, lines: [] }).system, /\bR66 \|/u)
 })
+
+test('규칙 구성은 긴 숫자 발화에 새 모션을 배치하며 대본 숫자만 채운다', () => {
+  const { composeReelByRules } = require(root + 'rules-composer.ts')
+  const { validateComposition } = require(root + 'compose-job.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = { target: 'reel', brief: { topic: '조회수 기록' }, duration: 20, hasTrack: false,
+    lines: [{ start: 0, end: 2.5, text: '기록을 함께 볼까요?', language: 'ko' },
+      { start: 5, end: 10, text: '조회수가 200회 늘었어요.', language: 'ko' },
+      { start: 12, end: 15, text: '저장 수도 15개였어요.', language: 'ko' }] }
+  const raw = composeReelByRules(input, catalog)
+  const { value, findings } = validateComposition(raw, catalog, input, false)
+  assert.deepEqual(findings, [])
+  assert.ok(value.items.some(({ sceneId }) => sceneId.startsWith('motion.')))
+  assert.deepEqual(composeReelByRules(input, catalog), raw)
+})

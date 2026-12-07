@@ -126,7 +126,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       const offset = at === 'end' ? end - start : typeof at === 'number' ? at : 0
       return (at === undefined && (count < 2 || spread > 0)) || offset + spread > end - start + 1e-9
     }))) throw invalidInput('장면에서 쓸 정지 화면의 시각을 확인해 주세요.')
-    const missing = needs.filter((need) => need !== 'stills' && !analysis[need] && !preset?.needs)
+    const missing = needs.filter((need) => need !== 'stills' && !(need === 'track' && scene.id.startsWith('caption.') && scene.layerHint === 'front') && !analysis[need] && !preset?.needs)
     if (missing.length) {
       warn(`${missing.map((need) => need === 'transcript' ? '대본' : '얼굴 추적').join('·')} 결과가 없어 건너뛰었습니다.`)
       return false
