@@ -1,3 +1,4 @@
+import { isSceneNumber, matchesSceneNumber } from '../../../../packages/mcp-adapter/src/scene-lookup.mjs'
 import { useEffect, useRef, useState } from 'react'
 import type { Job, Plan, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import type { AnalysisSummary } from '../shared/workflow.ts'
@@ -42,11 +43,11 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
   function setItem(update: Partial<NonNullable<typeof item>>) {
     setDraft({ ...draft, items: draft.items.map((entry) => entry.id === selected ? { ...entry, ...update } : entry) })
   }
-  function choose(entry: SceneCatalogEntry, params?: Record<string, unknown>) {
+  function choose(entry: SceneCatalogEntry, params?: Record<string, unknown>, presetId?: string) {
     const placement = adding && entry.category === 'motion'
-      ? motionWindow(draft.source.durationSec, entry.defaultDuration ?? 2.5, segments, player.current?.currentTime)
+      ? motionWindow(draft.source.durationSec, typeof entry.defaultDuration === 'number' ? entry.defaultDuration : 2.5, segments, player.current?.currentTime)
       : undefined
-    const next = replaceScene(draft, entry, adding ? undefined : selected, params, placement)
+    const next = replaceScene(draft, entry, adding ? undefined : selected, params, placement, presetId)
     setDraft(next); setSelected(adding ? next.items.at(-1)?.id : selected)
     setPick(false); setAdding(false)
   }
@@ -65,6 +66,24 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
   }
   const motions = pick ? catalog.scenes.filter((entry) => entry.category === 'motion' && matchesMotion(entry, motionSearch))
     .sort((a, b) => Number(a.legacyId?.slice(1)) - Number(b.legacyId?.slice(1))) : []
+  const search = motionSearch.trim()
+  const numbered = isSceneNumber(search)
+  const effects = (pick ? catalog.scenes : []).filter(({ kind }) => kind !== 'card').flatMap((entry) => {
+    const matches = (id?: string, name?: string) => numbered ? matchesSceneNumber(id, search)
+      : [id, name, entry.name, entry.description].some((text) => text?.toLowerCase().includes(search.toLowerCase()))
+    const base = { key: entry.id, label: entry.name, detail: entry.description, legacyId: entry.legacyId,
+      still: entry.preview?.still, choose: () => choose(entry) }
+    const variants = (entry.presets ?? []).filter(({ legacyId, name }) =>
+      (entry.category !== 'motion' || legacyId?.startsWith('R')) && matches(legacyId, name))
+      .map(({ id, name, options, params, still, legacyId }) => ({
+        key: `${entry.id}.${id}`, label: name ?? entry.name, detail: entry.name, legacyId, still,
+        choose: () => choose(entry, options ?? params, id),
+      }))
+    const showBase = entry.category !== 'motion' && (!entry.presets?.some(({ legacyId }) => !legacyId) || entry.legacyId)
+    return [...(showBase && matches(entry.legacyId) ? [base] : []), ...variants]
+  })
+  const chooseImages = scene?.needs.includes('stills') &&
+    Object.hasOwn((scene.options.properties ?? {}) as object, 'images')
   const slotLabels = scene?.options.properties as Record<string, { title?: string }> | undefined
   return <section className="reel-review"><h1>{ko.check}</h1>
     {contact && <div className="reel-contact">
@@ -126,22 +145,31 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
               {catalog.sounds!.filter((entry) => entry.group === group).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </optgroup>)}
           </select></label> : null}
+          {chooseImages && <div className="row">
+            <button disabled={busy} onClick={() => void window.shortcut.desktop.choose('directory').then((folder) => {
+              if (folder) setItem({ params: { ...item.params, images: folder } })
+            })}>사진 폴더 고르기</button>
+            {typeof item.params.images === 'string' && item.params.images && <button disabled={busy} onClick={() => {
+              const { images: _images, ...params } = item.params
+              setItem({ params })
+            }}>기본 사진 쓰기</button>}
+          </div>}
           {scene?.textSlots.flatMap((slot, index) => textFields(item.params, slot).map(({ keys, value }, field) =>
             <label key={keys.join('.')}>{slotLabels?.[slot]?.title ?? ko.textField(index + field + 1)}<input disabled={busy} value={value} maxLength={250}
               onChange={(event) => setItem({ params: editTextField(item.params, keys, event.target.value) })}/></label>))}
         </div>}
-        {pick && <section aria-label={ko.sceneList}><h3>{ko.chooseScene}</h3><div className="grid catalog">
-          {catalog.scenes.filter(({ kind, category }) => kind !== 'card' && category !== 'motion').flatMap((entry) => entry.presets
-            ? entry.presets.map(({ id, name, params, still }) => <button key={`${entry.id}.${id}`} disabled={busy} onClick={() => choose(entry, params)}>
-              {still && <img loading="lazy" alt="" src={imageUrl(still)}/>}<span>{name}</span><small>{entry.name}</small></button>)
-            : <button key={entry.id} disabled={busy} onClick={() => choose(entry)}>
-              {entry.preview && <img loading="lazy" alt="" src={imageUrl(entry.preview.still)}/>}<span>{entry.name}</span>
-              {entry.description && <small>{entry.description}</small>}</button>)}
-        </div>
+        {pick && <section aria-label={ko.sceneList}><h3>{ko.chooseScene}</h3>
+          <label>{ko.sceneSearch}<input type="search" value={motionSearch} placeholder={ko.sceneSearchExample}
+            onChange={(event) => setMotionSearch(event.target.value)}/></label>
+          {effects.length > 0 && <section><h4>{ko.reelEffects}</h4><div className="grid catalog">
+            {effects.map((entry) => <button key={entry.key} disabled={busy} onClick={entry.choose}>
+              {entry.still && <img loading="lazy" alt="" src={imageUrl(entry.still)}/>}
+              <span>{[entry.legacyId, entry.label].filter(Boolean).join(' · ')}</span>
+              {entry.detail && <small>{entry.detail}</small>}
+            </button>)}
+          </div></section>}
           {catalog.scenes.some(({ category }) => category === 'motion') && <section className="stack">
             <h3>{ko.motionGraphics}</h3>
-            <label>{ko.motionSearch}<input type="search" value={motionSearch} placeholder={ko.motionSearchExample}
-              onChange={(event) => setMotionSearch(event.target.value)}/></label>
             {!motions.length && <p>{ko.motionSearchEmpty}</p>}
             {ko.motionGroups.map((group) => {
               const entries = motions.filter((entry) => entry.group === group)

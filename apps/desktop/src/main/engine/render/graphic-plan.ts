@@ -19,7 +19,7 @@ const checkInput = ajv.compile<Input>({
 
 const motionScenes = (catalog: SceneCatalog) => catalog.scenes.filter(({ id, category }) =>
   category === 'motion' && /^motion\.m\d{2,3}$/u.test(id))
-const durationFrames = (duration?: number | null) => Math.round((duration ?? 0) * 30)
+const durationFrames = (duration?: number | 'end' | null) => Math.round((duration === 'end' ? 3 : duration ?? 0) * 30)
 
 export function buildGraphicPlan(raw: unknown, catalog: SceneCatalog): Plan {
   if (!checkInput(raw)) throw invalidInput('장면을 두 개에서 여덟 개까지 골라 주세요.')

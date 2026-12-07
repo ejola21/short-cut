@@ -63,7 +63,7 @@ async function checkScene(root, category, name) {
   checkGlyphs(manifestSource, `${id}/scene.json`)
   const manifest = JSON.parse(manifestSource)
   if (!validate(manifest) || manifest.id !== id || manifest.category !== category ||
-      (category === 'motion' && manifest.legacyId.toLowerCase() !== name)) {
+      (category === 'motion' ? manifest.legacyId.toLowerCase() !== name : manifest.legacyId?.startsWith('M'))) {
     throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
   }
   const optionsValid = ajv.compile(manifest.options)

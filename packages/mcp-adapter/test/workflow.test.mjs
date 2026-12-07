@@ -27,7 +27,7 @@ async function fakeEngine(t) {
   const picture = Buffer.from('ffd8ffc0000b080001000101011100ffd9', 'hex')
   await writeFile(sheet, picture)
   const calls = []
-  const state = { consentAt: '2026-12-06', mode: 'preview', status: 'completed' }
+  const state = { consentAt: '2026-12-06', mode: 'preview', status: 'completed', scenes: [] }
   const server = createServer(async (request, response) => {
     const { method, url } = request
     const buffers = []
@@ -40,7 +40,7 @@ async function fakeEngine(t) {
     if (url === '/v1/health') return send({ apiVersion: 'v1', engineVersion: '0.1.0', runtime: { models: { whisperMedium: 'ready' } } })
     if (url === '/v1/settings') return send({ consentAt: state.consentAt, model: 'medium', look: 'clean' })
     if (url === '/v1/projects') return send({ id: projectId }, 201)
-    if (url === '/v1/catalog') return send({ scenes: [], templates: [sample] })
+    if (url === '/v1/catalog') return send({ scenes: state.scenes, templates: [sample] })
     if (url === project + '/decks') return send({ id: deckId }, 201)
     if (url === '/v1/jobs') return send({ id: jobId }, 202)
     if (url === job) return send({ id: jobId, projectId, type: state.mode, status: state.status,
@@ -137,4 +137,23 @@ test('짧은 도구가 느린 엔진에 2초 전에 응답하고 job_wait가 지
   assert.equal(slow.isError, true)
   assert.ok(performance.now() - start < 2000)
   assert.match(slow.content[0].text, /잠시 뒤 만들기 진행을 다시 확인/u)
+})
+
+test('장면 번호 앞글자로 효과와 모션을 구분하고 숫자만 넣으면 두 묶음을 돌려준다', async (t) => {
+  const { state, client } = await fakeEngine(t)
+  state.scenes = [
+    { id: 'motion.m05', name: '모션 예시', category: 'motion', uses: ['any'], legacyId: 'M05',
+      presets: [{ id: 'alternate', legacyId: 'R40', options: {} }] },
+    { id: 'camera.punch-in', name: '빠른 확대', category: 'camera', uses: ['hook'],
+      presets: [{ id: 'fast', legacyId: 'R05', options: { scale: 1.45 } }] },
+  ]
+  const lookup = async (query) => (await client.callTool({ name: 'scenes_list', arguments: { query } })).structuredContent
+  assert.deepEqual((await lookup('r5')).scenes.map(({ presets }) => presets[0].legacyId), ['R05'])
+  assert.deepEqual((await lookup('M05')).scenes.map(({ legacyId }) => legacyId), ['M05'])
+  const both = await lookup('05')
+  assert.equal(both.groups.motion[0].legacyId, 'M05')
+  assert.equal(both.groups.effects[0].presets[0].legacyId, 'R05')
+  const alias = await lookup('R40')
+  assert.equal(alias.groups.effects[0].presets[0].legacyId, 'R40')
+  assert.deepEqual(alias.groups.motion, [])
 })

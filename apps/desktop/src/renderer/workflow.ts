@@ -1,3 +1,4 @@
+import { isSceneNumber, matchesSceneNumber } from '../../../../packages/mcp-adapter/src/scene-lookup.mjs'
 import type { Job, Plan, PlanItem, Project, SceneCatalog, SceneCatalogEntry, TranscriptSegment } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
 import type { AnalysisSummary, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
@@ -132,8 +133,7 @@ export function planAfterRecut(plan: Plan, before: import('@short-cut/schema').C
 export function matchesMotion(entry: SceneCatalogEntry, query: string) {
   const text = query.trim().toLowerCase()
   if (!text) return true
-  const number = /^m?(\d{1,3})$/u.exec(text)?.[1]
-  if (number) return Number(number) === Number(entry.legacyId?.slice(1))
+  if (isSceneNumber(text)) return matchesSceneNumber(entry.legacyId, text)
   return [entry.name, entry.description, entry.group].some((value) => value?.toLowerCase().includes(text))
 }
 
@@ -156,13 +156,19 @@ export function motionWindow(duration: number, length: number, segments: Transcr
 }
 
 export function replaceScene(plan: Plan, scene: SceneCatalogEntry, id?: string, preset?: Record<string, unknown>,
-  placement?: { start: number; end: number }): Plan {
+  placement?: { start: number; end: number }, presetId?: string): Plan {
   const original = plan.items.find((item) => item.id === id)
   const params = Object.fromEntries(Object.entries((scene.options.properties ?? {}) as Record<string, { default?: unknown }>)
     .filter(([, value]) => Object.hasOwn(value, 'default')).map(([key, value]) => [key, structuredClone(value.default)]))
   const start = original?.start ?? placement?.start ?? 0
+  const fast = scene.speed ?? (preset?.speed === 'fast' ? 'fast' as const : undefined)
+  const end = scene.defaultDuration === 'end' ? (plan.source.kind === 'graphic'
+    ? Math.min(plan.source.durationSec, start + 3) : plan.source.durationSec)
+    : original?.end ?? placement?.end ?? Math.min(plan.source.durationSec, start + (scene.defaultDuration ?? 2.5))
   const item = { id: original?.id ?? crypto.randomUUID(), sceneId: scene.id, start,
-    end: original?.end ?? placement?.end ?? Math.min(plan.source.durationSec, start + (scene.defaultDuration ?? 2.5)), layer: scene.layerHint,
+    end: fast ? Math.min(end, start + 1.5) : end, layer: scene.layerHint,
+    ...(presetId && { presetId }), ...(fast && { speed: fast }),
+    ...(scene.behindMask && { behindMask: scene.behindMask }), ...(scene.stills && { stills: scene.stills }),
     params: { ...params, ...structuredClone(preset) } }
   return { ...plan, items: original ? plan.items.map((entry) => entry.id === id ? item : entry) : [...plan.items, item] }
 }
