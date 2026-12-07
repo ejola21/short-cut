@@ -53,5 +53,5 @@ export function create(root, ctx) {
       const sw=((t-4.5)%1.6)/.7; $("#sh").style.left=(t>4.5&&sw<1?lerp(-200,980,sw):-300)+"px";
       const g=spring(prog(t,4.2,.7)); $("#tg").style.transform=`scale(${g}) rotate(${lerp(-24,-7,out(prog(t,4.2,.5)))+2.5*Math.sin(t*3.2)}deg)`; $("#tg").style.opacity=clamp(prog(t,4.2,.08));
     };
-  })
+  }, "m21")
 }

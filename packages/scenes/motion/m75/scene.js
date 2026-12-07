@@ -60,5 +60,5 @@ export function create(root, ctx) {
       $("#ul").style.width=(out5(prog(t,4.4,.6))*240+Math.sin(t*2.5)*8*clamp(prog(t,5,.3)))+"px";
       const r=out(prog(t,3.05,.9)); $("#rg").style.transform=`scale(${lerp(.7,1.5,r)})`; $("#rg").style.opacity=r>0&&r<1?(1-r)*.7:0;
     };
-  })
+  }, "m75")
 }

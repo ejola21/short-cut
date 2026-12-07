@@ -46,5 +46,5 @@ export function create(root, ctx) {
       // 마지막 답에 하트
       const h=spring(prog(t,5.0,.6)); $("#hr").style.transform=`scale(${h*(1+.06*Math.sin(t*5))}) rotate(${lerp(-30,-8,out(prog(t,5.0,.4)))}deg)`; $("#hr").style.opacity=clamp(prog(t,5.0,.06));
     };
-  })
+  }, "m25")
 }

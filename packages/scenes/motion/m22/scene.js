@@ -45,5 +45,5 @@ export function create(root, ctx) {
       // 마지막 한마디
       const a=out5(prog(t,3.95,.5)); $("#last").style.opacity=clamp(prog(t,3.95,.2)); $("#last").style.transform=`translateY(${(1-a)*70}px) scale(${lerp(.9,1,back(prog(t,3.95,.5)))})`;
     };
-  })
+  }, "m22")
 }

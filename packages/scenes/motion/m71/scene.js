@@ -48,5 +48,5 @@ export function create(root, ctx) {
       const s1=prog(t,3.25,.6), s2=prog(t,5.05,.7), sp=s1>0&&s1<1?s1:s2; $("#shine").style.transform=`translateX(${lerp(-320,1060,sp)}px) skewX(-18deg)`; $("#shine").style.opacity=sp>0&&sp<1?1:0;
       SK.forEach((o,i)=>{const k=out5(prog(t,3.0,.8)), r=(230+k*430)*o.d; o.b.style.left=(540+Math.cos(o.a)*r*1.15)+"px"; o.b.style.top=(940+Math.sin(o.a)*r*.8)+"px"; o.b.style.transform=`rotate(${k*120+i*20}deg) scale(${(1-k)*1.7})`; o.b.style.opacity=k>0&&k<1?1:0;});
     };
-  })
+  }, "m71")
 }

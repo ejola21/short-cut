@@ -46,5 +46,5 @@ export function create(root, ctx) {
       tks.forEach((e,i)=>{const a=i/12*Math.PI*2+.26, rx=520+k*90, ry=350+k*80; e.style.opacity=t<ev?0:(1-k); e.style.transform=`translate(${Math.cos(a)*rx}px,${Math.sin(a)*ry}px) rotate(${a*180/Math.PI+90}deg) scaleY(${1-k*.6})`;});
       const a=out5(prog(t,1.25,.45)); $("#top").style.opacity=clamp(prog(t,1.25,.25)); $("#top").style.transform=`translateY(${(1-a)*30}px)`;
     };
-  })
+  }, "m96")
 }

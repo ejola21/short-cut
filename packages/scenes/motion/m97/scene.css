@@ -15,3 +15,4 @@
 #band .tt{left:150px;right:36px;top:0;height:156px;line-height:156px;font-weight:900;font-size:80px;letter-spacing:-.04em;color:#FFF3DC;white-space:nowrap;text-align:center}#band em{font-style:normal;color:#FFD84A}
 .sub{top:1540px;font-weight:800;font-size:56px;color:#FFF3DC;white-space:nowrap}
 #ln{left:190px;top:1640px;width:700px;height:8px;border-radius:4px;background:rgba(26,18,16,.3)}#lf{left:0;top:0;height:8px;border-radius:4px;background:#1A1210}#kn{top:-11px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#FFF3DC;border:7px solid #1A1210}
+#band{top:1250px}.sub{top:1440px}#ln{top:1540px}

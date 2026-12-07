@@ -47,5 +47,5 @@ export function create(root, ctx) {
       const bd=spring(prog(t,TE+.1,.8)); $("#bdg").style.transform=`scale(${lerp(0,1,bd)*(1+.05*Math.sin(t*4))}) rotate(${lerp(-40,0,out(prog(t,TE+.1,.4)))}deg)`; $("#bdg").style.opacity=clamp(prog(t,TE+.1,.06));
       CF.forEach((o,i)=>{const k=out5(prog(t,TE+.2,.85)), r=(160+k*400)*o.d; o.b.style.left=(540+Math.cos(o.a)*r*1.2)+"px"; o.b.style.top=(1134+Math.sin(o.a)*r*.62+k*k*60)+"px"; o.b.style.transform=`scale(${(1-k)*1.6})`; o.b.style.opacity=k>0&&k<1?1:0;});
     };
-  })
+  }, "m72")
 }

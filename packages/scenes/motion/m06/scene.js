@@ -31,5 +31,5 @@ export function create(root, ctx) {
       const p=back(prog(t,2.6,.5)), po=inout(prog(t,4.7,.4)); $("#plate").style.transform=`scale(${p*(1-po*.0)}) rotate(${lerp(-6,0,out(prog(t,2.6,.5)))}deg) translateY(${po*-0}px)`; $("#plate").style.opacity=clamp(prog(t,2.6,.1));
       const f=out5(prog(t,4.2,.5)); $("#foot").style.opacity=f; $("#foot").style.transform=`translateY(${(1-f)*30}px)`;
     };
-  })
+  }, "m06")
 }

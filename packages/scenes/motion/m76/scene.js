@@ -51,5 +51,5 @@ export function create(root, ctx) {
       const a=back(prog(t,3.3,.5)); $("#out").style.opacity=clamp(prog(t,3.3,.12)); $("#out").style.transform=`translateY(${(1-a)*60}px) scale(${lerp(.9,1,a)})`;
       $("#ul").style.width=(out5(prog(t,3.75,.55))*420)+"px";
     };
-  })
+  }, "m76")
 }

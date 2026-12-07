@@ -50,5 +50,5 @@ export function create(root, ctx) {
       const c=out5(prog(t,2.8,.45)); $("#sub").style.opacity=clamp(prog(t,2.8,.2)); $("#sub").style.transform=`translateY(${(1-c)*40}px)`;
       const uw=$("#subt").getBoundingClientRect().width/($("#stage").getBoundingClientRect().width/1080)*out5(prog(t,3.2,.5)); $("#ul").style.width=uw+"px"; $("#ul").style.marginLeft=(-uw/2)+"px";
     };
-  })
+  }, "m93")
 }

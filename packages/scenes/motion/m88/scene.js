@@ -44,5 +44,5 @@ export function create(root, ctx) {
       $("#ul").style.width=($("#wd").offsetWidth*out5(prog(t,3.15,.5)))+"px";
       const sb=out5(prog(t,3.5,.5)); $("#sub").style.opacity=sb; $("#sub").style.transform=`translateY(${(1-sb)*36}px)`;
     };
-  })
+  }, "m88")
 }

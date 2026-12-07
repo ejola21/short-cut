@@ -54,5 +54,5 @@ export function create(root, ctx) {
       const d=out5(prog(t,ST+.7,.5)); $("#sub").style.opacity=d; $("#sub").style.transform=`translateY(${(1-d)*30}px)`;
       $("#c1").style.left=(120+t*16)+"px"; $("#c2").style.left=(760-t*12)+"px";
     };
-  })
+  }, "m68")
 }

@@ -47,5 +47,5 @@ export function create(root, ctx) {
         el.querySelector(".nd").style.transform=`scale(${.8+.3*Math.sin(t*4.5-i)})`;});
       const sh=prog(t,4.55,.75); $("#shine").style.left=lerp(-420,900,sh)+"px"; $("#shine").style.opacity=sh>0&&sh<1?1:0;
     };
-  })
+  }, "m26")
 }

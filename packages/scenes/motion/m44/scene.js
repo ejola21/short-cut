@@ -50,5 +50,5 @@ export function create(root, ctx) {
       const a=out5(prog(t,3.4,.6)); $("#top").style.opacity=a; $("#top").style.transform=`translateY(${(1-a)*60}px)`;
       const b=out5(prog(t,4.0,.6)); $("#sub").style.opacity=b; $("#sub").style.transform=`translateY(${(1-b)*70}px)`;
     };
-  })
+  }, "m44")
 }

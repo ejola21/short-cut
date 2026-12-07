@@ -48,5 +48,5 @@ export function create(root, ctx) {
       IC.forEach((el,i)=>{const on=i===step, pop=1+.4*Math.sin(Math.PI*prog(t,IN[i],.4)); el.setAttribute("fill",on?rgb(COL[i]):i<step?"#5C5688":"none"); el.setAttribute("stroke",on?rgb(COL[i]):"#5C5688"); el.setAttribute("transform",`scale(${pop})`); el.setAttribute("opacity",prog(t,.5+i*.1,.3));});
       const f=out5(prog(t,4.5,.5)); $("#sub").style.opacity=f; $("#sub").style.transform=`translateY(${(1-f)*30}px)`;
     };
-  })
+  }, "m37")
 }

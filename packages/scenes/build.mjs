@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import Ajv from 'ajv'
 import { basename } from 'node:path'
@@ -210,7 +210,6 @@ if (grades.length) {
     }
   }
 }
-const output = join(root, 'dist')
 const shared = await readdir(root)
 const sounds = Object.keys(ownSounds).map((id) => {
   if (!ownSoundLabels[id]) throw new Error(`효과음 이름을 확인해 주세요. ${id}`)
@@ -235,80 +234,104 @@ if (shared.includes('_media')) {
   await noSymlinks(media)
   await checkMedia(media)
 }
-await rm(output, { recursive: true, force: true })
-await mkdir(output, { recursive: true })
-if (hasSounds) await cp(importedSounds, join(output, '_sfx', 'reelycut'), { recursive: true })
-if (shared.includes('_media')) await cp(media, join(output, '_media'), { recursive: true })
-const hasKit = shared.includes('_kit')
-if (hasKit) {
-  const kit = join(root, '_kit')
-  await noSymlinks(kit)
-  for (const file of await readdir(kit)) {
-    if (!file.endsWith('.mjs')) continue
-    const source = await readFile(join(kit, file), 'utf8')
-    checkSceneGlyphs(source, `_kit/${file}`)
-    const networkSource = source.replaceAll('"http://www.w3.org/2000/svg"', '""')
-    if (forbiddenJs.some((pattern) => pattern.test(networkSource))) throw new Error(`장면 도구 모음에 금지 API가 있습니다. ${file}`)
-  }
-  await cp(kit, join(output, '_kit'), { recursive: true })
-}
-for (const scene of scenes) {
-  const folder = join(output, scene.directory)
-  await cp(join(root, scene.directory), folder, { recursive: true })
+// Populate a private tree so overlapping builds never copy into a directory
+// another process is recursively removing.
+const stage = await mkdtemp(join(root, '.scene-build-'))
+const output = join(stage, 'dist')
+const destination = join(root, 'dist')
+try {
+  await mkdir(output, { recursive: true })
+  if (hasSounds) await cp(importedSounds, join(output, '_sfx', 'reelycut'), { recursive: true })
+  if (shared.includes('_media')) await cp(media, join(output, '_media'), { recursive: true })
+  const hasKit = shared.includes('_kit')
   if (hasKit) {
-    await cp(join(root, '_kit'), join(folder, '_kit'), { recursive: true })
-    const entry = join(folder, scene.module)
-    const source = await readFile(entry, 'utf8')
-    await writeFile(entry, source.replace(/(['"])\.\.\/\.\.\/_kit\//g, '$1./_kit/'))
+    const kit = join(root, '_kit')
+    await noSymlinks(kit)
+    for (const file of await readdir(kit)) {
+      if (!file.endsWith('.mjs')) continue
+      const source = await readFile(join(kit, file), 'utf8')
+      checkSceneGlyphs(source, `_kit/${file}`)
+      const networkSource = source.replaceAll('"http://www.w3.org/2000/svg"', '""')
+      if (forbiddenJs.some((pattern) => pattern.test(networkSource))) throw new Error(`장면 도구 모음에 금지 API가 있습니다. ${file}`)
+    }
+    await cp(kit, join(output, '_kit'), { recursive: true })
   }
-}
-if (shared.includes('_fonts')) {
-  await noSymlinks(join(root, '_fonts'))
-  const fonts = await checkFonts(pathToFileURL(join(root, '_fonts') + '/'))
-  const fallback = fonts.pretendard.files.find(({ weight }) => weight === 700)
-  verifyFallbackGlyphs(await readFile(join(root, '_fonts', 'pretendard', fallback.file)))
-  for (const [id, family] of Object.entries(fonts)) {
-    for (const file of family.files.filter(({ source }) => source)) {
-      verifyImportedGlyphs(await readFile(join(root, '_fonts', id, file.file)), file.file)
+  for (const scene of scenes) {
+    const folder = join(output, scene.directory)
+    await cp(join(root, scene.directory), folder, { recursive: true })
+    if (hasKit) {
+      await cp(join(root, '_kit'), join(folder, '_kit'), { recursive: true })
+      const entry = join(folder, scene.module)
+      const source = await readFile(entry, 'utf8')
+      await writeFile(entry, source.replace(/(['"])\.\.\/\.\.\/_kit\//g, '$1./_kit/'))
     }
   }
-  await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
-  const css = Object.entries(fonts).flatMap(([id, family]) => family.files.map(({ file, weight }) =>
-    `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))
-  await writeFile(join(output, '_fonts', 'fonts.css'), css.join('\n') + '\n')
-}
-const templates = []
-const templateDir = join(root, 'card', 'templates')
-const files = await readdir(templateDir).catch((error) => {
-  if (error.code !== 'ENOENT') throw error
-  return []
-})
-if (files.length) {
-  await noSymlinks(templateDir)
-  const checkDeck = ajv.compile(deckSchema)
-  const cards = new Map(scenes.filter(({ kind }) => kind === 'card').map((card) => [card.id, ajv.compile(card.options)]))
-  await mkdir(join(output, 'card', 'templates'), { recursive: true })
-  for (const file of files.sort()) {
-    if (!/^tpl\.[a-z][a-z0-9-]*\.json$/u.test(file)) throw new Error(`알 수 없는 카드뉴스 템플릿 파일입니다. ${file}`)
-    const source = await readFile(join(templateDir, file), 'utf8')
-    checkSceneGlyphs(source, file)
-    const deck = JSON.parse(source)
-    if (!checkDeck(deck) || deck.slides.some(({ cardId, params }) => !cards.get(cardId)?.(params))) {
-      throw new Error(`카드뉴스 템플릿 형식이나 카드 옵션이 올바르지 않습니다. ${file}`)
+  if (shared.includes('_fonts')) {
+    await noSymlinks(join(root, '_fonts'))
+    const fonts = await checkFonts(pathToFileURL(join(root, '_fonts') + '/'))
+    const fallback = fonts.pretendard.files.find(({ weight }) => weight === 700)
+    verifyFallbackGlyphs(await readFile(join(root, '_fonts', 'pretendard', fallback.file)))
+    for (const [id, family] of Object.entries(fonts)) {
+      for (const file of family.files.filter(({ source }) => source)) {
+        verifyImportedGlyphs(await readFile(join(root, '_fonts', id, file.file)), file.file)
+      }
     }
-    const path = `card/templates/${file}`
-    const id = basename(file, '.json')
-    if (deck.gallery && (!Object.hasOwn(cardLayouts, deck.gallery.layout) || !Object.hasOwn(cardPalettes, deck.gallery.palette) ||
-        deck.legacyId?.toLowerCase() !== id.slice(4) || !deck.group)) {
-      throw new Error(`카드뉴스 예시의 번호, 분류, 색과 틀을 확인해 주세요. ${file}`)
-    }
-    templates.push({ id, name: deck.title, description: deck.description, path, deck,
-      ...(deck.legacyId && { legacyId: deck.legacyId, group: deck.group }) })
-    await writeFile(join(output, path), source)
+    await cp(join(root, '_fonts'), join(output, '_fonts'), { recursive: true })
+    const css = Object.entries(fonts).flatMap(([id, family]) => family.files.map(({ file, weight }) =>
+      `@font-face{font-family:"${family.family}";src:url("./${id}/${basename(file)}");font-weight:${weight};font-style:normal;font-display:block;}`))
+    await writeFile(join(output, '_fonts', 'fonts.css'), css.join('\n') + '\n')
   }
+  const templates = []
+  const templateDir = join(root, 'card', 'templates')
+  const files = await readdir(templateDir).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+    return []
+  })
+  if (files.length) {
+    await noSymlinks(templateDir)
+    const checkDeck = ajv.compile(deckSchema)
+    const cards = new Map(scenes.filter(({ kind }) => kind === 'card').map((card) => [card.id, ajv.compile(card.options)]))
+    await mkdir(join(output, 'card', 'templates'), { recursive: true })
+    for (const file of files.sort()) {
+      if (!/^tpl\.[a-z][a-z0-9-]*\.json$/u.test(file)) throw new Error(`알 수 없는 카드뉴스 템플릿 파일입니다. ${file}`)
+      const source = await readFile(join(templateDir, file), 'utf8')
+      checkSceneGlyphs(source, file)
+      const deck = JSON.parse(source)
+      if (!checkDeck(deck) || deck.slides.some(({ cardId, params }) => !cards.get(cardId)?.(params))) {
+        throw new Error(`카드뉴스 템플릿 형식이나 카드 옵션이 올바르지 않습니다. ${file}`)
+      }
+      const path = `card/templates/${file}`
+      const id = basename(file, '.json')
+      if (deck.gallery && (!Object.hasOwn(cardLayouts, deck.gallery.layout) || !Object.hasOwn(cardPalettes, deck.gallery.palette) ||
+          deck.legacyId?.toLowerCase() !== id.slice(4) || !deck.group)) {
+        throw new Error(`카드뉴스 예시의 번호, 분류, 색과 틀을 확인해 주세요. ${file}`)
+      }
+      templates.push({ id, name: deck.title, description: deck.description, path, deck,
+        ...(deck.legacyId && { legacyId: deck.legacyId, group: deck.group }) })
+      await writeFile(join(output, path), source)
+    }
+  }
+  const looks = Object.entries(lookNames).map(([id, name]) => {
+    const { surface, accent, accentOnSurface } = resolveTheme({ preset: id })
+    return { id, name, surface, accent, accentOnSurface }
+  })
+  await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets, compose }, null, 2) + '\n')
+
+  // A competing build can publish between these renames. Try again with its
+  // completed output moved aside, then delete only our private staging tree.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await rename(destination, join(stage, 'previous-' + attempt))
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+    try {
+      await rename(output, destination)
+      break
+    } catch (error) {
+      if (attempt === 9 || !['EEXIST', 'ENOTEMPTY'].includes(error.code)) throw error
+    }
+  }
+} finally {
+  await rm(stage, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 })
 }
-const looks = Object.entries(lookNames).map(([id, name]) => {
-  const { surface, accent, accentOnSurface } = resolveTheme({ preset: id })
-  return { id, name, surface, accent, accentOnSurface }
-})
-await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets, compose }, null, 2) + '\n')

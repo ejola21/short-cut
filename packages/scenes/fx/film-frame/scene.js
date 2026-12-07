@@ -15,7 +15,7 @@ export function create(host, ctx) {
     fitLabel(title, text, width * 0.72, height * 0.07, 'Galmuri11', width * 0.028)]), seek(t) {
     const k = ramp(t, ctx.duration, 0.3, 0.3)
     top.style.height = bottom.style.height = pct(bars * k)
-    title.style.top = pct(Math.max(safeArea.top, bars * k + 0.022))
+    title.style.top = pct(Math.max(safeArea.top + 0.005, bars * k + 0.022))
     title.style.opacity = String(k)
   } }
 }

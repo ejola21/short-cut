@@ -54,5 +54,5 @@ export function create(root, ctx) {
         $$(s+" .ms svg").forEach((m,j)=>{const q=back(prog(t,st+1.15+j*.06,.3)); m.style.transform=`scale(${q})`;});});
       type(t,T1,$("#c1"),$("#x1"),3.0,3.75); type(t,T2,$("#c2"),$("#x2"),4.2,5.05);
     };
-  })
+  }, "m70")
 }

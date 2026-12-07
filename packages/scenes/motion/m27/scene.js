@@ -45,5 +45,5 @@ export function create(root, ctx) {
       quads.forEach((d,i)=>{const v=Math.max(0,(t-S[1]-.1)*.9-i*.22), st=Math.floor(v)+inout(v-Math.floor(v)), a=back(prog(t,S[1]+.1+i*.1,.45)); d.style.transform=`rotate(${st*90}deg) scale(${a})`;});
       const st=spring(prog(t,S[2]+.2,.8)); $("#star").style.transform=`rotate(${t*26}deg) scale(${st*(1+.04*Math.sin(t*3))})`; $("#stc").style.transform=`scale(${st*(1+.12*Math.sin(t*3+1))})`;
     };
-  })
+  }, "m27")
 }

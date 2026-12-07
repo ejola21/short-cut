@@ -27,3 +27,4 @@
 #dd{left:40px;top:382px;font-weight:600;font-size:42px;line-height:56px;color:#6B6480;white-space:pre;transform-origin:0 50%}
 #bb{left:40px;top:470px;height:104px;padding:0 48px;border-radius:52px;background:#1C1930;color:#fff;font-weight:900;font-size:46px;line-height:104px;white-space:pre;transform-origin:0 50%}
 #hl{border:5px dashed #FF8FB1;border-radius:28px}
+#card{scale:.75;transform-origin:50% 0}

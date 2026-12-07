@@ -26,7 +26,7 @@ export function create(root, ctx) {
   const room = faceBand(ctx, stackHeight, 'top')
   return seekView(root, (t) => {
     const face = facePixels(ctx, t)
-    const top = toast ? height * .08 : clamp(face.y - face.w * 1.2 - width * .13 * messages.length, height * .08, height * .38)
+    const top = toast ? height * .10 : clamp(face.y - face.w * 1.2 - width * .13 * messages.length, height * .10, height * .38)
     const spot = ctx.occupied?.(t)?.length ? room(t) : { y: top + stackHeight / 2, scale: 1 }
     messages.forEach((node, i) => {
       const k = easeOutCubic((t - (toast ? .1 : .2) - gap * i) / .3)

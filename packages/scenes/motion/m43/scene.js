@@ -16,10 +16,10 @@ export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$}=M;
     const W1=M.txt("w1","여름 세일"), cv=$("#cv"), g=cv.getContext("2d"), C=46, R=20, KEEP=2, TY=880, P=[];
-    const fitSize=(s,base)=>Math.min(base,940/Math.max(1,[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?.96:ch===" "?.3:.6),0)));
+    const fitSize=(s,base)=>M.particleSize(s,base,840);
     M.defer(); // 글자 모양 뽑기: 안 보이는 캔버스에 글자를 그리고, 칠해진 자리만 일정 간격으로 골라 낸다
     function sample(text,size,step){const o=document.createElement("canvas"); o.width=1080; o.height=600; const x=o.getContext("2d"); x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle";
-      x.font=`900 ${size}px Pretendard`; x.fillText(text,540,300); const d=x.getImageData(0,0,1080,600).data, pts=[]; for(let yy=step>>1;yy<600;yy+=step)for(let xx=step>>1;xx<1080;xx+=step) if(d[(yy*1080+xx)*4+3]>128) pts.push([xx,yy-300+TY]); return pts;}
+      x.font=`900 ${size}px Pretendard`; x.fillText(text,475,300); const d=x.getImageData(0,0,1080,600).data, pts=[]; for(let yy=step>>1;yy<600;yy+=step)for(let xx=step>>1;xx<1080;xx+=step) if(d[(yy*1080+xx)*4+3]>128) pts.push([xx,yy-300+TY]); return pts;}
     document.fonts.load('900 250px Pretendard',W1).then(()=>{
       const rnd=M.rand(43), size=fitSize(W1,250), NT=C*(R-KEEP); let step=7, T=sample(W1,size,step); while(T.length>NT&&step<16){step++; T=sample(W1,size,step);}
       T.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -45,5 +45,5 @@ export function create(root, ctx) {
       g.globalAlpha=1;
       const s=out5(prog(t,4.5,.5)); $("#sub").style.opacity=s; $("#sub").style.transform=`translateY(${(1-s)*30}px)`;
     };
-  })
+  }, "m43")
 }

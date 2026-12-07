@@ -14,3 +14,4 @@ svg{left:0;top:0;width:1080px;height:1920px}.wire{fill:none;stroke:#17171A;strok
 .chipx{height:76px;padding:0 28px;border-radius:38px;background:#FF4D12;color:#17171A;font-weight:900;font-size:40px;line-height:76px;white-space:nowrap;border:5px solid #17171A}
 .dot{width:30px;height:30px;border-radius:50%;background:#FF4D12;border:5px solid #17171A;margin:-15px 0 0 -15px}
 .end{left:0;right:0;top:1650px;text-align:center;font-weight:900;font-size:76px;letter-spacing:-.04em;color:#17171A}.end em{font-style:normal;color:#FF4D12}
+.end{top:1345px}.node .s{max-width:320px}.chipx{padding:0 15px}

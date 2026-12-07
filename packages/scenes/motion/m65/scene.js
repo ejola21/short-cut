@@ -43,5 +43,5 @@ export function create(root, ctx) {
       $("#tab").style.transform=`translateX(${(1-out5(prog(t,.8,.4)))*-(L.tw+20)}px)`;
     };
     Promise.all(["600","800","900"].map(w=>document.fonts.load(w+" 40px Pretendard","가A1").catch(()=>0))).then(()=>document.fonts.ready).then(()=>{ FR=true; M.finish(); M.render(M.time||0); });
-  })
+  }, "m65")
 }

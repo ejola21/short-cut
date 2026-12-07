@@ -52,5 +52,5 @@ export function create(root, ctx) {
       [["#rg1",0],["#rg2",.14]].forEach(([id,dl])=>{const k=prog(t,TM+dl,.7); $(id).style.opacity=k>0&&k<1?(1-k):0; $(id).style.transform=`scale(${.6+out(k)*2.6})`;});
       const e=out5(prog(t,4.4,.45)); $("#last").style.opacity=e; $("#last").style.transform=`translateY(${(1-e)*36}px)`;
     };
-  })
+  }, "m59")
 }

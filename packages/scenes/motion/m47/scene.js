@@ -49,5 +49,5 @@ export function create(root, ctx) {
       cfs.forEach((c,i)=>{const d=t-4.15, k=clamp(d/1.1), ang=-Math.PI*(.12+.76*(i/11)), r=(260+(i%3)*90)*out(k); c.style.transform=`translate(${Math.cos(ang)*r}px,${Math.sin(ang)*r+k*k*320}px) rotate(${d*300+i*40}deg) scale(${1-k*.5})`; c.style.opacity=d>0&&k<1?1-k*k:0;});
       const e=back(prog(t,4.25,.5)); $("#last").style.transform=`scale(${lerp(.5,1,e)+Math.sin(clamp(prog(t,5,.4))*Math.PI)*.04}) translateY(${(1-e)*60}px)`; $("#last").style.opacity=clamp(prog(t,4.25,.12));
     };
-  })
+  }, "m47")
 }

@@ -42,5 +42,5 @@ export function create(root, ctx) {
       // 4) 난간에 별 세 개
       sts.forEach((s,i)=>{const k=spring(prog(t,3.3+i*.3,.6)); s.style.transform=`scale(${k}) rotate(${lerp(-40,0,out(prog(t,3.3+i*.3,.4)))+Math.sin(t*2.6+i)*4}deg)`; s.style.opacity=clamp(prog(t,3.3+i*.3,.08));});
     };
-  })
+  }, "m45")
 }

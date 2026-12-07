@@ -1,6 +1,7 @@
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
 import { ramp } from "../../_kit/grade-anim.mjs"
-import { label, picture, fitLabel, readyImages } from "../../_kit/effect-view.mjs"
+import { label, picture, fitLabel, pct, readyImages } from "../../_kit/effect-view.mjs"
+import { safeArea } from '../../_kit/safe-area.mjs'
 import { appendEmojiText } from '../../_kit/emoji/index.mjs'
 
 export function create(host, ctx) {
@@ -71,11 +72,13 @@ function freezeTitle(host, ctx) {
   const { width, height } = ctx.size
   if (ctx.params.part === 'title') {
     const { text, color } = ctx.params
-    const title = label(text, { left: '0', top: '50%', translate: '0 -50%', width: '100%',
+    const available = 1 - safeArea.left - safeArea.right
+    const title = label(text, { left: ctx.layout ? '0' : pct(safeArea.left), top: '50%', translate: '0 -50%',
+      width: ctx.layout ? '100%' : pct(available),
       textAlign: 'center', color, rotate: '-3deg', textShadow: '0 .055em .11em #000c' })
     host.append(title)
     return { ready: Promise.all([readyImages(host),
-      fitLabel(title, text, width * (ctx.layout?.width ?? 0.76) * 0.94, height * (ctx.layout?.height ?? 0.15) * 0.85,
+      fitLabel(title, text, width * (ctx.layout?.width ?? available) * 0.94, height * (ctx.layout?.height ?? 0.15) * 0.85,
         'Black Han Sans', width * 0.13, 400)]), seek(t) {
       title.style.scale = String(0.8 + 0.2 * back(t / 0.3))
       title.style.opacity = String(ramp(t, ctx.duration, 0.15, 0.2))

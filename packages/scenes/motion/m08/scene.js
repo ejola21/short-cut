@@ -36,5 +36,5 @@ export function create(root, ctx) {
       const n=Math.floor(clamp((t-3.75)/.8)*A.length); $("#t2").innerHTML=`<em>${M.esc(A.slice(0,Math.min(n,HI)))}</em>${M.esc(A.slice(HI,Math.max(HI,n)))}`;
       ST.forEach(([s,x,y],i)=>{const k=back(prog(t,3.8+i*.14,.4)), e=$(s); e.style.left=x+"px"; e.style.top=y+"px"; e.style.transform=`scale(${k}) rotate(${t*90+i*30}deg)`; e.style.opacity=clamp(prog(t,3.8+i*.14,.1));});
     };
-  })
+  }, "m08")
 }

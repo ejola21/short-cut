@@ -9,3 +9,4 @@
 .plate{left:140px;top:770px;width:800px;height:260px;border-radius:130px;background:#1B1B1F;color:#EFE9DC;font-weight:900;font-size:128px;letter-spacing:-.05em;text-align:center;line-height:260px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
 .plate em{font-style:normal;color:#C8F04A}
 .foot{left:60px;right:60px;top:1590px;font-weight:800;font-size:60px;letter-spacing:-.03em;color:#1B1B1F}.foot em{font-style:normal;color:#FF5A1F}
+#grid{transform:scale(.9);transform-origin:50% 0}.foot{top:1430px;background:#EFE9DC}

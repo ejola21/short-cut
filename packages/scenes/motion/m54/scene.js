@@ -49,5 +49,5 @@ export function create(root, ctx) {
       const cn=Math.floor(Math.max(0,B?t-TM:t-.7)*9), co=back(prog(t,.75,.4)); $("#cnt").textContent=String(cn).padStart(3,"0"); $("#cnt").style.transform=`scale(${prog(t,.75,.4)>0?co:0})`;
       const e=out5(prog(t,5.05,.45)); $("#last").style.opacity=e; $("#last").style.transform=`translateY(${(1-e)*36}px)`;
     };
-  })
+  }, "m54")
 }

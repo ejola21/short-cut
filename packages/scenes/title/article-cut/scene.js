@@ -7,7 +7,7 @@ export function create(root, ctx) {
   const pages = ctx.measureInk || ctx.layer === 'front' ? [] : headings.map((heading, i) => {
     const page = background(root, i % 2 ? '#F6F1E9' : cream, ctx)
     const style = { position: 'absolute', color: ink, fontFamily: serif }
-    const head = element(page, { ...style, top: '4%', left: '11%', width: '78%', textAlign: 'center',
+    const head = element(page, { ...style, top: '9%', left: '11%', width: '78%', textAlign: 'center',
       fontSize: `${ctx.size.width * 0.046}px`, fontWeight: 900, borderBottom: '2px solid #292929' })
     head.textContent = heading
     for (let n = 0; n < 3; n++) {

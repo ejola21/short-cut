@@ -55,5 +55,5 @@ export function create(root, ctx) {
       const sh=((t-TA-.5)%1.9)/1.0; $("#shine").style.opacity=t>=TA+.5&&sh<1?1:0; $("#shine").style.transform=`translateX(${lerp(-220,1000,sh)}px) skewX(-20deg)`;
       const e=out5(prog(t,TA+.55,.45)); $("#last").style.opacity=e; $("#last").style.transform=`translateY(${(1-e)*36}px)`;
     };
-  })
+  }, "m58")
 }

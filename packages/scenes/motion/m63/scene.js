@@ -53,5 +53,5 @@ export function create(root, ctx) {
       pts.forEach(p=>{const y=((t+p.ph)*p.sp)%2100-120; p.el.style.left=(p.x+Math.sin((t+p.ph)*.9)*p.sw)+"px"; p.el.style.top=y+"px"; p.el.style.transform=`rotate(${(t+p.ph)*40}deg) scale(${p.s})`; p.el.style.opacity=.3*clamp(prog(t,.2,1));});
     };
     Promise.all(["600 40px Pretendard","900 40px Noto Serif KR"].map(f=>document.fonts.load(f,"가A1").catch(()=>0))).then(()=>document.fonts.ready).then(()=>{ FR=true; M.finish(); M.render(M.time||0); });
-  })
+  }, "m63")
 }

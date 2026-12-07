@@ -40,5 +40,5 @@ export function create(root, ctx) {
       // 완성된 판 위로 빛이 한 번 지나간다
       $("#sh").style.transform=`translateX(${inout(prog(t,4.8,.8))*1500}px) skewX(-18deg)`; $("#shc").style.opacity=t>4.8&&t<5.6?1:0;
     };
-  })
+  }, "m40")
 }

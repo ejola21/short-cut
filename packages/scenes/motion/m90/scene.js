@@ -53,5 +53,5 @@ export function create(root, ctx) {
       [["#s1",70,0],["#s2",120,1.7],["#s3",170,3.1]].forEach(([id,x,ph])=>{const q=(t*.32+ph*.21)%1, y0=200-q*60, sw=Math.sin(t*1.6+ph)*16;
         $(id).setAttribute("d",`M${x} ${y0} C${x+22+sw*.4} ${y0-34},${x-22+sw} ${y0-66},${x+sw*.6} ${y0-100}`); $(id).style.opacity=.34*Math.sin(q*Math.PI);});
     };
-  })
+  }, "m90")
 }

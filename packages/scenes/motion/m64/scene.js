@@ -45,5 +45,5 @@ export function create(root, ctx) {
       const s=out5(prog(t,TALL+.35,.5)); $("#sub").style.top=L.subY+"px"; $("#sub").style.opacity=.85*s; $("#sub").style.transform=`translateY(${(1-s)*30}px)`;
     };
     Promise.all(["600","800","900"].map(w=>document.fonts.load(w+" 40px Pretendard","가A1").catch(()=>0))).then(()=>document.fonts.ready).then(()=>{ FR=true; M.finish(); M.render(M.time||0); });
-  })
+  }, "m64")
 }

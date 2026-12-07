@@ -28,5 +28,5 @@ export function create(root, ctx) {
       const s=prog(t,2.4,.32), hit=clamp(1-Math.abs(t-2.72)/.12); $("#stamp").style.transform=`scale(${lerp(2.4,1,out5(s))}) rotate(${lerp(-14,-4,out5(s))+Math.sin(t*1.4)*.6}deg)`; $("#stamp").style.opacity=clamp(prog(t,2.4,.1));
       $("#rows").style.transform=`translate(${Math.sin(t*90)*hit*12}px,${Math.cos(t*70)*hit*12}px)`;                 // 찍히는 순간 뒤 띠가 살짝 흔들린다
     };
-  })
+  }, "m12")
 }

@@ -525,7 +525,7 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
       if (kind !== 'cover' && kind !== 'vs' && panel !== 'chat' && panel !== 'comment') {
         text(position, 800, Math.max(83, chromeTops[panel] ?? 83), 208, 39, { size: 26, align: 'right', color: muted })
       }
-      const y = panel === 'paper' || panel === 'mag' ? 1203 : 1229
+      const y = panel === 'paper' || panel === 'mag' ? 1203 : 1208
       const color = kind === 'vs' ? onColor(config.layout === 'vs_split' ? surface : ink) : isDarkPanel ? '#EEEEEE' : readable(sub, bg)
       text(config.handle ?? '@내계정', 72, y, 395, 38, { size: 26, color })
       if (kind !== 'cta') text(page < total ? '다음 →' : '저장하기', 700, y, 308, 38, { size: 26, color, align: 'right' })

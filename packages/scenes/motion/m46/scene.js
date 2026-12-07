@@ -53,5 +53,5 @@ export function create(root, ctx) {
       // 답을 듣고 폴짝
       exs.forEach((e,i)=>{const k=out5(prog(t,4.5,.5)); e.style.transform=`rotate(${-40+i*40}deg) translateY(${-50-k*90}px) scaleY(${1-k})`; e.style.opacity=k>0&&k<1?1:0;});
     };
-  })
+  }, "m46")
 }

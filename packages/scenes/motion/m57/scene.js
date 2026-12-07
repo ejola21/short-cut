@@ -56,5 +56,5 @@ export function create(root, ctx) {
       r9.style.opacity=t>=TK+.5?1:0; $("#car2").style.opacity=Math.floor(t*3)%2===0?1:0;
       const e=out5(prog(t,TK+.6,.45)); $("#last").style.opacity=e; $("#last").style.transform=`translateY(${(1-e)*36}px)`;
     };
-  })
+  }, "m57")
 }

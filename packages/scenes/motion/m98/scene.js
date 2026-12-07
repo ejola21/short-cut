@@ -45,5 +45,5 @@ export function create(root, ctx) {
       const T=$("#t1"); if(t<E+.05){T.style.opacity=0; T.style.transform="none";} else {const b=back(prog(t,E+.05,.45)), beat=Math.max(...press.map(p=>p.mini!=null?Math.sin(prog(t,p.t,.25)*Math.PI):0)); T.style.opacity=clamp(prog(t,E+.05,.1)); T.style.transform=`scale(${lerp(.3,1,b)+beat*.025})`;}
       const c=out5(prog(t,E+.6,.45)); $("#sub").style.opacity=clamp(prog(t,E+.6,.2)); $("#sub").style.transform=`translateY(${(1-c)*36}px)`;
     };
-  })
+  }, "m98")
 }

@@ -69,5 +69,5 @@ export function create(root, ctx) {
       const b=spring(prog(t,1.3,.8)), beat=t>2.3?Math.pow(Math.max(0,Math.cos(((t-1.3)%1)*Math.PI*2)),10)*.035:0; $("#bigw").style.opacity=clamp(prog(t,1.3,.12)); $("#bigw").style.transform=`scale(${lerp(.5,1,b)+beat})`;
       const l=out5(prog(t,1.95,.5)); $("#left").style.opacity=l; $("#left").style.transform=`translateY(${(1-l)*36}px)`;
     };
-  })
+  }, "m92")
 }
