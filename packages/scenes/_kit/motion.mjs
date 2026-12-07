@@ -9,18 +9,27 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
   ruler.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;display:inline-block"
   stage.append(ruler)
   const M = {}
-  M.clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  M.lerp = (a, b, k) => a + (b - a) * k;
-  M.prog = (t, start, dur) => M.clamp((t - start) / dur);                 // start 부터 dur 초 동안 0→1
-  M.out = x => 1 - Math.pow(1 - M.clamp(x), 3);                           // 빠르게 시작해 부드럽게 멈춤
-  M.out5 = x => 1 - Math.pow(1 - M.clamp(x), 5);
-  M.inout = x => { x = M.clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-  M.back = x => { x = M.clamp(x); const s = 1.7; x -= 1; return x * x * ((s + 1) * x + s) + 1; };   // 살짝 넘쳤다 돌아옴
-  M.spring = x => { x = M.clamp(x); return 1 - Math.exp(-6 * x) * Math.cos(9 * x); };                  // 통통 튐
+  M.clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+  M.lerp = (a, b, k) => a + (b - a) * k
+  M.prog = (t, start, duration) => M.clamp((t - start) / duration)
+  M.out = (x) => 1 - Math.pow(1 - M.clamp(x), 3)
+  M.out5 = (x) => 1 - Math.pow(1 - M.clamp(x), 5)
+  M.inout = (value) => {
+    const x = M.clamp(value)
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+  }
+  M.back = (value) => {
+    const x = M.clamp(value) - 1
+    const overshoot = 1.7
+    return x * x * ((overshoot + 1) * x + overshoot) + 1
+  }
+  M.spring = (value) => {
+    const x = M.clamp(value)
+    return 1 - Math.exp(-6 * x) * Math.cos(9 * x)
+  }
   M.$ = (selector, scope = root) => scope.querySelector(selector)
   M.$$ = (selector, scope = root) => [...scope.querySelectorAll(selector)]
-  M.set = (el, props) => { for (const k in props) el.style[k] = props[k]; };
-  M.tf = (el, { x = 0, y = 0, s = 1, r = 0, sx, sy } = {}) => { el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx ?? s},${sy ?? s})`; };
+  M.set = (element, props) => Object.assign(element.style, props)
   M.split = (element, fixedWidth = false) => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
     const fragment = document.createDocumentFragment()
@@ -47,8 +56,13 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
     element.replaceChildren(fragment)
     return letters
   }
-  M.count = (from, to, k) => Math.round(M.lerp(from, to, k)).toLocaleString("ko-KR");
-  M.rand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  M.count = (from, to, k) => Math.round(M.lerp(from, to, k)).toLocaleString("ko-KR")
+  M.rand = (seed) => () => {
+    seed = (seed | 0) + 0x6D2B79F5 | 0
+    let x = Math.imul(seed ^ seed >>> 15, 1 | seed)
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x
+    return ((x ^ x >>> 14) >>> 0) / 4294967296
+  }
 
   const pending = []
   let preparation
@@ -73,6 +87,7 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
       const maxWidth = Number(element.dataset.fit)
       const style = getComputedStyle(element)
       const widestSpacing = element.dataset.fitSpacing
+      const edited = Object.hasOwn(M.P, element.dataset.slot)
       element.dataset.fs ??= String(parseFloat(style.fontSize))
       let size = Number(element.dataset.fs)
       for (const key of ['fontFamily', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing']) {
@@ -81,7 +96,7 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
       ruler.innerHTML = element.innerHTML
       for (let step = 0; step <= 70; step++) {
         ruler.style.fontSize = size + 'px'
-        if (Object.hasOwn(M.P, element.dataset.slot)) {
+        if (edited) {
           // In the original template the spacing may be set in em, so it shrinks with the text.
           element.style.fontSize = ruler.style.fontSize
           ruler.style.letterSpacing = widestSpacing
