@@ -1,0 +1,16 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:-60px 0;background:radial-gradient(circle,rgba(20,22,31,.13) 0 3px,transparent 3.5px) 0 0/45px 45px,#EEF2F9}
+.k{left:0;right:0;top:150px;text-align:center;font:700 34px "Galmuri11";color:#8A93A8}
+.hd{left:0;right:0;top:238px;text-align:center;font-weight:900;font-size:86px;letter-spacing:-.04em;color:#14161F;white-space:nowrap}em{font-style:normal;color:#2F5BFF}
+#g{left:0;top:0;width:1080px;height:1920px}#g path{fill:none;stroke-width:16;stroke-linecap:round}
+.nd{width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff;border:13px solid #2F5BFF}.nd.o{border-color:#FF8A1F}
+.nd.m{width:92px;height:92px;margin:-46px 0 0 -46px;background:#14161F;border:13px solid #2F5BFF;box-shadow:0 0 0 9px #FF8A1F}.nd.m:after{content:"";position:absolute;left:17px;top:17px;width:30px;height:16px;border-left:8px solid #fff;border-bottom:8px solid #fff;transform:rotate(-45deg)}
+.hdot{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%}.pl{width:12px;height:30px;margin:-15px 0 0 -6px;border-radius:6px;background:#B9C9FF}
+.rg{left:130px;top:1390px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:9px solid #2F5BFF}
+.lb{left:392px;width:640px;height:110px}.lb i{position:absolute;left:0;top:8px;width:9px;height:94px;border-radius:5px;background:#2F5BFF}.lb.o i{background:#FF8A1F}.lb.m i{background:#14161F}
+.lb b{position:absolute;left:32px;top:0;font-weight:900;font-size:60px;line-height:68px;letter-spacing:-.035em;color:#14161F;white-space:nowrap}
+.lb u{position:absolute;left:32px;top:70px;text-decoration:none;font:700 34px/40px "Galmuri11";color:#8A93A8;white-space:nowrap}
+.last{left:0;right:0;top:1508px;text-align:center;font-weight:900;font-size:84px;letter-spacing:-.04em;color:#14161F;white-space:nowrap}.last em{color:#FF8A1F}

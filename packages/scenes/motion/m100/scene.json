@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m100",
+  "legacyId": "M100",
+  "name": "글자와 색 바꾸기",
+  "description": "입력한 값을 바꾸면 아래 단추의 색과 글이 바뀌어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "코드",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "obj",
+    "k1",
+    "c1",
+    "c2",
+    "k2",
+    "b1",
+    "b2",
+    "pv",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 큰 줄({강조}, 12자 안쪽)",
+        "default": "값만 바꾸면 {바로} 달라져요",
+        "maxLength": 250
+      },
+      "obj": {
+        "type": "string",
+        "title": "코드 첫 줄 이름(4자 안쪽)",
+        "default": "단추",
+        "maxLength": 250
+      },
+      "k1": {
+        "type": "string",
+        "title": "첫째 값 이름(3자 안쪽)",
+        "default": "색",
+        "maxLength": 250
+      },
+      "c1": {
+        "type": "string",
+        "title": "처음 색 이름(빨강·주황·노랑·초록·파랑·보라·분홍·검정·회색 가운데)",
+        "default": "회색",
+        "maxLength": 250
+      },
+      "c2": {
+        "type": "string",
+        "title": "고쳐 쓰는 색 이름(위와 같은 이름 가운데)",
+        "default": "빨강",
+        "maxLength": 250
+      },
+      "k2": {
+        "type": "string",
+        "title": "둘째 값 이름(3자 안쪽)",
+        "default": "글자",
+        "maxLength": 250
+      },
+      "b1": {
+        "type": "string",
+        "title": "처음 단추 글자(6자 안쪽)",
+        "default": "단추",
+        "maxLength": 250
+      },
+      "b2": {
+        "type": "string",
+        "title": "고쳐 쓰는 단추 글자(8자 안쪽)",
+        "default": "지금 신청",
+        "maxLength": 250
+      },
+      "pv": {
+        "type": "string",
+        "title": "미리보기 꼬리표(5자 안쪽)",
+        "default": "미리보기",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "맨 아래 한 줄",
+        "default": "고친 만큼 바로 보여요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m100",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "값만 바꾸면 {바로} 달라져요",
+          "obj": "단추",
+          "k1": "색",
+          "c1": "회색",
+          "c2": "빨강",
+          "k2": "글자",
+          "b1": "단추",
+          "b2": "지금 신청",
+          "pv": "미리보기",
+          "last": "고친 만큼 바로 보여요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

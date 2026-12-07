@@ -1,0 +1,18 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:linear-gradient(160deg,#0F1A1F,#0A0F12)}#glow{left:140px;top:500px;width:800px;height:800px;border-radius:50%;background:radial-gradient(#1FD6A5,transparent 65%);opacity:.22;filter:blur(30px)}
+.k{left:0;right:0;top:190px;text-align:center;font:700 34px "Galmuri11";color:#5E7A80}
+.win{left:80px;top:420px;width:920px;height:760px;border-radius:36px;background:#11181C;border:2px solid #24323A;box-shadow:0 50px 120px rgba(0,0,0,.6);overflow:hidden}
+.bar{left:0;right:0;top:0;height:92px;background:#161F25;border-bottom:2px solid #24323A}.bar i{position:absolute;top:32px;width:26px;height:26px;border-radius:50%}
+.fn{left:0;right:0;top:26px;text-align:center;font:700 34px "Galmuri11";color:#8FA3A9}
+pre{left:86px;top:140px;right:30px;font:700 44px/74.5px "Galmuri11",monospace;color:#D7E3E6;white-space:pre}
+.ln{left:0;top:140px;width:58px;text-align:right;font:700 30px/74.5px "Galmuri11";color:#3A4B52;white-space:pre}
+.s{color:#1FD6A5}.ky{color:#7CC4FF}.p{color:#6B7F86}.car{display:inline-block;width:20px;height:46px;background:#1FD6A5;vertical-align:-8px}
+.run{left:300px;top:1270px;width:480px;height:120px;border-radius:60px;background:#1FD6A5;color:#06231B;font-weight:900;font-size:58px;line-height:120px;text-align:center;box-shadow:0 20px 50px rgba(31,214,165,.3)}
+.pg{left:120px;top:1300px;width:840px;height:60px;border-radius:30px;background:#161F25;border:2px solid #24323A;overflow:hidden}.pg b{display:block;height:100%;background:#1FD6A5}
+.pct{left:0;right:0;top:1390px;text-align:center;font:700 40px "Galmuri11";color:#8FA3A9}
+.toast{left:190px;top:1260px;width:700px;height:140px;border-radius:40px;background:#F3FBF8;color:#06231B;font-weight:900;font-size:60px;line-height:140px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.5)}.toast em{font-style:normal;color:#0FA37C}
+.end{left:0;right:0;top:1560px;text-align:center;font-weight:900;font-size:84px;letter-spacing:-.04em;color:#F3FBF8}.end em{font-style:normal;color:#1FD6A5}
+.cur{width:64px;height:90px}.cur path{fill:#fff;stroke:#06231B;stroke-width:5;stroke-linejoin:round}

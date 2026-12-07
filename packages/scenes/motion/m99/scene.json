@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m99",
+  "legacyId": "M99",
+  "name": "코드 고쳐서 초록",
+  "description": "지워진 줄에 새 글이 들어가고 상태 표시가 초록으로 바뀌어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "코드",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "bad",
+    "ok",
+    "file",
+    "c1",
+    "d1",
+    "a1",
+    "c2",
+    "d2",
+    "a2",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "bad": {
+        "type": "string",
+        "title": "처음 상태(5자 안쪽)",
+        "default": "문제 있음",
+        "maxLength": 250
+      },
+      "ok": {
+        "type": "string",
+        "title": "고친 뒤 상태(5자 안쪽)",
+        "default": "해결",
+        "maxLength": 250
+      },
+      "file": {
+        "type": "string",
+        "title": "창 위 이름(8자 안쪽)",
+        "default": "안내문 고치기",
+        "maxLength": 250
+      },
+      "c1": {
+        "type": "string",
+        "title": "그대로 두는 첫 줄(14자 안쪽)",
+        "default": "제목: 여름 신메뉴 안내",
+        "maxLength": 250
+      },
+      "d1": {
+        "type": "string",
+        "title": "지워지는 줄 1",
+        "default": "기간: 아직 미정",
+        "maxLength": 250
+      },
+      "a1": {
+        "type": "string",
+        "title": "새로 들어오는 줄 1",
+        "default": "기간: 7월 1일부터",
+        "maxLength": 250
+      },
+      "c2": {
+        "type": "string",
+        "title": "그대로 두는 둘째 줄",
+        "default": "장소: 매장 1층",
+        "maxLength": 250
+      },
+      "d2": {
+        "type": "string",
+        "title": "지워지는 줄 2",
+        "default": "상태: 준비 중",
+        "maxLength": 250
+      },
+      "a2": {
+        "type": "string",
+        "title": "새로 들어오는 줄 2",
+        "default": "상태: 주문 가능",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "맨 아래 한 줄({강조})",
+        "default": "고치면 바로 {초록불}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m99",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "bad": "문제 있음",
+          "ok": "해결",
+          "file": "안내문 고치기",
+          "c1": "제목: 여름 신메뉴 안내",
+          "d1": "기간: 아직 미정",
+          "a1": "기간: 7월 1일부터",
+          "c2": "장소: 매장 1층",
+          "d2": "상태: 준비 중",
+          "a2": "상태: 주문 가능",
+          "last": "고치면 바로 {초록불}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

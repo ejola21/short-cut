@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m57",
+  "legacyId": "M57",
+  "name": "명령 한 줄",
+  "description": "검은 창에 짧은 글이 한 줄씩 입력돼요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "코드",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "file",
+    "cmd",
+    "out",
+    "ok",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "명령 {한 줄}이면 끝",
+        "maxLength": 250
+      },
+      "file": {
+        "type": "string",
+        "title": "창 제목",
+        "default": "내 작업 폴더",
+        "maxLength": 250
+      },
+      "cmd": {
+        "type": "string",
+        "title": "쳐지는 명령(18자 안쪽)",
+        "default": "소식지 만들기 --이번주",
+        "maxLength": 250
+      },
+      "out": {
+        "type": "string",
+        "title": "차례로 올라오는 출력(| 로 3~4줄)",
+        "default": "재료 모으는 중|글 다듬는 중|그림 붙이는 중|마무리 확인 중",
+        "maxLength": 250
+      },
+      "ok": {
+        "type": "string",
+        "title": "초록색 성공 줄",
+        "default": "다 됐어요!",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "기다리는 동안 {커피 한 잔}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m57",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "hd": "명령 {한 줄}이면 끝",
+          "file": "내 작업 폴더",
+          "cmd": "소식지 만들기 --이번주",
+          "out": "재료 모으는 중|글 다듬는 중|그림 붙이는 중|마무리 확인 중",
+          "ok": "다 됐어요!",
+          "last": "기다리는 동안 {커피 한 잔}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

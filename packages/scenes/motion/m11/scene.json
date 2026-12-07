@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m11",
+  "legacyId": "M11",
+  "name": "코드에서 영상으로",
+  "description": "글이 입력되고 진행 막대가 찬 뒤 영상 파일 이름이 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "코드",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "file",
+    "code",
+    "btn",
+    "done",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "string",
+        "title": "창 제목",
+        "default": "plan.json",
+        "maxLength": 250
+      },
+      "code": {
+        "type": "string",
+        "title": "쳐지는 코드(| 로 줄바꿈, 6줄 안쪽)",
+        "default": "{|  \"phrase\": \"Take it easy\",|  \"meaning\": \"부담 갖지 마\",|  \"lesson\": \"오늘의 영어\"|}",
+        "maxLength": 250
+      },
+      "btn": {
+        "type": "string",
+        "title": "단추 글자",
+        "default": "만들기",
+        "maxLength": 250
+      },
+      "done": {
+        "type": "string",
+        "title": "끝났을 때 알림",
+        "default": "오늘의 영어.mp4",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "몇 줄이면 {한 편}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m11",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "file": "plan.json",
+          "code": "{|  \"phrase\": \"Take it easy\",|  \"meaning\": \"부담 갖지 마\",|  \"lesson\": \"오늘의 영어\"|}",
+          "btn": "만들기",
+          "done": "오늘의 영어.mp4",
+          "last": "몇 줄이면 {한 편}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

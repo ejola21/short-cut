@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1100px 1000px at 50% 30%,#2A2470,#15123A 72%)}
+.k{left:0;right:0;top:150px;text-align:center;font:700 34px "Galmuri11";color:#7F7BC4}
+#sum{left:70px;top:240px;width:940px;height:300px;border-radius:48px;background:#2A2568;border:3px solid #3D3792;overflow:hidden}
+#fill{inset:0;background:#C4F24A}#shine{left:0;top:-40px;width:170px;height:380px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)}
+#ringw{left:44px;top:57px;width:180px;height:180px}#ringw svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#cnt{left:0;right:0;top:0;text-align:center;font:700 50px/180px "Galmuri11";color:#fff;white-space:nowrap}
+#big{left:44px;top:57px;width:180px;height:180px;border-radius:50%;background:#15123A}#big:after{content:"";position:absolute;left:46px;top:50px;width:84px;height:44px;border-left:20px solid #C4F24A;border-bottom:20px solid #C4F24A;transform:rotate(-45deg)}
+.st{left:262px;top:50px;height:120px;font-weight:900;font-size:96px;line-height:120px;letter-spacing:-.04em;white-space:nowrap}#st1{color:#fff}#st2{color:#15123A}
+.pb{left:266px;top:196px;width:610px;height:18px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.pb b{display:block;height:100%;border-radius:9px;background:#C4F24A}
+.row{left:70px;width:940px;height:170px;border-radius:38px;background:#211D56;border:3px solid #332E7A;overflow:hidden}
+.ic{left:38px;top:40px;width:84px;height:84px;border-radius:50%}
+.iw{border:8px dashed #5A55A8}.ir{border:10px solid rgba(255,255,255,.16);border-top-color:#fff;border-right-color:#fff}
+.ip{background:#C4F24A}.ip:after{content:"";position:absolute;left:21px;top:22px;width:40px;height:21px;border-left:10px solid #15123A;border-bottom:10px solid #15123A;transform:rotate(-45deg)}
+.nm{left:154px;top:0;font-weight:900;font-size:58px;line-height:164px;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.sl{right:42px;top:0;font-weight:800;font-size:46px;line-height:164px;white-space:nowrap}
+.ul{left:0;bottom:0;height:9px;background:#C4F24A}
+.last{left:0;right:0;top:1446px;text-align:center;font-weight:900;font-size:84px;letter-spacing:-.04em;color:#fff;white-space:nowrap}em{font-style:normal;color:#C4F24A}

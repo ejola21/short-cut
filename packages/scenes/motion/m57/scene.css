@@ -1,0 +1,23 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1000px 900px at 50% 40%,#DDF6E3,#C6EBD0 75%)}
+.k{left:0;right:0;top:150px;text-align:center;font:700 34px "Galmuri11";color:#5E8A6D}
+.hd{left:0;right:0;top:250px;text-align:center;font-weight:900;font-size:88px;letter-spacing:-.04em;color:#10201A;white-space:nowrap}em{font-style:normal;color:#0B8F4D}
+#win{left:70px;top:412px;width:940px;height:926px;border-radius:36px;background:#0F1512;overflow:hidden}
+.bar{left:0;right:0;top:0;height:88px;background:#19221D}.bar i{position:absolute;top:31px;width:26px;height:26px;border-radius:8px;background:#34443B}
+.fn{left:160px;right:160px;top:25px;text-align:center;font:700 34px/40px "Galmuri11";color:#7E9488;white-space:nowrap}
+#scr{left:50px;top:130px;width:840px;height:770px;font:700 48px/80px "Galmuri11",monospace;color:#DDE8E1}
+.rw{left:0;width:840px;height:80px;white-space:pre}
+.pr{color:#FFC857}.car{display:inline-block;width:26px;height:52px;background:#3BE37E;vertical-align:-8px;margin-left:4px}
+.sp{display:inline-block;width:52px;color:#FFC857}.tmr{position:absolute;right:0;top:0;color:#55695E;font-size:38px}
+.pg{left:0;height:80px;width:840px;color:#55695E}.pg i{position:absolute;top:17px;width:26px;height:46px;border-radius:5px;background:#22302A}
+.pct{position:absolute;right:0;top:0;color:#DDE8E1}
+#okb{left:-16px;width:872px;height:112px;border-radius:20px;background:#3BE37E;color:#062816;font:700 52px/112px "Galmuri11";white-space:nowrap;padding-left:30px}
+.ck{display:inline-block;width:34px;height:18px;border-left:9px solid #062816;border-bottom:9px solid #062816;transform:rotate(-45deg);margin:0 26px 14px 10px}
+.last{left:0;right:0;top:1404px;text-align:center;font-weight:900;font-size:78px;letter-spacing:-.04em;color:#10201A;white-space:nowrap}
+.key{top:1556px;height:124px;border-radius:26px;background:#F4FBF6;border:5px solid #10201A}.key:after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;background:#B5DCC1}
+#ent{background:#10201A}#ent:after{display:none}
+#ent svg{position:absolute;left:83px;top:27px;width:84px;height:66px}
+.ksh{top:1572px;height:124px;border-radius:26px;background:rgba(16,32,26,.22)}
