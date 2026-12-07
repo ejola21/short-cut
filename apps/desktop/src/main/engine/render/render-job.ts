@@ -25,6 +25,7 @@ import { checkGraphicPlan, createGraphicBase } from './graphic-plan.ts'
 import { prepareStills } from './stills.ts'
 import { withLookOpening } from './look-opening.ts'
 import { prepareVideoPanels, writePanelCommands } from './video-panels.ts'
+import type { OpenEyeWindow } from './eye-stills.ts'
 
 type Paths = ReturnType<typeof enginePaths>
 export type RenderDependencies = {
@@ -33,6 +34,7 @@ export type RenderDependencies = {
   outputDir: string
   sceneDirectory: string
   soundDirectory: string
+  openEyeWindow?: OpenEyeWindow
   onLayerFrame?: (job: Job, time: number, layer: RenderLayer, rgba: Buffer) => void
 }
 
@@ -82,7 +84,7 @@ export async function prepareComposite(
     ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), video.fps)
     : []
   if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
-  const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx)
+  const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx, dependencies.openEyeWindow)
   const panels = await prepareVideoPanels(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal)
   return {
     setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration, cuts, panels,

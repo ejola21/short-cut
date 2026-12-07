@@ -11,6 +11,7 @@ const { collectSoundCues } = require('../src/main/engine/render/sound-effects.ts
 const { buildGradeFilters } = require('../src/main/engine/render/grade.ts')
 const { compositeGraph } = require('../src/main/engine/render/composite.ts')
 const { panelScene, prepareVideoPanels, writePanelCommands } = require('../src/main/engine/render/video-panels.ts')
+const { createEyePicker } = require('../src/main/engine/render/eye-stills.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { nativePaths } = require('../src/main/engine/paths.ts')
 
@@ -183,4 +184,30 @@ test('세 칸 비교는 지정한 프레임에서만 세 가지 색으로 쌓고
   const rows = [15, 45, 75].map((y) => at(1, y))
   assert.ok(rows.every(([red]) => red < 130))
   assert.equal(new Set(rows.map(String)).size, 3)
+})
+
+test('얼굴 조각은 눈을 더 뜬 프레임을 고르고 모델이 없으면 기존 시각을 유지한다', async (t) => {
+  const f = await ffmpegFixture(t)
+  if (!f) return
+  const { directory, ffmpeg, tools } = f
+  const source = join(directory, 'source.mp4')
+  ffmpeg('-f', 'lavfi', '-i', 'color=teal:s=64x96:r=30:d=1', '-c:v', 'mpeg4', source)
+  const face = { cx: 0.5, cy: 0.4, w: 0.2, h: 0.15, score: 1 }
+  const track = { fps: 30, frames: Array.from({ length: 30 }, (_, frame) => ({ t: frame / 30, face })) }
+  const ctx = { cwd: directory, signal: t.signal, trackChild: () => () => {}, log: { error() {}, info() {} } }
+  let scored = 0
+  const eyes = createEyePicker(async () => ({
+    scoreEyes({ size, frames }) {
+      scored++
+      assert.equal(frames.length, 5)
+      assert.ok(frames.every(({ byteLength }) => byteLength === size * size * 3))
+      return [0.1, 0.9, 0.2, 0.9, 0.3]
+    }, close() {},
+  }), tools, source, track, 30, 1, ctx)
+  assert.equal(await eyes.pick(0.5), 10 / 30)
+  assert.equal(await eyes.pick(0.5), 10 / 30)
+  assert.equal(scored, 1)
+  eyes.close()
+  const fallback = createEyePicker(async () => undefined, tools, source, track, 30, 1, ctx)
+  assert.equal(await fallback.pick(0.5), 0.5)
 })
