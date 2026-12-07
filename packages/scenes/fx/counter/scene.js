@@ -1,7 +1,8 @@
 import { panel } from '../../_kit/panel.mjs'
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
 import { countUp } from '../../_kit/numbers.mjs'
-import { art, clamp, fade, ink, scene, yellow } from '../../_kit/reel-text.mjs'
+import { readyImages } from '../../_kit/effect-view.mjs'
+import { art, clamp, fade, ink, yellow } from '../../_kit/reel-text.mjs'
 
 export function create(root, ctx) {
   if (ctx.params.format === 'original' || typeof ctx.params.to === 'string' || ctx.params.icon || ctx.params.speed) {
@@ -23,12 +24,12 @@ export function create(root, ctx) {
     if (legend) for (const row of legend.children) {
       Object.assign(row.style, { borderRadius: '2em', padding: '0.04em 0.12em', boxShadow: '0 3px 8px #0005', background: 'white' })
     }
-    return scene((t) => {
+    return { ready: readyImages(count), seek(t) {
       digits.textContent = countUp(from, to, easeOutCubic((t - 0.1) / speed))
       title.stage.style.opacity = String(fade(ctx, t, icon ? 0.12 : 0.15))
       value.style.transform = `scale(${0.9 + 0.1 * back(t / 0.3)})`
       if (legend) legend.style.opacity = String(clamp((t - 0.2) / 0.2))
-    })
+    } }
   }
   const counter = panel(root, ctx, { height: 550 })
   const from = ctx.params.from ?? 0

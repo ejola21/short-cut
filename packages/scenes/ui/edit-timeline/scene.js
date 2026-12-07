@@ -19,7 +19,7 @@ export function create(root, ctx) {
   const h = height * .19
   const editor = element(plane, { width: `${w}px`, height: `${h}px`, borderRadius: `${width * .03}px`,
     background: '#0e0a0ad7', border: '1px solid #ff463c5a' })
-  for (let i = 0; i < 4; i++) label(editor, `00:0${i}`, { position: 'absolute', left: `${5 + 29 * i}%`, top: '7%',
+  for (let i = 0; i < 4; i++) label(editor, `00:0${i}`, { position: 'absolute', left: `${5 + 26 * i}%`, top: '7%',
     color: '#aaaab0', font: `500 ${width * .022}px monospace` })
   const clips = tracks.flatMap((track, row) => track.map(([start, end]) => ({
     start, node: element(editor, { position: 'absolute', left: `${start * 100}%`, width: `${(end - start) * 100}%`,

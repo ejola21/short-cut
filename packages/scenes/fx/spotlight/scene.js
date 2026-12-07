@@ -12,7 +12,9 @@ export function create(host, ctx) {
   const { width, height } = ctx.size
   const dark = box({ inset: '0' })
   const rays = box({ inset: '0', maskImage: 'radial-gradient(ellipse at center,#000 4%,transparent 59%)' })
-  const word = label(text, { width: '100%', left: '0', top: '50%', textAlign: 'center',
+  const available = 1 - safeArea.left - safeArea.right
+  const word = label(text, { width: ctx.layout ? '100%' : pct(available),
+    left: ctx.layout ? '0' : pct(safeArea.left), top: '50%', textAlign: 'center',
     color: gold, textShadow: `0 .04em .12em ${gold}90, 0 .06em .15em #0008`, translate: '0 -50%',
     ...(sparkle && { fontStyle: 'italic' }) })
   if (part === 'light') host.append(dark, ...(sparkle ? [rays] : []))
@@ -32,7 +34,7 @@ export function create(host, ctx) {
     return { node, phase, speed }
   }).filter(Boolean) : []
   return { ready: part === 'word' ? Promise.all([readyImages(host),
-    fitLabel(word, text, width * (ctx.layout?.width ?? 0.76) * 0.92, height * (ctx.layout?.height ?? 0.16) * 0.9,
+    fitLabel(word, text, width * (ctx.layout?.width ?? available) * 0.92, height * (ctx.layout?.height ?? 0.16) * 0.9,
       'Noto Serif KR', width * (sparkle ? 0.36 : 0.32), 900)]) : Promise.resolve(),
   seek(t) {
     const face = ctx.face(t) ?? { cx: 0.5, cy: 0.42, w: 0.18 }

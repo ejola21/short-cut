@@ -1,4 +1,5 @@
 import { back } from '../../_kit/ease.mjs'
+import { safeArea } from '../../_kit/safe-area.mjs'
 import { ramp, splitProgress } from '../../_kit/grade-anim.mjs'
 import { box, label, picture, fitLabel, pct, readyImages } from '../../_kit/effect-view.mjs'
 
@@ -23,7 +24,7 @@ export function create(host, ctx) {
     const k = splitProgress(t, ctx.duration, true)
     panel.style.height = pct(0.5 * k)
     panel.hidden = k * height < 2
-    tag.style.top = pct(0.39 * k)
+    tag.style.top = pct(Math.max(safeArea.top + 0.07, 0.39 * k))
     tag.style.opacity = String(ramp(t - 0.3, ctx.duration - 0.3, 0.08, 0.2))
     tag.style.scale = String(0.5 + 0.5 * back((t - 0.3) / 0.3))
   } }
