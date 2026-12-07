@@ -27,9 +27,22 @@ export function create(root, ctx) {
   if (part === 'front' && look !== 'bento') return scene(() => {})
   const front = part === 'front'
   const shoulder = look === 'shoulder'
-  const chart = art(root, ctx, { height: front ? 225 : 500, y: shoulder || look === 'bento' && !front ? 0.255 : 0.66,
-    side: (shoulder || look === 'bento') && !front ? 'above' : 'below' })
-  const wrap = element(chart.stage, { position: 'absolute', inset: shoulder ? '12% 20%' : '1.5% 1%', color: 'white' })
+  const bento = look === 'bento'
+  const tileHeights = [1, 0.56, 1.3]
+  const tileWidth = 0.32
+  const surface = shoulder ? { width: 492, height: 492 * 1056 / 1760, inset: '12% 20%', innerWidth: 0.6, innerHeight: 0.76 }
+    : { width: 1080 * 0.74, height: 1080 * 0.46, inset: '1.5% 1%', innerWidth: 0.98, innerHeight: 0.97 }
+  if (bento && !front) {
+    surface.width = 1080 * 0.9
+    surface.height = 1080 * ctx.size.height / ctx.size.width * 0.3
+  }
+  if (front) {
+    surface.width = 820 * surface.innerWidth
+    surface.height = surface.width * tileWidth * Math.max(...tileHeights)
+  }
+  const chart = art(root, ctx, { width: surface.width / surface.innerWidth, height: surface.height / surface.innerHeight,
+    y: shoulder || bento && !front ? 0.255 : 0.66, side: (shoulder || bento) && !front ? 'above' : 'below', preserveAspect: true })
+  const wrap = element(chart.stage, { position: 'absolute', inset: surface.inset, color: 'white' })
   const units = lines(text, 2), targets = lines(to, 2)
   const number = chart.text((targets[0] ?? '') + ' ', { x: 0.52, width: 0.38, y: 0.042, height: 0.26, size: 102,
     parent: wrap, align: 'right' })
@@ -38,16 +51,19 @@ export function create(root, ctx) {
   if (front) {
     number.remove()
     label.remove()
-    const tiles = [0, 1, 2].map((i) => {
-      const tile = element(wrap, { position: 'absolute', top: '0', height: '100%', left: `${i * 34}%`, width: '32%' })
-      glass(tile, chart.w * 0.31, chart.h * 0.97)
+    const tiles = tileHeights.map((aspect, i) => {
+      const width = chart.w * surface.innerWidth * tileWidth
+      const height = width * aspect
+      const tile = element(wrap, { position: 'absolute', top: `calc(50% - ${height / 2}px)`, height: `${height}px`,
+        left: `${i * 34}%`, width: `${tileWidth * 100}%` })
+      glass(tile, width, height)
       return tile
     })
     const [percent, ringLabel] = String(donut ?? '').split('::')
     const [metric, metricLabel] = String(kpi ?? '').split('::')
     const [barsInput, barsLabel] = String(bars ?? '').split('::')
     const pct = chart.text(percent, { parent: tiles[0], width: 0.32, y: 0.15, height: 0.51, size: 34 })
-    const value = chart.text(metric, { parent: tiles[1], width: 0.32, y: 0.18, height: 0.54, size: 44 })
+    const value = chart.text(metric, { parent: tiles[1], width: tileWidth, y: 0.18, height: 0.54, size: 44 })
     pct.style.width = value.style.width = '100%'
     const tileLabels = [ringLabel, metricLabel, barsLabel]
     tileLabels.forEach((text, i) => {
@@ -76,7 +92,7 @@ export function create(root, ctx) {
     })
   }
 
-  glass(wrap, chart.w * (shoulder ? 0.6 : 0.98), chart.h * (shoulder ? 0.76 : 0.97))
+  glass(wrap, chart.w * surface.innerWidth, chart.h * surface.innerHeight)
   const canvas = drawing(wrap, 100, 100)
   const points = Array.from({ length: 61 }, (_, i) => {
     const u = i / 60

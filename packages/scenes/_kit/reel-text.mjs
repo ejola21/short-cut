@@ -24,14 +24,17 @@ export function element(parent, style, tag = 'div') {
   return node
 }
 
-export function art(root, ctx, { width = 820, height, center = 0.5, y = 0.68, side } = {}) {
+export function art(root, ctx, { width = 820, height, center = 0.5, y = 0.68, side, preserveAspect = false } = {}) {
   const box = ctx.layout
   const { width: widthPx, height: heightPx } = ctx.size
-  const unit = widthPx / 1080
   const safeWidth = 1 - safeArea.left - safeArea.right
   const safeHeight = 1 - safeArea.top - safeArea.bottom
-  const w = Math.min(width * unit, (box?.width ?? safeWidth) * widthPx)
-  const h = Math.min(height * unit, (box?.height ?? safeHeight) * heightPx)
+  const availableWidth = (box?.width ?? safeWidth) * widthPx
+  const availableHeight = (box?.height ?? safeHeight) * heightPx
+  const designUnit = widthPx / 1080
+  const unit = preserveAspect ? Math.min(designUnit, availableWidth / width, availableHeight / height) : designUnit
+  const w = Math.min(width * unit, availableWidth)
+  const h = Math.min(height * unit, availableHeight)
   const head = headBox(ctx.face(0))
   if (side === 'above' && head) y = Math.min(y, head.y - h / heightPx / 2 - 0.012)
   if (side === 'below' && head) y = Math.max(y, head.y + head.height + h / heightPx / 2 + 0.012)

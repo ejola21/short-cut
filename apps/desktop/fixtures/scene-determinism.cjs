@@ -243,6 +243,43 @@ app.whenReady().then(async () => {
       }
     }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
+    const glassRatios = await compositor.window.webContents.executeJavaScript(`(async (size) => {
+      const { create } = await import('/scenes/chart/glass-graph/scene.js')
+      const surfaces = []
+      for (const [look, part] of [['card', 'back'], ['shoulder', 'back'], ['bento', 'back'], ['bento', 'front']]) {
+        for (const height of [.36, .095]) {
+          const layout = { x: .12, y: .08, width: .76, height }
+          const host = document.createElement('div')
+          host.style.cssText = 'position:absolute;inset:0'
+          document.body.append(host)
+          const effect = create(host, {
+            layout, size, face: () => null, duration: 3,
+            params: { look, part, text: '저장 수|댓글 수', to: '12K|23K', bars: '12|23', kpi: '12K', donut: '29%' },
+          })
+          await effect.ready
+          effect.seek(1.65)
+          const sizes = [...host.querySelectorAll('canvas')].map((canvas) => {
+            const { width, height } = canvas.getBoundingClientRect()
+            return { width, height }
+          })
+          surfaces.push(sizes)
+          host.remove()
+        }
+      }
+      return surfaces
+    })(${JSON.stringify(output)})`)
+    const originalRatios = [[.74 / .46], [1760 / 1056], [.9 * output.width / (.3 * output.height)], [1, 1 / .56, 1 / 1.3]]
+    for (const [index, ratios] of originalRatios.entries()) {
+      const [roomy, tight] = glassRatios.slice(index * 2, index * 2 + 2)
+      assert.equal(roomy.length, ratios.length)
+      assert.equal(tight.length, ratios.length)
+      for (const [tile, ratio] of ratios.entries()) {
+        for (const { width, height } of [roomy[tile], tight[tile]]) {
+          assert.ok(Math.abs(width / height - ratio) < .005, JSON.stringify({ index, tile, width, height, ratio }))
+        }
+        assert.ok(tight[tile].width < roomy[tile].width && tight[tile].height < roomy[tile].height)
+      }
+    }
     const textCases = [
       ['fx.face-lock', { part: 'tag' }, true], ['fx.spotlight', { part: 'word', mode: 'spot' }, true],
       ['fx.spotlight', { part: 'word', mode: 'sparkle' }, true], ['fx.freeze', {}, false],
@@ -537,7 +574,11 @@ app.whenReady().then(async () => {
       const plan = build(sample.params)
       const layerFor = ({ layer, behindMask = scene.behindMask }) => layer === 'behind' && behindMask === 'head' ? 'head' : layer
       const layers = [...new Set(plan.items.map(layerFor))]
-      const hash = async (t) => Promise.all(layers.map((layer) => capture(scene, t, false, false, layer)))
+      async function hash(t) {
+        const hashes = []
+        for (const layer of layers) hashes.push(await capture(scene, t, false, false, layer))
+        return hashes
+      }
       assert.deepEqual((await compositor.setup(plan, transcript, middleTrack)).warnings, [], legacyId)
       const first = await hash(.3)
       await hash(3.2)
