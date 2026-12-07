@@ -10,6 +10,7 @@ import { lookNames, resolveTheme } from './_kit/theme.mjs'
 import { layouts as cardLayouts, palettes as cardPalettes } from './_kit/card-gallery.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import { checkMedia } from './check-media.mjs'
+import { checkComposeCandidates } from './_compose/check.mjs'
 import { applySet } from './_sets/apply.mjs'
 import { checkReelyCutSounds } from './_sfx/check.mjs'
 import { reelycutCues, reelycutCueEffects } from './_sfx/reelycut-cues.mjs'
@@ -143,6 +144,8 @@ for (const scene of scenes) {
 const reelNumbers = scenes.flatMap(({ legacyId, presets }) =>
   [legacyId, ...(presets ?? []).map((preset) => preset.legacyId)].filter((id) => id?.startsWith('R')))
 if (new Set(reelNumbers).size !== reelNumbers.length) throw new Error('겹치는 릴리컷 효과 번호가 있습니다.')
+const composeSource = await readOptional(join(root, '_compose', 'candidates.json'))
+const compose = composeSource ? checkComposeCandidates(JSON.parse(composeSource), scenes) : undefined
 const setDirectory = join(root, '_sets')
 const sets = []
 if (resolve(root) === import.meta.dirname) {
@@ -312,7 +315,7 @@ try {
     const { surface, accent, accentOnSurface } = resolveTheme({ preset: id })
     return { id, name, surface, accent, accentOnSurface }
   })
-  await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets }, null, 2) + '\n')
+  await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets, compose }, null, 2) + '\n')
 
   // A competing build can publish between these renames. Try again with its
   // completed output moved aside, then delete only our private staging tree.

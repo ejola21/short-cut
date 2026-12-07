@@ -3,7 +3,7 @@ import type { Job, Plan, SceneCatalog } from '@short-cut/schema'
 import type { GraphicSelection } from '../shared/workflow.ts'
 import { Progress } from './reels.tsx'
 import { ko } from './strings.ko.ts'
-import { matchesMotion } from './workflow.ts'
+import { matchesMotion } from '../shared/scene-ref.ts'
 
 type Props = {
   step: number; catalog: SceneCatalog; plan?: Plan; sfxDefault: boolean; busy: boolean;

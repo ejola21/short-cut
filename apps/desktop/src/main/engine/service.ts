@@ -46,7 +46,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   const preview = rendering && !handlers.some(({ type }) => type === 'preview') ? [previewHandler(paths, tools, rendering)] : []
   const cardnews = rendering && !handlers.some(({ type }) => type === 'cardnews') ? [cardnewsHandler(paths, rendering)] : []
   const compose = rendering && !handlers.some(({ type }) => type === 'compose')
-    ? [composeHandler(paths, rendering.catalog, rendering.sceneDirectory, composition)] : []
+    ? [composeHandler(paths, rendering.catalog, rendering.sceneDirectory, composition, settings)] : []
   const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'

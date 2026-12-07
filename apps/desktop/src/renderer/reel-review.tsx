@@ -1,10 +1,12 @@
-import { isSceneNumber, matchesSceneNumber, matchesSet } from '../../../../packages/mcp-adapter/src/scene-lookup.mjs'
+import { isSceneNumber, matchesMotion, matchesSceneNumber } from '../shared/scene-ref.ts'
+import { motionWindow } from '../shared/motion-window.ts'
+import { matchesSet } from '../../../../packages/mcp-adapter/src/scene-lookup.mjs'
 import { applySet } from '../../../../packages/scenes/_sets/apply.mjs'
 import { useEffect, useRef, useState } from 'react'
 import type { Job, Plan, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import type { AnalysisSummary } from '../shared/workflow.ts'
 import { ko } from './strings.ko.ts'
-import { editTextField, matchesMotion, motionWindow, replaceScene, textFields } from './workflow.ts'
+import { editTextField, replaceScene, textFields } from './workflow.ts'
 
 type Props = {
   plan: Plan; analysis: AnalysisSummary; catalog: SceneCatalog; stills?: Job; video?: Job; busy: boolean; showScenes: boolean;

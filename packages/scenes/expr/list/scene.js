@@ -11,6 +11,7 @@ export function create(root, ctx) {
     const start = show ? 0.22 : 0.06
     const step = (0.94 - start) / Math.max(1, items.length)
     const gap = ctx.params.stagger ? Math.min(0.45, ctx.duration * 0.6 / Math.max(1, items.length)) : 0
+    const ticks = ctx.params.ticks?.split('|').filter((tick) => tick.trim()).map(Number)
     const rows = items.map((item, i) => {
       const y = start + i * step
       const number = list.text(i + 1, { y, x: 0.065, width: 0.12, height: step, size: 57, color: ink, shadow: false })
@@ -25,7 +26,7 @@ export function create(root, ctx) {
     return scene((t) => {
       list.stage.style.opacity = String(fade(ctx, t, 0.1))
       rows.forEach(({ number, text }, i) => {
-        const elapsed = t - 0.1 - i * gap
+        const elapsed = Number.isFinite(ticks?.[i]) ? t + ctx.start - ticks[i] : t - 0.1 - i * gap
         const x = (easeOutCubic(elapsed / 0.3) - 1) * 65 * list.unit
         const scale = 0.7 + 0.3 * back(elapsed / 0.3)
         number.style.opacity = text.style.opacity = String(clamp(elapsed / 0.12))

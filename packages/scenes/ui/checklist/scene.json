@@ -32,6 +32,7 @@
         "maxLength": 250,
         "title": "화면 글자"
       },
+      "ticks": { "type": "string", "maxLength": 160 },
       "look": {
         "type": "string",
         "enum": [

@@ -11,6 +11,10 @@ import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
 import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
+import { scriptBeats } from './beats.ts'
+import { shortlist } from './candidates.ts'
+import { repairCopy, repairReel } from './repair-reel.ts'
+import { checkEvidenceNumbers, normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
 import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, themeForBrief } from './rules.ts'
@@ -34,18 +38,26 @@ const inputSchema = {
   },
 }
 
-export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean) {
+export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean, repair = false) {
   const themed = raw && typeof raw === 'object' && !Array.isArray(raw)
     ? { ...raw, theme: themeForBrief(input.brief) } : raw
   if (input.target === 'reel') {
-    const parsed = parsePlan(themed)
+    const normalized = normalizeComposition(themed, catalog, input)
+    const parsed = parsePlan(normalized.value)
     for (const item of parsed.items) item.end = snapPlanEnd(item.end, input.duration, parsed.output.fps)
-    const findings = checkReelRules(parsed, catalog, input)
+    const repairs = repair ? repairReel(parsed, catalog, input) : new Map<string, string>()
+    const findings = repair ? normalized.findings.filter(({ code }) => code !== 'hook_fast') :
+      [...normalized.findings, ...checkReelRules(parsed, catalog, input)]
+    if (repair && normalized.findings.some(({ code }) => code === 'hook_fast')) {
+      repairs.set('hook_fast', '도입부에 맞지 않는 빠른 화면 효과를 뺐어요.')
+    }
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
     const { plan, warnings } = validatePlan(parsed, catalog,
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
-    const checked = checkReelRules(plan, catalog, input)
-    return { target: 'reel' as const, value: plan, warnings, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
+    const evidence = checkEvidenceNumbers(plan, catalog, input)
+    if (repair) for (const [code, message] of repairCopy(plan, catalog, input)) repairs.set(code, message)
+    const checked = [...evidence, ...checkReelRules(plan, catalog, input)]
+    return { target: 'reel' as const, value: plan, warnings: [...warnings, ...repairs.values()], repairs: [...repairs.keys()], findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
   }
   const { deck, warnings } = validateDeck(themed, catalog)
   if (input.cardSequence && input.cardSequence.join() !== deck.slides.map(({ cardId }) => cardId).join()) {
@@ -60,7 +72,7 @@ const retryMessages = {
   schema: '출력 스키마의 필수 키, 값 범위, 장면 또는 카드 옵션을 확인해 주세요.',
 }
 
-export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration): JobHandler {
+export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration, settings?: import('../transport.ts').Route): JobHandler {
   const today = join(sceneDirectory, 'card', 'templates', 'tpl.today-expression.json')
   return {
     type: 'compose', lane: 'ai', inputSchema,
@@ -79,13 +91,17 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       const started = performance.now()
       const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
       const { projectId, id } = ctx.job
-      const [script, hasTrack, hasMask] = await Promise.all([
+      const [script, hasTrack, hasMask, preferences] = await Promise.all([
         readTranscript(paths, projectId),
         isReadableFile(paths.analysisFile(projectId, 'track.json').file),
         isReadableFile(paths.analysisFile(projectId, 'mask.mkv').file),
+        settings?.({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined }),
       ])
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
-      const input: ComposeInput = { target, brief, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+      const { look, accent, sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
+      const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx,
+        cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [],
+        duration: script?.durationSec ?? 0, hasTrack, hasMask }
       const available = new Map(config?.providers.map((item) => [item.id, item]))
       const warnings: string[] = []
       const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]
@@ -135,7 +151,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
           let raw: unknown
           try { raw = extractJsonObject(completion.text) } catch { retryErrors.push(retryMessages.json); continue }
           try {
-            validated = validateComposition(raw, catalog, input, hasMask)
+            validated = validateComposition(raw, catalog, input, hasMask, true)
             if (validated.target === 'cardnews' && template?.gallery) {
               const { value } = validated
               value.gallery = template.gallery
@@ -158,7 +174,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       const fallback = !validated && provider !== 'rules'
       if (fallback) warnings.push(selected ? '공급자 응답을 사용할 수 없어 규칙으로 구성했어요.' : '쓸 수 있는 공급자가 없어 규칙으로 구성했어요.')
       if (!validated) {
-        const raw = target === 'reel' ? composeReelByRules(input) :
+        const raw = target === 'reel' ? composeReelByRules(input, catalog) :
           composeDeckByRules(input, template ?? parseDeck(await readJson({ file: today, temp: today })))
         validated = validateComposition(raw, catalog, input, hasMask)
       }
@@ -170,6 +186,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         : { deckId: await saveDeck(paths, projectId, validated.value) }
       const file = paths.jobFile(projectId, id, 'compose-log.json')
       await writeJson({ file, temp: `${file}.part` }, {
+        ...(target === 'reel' && { suggestedSets: shortlist(catalog, scriptBeats(input.lines, input.duration), input).suggestedSets.map(({ id }) => id) }),
         provider: selected?.id ?? 'rules', model, attempts, elapsedMs: Math.round(performance.now() - started), usage, fallback,
       })
       return { ...reference, artifacts: [await fileArtifact(file, 'json', '구성 기록')] }

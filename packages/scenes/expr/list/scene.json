@@ -37,6 +37,7 @@
           "응용하기"
         ]
       },
+      "ticks": { "type": "string", "maxLength": 160 },
       "stagger": {
         "type": "boolean"
       },
