@@ -135,7 +135,7 @@ export interface StillRequest {
   crop?: 'face'
 }
 export type SceneSfx = SceneSoundCue[] | { reelycut: string; fixed?: SceneSoundCue[] }
-export type ScenePreset = { id: string; name?: string; still?: string; sfx?: SceneSfx } & (
+export type ScenePreset = { id: string; name?: string; still?: string; sfx?: SceneSfx; defaultDuration?: number | 'end' } & (
   { legacyId: string; options: Record<string, unknown>; params?: never } |
   { legacyId?: never; options?: never; params: Record<string, unknown> }
 )
@@ -148,8 +148,20 @@ export interface GradeSettings {
   fadeIn?: number
   fadeOut?: number
   keys?: { t: number; filter: number | 'region'; values: Record<string, number> }[]
-  region?: { type: 'wipe'; angle: number; from: number; to: number } |
-    { type: 'rect'; x: number; y: number; w: number; h: number }
+  region?: { type: 'wipe'; angle: number; from: number; to: number; outside?: boolean } |
+    { type: 'rect'; x: number; y: number; w: number; h: number } |
+    { type: 'face-band'; halfHeight: number; feather: number } |
+    { type: 'face-circle'; speed: number; radius: number; feather: number }
+}
+export interface SceneCompanion {
+  sceneId: string
+  params?: Record<string, unknown>
+  layer?: SceneLayer
+  behindMask?: BehindMask
+  start?: number
+  end?: number
+  inherit?: string[]
+  when?: Record<string, string>
 }
 export interface SceneSoundCue {
   at: 'start' | 'end' | number
@@ -173,6 +185,7 @@ export interface SceneCatalogEntry {
   behindMask?: BehindMask
   speed?: 'fast'
   stills?: StillRequest[]
+  companions?: SceneCompanion[]
   textSlots: string[]
   options: Record<string, unknown>
   license: string
@@ -180,7 +193,7 @@ export interface SceneCatalogEntry {
   module: string
   css?: string
   sfx?: SceneSfx
-  layout?: { preferredHeight: number; minScale: number; bandOrder?: ['top', 'bottom'] | ['bottom', 'top'] }
+  layout?: { preferredHeight: number; minScale: number; bandOrder?: ['top', 'bottom'] | ['bottom', 'top']; when?: Record<string, string> }
   filterNames?: string[]
   size?: [1080, 1350]
   summaryKey?: string

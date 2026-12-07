@@ -61,6 +61,7 @@ export async function renderMedia(paths: Paths, projectId: string) {
 
 export async function prepareComposite(
   type: 'render' | 'preview', paths: Paths, tools: NativeTools, dependencies: RenderDependencies, ctx: JobContext<Record<string, unknown>>,
+  width?: number,
 ) {
   const { projectId, id } = ctx.job
   const native = { ...ctx, cwd: ctx.jobDir }
@@ -79,7 +80,7 @@ export async function prepareComposite(
   const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx)
   return {
     setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration,
-    gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal, ctx.jobDir),
+    gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal, ctx.jobDir, track, width),
     soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
     cues: collectSoundCues(plan, dependencies.catalog, duration),
   }

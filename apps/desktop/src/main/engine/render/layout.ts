@@ -125,22 +125,25 @@ function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
 export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined,
   faces: (Rect | undefined)[], fps: number, assigned?: Layouts) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  const entries = plan.items.map((item, index) => ({ item, index, scene: scenes.get(item.sceneId) }))
-    .filter(({ item, scene, index }) => item.layer === 'front' && scene?.layout && !assigned?.[index])
+  const entries = plan.items.flatMap((item, index) => {
+    const scene = scenes.get(item.sceneId)
+    const layout = layoutForItem(scene, item)
+    return item.layer === 'front' && scene && layout && !assigned?.[index] ? [{ item, index, scene, layout }] : []
+  })
   const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
     ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
   const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)
   const placed = layouts.flatMap((spans) => spans ?? [])
   const warnings: string[] = []
-  for (const { item, index, scene } of ordered) {
+  for (const { item, index, scene, layout } of ordered) {
     const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]
     const spans = ranges.map(({ start, end }) => {
       const range = { start, end }
       const obstacle = faceUnion(faces, range, fps)
       const occupied = occupiedBoxes(placed, range)
-      const result = locate(obstacle, occupied, scene!.layout!, item.params.position)
+      const result = locate(obstacle, occupied, layout, item.params.position)
       if (result.warning) {
-        const warning = `얼굴이 커서 ${scene!.name} 장면이 얼굴과 겹칠 수 있어요`
+        const warning = `얼굴이 커서 ${scene.name} 장면이 얼굴과 겹칠 수 있어요`
         if (!warnings.includes(warning)) warnings.push(warning)
       }
       return { ...range, box: result.box }
@@ -149,4 +152,9 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
     placed.push(...spans)
   }
   return { layouts, warnings }
+}
+
+export function layoutForItem(scene: SceneCatalogEntry | undefined, item: PlanItem) {
+  const layout = scene?.layout
+  return layout && Object.entries(layout.when ?? {}).every(([key, value]) => item.params[key] === value) ? layout : undefined
 }
