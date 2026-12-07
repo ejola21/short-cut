@@ -149,7 +149,7 @@ const compose = composeSource ? checkComposeCandidates(JSON.parse(composeSource)
 const setDirectory = join(root, '_sets')
 const sets = []
 if (resolve(root) === import.meta.dirname) {
-  const deferred = new Set(['R35', 'R116', 'R117', 'R118'])
+  const deferred = new Set(['R116', 'R117', 'R118'])
   const expected = Array.from({ length: 119 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`)
     .filter((id) => !deferred.has(id))
   const missing = expected.filter((id) => !reelNumbers.includes(id))

@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.glass-widgets",
+  "name": "유리 위젯",
+  "description": "투명한 유리 카드에 기록, 음악, 일정과 숫자를 띄워요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3.4,
+  "needs": [],
+  "layerHint": "front",
+  "legacyId": "R35",
+  "sfx": {
+    "reelycut": "glass-widgets"
+  },
+  "textSlots": [
+    "title",
+    "number",
+    "sub",
+    "progressTitle",
+    "progressValue",
+    "name",
+    "handle",
+    "viewsTitle",
+    "views",
+    "musicTitle",
+    "musicTime",
+    "day",
+    "date",
+    "event",
+    "quality",
+    "qualityLabel",
+    "pill"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 22,
+        "default": "이번 주 기록",
+        "title": "통계 제목"
+      },
+      "number": {
+        "type": "string",
+        "maxLength": 12,
+        "default": "38",
+        "title": "통계 숫자"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 22,
+        "default": "저장한 순간",
+        "title": "통계 설명"
+      },
+      "progressTitle": {
+        "type": "string",
+        "maxLength": 20,
+        "default": "영상 만드는 중",
+        "title": "진행 상태 제목"
+      },
+      "progressValue": {
+        "type": "string",
+        "maxLength": 10,
+        "default": "75%",
+        "title": "진행 상태 숫자"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 20,
+        "default": "내 계정",
+        "title": "계정 이름"
+      },
+      "handle": {
+        "type": "string",
+        "maxLength": 22,
+        "default": "@my.account",
+        "title": "계정 아이디"
+      },
+      "viewsTitle": {
+        "type": "string",
+        "maxLength": 20,
+        "default": "인기 영상",
+        "title": "조회수 제목"
+      },
+      "views": {
+        "type": "string",
+        "maxLength": 12,
+        "default": "19.7만",
+        "title": "조회수 숫자"
+      },
+      "musicTitle": {
+        "type": "string",
+        "maxLength": 20,
+        "default": "잔잔한 리듬",
+        "title": "음악 이름"
+      },
+      "musicTime": {
+        "type": "string",
+        "maxLength": 12,
+        "default": "0:25",
+        "title": "음악 길이"
+      },
+      "day": {
+        "type": "string",
+        "maxLength": 12,
+        "default": "수요일",
+        "title": "요일"
+      },
+      "date": {
+        "type": "string",
+        "maxLength": 10,
+        "default": "21",
+        "title": "날짜"
+      },
+      "event": {
+        "type": "string",
+        "maxLength": 20,
+        "default": "영상 올리기",
+        "title": "일정 이름"
+      },
+      "quality": {
+        "type": "string",
+        "maxLength": 10,
+        "default": "4K",
+        "title": "화질 숫자"
+      },
+      "qualityLabel": {
+        "type": "string",
+        "maxLength": 16,
+        "default": "고화질",
+        "title": "화질 설명"
+      },
+      "pill": {
+        "type": "string",
+        "maxLength": 25,
+        "default": "영상 편집 기록",
+        "title": "아래 이름표"
+      }
+    }
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.glass-widgets",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "title": "이번 주 기록",
+          "number": "38",
+          "sub": "저장한 순간",
+          "progressTitle": "영상 만드는 중",
+          "progressValue": "75%",
+          "name": "내 계정",
+          "handle": "@my.account",
+          "viewsTitle": "인기 영상",
+          "views": "19.7만",
+          "musicTitle": "잔잔한 리듬",
+          "musicTime": "0:25",
+          "day": "수요일",
+          "date": "21",
+          "event": "영상 올리기",
+          "quality": "4K",
+          "qualityLabel": "고화질",
+          "pill": "영상 편집 기록"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}
