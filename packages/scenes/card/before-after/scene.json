@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "card.before-after",
+  "name": "바꾸기 전후 카드",
+  "description": "두 표현을 나란히 놓고 달라진 부분을 보여 줘요.",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "before",
+    "after"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "조금 더 부드럽게 부탁해요"
+      },
+      "before": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "Give me a minute."
+      },
+      "after": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "Could you give me a minute?"
+      },
+      "imageBefore": {
+        "enum": [
+          "photos/001",
+          "photos/014",
+          "photos/027",
+          "photos/041",
+          "photos/058",
+          "photos/073",
+          "photos/before",
+          "photos/after",
+          "broll/001",
+          "broll/014",
+          "broll/027",
+          "broll/041",
+          "broll/058"
+        ]
+      },
+      "imageAfter": {
+        "enum": [
+          "photos/001",
+          "photos/014",
+          "photos/027",
+          "photos/041",
+          "photos/058",
+          "photos/073",
+          "photos/before",
+          "photos/after",
+          "broll/001",
+          "broll/014",
+          "broll/027",
+          "broll/041",
+          "broll/058"
+        ]
+      }
+    }
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "title"
+}

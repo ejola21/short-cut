@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "card.quote",
+  "name": "따옴표로 보여 주는 카드",
+  "description": "큰 따옴표 아래에 기억하고 싶은 문장을 넣어요.",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "by"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "A little practice goes a long way."
+      },
+      "by": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "오늘의 영어 표현"
+      }
+    }
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "text"
+}

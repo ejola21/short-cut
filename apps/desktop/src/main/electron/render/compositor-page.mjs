@@ -80,6 +80,7 @@ async function setup({ plan, catalog, transcript, track }) {
           get layout() { return layout },
           measureInk: plan.measureInk,
           params: item.params,
+          cardGallery: plan.cardGallery,
           size: { width: plan.output.width, height: plan.output.height },
           duration: item.end - item.start,
           seed,

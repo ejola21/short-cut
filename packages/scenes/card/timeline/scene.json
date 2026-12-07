@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "card.timeline",
+  "name": "시간 순서 카드",
+  "description": "언제 무슨 일을 하는지 세로줄에 차례로 표시해요.",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "items[].when",
+    "items[].title",
+    "items[].detail"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "일주일 영어 연습"
+      },
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            }
+          },
+          "required": [
+            "when",
+            "title",
+            "detail"
+          ],
+          "additionalProperties": false
+        },
+        "default": [
+          {
+            "when": "첫날",
+            "title": "이해해요",
+            "detail": "뜻을 먼저 읽어요."
+          },
+          {
+            "when": "둘째 날",
+            "title": "따라 해요",
+            "detail": "예문을 소리 내어 읽어요."
+          },
+          {
+            "when": "마지막 날",
+            "title": "써 봐요",
+            "detail": "내 이야기를 한 문장으로 말해요."
+          }
+        ]
+      }
+    }
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "title"
+}

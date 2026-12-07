@@ -13,42 +13,56 @@ app.whenReady().then(async () => {
   const root = resolve(__dirname, '../../..')
   const compositor = await openCompositor(root, output, new AbortController().signal)
   const cards = compositor.catalog.scenes.filter(({ kind }) => kind === 'card')
-  assert.equal(cards.length, 9)
+  assert.equal(cards.length, 17)
   const phrase = '한글 표현을 문장 안에서 소리 내어 읽고 영어로 상황에 맞게 바꾸어 연습해 보세요. We can take a little more time to practice this expression together.'
   function extend(value) {
     if (Array.isArray(value)) return value.map(extend)
-    if (typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'side' ? item : extend(item)]))
-    return phrase
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'side' ? item : extend(item)]))
+    return typeof value === 'string' ? phrase : value
   }
   try {
-    for (const scene of cards) {
+    const cases = cards.map((scene) => {
       const defaults = Object.fromEntries(Object.entries(scene.options.properties).map(([name, value]) => [name, value.default]))
-      const params = extend(defaults)
-      await compositor.setup({ kind: 'card', seed: 0, output,
-        items: [{ id: 'glyph', sceneId: scene.id, start: 0, end: 1, params: defaults }] })
-      const regions = await compositor.window.webContents.executeJavaScript(`(async ({ module, params }) => {
+      return { scene, params: extend(defaults), cardGallery: undefined }
+    })
+    for (const { deck } of compositor.catalog.templates.filter(({ legacyId }) => legacyId)) {
+      for (const [index, slide] of deck.slides.entries()) {
+        cases.push({ scene: cards.find(({ id }) => id === slide.cardId), params: slide.params,
+          cardGallery: { ...deck.gallery, index, total: deck.slides.length } })
+      }
+    }
+    await compositor.setup({ kind: 'card', seed: 0, output, items: [] })
+    const testCases = cases.map(({ scene, params, cardGallery }) =>
+      ({ id: scene.id, module: `/scenes/${scene.directory}/${scene.module}`, params, cardGallery }))
+    const results = await compositor.window.webContents.executeJavaScript(`(async (cases) => {
+      const results = []
+      for (const { id, module, params, cardGallery } of cases) {
         const { create } = await import(module)
         const root = document.createElement('section')
         Object.assign(root.style, { position: 'absolute', inset: '0' })
         document.body.append(root)
-        const scene = create(root, { params })
+        const scene = create(root, { params, cardGallery })
         await scene.ready
         scene.seek(0)
         const regions = [...root.querySelectorAll('[data-card-text]')].map((node) => {
           const range = document.createRange()
           range.selectNodeContents(node)
           const boxes = [...range.getClientRects()].map(({ left, top, right, bottom }) => ({ left, top, right, bottom }))
-          return { clipped: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1, boxes }
+          return { value: node.textContent, clipped: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1,
+            size: [node.clientWidth, node.scrollWidth, node.clientHeight, node.scrollHeight], boxes }
         })
         root.remove()
-        return regions
-      })(${JSON.stringify({ module: `/scenes/${scene.directory}/${scene.module}`, params })})`)
-      assert.ok(regions.length >= 2, scene.id)
+        results.push({ id, regions })
+      }
+      return results
+      })(${JSON.stringify(testCases)})`)
+    for (const { id, regions } of results) {
+      assert.ok(regions.length >= 2, id)
       for (const region of regions) {
-        assert.equal(region.clipped, false, scene.id)
+        assert.equal(region.clipped, false, `${id} ${JSON.stringify(region)}`)
         for (const box of region.boxes) {
           assert.ok(box.left >= 64.8 && box.right <= 1015.2 && box.top >= 81 && box.bottom <= 1269,
-            `${scene.id} ${JSON.stringify(box)}`)
+            `${id} ${JSON.stringify(box)}`)
         }
       }
     }

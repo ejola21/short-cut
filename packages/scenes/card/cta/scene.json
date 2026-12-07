@@ -14,7 +14,8 @@
   "textSlots": [
     "headline",
     "keyword",
-    "guide"
+    "guide",
+    "button"
   ],
   "options": {
     "type": "object",
@@ -39,6 +40,12 @@
         "maxLength": 360,
         "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
         "default": "예문을 저장하고 댓글에 나만의 문장을 남겨 주세요."
+      },
+      "button": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
       }
     },
     "additionalProperties": false

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "card.poll",
+  "name": "투표 결과 카드",
+  "description": "선택지마다 응답 비율을 막대로 보여 줘요.",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "bars[].label"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "어떤 인사를 더 자주 써요?"
+      },
+      "bars": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "label",
+            "percent"
+          ],
+          "additionalProperties": false
+        },
+        "default": [
+          {
+            "label": "How are you?",
+            "percent": 65
+          },
+          {
+            "label": "How's it going?",
+            "percent": 35
+          }
+        ]
+      }
+    }
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "title"
+}

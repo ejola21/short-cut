@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "card.steps",
+  "name": "순서대로 읽는 카드",
+  "description": "번호가 붙은 단계들을 선으로 이어요.",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "items[].number",
+    "items[].text"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "세 단계로 연습해요"
+      },
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 360,
+              "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+            }
+          },
+          "required": [
+            "number",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "default": [
+          {
+            "number": "1",
+            "text": "문장을 읽어요."
+          },
+          {
+            "number": "2",
+            "text": "소리 내어 따라 해요."
+          },
+          {
+            "number": "3",
+            "text": "내 상황에 맞춰 바꿔요."
+          }
+        ]
+      }
+    }
+  },
+  "license": "own",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "title"
+}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { presets } from '../_kit/theme.mjs'
+import { onColor, palettes, readable } from '../_kit/card-gallery.mjs'
 
 const rgb = (hex) => hex.slice(1).match(/../gu).map((part) => parseInt(part, 16) / 255)
 function luminance(color) {
@@ -18,5 +19,16 @@ test('카드 본문과 강조 글자는 모든 룩의 바탕과 상자에서 4.5
       assert.ok(ratio(foreground, base) >= 4.5, name)
       assert.ok(ratio(foreground, panel) >= 4.5, name)
     }
+  }
+})
+
+test('릴리컷 카드 색 조합에서 본문과 강조 글자 및 배지의 대비를 유지한다', () => {
+  for (const [name, [background, ink, accent, muted, panel]] of Object.entries(palettes)) {
+    for (const base of [background, panel, '#FFFDF5', '#FFF0A8']) {
+      for (const color of [ink, accent, muted]) {
+        assert.ok(ratio(rgb(readable(color, base)), rgb(base)) >= 4.5, name)
+      }
+    }
+    assert.ok(ratio(rgb(onColor(accent)), rgb(accent)) >= 4.5, name)
   }
 })

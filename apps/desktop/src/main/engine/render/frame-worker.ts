@@ -142,18 +142,26 @@ export async function renderFrames(
 
 export async function renderCardStills(command: Command, ctx: Context, deck: Deck, files: string[], sheet?: string) {
   if (files.length !== deck.slides.length) throw invalidInput('카드 이미지 경로를 확인해 주세요.')
+  return renderCardPages(command, ctx, files.map((file, index) => ({ deck, index, file })), sheet)
+}
+
+export async function renderCardPages(command: Command, ctx: Context,
+  pages: { deck: Deck; index: number; file: string }[], sheet?: string) {
   await withFrameWorker(command, ctx, async (send) => {
-    for (const [frame, slide] of deck.slides.entries()) {
+    for (const [frame, { deck, index, file }] of pages.entries()) {
+      const slide = deck.slides[index]
+      if (!slide) throw invalidInput('그릴 카드 번호를 확인해 주세요.')
       const setup: FrameSetup = { plan: {
         kind: 'card', seed: 0, theme: deck.theme, output: { width: 1080, height: 1350 },
+        ...(deck.gallery && { cardGallery: { ...deck.gallery, index, total: deck.slides.length } }),
         items: [{ id: slide.id, sceneId: slide.cardId, layer: 'front', start: 0, end: 1, params: slide.params }],
       } }
       const loaded = await send({ type: 'setup', data: setup }, 0, 35_000)
       await ctx.warn(loaded.response.warnings ?? [])
-      const captured = await send({ type: 'capture', data: { frame, time: 0, layer: 'front', png: files[frame] } }, 0, 10_000)
+      const captured = await send({ type: 'capture', data: { frame, time: 0, layer: 'front', png: file } }, 0, 10_000)
       if (captured.response.frame !== frame) throw new ApiError(503, 'renderer_unresponsive', '카드 그림을 받지 못했습니다.', true)
       await ctx.warn((captured.response.warnings ?? []).map((warning) => `카드 ${slide.id} ${warning}`))
     }
-    if (sheet) await send({ type: 'sheet', data: { files, output: sheet } }, 0, 30_000)
+    if (sheet) await send({ type: 'sheet', data: { files: pages.map(({ file }) => file), output: sheet } }, 0, 30_000)
   })
 }

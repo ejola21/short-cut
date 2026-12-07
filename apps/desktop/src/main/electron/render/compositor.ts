@@ -3,7 +3,7 @@ import { readFile, realpath } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { BrowserWindow, MessageChannelMain, session } from 'electron'
-import type { PlanTheme, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
+import type { CardGallery, PlanTheme, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { ApiError } from '../../engine/errors.ts'
 import type { Layouts } from '../../engine/render/layout.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
@@ -21,6 +21,7 @@ export type CompositorPlan = {
   kind?: 'reel' | 'card'
   seed: number
   theme?: PlanTheme
+  cardGallery?: CardGallery & { index: number; total: number }
   layouts?: Layouts
   measureInk?: boolean
   output: { width: number; height: number }
