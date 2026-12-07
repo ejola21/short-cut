@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m51",
+  "legacyId": "M51",
+  "name": "사진 전후 가르기",
+  "description": "움직이는 경계선 양쪽으로 같은 사진의 전과 후를 보여 줘요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "사진",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "tt",
+    "b",
+    "a",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "tt": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "바꾸기 {전}과 {후}",
+        "maxLength": 250
+      },
+      "b": {
+        "type": "string",
+        "title": "왼쪽 사진 꼬리표(3자 안쪽)",
+        "default": "전",
+        "maxLength": 250
+      },
+      "a": {
+        "type": "string",
+        "title": "오른쪽 사진 꼬리표(3자 안쪽)",
+        "default": "후",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "맨 아래 한 줄({강조})",
+        "default": "{한 끗} 차이가 이만큼",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m51",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "tt": "바꾸기 {전}과 {후}",
+          "b": "전",
+          "a": "후",
+          "sub": "{한 끗} 차이가 이만큼"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

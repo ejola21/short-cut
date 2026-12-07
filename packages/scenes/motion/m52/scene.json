@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m52",
+  "legacyId": "M52",
+  "name": "사진 잡지 표지",
+  "description": "커다란 글자와 사진이 잡지 표지처럼 나타나요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "사진",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "mh",
+    "no",
+    "st",
+    "bd",
+    "a1",
+    "a2",
+    "a3"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "mh": {
+        "type": "string",
+        "title": "맨 위 큰 제호(5자 안쪽)",
+        "default": "월간 일상",
+        "maxLength": 250
+      },
+      "no": {
+        "type": "string",
+        "title": "제호 아래 작은 줄",
+        "default": "봄호 · 일곱 번째 이야기",
+        "maxLength": 250
+      },
+      "st": {
+        "type": "string",
+        "title": "동그란 딱지(| 로 줄바꿈)",
+        "default": "이번 호|추천",
+        "maxLength": 250
+      },
+      "bd": {
+        "type": "string",
+        "title": "빨간 꼬리표(4자 안쪽)",
+        "default": "특집",
+        "maxLength": 250
+      },
+      "a1": {
+        "type": "string",
+        "title": "큰 기사 제목(| 로 줄바꿈, {강조})",
+        "default": "작게 시작한|사람들의 {비밀}",
+        "maxLength": 250
+      },
+      "a2": {
+        "type": "string",
+        "title": "작은 기사 제목 1",
+        "default": "하루 10분, 아침이 달라지는 법",
+        "maxLength": 250
+      },
+      "a3": {
+        "type": "string",
+        "title": "작은 기사 제목 2",
+        "default": "지금 바로 써먹는 정리법 일곱 가지",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m52",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "mh": "월간 일상",
+          "no": "봄호 · 일곱 번째 이야기",
+          "st": "이번 호|추천",
+          "bd": "특집",
+          "a1": "작게 시작한|사람들의 {비밀}",
+          "a2": "하루 10분, 아침이 달라지는 법",
+          "a3": "지금 바로 써먹는 정리법 일곱 가지"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

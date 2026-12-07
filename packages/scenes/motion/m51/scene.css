@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#E4EAF1}
+.k{left:0;right:0;top:140px;text-align:center;font:700 34px "Galmuri11";color:#8FA0B3}
+.tt{left:60px;right:60px;top:206px;text-align:center;font-weight:900;font-size:100px;letter-spacing:-.04em;color:#14202E;white-space:nowrap}.tt em{font-style:normal;color:#FF6A00}
+#fr{left:90px;top:390px;width:900px;height:1080px;border-radius:44px;overflow:hidden;background:#C9D2DC;box-shadow:0 0 0 14px #fff,0 40px 80px rgba(20,32,46,.25)}
+#fr img{position:absolute;left:0;top:0;width:900px;height:1080px;object-fit:cover;display:block}
+#L,#R{left:0;top:0;width:900px;height:1080px}
+.lb{top:34px;height:104px;line-height:104px;padding:0 40px;border-radius:52px;font-weight:900;font-size:60px;color:#fff;white-space:nowrap}
+#lb{left:34px;background:#14202E;transform-origin:0 50%}#la{right:34px;background:#FF6A00;transform-origin:100% 50%}
+#ln{left:0;top:0;width:10px;height:1080px;margin-left:-5px;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.35)}
+#hd{left:0;top:474px;width:132px;height:132px;margin-left:-66px;border-radius:50%;background:#fff;border:10px solid #FF6A00;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#hd:before,#hd:after{content:"";position:absolute;top:38px;border-top:18px solid transparent;border-bottom:18px solid transparent}
+#hd:before{left:18px;border-right:26px solid #FF6A00}#hd:after{right:18px;border-left:26px solid #FF6A00}
+#rg{left:0;top:540px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:8px solid #FF6A00}
+.bar{left:190px;top:1512px;width:700px;height:12px;border-radius:6px;background:#B3C0CF}.bar i{position:absolute;left:0;top:-9px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#FF6A00}
+.sub{left:60px;right:60px;top:1566px;text-align:center;font-weight:800;font-size:60px;letter-spacing:-.03em;color:#14202E;white-space:nowrap}.sub em{font-style:normal;color:#FF6A00}

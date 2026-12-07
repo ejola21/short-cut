@@ -1,0 +1,20 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#100C0A}
+#ph{inset:0;transform-origin:50% 35%}#ph img{width:100%;height:100%;object-fit:cover;display:block}
+#s1{left:0;right:0;top:0;height:600px;background:linear-gradient(180deg,rgba(16,12,10,.94) 0,rgba(16,12,10,.86) 250px,rgba(16,12,10,0) 100%)}
+#s2{left:0;right:0;top:780px;bottom:0;background:linear-gradient(180deg,rgba(16,12,10,0) 0,rgba(16,12,10,.97) 270px,#100C0A 420px)}
+.mh{left:60px;right:60px;top:140px;text-align:center;font:900 236px/1.15 "Noto Serif KR";letter-spacing:-.03em;color:#fff;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.45)}#mhi{display:inline-block}
+#rule{left:60px;top:436px;width:960px;height:4px;background:#fff;transform-origin:0 50%}
+.no{left:60px;right:60px;top:456px;text-align:center;font-weight:600;font-size:40px;letter-spacing:.12em;color:#fff;white-space:nowrap;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#st{left:796px;top:872px;width:224px;height:224px;border-radius:50%;background:#FFD84A;color:#100C0A;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:52px;line-height:1.14;letter-spacing:-.03em;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+#st:before{content:"";position:absolute;inset:12px;border-radius:50%;border:4px dashed rgba(16,12,10,.55)}
+#arts{left:60px;right:60px;bottom:266px;display:flex;flex-direction:column;align-items:flex-start}
+.bd{height:84px;line-height:84px;padding:0 30px;background:#E3261B;color:#fff;font-weight:900;font-size:52px;white-space:nowrap;transform-origin:0 100%;margin-bottom:26px}
+.a1{font-weight:900;font-size:128px;line-height:1.1;letter-spacing:-.05em;color:#fff;white-space:nowrap;margin-bottom:38px}.a1 em{font-style:normal;color:#FFD84A}
+.a1 .ln{overflow:hidden;height:1.1em}.a1 .ln span{display:inline-block}
+.sm{position:relative;padding-left:34px;font-weight:800;font-size:50px;line-height:76px;letter-spacing:-.03em;color:#F2EEE8;white-space:nowrap}
+.sm i{position:absolute;left:0;top:14px;width:10px;height:48px;background:#FFD84A;transform-origin:50% 100%}
+#bar{right:60px;top:1724px;width:200px;height:84px;background:#fff;padding:10px 14px}#bar div{width:100%;height:100%;background:repeating-linear-gradient(90deg,#100C0A 0 4px,#fff 4px 8px,#100C0A 8px 10px,#fff 10px 16px,#100C0A 16px 22px,#fff 22px 26px)}
