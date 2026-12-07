@@ -4,7 +4,7 @@ import { applyTheme } from '/scenes/_kit/theme.mjs'
 import { applySafeArea } from '/scenes/_kit/safe-area.mjs'
 import { smoothedFace } from '/scene-face.mjs'
 
-const containers = { front: document.querySelector('#front'), behind: document.querySelector('#behind') }
+const containers = { front: document.querySelector('#front'), behind: document.querySelector('#behind'), head: document.querySelector('#head') }
 let instances = []
 let graphic = false
 const tag = document.querySelector('#tag')
@@ -56,7 +56,9 @@ async function setup({ plan, catalog, transcript, track }) {
     const root = host.attachShadow({ mode: 'closed' })
     const inner = document.createElement('div')
     root.append(inner)
-    containers[item.layer ?? scene.layerHint].append(host)
+    const layer = item.layer ?? scene.layerHint
+    const head = (item.behindMask ?? scene.behindMask) === 'head'
+    containers[layer === 'behind' && head ? 'head' : layer].append(host)
     let instance
     let layout = spans?.[0]?.box
     let cancelled = false
@@ -87,6 +89,7 @@ async function setup({ plan, catalog, transcript, track }) {
           start: item.start,
           hookEnd: Math.min(7, transcript?.segments.find(({ end }) => end >= 3)?.end ?? 5),
           cardGallery: plan.cardGallery,
+          ...(scene.needs.includes('stills') && { stills: Object.freeze(plan.stills && Object.hasOwn(plan.stills, item.id) ? plan.stills[item.id] : []) }),
           size: { width: plan.output.width, height: plan.output.height },
           duration: item.end - item.start,
           seed,
@@ -125,7 +128,9 @@ async function setup({ plan, catalog, transcript, track }) {
   }))
   instances = loaded.filter(Boolean)
   if (overlay.length && !instances.length) throw sceneError('scene_load_failed', '불러올 수 있는 장면이 없습니다.')
-  return { warnings: warningByIndex.filter(Boolean), hasBehind: instances.some(({ host }) => host.parentNode === containers.behind) }
+  return { warnings: warningByIndex.filter(Boolean),
+    hasBehind: instances.some(({ host }) => host.parentNode === containers.behind),
+    hasHead: instances.some(({ host }) => host.parentNode === containers.head) }
 }
 
 // ReelyCut slides the artwork in from below and takes it out through the top.
@@ -158,7 +163,7 @@ function seek({ time, layer, frame, height }) {
   if (frame !== undefined) {
     tag.style.top = `${height}px`
     tag.hidden = false
-    const marker = (frame * 2 + Number(layer === 'behind')) ^ 0x6d38c1
+    const marker = (frame * 2 + Number(layer === 'behind')) ^ (layer === 'head' ? 0x800000 : 0) ^ 0x6d38c1
     for (const [row, value] of [marker, marker ^ 0xffffff].entries()) {
       tagContext.fillStyle = `rgb(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255})`
       tagContext.fillRect(0, row, 1, 1)

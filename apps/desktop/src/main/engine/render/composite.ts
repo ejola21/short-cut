@@ -9,6 +9,10 @@ import type { TimedSoundCue } from './sound-effects.ts'
 import { renderFrames } from './frame-worker.ts'
 import type { CapturedFrame } from './frame-worker.ts'
 import type { FrameSetup } from './frame-protocol.ts'
+import { splitGrade } from './grade.ts'
+import type { GradeStage } from './grade.ts'
+import { cameraFilter, frameRanges } from './camera.ts'
+import type { CameraCrop } from './layout.ts'
 import { openingFilters } from './look-opening.ts'
 
 type WorkerCommand = Parameters<typeof renderFrames>[0]
@@ -20,8 +24,8 @@ type CompositeOptions = {
   count: number
   fps: number
   start?: number
-  camera?: boolean
-  gradeFilters?: string[]
+  crops: CameraCrop[]
+  gradeFilters?: GradeStage[]
   encoder?: string
   output: string
   poster?: string
@@ -33,31 +37,44 @@ type CompositeOptions = {
 
 const seconds = (value: number) => value.toFixed(9)
 
-function graph(options: CompositeOptions, behind: boolean) {
+export function compositeGraph(options: CompositeOptions, behind: boolean, head: boolean) {
   const { width, height } = options.setup.plan.output
   const size = `${width}:${height}`
   const fps = options.fps
   const start = Math.floor((options.start ?? 0) * fps + 1e-7)
-  const sync = (input: string, out: string, cameraTarget: string) => {
-    const camera = options.camera
-      ? `sendcmd=f=${cameraTarget === 'mask' ? 'camera-mask.cmd' : 'camera.cmd'},rotate@${cameraTarget}=0:ow=iw:oh=ih,crop@${cameraTarget}=iw:ih:0:0:exact=1,`
-      : ''
-    // 업스트림 타임스탬프를 유지하는 동안 카메라 명령을 적용한다.
-    const grade = cameraTarget === 'video' && options.gradeFilters?.length ? options.gradeFilters.join(',') + ',' : ''
-    const opening = openingFilters(options.setup.plan.theme, { width, height }, cameraTarget === 'mask')
-    return `${input}fps=${fps},scale=${size},setsar=1,${grade}${camera}${options.camera ? `scale=${size},setsar=1,` : ''}${opening}` +
-      `tpad=stop_mode=clone:stop=1,trim=start_frame=${start}:end_frame=${start + options.count},setpts=PTS-STARTPTS${out}`
+  const timeline = `tpad=stop_mode=clone:stop=1,trim=start_frame=${start}:end_frame=${start + options.count},setpts=PTS-STARTPTS`
+  const { crops } = options
+  const hasFill = crops.some(({ fill }) => fill && fill !== 'none')
+  const hasBlurFill = crops.some(({ fill }) => fill === 'blur')
+  const camera = cameraFilter(crops, { width, height }, false, hasFill)
+  const opening = openingFilters(options.setup.plan.theme, { width, height })
+  const normalize = `fps=${fps},scale=${size},setsar=1`
+  const { branches: filters, source } = splitGrade(options.gradeFilters ?? [], `[0:v:0]${normalize}`)
+  if (hasFill) {
+    filters.push(`${source},split[scForeground][scBackground]`,
+      `[scForeground]format=rgba,${camera}null[scCamera]`)
+    const blur = hasBlurFill
+      ? `gblur=sigma=${Math.max(1, width * 0.026)}:steps=3:enable='${frameRanges(crops, ({ fill }) => fill === 'blur')}',` : ''
+    const solid = frameRanges(crops, ({ fill }) => fill !== 'blur')
+    // The foreground sendcmd runs in its own framesync branch, so colors use their own commands.
+    filters.push(`[scBackground]${blur}sendcmd=f=camera-fill.cmd,drawbox@camera-fill=color=black:t=fill:enable='${solid}'[scFill]`,
+      `[scFill][scCamera]overlay=format=auto:shortest=1,${opening}${timeline}[base]`)
+  } else {
+    filters.push(`${source},${camera}${opening}${timeline}[base]`)
   }
-
-  const filters = [sync('[0:v:0]', '[base]', 'video')]
   if (behind) {
     // 한 RGBA 스트림의 위쪽은 front, 아래쪽은 behind다.
     filters.push(
-      `[1:v:0]format=rgba,split[f0][b0]`,
+      `[1:v:0]format=rgba,split=${head ? '3[f0][b0][h0]' : '2[f0][b0]'}`,
       `[f0]crop=${width}:${height}:0:0[front]`,
       `[b0]crop=${width}:${height}:0:${height},split[behind][bAlpha]`,
-      sync('[2:v:0]', '[mask]', 'mask'),
-      '[mask]format=gray,gblur=sigma=1,negate[outside]',
+      `[2:v:0]${normalize},${cameraFilter(crops, { width, height }, true)}${openingFilters(options.setup.plan.theme, { width, height }, true)}null[mask0]`,
+      ...(head ? [
+        '[mask0]format=gray,split=3[person][headMask][headBox]',
+        '[headBox]lut=y=0,sendcmd=f=head-mask.cmd,drawbox@head=x=-2:y=-2:w=1:h=1:color=white:t=fill[headRect]',
+        `[headMask][headRect]blend=all_mode=multiply,${timeline},gblur=sigma=1,negate[outsideHead]`,
+      ] : []),
+      `[${head ? 'person' : 'mask0'}]${timeline},format=gray,gblur=sigma=1,negate[outside]`,
       '[bAlpha]alphaextract[alpha]',
       '[alpha][outside]blend=all_mode=multiply[visible]',
       '[behind][visible]alphamerge[masked]',
@@ -66,7 +83,14 @@ function graph(options: CompositeOptions, behind: boolean) {
   } else {
     filters.push('[1:v:0]format=rgba[front]')
   }
-  const overlay = `[${behind ? 'under' : 'base'}][front]overlay=alpha=straight:format=auto:shortest=1`
+  if (head) filters.push(
+    `[h0]crop=${width}:${height}:0:${2 * height},split[head][hAlpha]`,
+    '[hAlpha]alphaextract[headAlpha]',
+    '[headAlpha][outsideHead]blend=all_mode=multiply[visibleHead]',
+    '[head][visibleHead]alphamerge[maskedHead]',
+    '[under][maskedHead]overlay=alpha=straight:format=auto:shortest=1[underHead]',
+  )
+  const overlay = `[${head ? 'underHead' : behind ? 'under' : 'base'}][front]overlay=alpha=straight:format=auto:shortest=1`
   if (options.poster) {
     const posterFrame = Math.min(options.count - 1, Math.floor((options.duration ?? 0) * fps * 0.3))
     filters.push(`${overlay},split[video][poster0]`, `[poster0]select=eq(n\\,${posterFrame})[poster]`)
@@ -87,10 +111,10 @@ export async function composite(
   let encoder: Promise<unknown> | undefined
   let failure: unknown
 
-  async function start(behind: boolean) {
+  async function start(behind: boolean, head: boolean) {
     try {
       const cues = options.encoder ? options.cues ?? [] : []
-      let filters = graph(options, behind)
+      let filters = compositeGraph(options, behind, head)
       let audioMap = '0:a:0?'
       let audioArgs = ['-c:a', 'copy']
       const soundInputs: string[] = []
@@ -115,7 +139,7 @@ export async function composite(
       const args = [
         '-nostdin', '-y', '-v', 'error', '-filter_complex_threads', '2',
         '-i', options.source,
-        '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${width}x${height * (behind ? 2 : 1)}`,
+        '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${width}x${height * (head ? 3 : behind ? 2 : 1)}`,
         '-framerate', String(options.fps), '-i', 'pipe:0',
         ...(behind ? ['-i', options.mask!] : []), ...soundInputs,
         '-/filter_complex', options.filterFile, '-map', '[video]',
@@ -142,7 +166,7 @@ export async function composite(
       count: options.count, fps: options.fps, start: options.start,
       onReady(layers) {
         onLoad()
-        encoder = start(layers.includes('behind'))
+        encoder = start(layers.includes('behind'), layers.includes('head'))
       },
     }, async (frame) => {
       signal.throwIfAborted()

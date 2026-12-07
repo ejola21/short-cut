@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { app } from 'electron'
 import type { NativeImage } from 'electron'
@@ -63,7 +64,7 @@ export function startRenderWorker() {
         await app.whenReady()
         const resources = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
         size = command.data.plan.output
-        compositor ??= await openCompositor(resources, size, controller.signal, true, app.isPackaged)
+        compositor ??= await openCompositor(resources, size, controller.signal, true, app.isPackaged, join(process.cwd(), 'stills'))
         compositor.window.webContents.setFrameRate(60)
         const setup = await compositor.setup(command.data.plan, command.data.transcript, command.data.track)
         send({ id: command.id, ok: true, ...setup })
@@ -71,7 +72,7 @@ export function startRenderWorker() {
       }
       if (!compositor || !size) throw new ApiError(500, 'scene_load_failed', '렌더 장면을 먼저 준비해 주세요.')
       const { frame, time, layer, png } = command.data
-      const marker = (frame * 2 + Number(layer === 'behind')) ^ 0x6d38c1
+      const marker = (frame * 2 + Number(layer === 'behind')) ^ (layer === 'head' ? 0x800000 : 0) ^ 0x6d38c1
       const { width, height } = size
       const contents = compositor.window.webContents
       let stillSeek: Promise<string[]> | undefined
