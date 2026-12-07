@@ -21,13 +21,13 @@ export function photoOnLeft(side, face) {
 
 export function photoCamera(face, left, scale = 1.3) {
   const target = left ? .78 : .22
-  return { scale, cx: (face?.cx ?? .5) + (.5 - target) / scale, cy: .5, fill: 'blur' }
+  return { scale, cx: (face?.cx ?? .5) + (.5 - target) / scale, cy: .5 }
 }
 
 export function faceAfterCamera(face, camera) {
-  const { scale, fill } = camera
+  const { scale } = camera
   const half = .5 / scale
-  const origin = (coordinate) => (fill ? coordinate : clamp(coordinate, half, 1 - half)) - half
+  const origin = (coordinate) => clamp(coordinate, half, 1 - half) - half
   return {
     cx: ((face?.cx ?? .5) - origin(camera.cx)) * scale,
     cy: ((face?.cy ?? .41) - origin(camera.cy)) * scale,
