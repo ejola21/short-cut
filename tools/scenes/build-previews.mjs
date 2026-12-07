@@ -100,7 +100,8 @@ try {
     const sample = scene.sample
     const items = preset ? sample.items.map((item) => item.sceneId === scene.id
       ? { ...item, ...(preset.options?.speed === 'fast' && { end: Math.min(item.end, item.start + 1.5) }),
-        params: preset.options ?? preset.params, presetId: preset.id } : item) : sample.items
+        params: { ...(preset.options ?? preset.params), ...(item.params.part && { part: item.params.part }) },
+        presetId: preset.id } : item) : sample.items
     return renderJob(project.id, 'preview',
       { ...input, plan: { ...sample, items, source: { ...sample.source, durationSec: duration } } }, scene.id)
   }

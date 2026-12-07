@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "chart.stars",
+  "name": "별점",
+  "description": "별 다섯 개가 차례로 켜지고 평점이 올라가요.",
+  "kind": "overlay",
+  "category": "chart",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "to"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "리뷰 1,027개"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "4.9"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFC400"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "star-rating"
+  },
+  "layout": {
+    "preferredHeight": 325,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R103",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "chart.stars",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "리뷰 1,027개",
+          "to": "4.9",
+          "color": "#FFC400"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

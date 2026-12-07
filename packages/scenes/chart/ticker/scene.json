@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "chart.ticker",
+  "name": "뉴스 티커",
+  "description": "영상 아래쪽 띠 안에서 여러 숫자와 문구가 흘러가요.",
+  "kind": "overlay",
+  "category": "chart",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "댓글 1,027개|저장 12K|조회수 197K"
+      },
+      "tag": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "LIVE"
+      },
+      "speed": {
+        "type": "number",
+        "default": 0.22,
+        "minimum": 0.02,
+        "maximum": 2
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#EE2222"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "ticker-tape"
+  },
+  "layout": {
+    "preferredHeight": 100,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R102",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "chart.ticker",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "댓글 1,027개|저장 12K|조회수 197K",
+          "tag": "LIVE",
+          "speed": 0.22,
+          "color": "#EE2222"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}
