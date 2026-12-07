@@ -1,4 +1,4 @@
-import { motionTextSafeArea } from './motion-safe.mjs';
+import { fitMotionComposition, motionTextSafeArea } from './motion-safe.mjs';
 
 // 릴리컷 모션 에셋의 시간 계산과 글자 처리를 장면별로 실행한다.
 const fonts = ["600 40px Pretendard", "800 40px Pretendard", "900 40px Pretendard",
@@ -130,6 +130,7 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
     const { width, height } = ctx.size
     stage.style.transform = `scale(${width / 1080},${height / 1920})`
     keepTextSafe(() => M.render(0))
+    fitMotionComposition(stage, asset)
   })()
   return { ready, seek(t) {
     // Clear Chromium's retained paint before evaluating the next frame, including when seeking backward.

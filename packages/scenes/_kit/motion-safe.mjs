@@ -2,7 +2,7 @@ import { safeArea } from './safe-area.mjs';
 
 // Fields assembled by seek() rather than filled by M.slots(). Select the whole
 // moving unit when letters, digits, or artwork travel together.
-const generated = {
+export const generatedMotionText = {
   m02: '#tx',
   m03: '#num,#plot,#note',
   m05: '#feed',
@@ -53,12 +53,35 @@ const generated = {
 const together = {
   m01: '#A .row,#C .c2',
   m05: '#pill',
-  m49: '.pl',
-  m52: '#arts',
-  m53: '#lyrics',
+  m37: '.row',
   m55: '#player',
   m65: '.row,#band',
-  m66: '#roll-window',
+}
+
+// These compositions pair a caption with a moving illustration or several
+// live labels. Fit their original coordinate plane as one unit so that
+// correcting one label cannot move it across another piece of artwork.
+const fittedCompositions = new Set([
+  'm11', 'm16', 'm22', 'm23', 'm24', 'm26', 'm28', 'm32', 'm36', 'm47',
+  'm48', 'm49', 'm51', 'm52', 'm53', 'm54', 'm59', 'm62', 'm64', 'm66',
+  'm68', 'm71', 'm73', 'm76', 'm78', 'm80', 'm81', 'm82', 'm83', 'm96',
+  'm99', 'm100',
+])
+
+// These illustrations already fit their editable type inside the artwork.
+const fittedArtwork = { m05: '#feed', m86: '#board' }
+
+export function fitMotionComposition(stage, asset) {
+  if (!fittedCompositions.has(asset)) return
+  const plane = document.createElement('div')
+  plane.style.cssText = 'position:absolute;inset:0;overflow:hidden;transform-origin:0 0;transform:translate(96px,170px) scale(.70)'
+  const foreground = [...stage.children].filter((node) =>
+    !node.matches('#bg,#bgr,#bgg') && !(asset === 'm52' && node.id === 'ph') && node.style.visibility !== 'hidden')
+  for (const node of foreground) {
+    node.style.position = getComputedStyle(node).position
+    plane.append(node)
+  }
+  stage.append(plane)
 }
 
 function textBounds(root, range, marquee) {
@@ -118,9 +141,9 @@ function move(root, stage, dx, dy) {
 }
 
 export function motionTextSafeArea(stage, asset, size) {
-  const selector = generated[asset]
+  const selector = generatedMotionText[asset]
   const groups = together[asset]
-  const marquee = asset === 'm12' ? '#rows' : asset === 'm66' ? '#roll-window' : asset === 'm65' ? '#band' : ''
+  const marquee = asset === 'm12' ? '#rows' : asset === 'm65' ? '#band' : ''
   const range = document.createRange()
   const corrected = new Set()
   const inset = 4 * size.width / 1080
@@ -135,8 +158,12 @@ export function motionTextSafeArea(stage, asset, size) {
     corrected.clear()
     draw()
     const matches = [...stage.querySelectorAll(['[data-slot]', selector].filter(Boolean).join(','))]
-    const targets = new Set(matches.map((element) => {
-      if (selector && element.matches(selector)) element.dataset.motionText = ''
+    if (selector) for (const element of matches) {
+      if (element.matches(selector)) element.dataset.motionText = ''
+    }
+    if (fittedCompositions.has(asset)) return
+    const fixed = fittedArtwork[asset]
+    const targets = new Set(matches.filter((element) => !fixed || !element.matches(fixed)).map((element) => {
       const group = groups && element.closest(groups)
       if (group) return group
       // Inline runs can't translate independently. Move their container.

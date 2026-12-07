@@ -2,7 +2,7 @@
 import { createMotion } from '../../_kit/motion.mjs'
 
 const scene = {
-  "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"grid\"></div>\n<div class=\"k\" id=\"k\" data-slot=\"k\">WEEKLY · 예시 화면</div><div class=\"h\" id=\"h\" data-slot=\"h\" data-fit=\"900\">이번 주 조회수</div>\n<div class=\"num\" id=\"num\"><span id=\"n\">0</span><span class=\"unit\" data-slot=\"unit\">회</span></div><div class=\"chip\" id=\"chip\" data-slot=\"chip\">지난주보다 ▲ 38%</div>\n<div id=\"plot\"><div class=\"a base\"></div><svg><path id=\"ln\"/></svg><div class=\"a pt\" id=\"pt\"></div><div class=\"a tag\" id=\"tag\" data-slot=\"tag\">일요일이 최고</div></div>\n<div class=\"note\" id=\"note\">※ 숫자는 화면을 보여 주기 위한 예시예요</div>\n</div>",
+  "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"grid\"></div>\n<div class=\"k\" id=\"k\" data-slot=\"k\">WEEKLY · 예시 화면</div><div class=\"h\" id=\"h\" data-slot=\"h\" data-fit=\"900\">이번 주 조회수</div>\n<div class=\"num\" id=\"num\"><span id=\"n\">0</span><span class=\"unit\" data-slot=\"unit\" data-fit=\"112\">회</span></div><div class=\"chip\" id=\"chip\" data-slot=\"chip\" data-fit=\"315\">지난주보다 ▲ 38%</div>\n<div id=\"plot\"><div class=\"a base\"></div><svg><path id=\"ln\"/></svg><div class=\"a pt\" id=\"pt\"></div><div class=\"a tag\" id=\"tag\" data-slot=\"tag\" data-fit=\"300\">일요일이 최고</div></div>\n<div class=\"note\" id=\"note\">※ 숫자는 화면을 보여 주기 위한 예시예요</div>\n</div>",
   "defaults": {
     "k": "WEEKLY · 예시 화면",
     "h": "이번 주 조회수",

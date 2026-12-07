@@ -24,3 +24,4 @@
 .note{left:640px;top:1340px;width:384px;padding:34px 20px 38px;border-radius:30px;background:#1B1E4B;color:#FFF4DE;text-align:center;font-weight:800;font-size:54px;line-height:1.32;white-space:nowrap;transform-origin:50% 50%}
 .note>span{display:inline-block;line-height:1.32;vertical-align:top}
 .note:before{content:"";position:absolute;left:152px;top:-22px;width:80px;height:44px;border-radius:10px;background:#FFC21A;border:8px solid #1B1E4B;transform:rotate(-4deg)}
+.t2{top:650px}

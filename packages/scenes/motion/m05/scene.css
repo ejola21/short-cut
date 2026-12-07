@@ -15,3 +15,4 @@
 .bit{width:22px;height:22px;border-radius:50%;margin:-11px 0 0 -11px;z-index:6}
 .pill{left:0;right:0;top:1610px;margin:auto;width:520px;height:100px;border-radius:50px;background:#FFD84A;color:#101626;font-weight:900;font-size:50px;line-height:100px;text-align:center}
 .hand{width:120px;height:120px;border-radius:50%;border:8px solid #fff;margin:-60px 0 0 -60px;z-index:7}
+.top{font-size:76px;line-height:1.02}.ph{top:335px;transform-origin:50% 0}.heart{top:230px}.pill{top:1355px}

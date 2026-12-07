@@ -22,7 +22,7 @@ export function create(root, ctx) {
     // 크기가 변하는(scale) 글자는 공용 맞춤이 폭을 작게 재므로, 변형과 무관한 offsetWidth 로 직접 맞춘다(글꼴이 다 온 뒤 한 번 더)
     const fitOwn=()=>$$("[data-w]").forEach(el=>{const max=+el.dataset.w; if(!el.dataset.fs) el.dataset.fs=parseFloat(getComputedStyle(el).fontSize); let fs=+el.dataset.fs, n=0; el.style.fontSize=fs+"px"; while(el.offsetWidth>max&&n++<70){fs*=.95; el.style.fontSize=fs+"px";}});
     fitOwn(); M.defer(); // 낱말 폭은 글꼴이 다 온 뒤에 재서, 넘치면 모든 판의 글자를 같이 줄인다
-    const ready=()=>{const ms=$("#ms"); ms.innerHTML=WORD; const w=ms.offsetWidth||1, fs=Math.min(300,300*930/w); T.forEach(o=>o.w.style.fontSize=fs+"px"); fitOwn(); M.finish(); M.render(M.time||0);};
+    const ready=()=>{const ms=$("#ms"); ms.innerHTML=WORD; const w=ms.offsetWidth||1, fs=Math.min(300,300*835/w); T.forEach(o=>o.w.style.fontSize=fs+"px"); fitOwn(); M.finish(); M.render(M.time||0);};
     document.fonts.load("900 300px Pretendard",$("#ms").textContent+"가A1").then(()=>document.fonts.ready).then(ready,ready);
     M.render=t=>{ M.time=t;
       $("#tag").style.opacity=.5*prog(t,1.3,.4);
@@ -38,7 +38,7 @@ export function create(root, ctx) {
         o.f.style.filter=`brightness(${1-dim*.38})`;
         o.w.style.visibility=st===2?"visible":"hidden";
       }
-      const a=out5(prog(t,1.5,.45)), up=inout(prog(t,2.5,.5)); $("#top").style.opacity=a; $("#top").style.transform=`translateY(${(1-a)*30+lerp(170,0,up)}px) scale(${lerp(1.5,1,up)})`;
+      const a=out5(prog(t,1.5,.45)), up=inout(prog(t,2.5,.5)); $("#top").style.opacity=a; $("#top").style.transform=`translateY(${(1-a)*30+lerp(-80,0,up)}px) scale(${lerp(1.5,1,up)})`;
       const s=back(prog(t,3.75,.5)); $("#subw").style.opacity=clamp(prog(t,3.75,.15)); $("#subw").style.transform=`translateY(${(1-s)*60+Math.sin(t*2.2)*3}px) scale(${lerp(.8,1,s)})`;
     };
   }, "m86")

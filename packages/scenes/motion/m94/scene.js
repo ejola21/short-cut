@@ -44,7 +44,7 @@ export function create(root, ctx) {
       // 3) 공지 두 줄이 확성기에서 튀어나온다(나오기 전에는 모양을 바꾸지 않는다 — 글자 폭을 제대로 재려고)
       const fly=(q,st,cy,rot)=>{const e=$(q); if(t<st){e.style.opacity=0; e.style.transform="none"; return;} const k=back(prog(t,st,.5)); e.style.opacity=clamp(prog(t,st,.1));
         e.style.transform=`translate(${(1-k)*92}px,${(1-k)*(1159-cy)+Math.sin(t*2.4+cy)*5}px) rotate(${rot}deg) scale(${lerp(.08,1,k)+p*.035})`;};
-      fly("#tag",1.34,378,-3); fly("#t1",1.5,514,-3); fly("#t2",1.95,690,-3);
+      fly("#tag",1.34,378,-3); fly("#t1",1.5,514,-3); fly("#t2",1.95,804,-3);
       // 4) 쪽지
       const n=$("#note"); if(t<2.9){n.style.opacity=0; n.style.transform="none";} else {const k=back(prog(t,2.9,.5)); n.style.opacity=clamp(prog(t,2.9,.12)); n.style.transform=`translateX(${(1-k)*420}px) rotate(${lerp(14,4,k)+Math.sin(t*2)*1.2}deg)`;}
     };

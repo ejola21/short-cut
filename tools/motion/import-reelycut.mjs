@@ -106,12 +106,42 @@ const ink=document.createElement("canvas").getContext("2d");
 ink.font="600 50px Pretendard";
 $("#tx").style.fontSize=Math.min(50,50*605/Math.max(1,ink.measureText(MSG).width))+"px";`)
   }
+  if (legacyId === 'M03') {
+    markup = markup.replace('data-slot="unit"', 'data-slot="unit" data-fit="112"')
+      .replace('data-slot="chip"', 'data-slot="chip" data-fit="315"').replace('data-slot="tag"', 'data-slot="tag" data-fit="300"')
+  }
+  if (legacyId === 'M04') {
+    markup = markup.replaceAll('540 760 L540 860', '540 730 L540 750')
+      .replaceAll('540 1100 L540 1200', '540 990 L540 1010')
+      .replace(/data-slot="c[1-3]"/gu, '$& data-fit="110"')
+      .replace('top:540px', 'top:510px').replace('top:880px', 'top:770px').replace('top:1220px', 'top:1030px')
+    code = code.replace('120,900,-9', '120,790,-9').replace('40,1010,6', '40,900,6').replace('810,960,8', '810,850,8')
+      .replace('*-90}px)', '*-55}px)').replace('1.05,760', '1.05,730').replace('1.8,1100', '1.8,990')
+      .replace('y0+100*inout', 'y0+20*inout').replace('lerp(450,x,k)', 'x').replace('lerp(950,y,k)', 'y+(1-k)*30')
+  }
+  if (legacyId === 'M05') {
+    markup = markup.replace('data-slot="pill"', 'data-slot="pill" data-fit="330"')
+    code = code.replace('lerp(.86,1,p)', 'lerp(.86,1,p)*.82')
+      .replace('style.top="520px"', 'style.top="330px"').replace('(520+Math.sin(ang)*r)', '(330+Math.sin(ang)*r)')
+      .replace('feed.appendChild(d);', `feed.appendChild(d);
+const ink=document.createElement("canvas").getContext("2d");
+for(const [key,value,base,weight] of [["cap",c[2],66,900],["who",c[3],30,600]]){
+  ink.font=weight+" "+base+"px Pretendard";
+  const longest=Math.max(1,...value.split("\\n").map(line=>ink.measureText(line).width));
+  d.querySelector("."+key).style.fontSize=Math.min(base,base*390/longest)+"px";
+}`)
+  }
   if (legacyId === 'M07') {
     code = code.replace(/fitSize=\(s,base\)=>Math.min.*?(?=;|, cv=)/u, 'fitSize=(s,base)=>M.particleSize(s,base,670)').replaceAll('p.ax-540', 'p.ax-475')
       .replace('x.fillText(text,540,300)', 'x.fillText(text,475,300)')
   }
   if (legacyId === 'M43') {
     code = code.replace(/fitSize=\(s,base\)=>Math.min.*?(?=;)/u, 'fitSize=(s,base)=>M.particleSize(s,base,840)').replace('x.fillText(text,540,300)', 'x.fillText(text,475,300)')
+  }
+  if (legacyId === 'M67') markup = markup.replace('data-slot="top" data-fit="640"', 'data-slot="top" data-fit="535"')
+  if (legacyId === 'M94') code = code.replace('fly("#t2",1.95,690,-3)', 'fly("#t2",1.95,804,-3)')
+  if (legacyId === 'M86') {
+    code = code.replace('300*930/w', '300*835/w').replace('lerp(170,0,up)', 'lerp(-80,0,up)')
   }
   if (legacyId === 'M66') {
     markup = markup.replace('<div id="roll">', '<div id="roll-window"><div id="roll">')
@@ -126,14 +156,18 @@ $("#tx").style.fontSize=Math.min(50,50*605/Math.max(1,ink.measureText(MSG).width
       .replace('귀에 꽂혀요</em></div>', '귀에 꽂혀요</em></div></div>')
   }
   const viewportCss = {
-    M03: '#plot{top:815px;transform:scale(.9);transform-origin:0 0}.note{top:1483px}',
+    M04: '.end{top:1345px}.node .s{max-width:320px}.chipx{padding:0 15px}',
+    M05: '.top{font-size:76px;line-height:1.02}.ph{top:335px;transform-origin:50% 0}.heart{top:230px}.pill{top:1355px}',
+    M06: '#grid{transform:scale(.9);transform-origin:50% 0}.foot{top:1430px;background:#EFE9DC}',
+    M03: '#plot{top:815px;transform:scale(.9);transform-origin:0 0}.note{top:1483px}.num{white-space:nowrap}',
     M10: '#eq{top:965px;transform-origin:50% 100%;transform:scale(.82)}.bar{top:1395px}.tk{top:1381px}.end{top:1430px}',
     M12: '#rows{inset:0;overflow:hidden}',
-    M49: '#cam{top:1206px}.sub{top:1420px}',
-    M53: '#lyrics{inset:0;transform-origin:80px 1140px;transform:scale(.78)}#lyrics>*{position:absolute}',
-    M54: '.last{top:1410px}',
+    M53: '#lyrics{inset:0}#lyrics>*{position:absolute}',
+    M60: '#card{scale:.75;transform-origin:50% 0}',
     M55: '#player{inset:0;transform-origin:60px 466px;transform:scale(.86)}#player>*{position:absolute}',
-    M66: '#roll-window{inset:0;overflow:hidden}#roll{position:absolute}#heart{top:1278px}#last{top:1364px}',
+    M66: '#roll-window{inset:0;overflow:hidden}#roll{position:absolute}',
+    M86: '.w{padding-right:120px}',
+    M94: '.t2{top:650px}',
     M97: '#band{top:1250px}.sub{top:1440px}#ln{top:1540px}',
   }[legacyId] ?? ''
   const scene = { markup, defaults, overrides: replacements, seconds: sec }
@@ -141,6 +175,12 @@ $("#tx").style.fontSize=Math.min(50,50*605/Math.max(1,ink.measureText(MSG).width
     `const scene = ${json(scene)}\n\nexport function create(root, ctx) {\n  return createMotion(root, ctx, scene, (M, stage) => {\n` +
     code.split('\n').map((line) => line.trim() ? '    ' + line.trimEnd() : '').join('\n') + `\n  }, ${JSON.stringify(name)})\n}\n`
   const directory = join(repository, 'packages/scenes/motion', name)
+  // Reel effect aliases are authored in the application catalog.
+  const previous = await readFile(join(directory, 'scene.json'), 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  const presets = previous && JSON.parse(previous).presets
+  if (presets) manifest.presets = presets
   await mkdir(directory, { recursive: true })
   await Promise.all([
     writeFile(join(directory, 'scene.json'), json(manifest) + '\n'),

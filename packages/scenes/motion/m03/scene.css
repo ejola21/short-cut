@@ -14,4 +14,4 @@ svg{left:0;top:0;width:900px;height:640px;overflow:visible}path{fill:none;stroke
 .pt{width:34px;height:34px;border-radius:50%;background:#0C0D10;border:8px solid #F4F5F7;margin:-17px 0 0 -17px}
 .tag{height:70px;padding:0 24px;border-radius:20px;background:#F4F5F7;color:#101010;font-weight:800;font-size:38px;line-height:70px;white-space:nowrap;transform-origin:50% 100%}
 .note{left:90px;top:1680px;font-weight:600;font-size:38px;color:#6B7079}
-#plot{top:815px;transform:scale(.9);transform-origin:0 0}.note{top:1483px}
+#plot{top:815px;transform:scale(.9);transform-origin:0 0}.note{top:1483px}.num{white-space:nowrap}
