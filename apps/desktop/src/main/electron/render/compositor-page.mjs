@@ -30,6 +30,7 @@ async function setup({ plan, catalog, transcript, track }) {
     previous.host.remove()
   }
   instances = []
+  for (const container of Object.values(containers)) container.hidden = false
   const theme = applyTheme(document.documentElement.style, plan.theme)
   applySafeArea(document.documentElement.style)
   await Promise.all([
@@ -46,7 +47,9 @@ async function setup({ plan, catalog, transcript, track }) {
     const scene = manifests.get(item.sceneId)
     const host = document.createElement('div')
     host.className = 'item'
-    host.hidden = true
+    // Motion graphics measure their fixed-size artwork while it is laid out.
+    if (scene.category === 'motion') host.style.visibility = 'hidden'
+    else host.hidden = true
     const root = host.attachShadow({ mode: 'closed' })
     const inner = document.createElement('div')
     root.append(inner)
@@ -70,6 +73,8 @@ async function setup({ plan, catalog, transcript, track }) {
           })
           root.prepend(css)
         }
+        if (scene.category === 'motion') await cssReady
+        if (cancelled) return
         const seed = itemSeed(plan.seed, item.id)
         instance = create(inner, {
           get layout() { return layout },
@@ -93,6 +98,8 @@ async function setup({ plan, catalog, transcript, track }) {
         await Promise.all([instance.ready, cssReady])
         await document.fonts.ready
       })())
+      host.hidden = true
+      host.style.removeProperty('visibility')
       return { item, host, instance, spans, setLayout(box) {
         if (layout === box && host.style.width) return
         layout = box

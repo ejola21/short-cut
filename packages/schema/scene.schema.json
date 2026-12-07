@@ -7,6 +7,13 @@
   "allOf": [
     { "if": { "properties": { "kind": { "const": "grade" } } }, "then": { "required": ["filterNames"] } },
     {
+      "if": { "properties": { "category": { "const": "motion" } } },
+      "then": {
+        "required": ["legacyId", "group"],
+        "properties": { "kind": { "const": "overlay" }, "layerHint": { "const": "front" } }
+      }
+    },
+    {
       "if": { "properties": { "kind": { "const": "card" } } },
       "then": {
         "required": ["size", "summaryKey"],
@@ -22,6 +29,8 @@
     "description": { "type": "string", "minLength": 1, "maxLength": 200 },
     "kind": { "enum": ["overlay", "camera", "grade", "card"] },
     "category": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "legacyId": { "type": "string", "pattern": "^M(?:0[1-9]|[1-9][0-9]|100)$" },
+    "group": { "enum": ["글자 모션", "사진", "화면 시연", "폰", "차트", "흐름도", "도형", "파티클", "캐릭터", "음악", "코드"] },
     "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["hook", "body", "proof", "cta", "any"] } },
     "defaultDuration": { "anyOf": [{ "type": "null" }, { "type": "number", "exclusiveMinimum": 0 }] },
     "needs": { "type": "array", "uniqueItems": true, "items": { "enum": ["transcript", "track"] } },

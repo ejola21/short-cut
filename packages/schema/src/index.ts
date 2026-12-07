@@ -140,6 +140,8 @@ export interface SceneCatalogEntry {
   description?: string
   kind: 'overlay' | 'camera' | 'grade' | 'card'
   category: string
+  legacyId?: string
+  group?: string
   uses: ('hook' | 'body' | 'proof' | 'cta' | 'any')[]
   defaultDuration: number | null
   needs: SceneNeed[]
@@ -158,7 +160,7 @@ export interface SceneCatalogEntry {
   sample?: Plan
   sampleAt?: number
   presets?: { id: string; name: string; params: Record<string, unknown>; still?: string }[]
-  preview?: { still: string; motion: string }
+  preview?: { still: string; motion?: string }
 }
 export interface SceneCatalog {
   schemaVersion: 1

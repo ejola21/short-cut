@@ -49,11 +49,14 @@ async function noSymlinks(directory) {
 async function checkScene(root, category, name) {
   const id = `${category}.${name}`
   const directory = join(root, category, name)
+  // Preserve the original motion symbols. The motion renderer also tests the fonts they use.
+  const checkGlyphs = (value, file) => checkSceneGlyphs(category === 'motion' ? value.replace(/[−▲✓※○✔▶]/gu, '') : value, file)
   await noSymlinks(directory)
   const manifestSource = await readFile(join(directory, 'scene.json'), 'utf8')
-  checkSceneGlyphs(manifestSource, `${id}/scene.json`)
+  checkGlyphs(manifestSource, `${id}/scene.json`)
   const manifest = JSON.parse(manifestSource)
-  if (!validate(manifest) || manifest.id !== id || manifest.category !== category) {
+  if (!validate(manifest) || manifest.id !== id || manifest.category !== category ||
+      (category === 'motion' && manifest.legacyId.toLowerCase() !== name)) {
     throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
   }
   const optionsValid = ajv.compile(manifest.options)
@@ -92,11 +95,13 @@ async function checkScene(root, category, name) {
       (js.match(/\bexport\s+(?:default\b|function\b|(?:const|let|var|class)\b|[{*])/g) ?? []).length !== 1) {
     throw new Error(`장면은 ${entrypoint} 함수 하나를 내보내야 합니다. ${id}`)
   }
-  const forbidden = forbiddenJs.find((pattern) => pattern.test(js))
+  // SVG's namespace identifies a DOM element. It never makes a network request.
+  const networkSource = js.replaceAll('"http://www.w3.org/2000/svg"', '""')
+  const forbidden = forbiddenJs.find((pattern) => pattern.test(networkSource))
   if (forbidden) throw new Error(`금지 API를 발견했습니다. ${id}/${module} (${js.match(forbidden)[0]})`)
   const css = (await readOptional(join(directory, 'scene.css'))).replace(/\/\*[\s\S]*?\*\//g, '')
-  checkSceneGlyphs(js, `${id}/${module}`)
-  checkSceneGlyphs(css, `${id}/scene.css`)
+  checkGlyphs(js, `${id}/${module}`)
+  checkGlyphs(css, `${id}/scene.css`)
   for (const file of await readdir(directory, { recursive: true })) {
     if (/\.(?:svg|html)$/iu.test(file)) checkSceneGlyphs(await readFile(join(directory, file), 'utf8'), `${id}/${file}`)
   }
