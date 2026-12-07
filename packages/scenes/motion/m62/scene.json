@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m62",
+  "legacyId": "M62",
+  "name": "할인가 쿵",
+  "description": "할인 전 가격에 줄이 그어지고 새 가격이 크게 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "item",
+    "was",
+    "now",
+    "unit",
+    "pct",
+    "off",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 알약 글자",
+        "default": "주말 특가",
+        "maxLength": 250
+      },
+      "item": {
+        "type": "string",
+        "title": "상품 이름 한 줄",
+        "default": "수제 딸기 케이크",
+        "maxLength": 250
+      },
+      "was": {
+        "type": "string",
+        "title": "정가(줄이 그어져요)",
+        "default": "39,000원",
+        "maxLength": 250
+      },
+      "now": {
+        "type": "string",
+        "title": "할인가 숫자",
+        "default": "27,300",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "할인가 뒤 단위",
+        "default": "원",
+        "maxLength": 250
+      },
+      "pct": {
+        "type": "string",
+        "title": "동그란 딱지 큰 글자",
+        "default": "30%",
+        "maxLength": 250
+      },
+      "off": {
+        "type": "string",
+        "title": "딱지 작은 글자",
+        "default": "할인",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "아래 한 줄",
+        "default": "토 · 일 이틀 동안만",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m62",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "주말 특가",
+          "item": "수제 딸기 케이크",
+          "was": "39,000원",
+          "now": "27,300",
+          "unit": "원",
+          "pct": "30%",
+          "off": "할인",
+          "sub": "토 · 일 이틀 동안만"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

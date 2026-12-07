@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m64",
+  "legacyId": "M64",
+  "name": "꼬리표 모이기",
+  "description": "색색의 글자 꼬리표가 화면 가운데에 모여요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "g1",
+    "g2",
+    "g3",
+    "g4",
+    "g5",
+    "g6",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "가운데 제목(| 로 줄바꿈, {강조})",
+        "default": "주말|{나들이}",
+        "maxLength": 250
+      },
+      "g1": {
+        "type": "string",
+        "title": "꼬리표 1(# 는 자동으로 붙어요)",
+        "default": "봄꽃",
+        "maxLength": 250
+      },
+      "g2": {
+        "type": "string",
+        "title": "꼬리표 2",
+        "default": "도시락",
+        "maxLength": 250
+      },
+      "g3": {
+        "type": "string",
+        "title": "꼬리표 3",
+        "default": "산책길",
+        "maxLength": 250
+      },
+      "g4": {
+        "type": "string",
+        "title": "꼬리표 4",
+        "default": "돗자리",
+        "maxLength": 250
+      },
+      "g5": {
+        "type": "string",
+        "title": "꼬리표 5",
+        "default": "사진",
+        "maxLength": 250
+      },
+      "g6": {
+        "type": "string",
+        "title": "꼬리표 6",
+        "default": "노을",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "맨 아래 한 줄",
+        "default": "어디부터 갈지 골라 보세요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m64",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "title": "주말|{나들이}",
+          "g1": "봄꽃",
+          "g2": "도시락",
+          "g3": "산책길",
+          "g4": "돗자리",
+          "g5": "사진",
+          "g6": "노을",
+          "sub": "어디부터 갈지 골라 보세요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

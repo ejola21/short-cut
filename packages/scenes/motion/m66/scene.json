@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m66",
+  "legacyId": "M66",
+  "name": "올라가는 명단",
+  "description": "이름 여러 줄이 아래에서 위로 흘러가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 7,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "sub",
+    "hd",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "sub": {
+        "type": "string",
+        "title": "제목 위 작은 줄",
+        "default": "올 한 해를 돌아보며",
+        "maxLength": 250
+      },
+      "hd": {
+        "type": "string",
+        "title": "제목",
+        "default": "고마운 분들",
+        "maxLength": 250
+      },
+      "n1": {
+        "type": "string",
+        "title": "명단 1",
+        "default": "늘 찾아 주신 단골분들",
+        "maxLength": 250
+      },
+      "n2": {
+        "type": "string",
+        "title": "명단 2",
+        "default": "첫날부터 함께한 동료들",
+        "maxLength": 250
+      },
+      "n3": {
+        "type": "string",
+        "title": "명단 3",
+        "default": "묵묵히 도와준 가족",
+        "maxLength": 250
+      },
+      "n4": {
+        "type": "string",
+        "title": "명단 4",
+        "default": "댓글로 응원해 준 분들",
+        "maxLength": 250
+      },
+      "n5": {
+        "type": "string",
+        "title": "명단 5",
+        "default": "그리고 지금 보고 있는 당신",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 인사({강조})",
+        "default": "모두 {고맙습니다}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 7
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m66",
+        "start": 0,
+        "end": 7,
+        "layer": "front",
+        "params": {
+          "sub": "올 한 해를 돌아보며",
+          "hd": "고마운 분들",
+          "n1": "늘 찾아 주신 단골분들",
+          "n2": "첫날부터 함께한 동료들",
+          "n3": "묵묵히 도와준 가족",
+          "n4": "댓글로 응원해 준 분들",
+          "n5": "그리고 지금 보고 있는 당신",
+          "last": "모두 {고맙습니다}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.966666666666667
+}

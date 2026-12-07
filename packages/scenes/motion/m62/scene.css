@@ -1,0 +1,22 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#1447FF}
+.gr{inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.07) 2px,transparent 2px);background-size:120px 120px}
+#all{inset:0}
+.k{left:80px;top:150px;font:700 34px "Galmuri11";color:#fff;opacity:.7}
+.top{left:80px;top:400px;height:96px;line-height:96px;padding:0 44px;border-radius:48px;background:#FFE23F;color:#1447FF;font-weight:900;font-size:52px;white-space:nowrap;transform-origin:0 50%}
+.item{left:80px;top:540px;font-weight:800;font-size:96px;letter-spacing:-.03em;color:#fff;white-space:nowrap;line-height:1.2}
+.was{left:80px;top:690px;font-weight:800;font-size:144px;letter-spacing:-.03em;color:#fff;white-space:nowrap;line-height:1.2;transform-origin:0 60%}
+.cut{left:56px;top:776px;height:14px;border-radius:7px;background:#FF4B2B;transform-origin:0 50%}
+.now{left:72px;top:890px;font-weight:900;font-size:310px;letter-spacing:-.05em;line-height:1;white-space:nowrap;transform-origin:30% 60%;color:transparent;background:linear-gradient(105deg,#FFE23F 42%,#FFFBD6 50%,#FFE23F 58%);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;padding-right:20px}
+.now .u{font-size:.4em;letter-spacing:0;margin-left:.08em}
+.ln{left:80px;top:1280px;height:6px;border-radius:3px;background:#fff;opacity:.5}
+.sub{left:80px;top:1322px;font-weight:600;font-size:62px;color:#fff;white-space:nowrap;line-height:1.3}
+.stk{left:616px;top:1236px;width:404px;height:404px}
+.stk svg{left:0;top:0;width:404px;height:404px}.stk path{fill:#FF4B2B}
+.stk .p1{left:0;right:0;top:92px;text-align:center;font-weight:900;font-size:140px;letter-spacing:-.04em;color:#fff;line-height:1;white-space:nowrap}
+.stk .p2{left:0;right:0;top:242px;text-align:center;font-weight:800;font-size:60px;color:#FFE23F;line-height:1;white-space:nowrap}
+.fl{inset:0;background:#fff}
+.ray{left:0;top:0;width:10px;height:70px;margin:-35px 0 0 -5px;border-radius:5px;background:#FFE23F}

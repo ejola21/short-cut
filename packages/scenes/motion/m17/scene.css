@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage{background:#FFC9D6}#stage.m *{transform:none!important}
+.tag{left:80px;top:150px;font:700 34px "Galmuri11";color:#2E0F3A;opacity:.75}
+.mk{font-weight:900;color:#2E0F3A;line-height:1}
+#shd{left:190px;top:1466px;width:700px;height:64px;border-radius:50%;background:rgba(46,15,58,.3);filter:blur(20px)}
+#cw{left:110px;top:380px;width:860px;height:1060px;perspective:2400px}
+#card{inset:0;transform-style:preserve-3d}
+.f{inset:0;border-radius:64px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 80px rgba(46,15,58,.22)}
+#fq{background:#2E0F3A;color:#FFF8EC}#fa{background:#FFF8EC;color:#2E0F3A;transform:rotateY(180deg)}
+.big{left:66px;top:56px;font-weight:900;font-size:300px;line-height:1;letter-spacing:-.04em;color:#FF3F86}
+.tx{left:70px;top:384px;height:460px;display:flex;align-items:center;font-weight:900;font-size:120px;line-height:1.22;letter-spacing:-.045em;white-space:nowrap}.tx span{display:inline-block}.tx em{font-style:normal;color:#FF3F86}
+#fa .tx{font-size:144px;line-height:1.16}
+.dots{left:74px;bottom:170px;display:flex;gap:16px}.dots i{display:block;width:22px;height:22px;border-radius:50%;background:#FF3F86}
+.hint{left:70px;bottom:84px;font-weight:600;font-size:46px;white-space:nowrap}
+.ln{left:70px;bottom:176px;width:96px;height:10px;border-radius:5px;background:#FF3F86}
+.sub{left:70px;bottom:88px;font-weight:600;font-size:46px;letter-spacing:-.02em;white-space:nowrap}
+.ok{right:64px;top:76px;width:136px;height:136px;border-radius:50%;background:#FF3F86}.ok:after{content:"";position:absolute;left:36px;top:36px;width:62px;height:34px;border-left:16px solid #FFF8EC;border-bottom:16px solid #FFF8EC;transform:rotate(-45deg)}
+.ring{right:64px;top:76px;width:136px;height:136px;border-radius:50%;border:10px dashed rgba(255,248,236,.35)}

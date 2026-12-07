@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m63",
+  "legacyId": "M63",
+  "name": "세로쓰기 한마디",
+  "description": "글자가 위에서 아래로 한 글자씩 나타나요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 7,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "quote",
+    "by",
+    "seal",
+    "foot"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "quote": {
+        "type": "string",
+        "title": "세로로 쓰이는 문장(| 로 줄바꿈 2~3줄, 한 줄 6자 안쪽이 예뻐요)",
+        "default": "좋은 것은|천천히|익어 갑니다",
+        "maxLength": 250
+      },
+      "by": {
+        "type": "string",
+        "title": "왼쪽 아래 작은 세로 글자",
+        "default": "오늘의 한마디",
+        "maxLength": 250
+      },
+      "seal": {
+        "type": "string",
+        "title": "붉은 도장 글자(1~2자)",
+        "default": "진심",
+        "maxLength": 250
+      },
+      "foot": {
+        "type": "string",
+        "title": "맨 아래 가로 작은 줄",
+        "default": "서두르지 않는 하루",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 7
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m63",
+        "start": 0,
+        "end": 7,
+        "layer": "front",
+        "params": {
+          "quote": "좋은 것은|천천히|익어 갑니다",
+          "by": "오늘의 한마디",
+          "seal": "진심",
+          "foot": "서두르지 않는 하루"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.966666666666667
+}

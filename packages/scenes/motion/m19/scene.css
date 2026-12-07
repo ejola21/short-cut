@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage{background:#0F1B33}#stage.m *{transform:none!important}
+#grid{left:0;right:0;top:-80px;bottom:-80px;background-image:linear-gradient(rgba(237,239,242,.055) 2px,transparent 2px),linear-gradient(90deg,rgba(237,239,242,.055) 2px,transparent 2px);background-size:80px 80px;background-position:10px 0}
+.sq{left:90px;top:196px;display:flex;gap:12px}.sq i{display:block;width:26px;height:26px;background:#EDEFF2;opacity:.35}.sq i:first-child{background:#C8FF3D;opacity:1}
+.tag{left:226px;top:186px;font:700 40px "Galmuri11";color:#EDEFF2;opacity:.85;white-space:nowrap}
+.cnt{right:90px;top:186px;font:700 40px "Galmuri11";color:#C8FF3D}
+.hr{left:90px;right:90px;top:268px;height:4px;background:#EDEFF2;opacity:.18}
+#ty{left:90px;top:620px;font:700 200px/1.25 "Galmuri11";color:#EDEFF2;white-space:nowrap;letter-spacing:-.02em}
+#ty .w{display:inline-block;transform-origin:0 85%}
+#ty .bad.on{color:#FF5A4F;text-decoration:underline wavy #FF5A4F;text-decoration-thickness:.05em;text-underline-offset:.1em}
+#ty .good{color:#C8FF3D;padding-bottom:.09em;background:linear-gradient(#C8FF3D,#C8FF3D) no-repeat 0 100%}
+.cur{display:inline-block;width:.15em;height:.84em;background:#C8FF3D;vertical-align:-.07em;margin-left:.05em}
+.sub{left:90px;font:700 50px "Galmuri11";color:#EDEFF2;white-space:nowrap}
+#key{left:90px;width:300px;height:140px;border:6px solid #EDEFF2;border-radius:22px;background:#0F1B33}
+#key:before{content:"";position:absolute;left:104px;top:57px;width:120px;height:14px;background:#FF5A4F}#key:after{content:"";position:absolute;left:62px;top:34px;border-right:46px solid #FF5A4F;border-top:30px solid transparent;border-bottom:30px solid transparent}
+.px{width:22px;height:22px;background:#C8FF3D;margin:-11px 0 0 -11px}

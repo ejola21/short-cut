@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m61",
+  "legacyId": "M61",
+  "name": "남은 날짜 뒤집기",
+  "description": "큰 숫자 판이 뒤집히며 남은 날이 바뀌어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "d1",
+    "d2",
+    "d3",
+    "dd",
+    "name",
+    "date"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 알약 글자",
+        "default": "행사 예고",
+        "maxLength": 250
+      },
+      "d1": {
+        "type": "string",
+        "title": "숫자 판 첫 글자",
+        "default": "D-3",
+        "maxLength": 250
+      },
+      "d2": {
+        "type": "string",
+        "title": "숫자 판 둘째 글자",
+        "default": "D-2",
+        "maxLength": 250
+      },
+      "d3": {
+        "type": "string",
+        "title": "숫자 판 셋째 글자",
+        "default": "D-1",
+        "maxLength": 250
+      },
+      "dd": {
+        "type": "string",
+        "title": "마지막에 뒤집혀 나오는 글자",
+        "default": "D-DAY",
+        "maxLength": 250
+      },
+      "name": {
+        "type": "string",
+        "title": "행사 이름({강조})",
+        "default": "봄맞이 {플리마켓}",
+        "maxLength": 250
+      },
+      "date": {
+        "type": "string",
+        "title": "날짜 한 줄",
+        "default": "4월 12일 토요일 · 오후 1시",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m61",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "top": "행사 예고",
+          "d1": "D-3",
+          "d2": "D-2",
+          "d3": "D-1",
+          "dd": "D-DAY",
+          "name": "봄맞이 {플리마켓}",
+          "date": "4월 12일 토요일 · 오후 1시"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

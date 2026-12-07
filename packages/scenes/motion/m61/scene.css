@@ -1,0 +1,23 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#D9D2FF}
+.k{left:80px;top:150px;font:700 34px "Galmuri11";color:#1E1650;opacity:.6}
+.dots{inset:0;background-image:radial-gradient(#1E1650 3px,transparent 3.5px);background-size:90px 90px;opacity:.08}
+.top{left:0;right:0;top:442px;text-align:center}
+.top .p{display:inline-block;padding:0 46px;height:96px;line-height:86px;border:5px solid #1E1650;border-radius:50px;font-weight:800;font-size:50px;color:#1E1650;white-space:nowrap}
+.top i{display:inline-block;width:24px;height:24px;border-radius:50%;background:#6A3DFF;margin-right:18px;vertical-align:3px}
+.sh{left:70px;top:666px;width:940px;height:520px;border-radius:48px;background:#1E1650;opacity:.2}
+#bd{left:70px;top:640px;width:940px;height:520px}
+.hf{left:0;width:940px;height:258px;overflow:hidden;backface-visibility:hidden}.tp{top:0;border-radius:48px 48px 0 0;transform-origin:50% 100%}.bt{top:262px;border-radius:0 0 48px 48px;transform-origin:50% 0}
+.fc{position:absolute;left:0;width:940px;height:520px;line-height:520px;text-align:center;font-weight:900;font-size:340px;letter-spacing:-.03em;white-space:nowrap}.tp .fc{top:0}.bt .fc{top:-262px}
+.hg{top:232px;width:28px;height:56px;border-radius:9px;background:#0F0A30}
+#ms{left:0;top:0;visibility:hidden;white-space:nowrap;font-weight:900;font-size:340px;letter-spacing:-.03em}
+.pip{top:1226px;height:22px;border-radius:11px;background:#1E1650}
+.nm{left:0;right:0;top:1296px;text-align:center;font-weight:900;font-size:108px;letter-spacing:-.04em;color:#1E1650;white-space:nowrap;line-height:1.2}.nm em{font-style:normal;color:#6A3DFF}
+.dt{left:0;right:0;top:1474px;text-align:center}
+.dt .p{display:inline-block;padding:0 54px;height:104px;line-height:96px;border:4px solid #1E1650;border-radius:54px;font-weight:800;font-size:50px;white-space:nowrap}
+.bit{width:30px;height:18px;margin:-9px 0 0 -15px;border-radius:4px}
+.star{width:70px;height:70px;margin:-35px 0 0 -35px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.ring{left:540px;top:900px;width:600px;height:600px;margin:-300px 0 0 -300px;border-radius:50%;border:14px solid #fff}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m20",
+  "legacyId": "M20",
+  "name": "전과 후",
+  "description": "이전과 이후의 문구가 대비되는 색으로 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 5.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "bl",
+    "bw",
+    "bd",
+    "al",
+    "aw",
+    "ad"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "bl": {
+        "type": "string",
+        "title": "위 칸 꼬리표",
+        "default": "전",
+        "maxLength": 250
+      },
+      "bw": {
+        "type": "string",
+        "title": "위 칸 큰 단어",
+        "default": "뒤죽박죽",
+        "maxLength": 250
+      },
+      "bd": {
+        "type": "string",
+        "title": "위 칸 한 줄 설명",
+        "default": "어디에 뭐가 있는지 모르던 책상",
+        "maxLength": 250
+      },
+      "al": {
+        "type": "string",
+        "title": "아래 칸 꼬리표",
+        "default": "후",
+        "maxLength": 250
+      },
+      "aw": {
+        "type": "string",
+        "title": "아래 칸 큰 단어",
+        "default": "한눈에",
+        "maxLength": 250
+      },
+      "ad": {
+        "type": "string",
+        "title": "아래 칸 한 줄 설명",
+        "default": "자리만 정해 주면 끝나는 정리",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 5.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m20",
+        "start": 0,
+        "end": 5.5,
+        "layer": "front",
+        "params": {
+          "bl": "전",
+          "bw": "뒤죽박죽",
+          "bd": "어디에 뭐가 있는지 모르던 책상",
+          "al": "후",
+          "aw": "한눈에",
+          "ad": "자리만 정해 주면 끝나는 정리"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.466666666666667
+}

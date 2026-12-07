@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m17",
+  "legacyId": "M17",
+  "name": "묻고 답하기",
+  "description": "질문이 먼저 뜨고 화면이 바뀌면서 답이 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "q",
+    "hint",
+    "a",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "title": "질문(| 로 줄바꿈)",
+        "default": "영상 첫 3초에|뭘 넣을까요?",
+        "maxLength": 250
+      },
+      "hint": {
+        "type": "string",
+        "title": "질문 카드 아래 작은 줄",
+        "default": "답은 뒤에 있어요",
+        "maxLength": 250
+      },
+      "a": {
+        "type": "string",
+        "title": "답(| 로 줄바꿈, {강조})",
+        "default": "{결론}부터|말하세요",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "답 카드 아래 한 줄 설명",
+        "default": "이유는 뒤에 풀어도 늦지 않아요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m17",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "q": "영상 첫 3초에|뭘 넣을까요?",
+          "hint": "답은 뒤에 있어요",
+          "a": "{결론}부터|말하세요",
+          "sub": "이유는 뒤에 풀어도 늦지 않아요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

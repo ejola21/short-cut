@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m12",
+  "legacyId": "M12",
+  "name": "흐르는 글자 띠",
+  "description": "굵은 글자 띠가 위아래에서 서로 반대 방향으로 흘러요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "words",
+    "stamp",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "words": {
+        "type": "string",
+        "title": "흐르는 말(| 로 3~4개)",
+        "default": "저장|공유|댓글|팔로우",
+        "maxLength": 250
+      },
+      "stamp": {
+        "type": "string",
+        "title": "가운데 도장({강조})",
+        "default": "오늘도 {한 편}",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "도장 아래 작은 줄",
+        "default": "꾸준히 올리는 사람이 이겨요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m12",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "words": "저장|공유|댓글|팔로우",
+          "stamp": "오늘도 {한 편}",
+          "sub": "꾸준히 올리는 사람이 이겨요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,23 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#F4F3EF}
+.pg{inset:0;background-image:linear-gradient(90deg,rgba(17,17,17,.05) 2px,transparent 2px);background-size:180px 100%}
+.k{left:80px;top:150px;font:700 34px "Galmuri11";color:#111;opacity:.55}
+#all{inset:0}
+.bdg{left:80px;top:330px;height:140px;line-height:140px;padding:0 44px;background:#E5231B;color:#fff;font-weight:900;font-size:92px;letter-spacing:-.02em;white-space:nowrap;transform-origin:0 50%}
+.lab{top:372px;font-weight:800;font-size:52px;color:#111;white-space:nowrap;line-height:60px}
+.lab i{display:inline-block;width:26px;height:26px;border-radius:50%;background:#E5231B;margin-right:18px;vertical-align:2px}
+.r1{left:80px;top:522px;width:920px;height:14px;background:#111;transform-origin:0 50%}
+.row{left:80px;width:940px;height:214px;overflow:hidden}.row b{display:block;font-weight:900;font-size:172px;line-height:214px;letter-spacing:-.05em;color:#111;white-space:nowrap}.row em{font-style:normal;color:#E5231B}
+.row .sl{left:0;top:14px;width:100%;height:186px;background:#E5231B}
+.r2{left:80px;top:1082px;width:920px;height:4px;background:#111;transform-origin:0 50%;opacity:.5}
+.sub{left:80px;top:1112px;font-weight:600;font-size:60px;color:#2A2A2A;white-space:nowrap;line-height:1.3}
+.st{right:80px;top:1256px;width:920px;height:34px;background:repeating-linear-gradient(-45deg,#E5231B 0 22px,transparent 22px 44px)}
+.rl{left:0;right:0;top:1372px;height:10px;background:#E5231B}
+.band{left:0;right:0;top:1382px;height:150px;background:#111;overflow:hidden}
+#tki{left:0;top:0;height:150px;line-height:150px;white-space:nowrap;font-weight:800;font-size:66px;color:#fff}
+#tki span{display:inline-block;padding:0 0 0 0}#tki i{display:inline-block;width:22px;height:22px;background:#E5231B;margin:0 56px;vertical-align:8px;transform:rotate(45deg)}
+.tab{left:0;top:0;height:150px;line-height:150px;padding:0 40px 0 80px;background:#E5231B;color:#fff;font-weight:900;font-size:62px;white-space:nowrap;box-shadow:14px 0 0 #111}
+#rw{inset:0;background:#E5231B}

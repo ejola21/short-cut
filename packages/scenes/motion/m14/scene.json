@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m14",
+  "legacyId": "M14",
+  "name": "형광펜 긋기",
+  "description": "문장 위에 형광펜 자국이 그어져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "quote",
+    "by",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "quote": {
+        "type": "string",
+        "title": "문장(| 로 줄바꿈 2~3줄, {핵심 구절} 에 형광펜)",
+        "default": "잘하는 사람보다|{꾸준한 사람}이|결국 이겨요",
+        "maxLength": 250
+      },
+      "by": {
+        "type": "string",
+        "title": "문장 아래 작은 줄",
+        "default": "저장해 두고 다시 보기",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "맨 위 작은 꼬리표",
+        "default": "오늘의 문장",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m14",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "quote": "잘하는 사람보다|{꾸준한 사람}이|결국 이겨요",
+          "by": "저장해 두고 다시 보기",
+          "tag": "오늘의 문장"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

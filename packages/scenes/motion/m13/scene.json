@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m13",
+  "legacyId": "M13",
+  "name": "세 단어 쿵",
+  "description": "단어 세 개가 하나씩 크게 내려앉아요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "w1",
+    "w2",
+    "w3",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "w1": {
+        "type": "string",
+        "title": "첫 단어(2~4자)",
+        "default": "이거",
+        "maxLength": 250
+      },
+      "w2": {
+        "type": "string",
+        "title": "둘째 단어(2~4자)",
+        "default": "모르면",
+        "maxLength": 250
+      },
+      "w3": {
+        "type": "string",
+        "title": "셋째 단어(2~4자)",
+        "default": "손해",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "마지막에 붙는 작은 줄",
+        "default": "끝까지 보면 알아요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m13",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "w1": "이거",
+          "w2": "모르면",
+          "w3": "손해",
+          "sub": "끝까지 보면 알아요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

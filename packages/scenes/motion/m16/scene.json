@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m16",
+  "legacyId": "M16",
+  "name": "순위 셋",
+  "description": "순위 세 개가 아래 순위부터 차례로 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "r3",
+    "r2",
+    "r1",
+    "unit"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 제목",
+        "default": "이번 달 인기 메뉴 TOP 3",
+        "maxLength": 250
+      },
+      "r3": {
+        "type": "string",
+        "title": "3위 제목",
+        "default": "아메리카노",
+        "maxLength": 250
+      },
+      "r2": {
+        "type": "string",
+        "title": "2위 제목",
+        "default": "바닐라 라떼",
+        "maxLength": 250
+      },
+      "r1": {
+        "type": "string",
+        "title": "1위 제목",
+        "default": "딸기 케이크",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤에 붙는 말",
+        "default": "위",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m16",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "이번 달 인기 메뉴 TOP 3",
+          "r3": "아메리카노",
+          "r2": "바닐라 라떼",
+          "r1": "딸기 케이크",
+          "unit": "위"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

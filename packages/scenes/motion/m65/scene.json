@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m65",
+  "legacyId": "M65",
+  "name": "속보 띠",
+  "description": "화면 아래 띠에서 긴 문장이 옆으로 흐르고 새 소식이 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "badge",
+    "lab",
+    "t1",
+    "t2",
+    "sub",
+    "tick"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "badge": {
+        "type": "string",
+        "title": "빨간 딱지 글자(2~3자)",
+        "default": "속보",
+        "maxLength": 250
+      },
+      "lab": {
+        "type": "string",
+        "title": "딱지 옆 작은 줄",
+        "default": "방금 들어온 소식",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "큰 제목 첫 줄",
+        "default": "이번 주 토요일",
+        "maxLength": 250
+      },
+      "t2": {
+        "type": "string",
+        "title": "큰 제목 둘째 줄({강조})",
+        "default": "{신메뉴} 나옵니다",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "제목 아래 한 줄",
+        "default": "오전 11시부터 · 하루 50잔만",
+        "maxLength": 250
+      },
+      "tick": {
+        "type": "string",
+        "title": "아래 띠에 흐르는 글자",
+        "default": "이번 주 토요일 신메뉴 공개 · 첫날은 일찍 마감될 수 있어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m65",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "badge": "속보",
+          "lab": "방금 들어온 소식",
+          "t1": "이번 주 토요일",
+          "t2": "{신메뉴} 나옵니다",
+          "sub": "오전 11시부터 · 하루 50잔만",
+          "tick": "이번 주 토요일 신메뉴 공개 · 첫날은 일찍 마감될 수 있어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m15",
+  "legacyId": "M15",
+  "name": "돌아가며 바뀌는 단어",
+  "description": "글자가 위아래로 굴러가며 다른 단어로 바뀌어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "pre",
+    "words",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "pre": {
+        "type": "string",
+        "title": "고정된 앞말",
+        "default": "오늘은",
+        "maxLength": 250
+      },
+      "words": {
+        "type": "string",
+        "title": "돌아가는 단어들(| 로 3~4개, 마지막에서 멈춰요)",
+        "default": "맛집|카페|여행|집콕",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "멈춘 뒤 아래 작은 줄",
+        "default": "고민 끝, 이걸로 정했어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m15",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "pre": "오늘은",
+          "words": "맛집|카페|여행|집콕",
+          "sub": "고민 끝, 이걸로 정했어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

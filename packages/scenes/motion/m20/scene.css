@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage{background:#CFCAC0}#stage.m *{transform:none!important}
+#top{left:0;right:0;top:0;height:960px;background:#CFCAC0;overflow:hidden}
+#hat{left:-200px;right:-200px;top:0;height:1200px;background:repeating-linear-gradient(135deg,rgba(60,56,50,.07) 0 22px,transparent 22px 56px)}
+#bot{left:0;right:0;top:960px;bottom:0;background:#FF6A1A;overflow:hidden}
+.ring{left:540px;width:0;height:0}.ring i{position:absolute;left:-330px;top:-330px;width:660px;height:660px;border-radius:50%;border:14px solid #FFF4E2}
+#dv{left:0;right:0;height:16px;background:#1A120B;transform-origin:0 50%}
+#hd{left:835px;width:130px;height:130px;border-radius:50%;background:#1A120B;box-shadow:0 0 0 10px #FFF4E2}
+#hd:before{content:"";position:absolute;left:41px;top:26px;border-bottom:30px solid #FFF4E2;border-left:24px solid transparent;border-right:24px solid transparent}
+#hd:after{content:"";position:absolute;left:41px;top:76px;border-top:30px solid #FFF4E2;border-left:24px solid transparent;border-right:24px solid transparent;opacity:.45}
+.g{left:0;top:0;width:1080px;height:0;transform-origin:540px 0}
+.ch{top:-272px}.ch span{display:inline-block;padding:10px 44px 12px;border-radius:44px;font-weight:800;font-size:50px;line-height:1.1;white-space:nowrap}
+.wd{top:-190px;height:300px;line-height:300px;font-weight:900;font-size:250px;letter-spacing:-.05em;white-space:nowrap}
+.ds{top:152px;font-weight:800;font-size:54px;letter-spacing:-.03em;white-space:nowrap}
+#B .ch span{background:#7A746B;color:#CFCAC0}#B .wd{color:#7A746B}#B .ds{color:#57524B}
+#A .ch span{background:#1A120B;color:#FF6A1A}#A .wd{color:#1A120B}#A .ds{color:#1A120B}
+#stk{top:-54px;height:24px;border-radius:12px;background:#3B3833;transform-origin:0 50%}
+#und{top:86px;height:22px;border-radius:11px;background:#FFF4E2;transform-origin:0 50%}

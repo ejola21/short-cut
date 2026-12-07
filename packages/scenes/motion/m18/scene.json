@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m18",
+  "legacyId": "M18",
+  "name": "말하는 속도",
+  "description": "말하는 박자에 맞춰 단어가 한 개씩 화면을 채워요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 5.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "words",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "words": {
+        "type": "string",
+        "title": "한 단어씩 뜨는 문장(| 로 5~6단어, 마지막 단어가 포인트)",
+        "default": "솔직히|이건|아는|사람만|아는|꿀팁",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "멈춘 뒤 맨 아래 작은 줄",
+        "default": "끝까지 보면 알려 드려요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 5.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m18",
+        "start": 0,
+        "end": 5.5,
+        "layer": "front",
+        "params": {
+          "words": "솔직히|이건|아는|사람만|아는|꿀팁",
+          "sub": "끝까지 보면 알려 드려요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.466666666666667
+}

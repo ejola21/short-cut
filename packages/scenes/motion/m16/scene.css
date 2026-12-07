@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage{background:#15151A}#stage.m *{transform:none!important}
+#bg{inset:0;background:radial-gradient(900px 900px at 50% 40%,#26262F,#121216 75%)}
+#rays{left:-310px;top:-106px;width:1700px;height:1700px;border-radius:50%;background:repeating-conic-gradient(rgba(255,196,46,.2) 0 9deg,transparent 9deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 20%,transparent 68%);mask-image:radial-gradient(circle,#000 20%,transparent 68%)}
+.hd{left:0;right:0;top:186px;text-align:center;font-weight:800;font-size:64px;letter-spacing:-.03em;color:#F6F1E4;white-space:nowrap}
+.hb{left:480px;top:288px;width:120px;height:8px;border-radius:4px;background:#FFC42E}
+#nw{left:0;top:384px;width:1080px;height:720px;overflow:hidden}
+.num{left:0;right:0;top:0;height:720px;display:flex;justify-content:center;align-items:flex-end}
+.num b{display:block;font-weight:900;font-size:760px;line-height:720px;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:12px #FFC42E}
+.num.one b{color:#FFC42E;-webkit-text-stroke:0}
+.num span{display:block;font-weight:900;font-size:130px;line-height:1;color:#F6F1E4;margin-left:6px;padding-bottom:112px;white-space:nowrap}
+#tw{left:50px;top:1110px;width:980px;height:176px;overflow:hidden}
+.ti{left:0;right:0;top:0;height:176px;line-height:176px;text-align:center;font-weight:900;font-size:118px;letter-spacing:-.04em;color:#F6F1E4;white-space:nowrap}
+.ub{top:1294px;height:12px;border-radius:6px;background:#FFC42E}
+.mini{left:150px;width:780px;height:104px;border-top:2px solid rgba(246,241,228,.2);display:flex;align-items:center;white-space:nowrap}
+.mini b{display:block;width:170px;font-weight:900;font-size:58px;color:#FFC42E}.mini>span{display:block;font-weight:800;font-size:58px;letter-spacing:-.03em;color:#F6F1E4;opacity:.86}
+#crown{left:370px;top:322px;width:230px;height:160px;overflow:visible;transform-origin:50% 100%}
+.tag{left:80px;top:124px;font:700 30px "Galmuri11";color:#F6F1E4;opacity:.5}

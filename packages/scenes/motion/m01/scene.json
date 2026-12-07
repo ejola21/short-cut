@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m01",
+  "legacyId": "M01",
+  "name": "글자 한 방",
+  "description": "굵은 글자가 차례로 튀어나오고 화면 색이 바뀌어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "글자 모션",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "l1",
+    "l2",
+    "l3",
+    "s",
+    "b1",
+    "b2",
+    "c1",
+    "c2"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "l1": {
+        "type": "string",
+        "title": "첫 줄",
+        "default": "움직이면",
+        "maxLength": 250
+      },
+      "l2": {
+        "type": "string",
+        "title": "둘째 줄",
+        "default": "눈이",
+        "maxLength": 250
+      },
+      "l3": {
+        "type": "string",
+        "title": "셋째 줄(끝에 점이 붙어요)",
+        "default": "가요",
+        "maxLength": 250
+      },
+      "s": {
+        "type": "string",
+        "title": "검은 판 위 작은 줄",
+        "default": "3초 안에",
+        "maxLength": 250
+      },
+      "b1": {
+        "type": "string",
+        "title": "검은 판 큰 글자",
+        "default": "멈추면",
+        "maxLength": 250
+      },
+      "b2": {
+        "type": "string",
+        "title": "뒤집혀 바뀌는 글자",
+        "default": "넘겨요",
+        "maxLength": 250
+      },
+      "c1": {
+        "type": "string",
+        "title": "마지막 작은 줄",
+        "default": "그래서,",
+        "maxLength": 250
+      },
+      "c2": {
+        "type": "string",
+        "title": "마지막 큰 글자",
+        "default": "움직여요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m01",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "l1": "움직이면",
+          "l2": "눈이",
+          "l3": "가요",
+          "s": "3초 안에",
+          "b1": "멈추면",
+          "b2": "넘겨요",
+          "c1": "그래서,",
+          "c2": "움직여요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}
