@@ -77,7 +77,7 @@ function summarizeOptions(options: unknown) {
 }
 
 export function catalogSummary(catalog: SceneCatalog, target: Target, hasTrack: boolean) {
-  return catalog.scenes.filter(({ kind }) => target === 'cardnews' ? kind === 'card' : kind !== 'card')
+  return catalog.scenes.filter(({ kind, category }) => target === 'cardnews' ? kind === 'card' : kind !== 'card' && category !== 'motion')
     .map((entry) => [
       entry.id, entry.name, entry.uses.join('/'), `글자 칸 ${entry.textSlots.join(',') || '없음'}`,
       `기본 층 ${!hasTrack && entry.layerHint === 'behind' ? 'front' : entry.layerHint}`,

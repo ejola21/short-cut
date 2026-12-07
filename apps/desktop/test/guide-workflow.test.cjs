@@ -73,3 +73,21 @@ test('장면 바꾸기는 시간과 식별자를 유지하고 새 장면의 옵�
   assert.deepEqual(editTextField(params, field.keys, '수정'), { examples: [{ text: '수정' }] })
   assert.deepEqual(params, { examples: [{ text: '영어' }] })
 })
+
+test('모션 장면은 번호로 찾고 말 사이의 빈 구간에 놓는다', () => {
+  const { matchesMotion, motionWindow, replaceScene } = require('../src/renderer/workflow.ts')
+  const { catalogSummary } = require('../src/main/engine/compose/rules.ts')
+  const scene = { id: 'motion.m01', name: '글자 한 방', category: 'motion', kind: 'overlay',
+    group: '글자 모션', legacyId: 'M01', layerHint: 'front', defaultDuration: 6,
+    options: { properties: { l1: { default: '움직이면' } } } }
+  for (const query of ['M01', '01', '1', '글자']) assert.ok(matchesMotion(scene, query))
+  for (const query of ['M10', '10', '사진']) assert.ok(!matchesMotion(scene, query))
+  assert.equal(catalogSummary({ scenes: [scene] }, 'reel', true), '')
+  const placement = motionWindow(20, scene.defaultDuration, [{ start: 0, end: 4 }, { start: 7, end: 20 }])
+  const plan = { items: [], source: { durationSec: 20 } }
+  assert.deepEqual(placement, { start: 4, end: 7 })
+  const [item] = replaceScene(plan, scene, undefined, undefined, placement).items
+  assert.deepEqual({ ...item, id: 'sample' }, {
+    id: 'sample', sceneId: 'motion.m01', start: 4, end: 7, layer: 'front', params: { l1: '움직이면' },
+  })
+})
