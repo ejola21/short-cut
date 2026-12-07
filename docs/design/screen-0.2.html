@@ -1,0 +1,151 @@
+<title>쇼트컷 0.2 화면 설계</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 앱 화면 설계 검토
+   IDEA 실제 쇼트컷 앱 창을 그대로 그린 화면 묶음, 옆에 바뀌는 점
+   PICTURE 각 절의 앱 창 목업(실제 앱과 같은 흰 머리줄, 파란 단추, 단계 칩)
+   COLOUR 흰 바탕, 먹색, 쇼트컷 파랑 #1f45a8, 새 기능 표시 연두 #d4f53c
+   TYPE Noto Sans KR 900 제목 + Noto Sans KR 본문
+   LAYOUT 노트북: 창 목업 왼쪽 3/5, 설명 오른쪽 2/5 / 휴대폰: 목업 위, 설명 아래 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#151a24,#e9edf5);--soft:light-dark(#5a6475,#a3adbf);--line:light-dark(#dfe3ea,#2a3140);--app:light-dark(#f4f6f9,#171c26);--card:light-dark(#ffffff,#1d2330);--blue:light-dark(#1f45a8,#7d9cf0);--new:#d4f53c;--newink:#1b2200}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(32px,4.4vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-weight:900;font-size:clamp(22px,2.4vw,28px);line-height:1.2;letter-spacing:-.01em;margin:0 0 10px}
+.lead{font-size:17px;color:var(--soft);max-width:62ch;margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+.sec{border-top:1px solid var(--line)}
+.row{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+@media(max-width:800px){.row{grid-template-columns:minmax(0,1fr)}}
+.win{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--app);box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.logo{color:var(--blue);font-weight:900}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--ink);white-space:nowrap}
+.btn.p{background:var(--blue);color:#fff;border-color:var(--blue)}
+.body{padding:18px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.steps span{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:3px 9px;font-size:12px}
+.steps .on{border-color:var(--blue);color:var(--blue);font-weight:700}
+.t{font-weight:900;font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.c b{display:block;font-size:16px}.c small{color:var(--soft);font-size:13px}
+.newb{display:inline-block;background:var(--new);color:var(--newink);border-radius:6px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.note{background:var(--card);border:1px dashed var(--blue);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:10px}
+.opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+.opt .q{flex:1 1 220px;font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg span{padding:5px 11px;font-size:13px;border-left:1px solid var(--line)}.seg span:first-child{border-left:0}
+.seg .on{background:var(--blue);color:#fff}
+.hl{outline:3px solid var(--new);outline-offset:2px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px}
+.vid{aspect-ratio:9/16;border-radius:6px;position:relative;overflow:hidden;background:linear-gradient(#cfc4b4,#8e8170)}
+.vid::before{content:"";position:absolute;left:30%;width:40%;top:28%;aspect-ratio:1;border-radius:50%;background:#e3b796}
+.vid::after{content:"";position:absolute;left:16%;width:68%;top:58%;bottom:-10%;border-radius:40% 40% 0 0;background:#2c3340}
+.cap{position:absolute;left:8%;right:8%;bottom:16%;z-index:2;background:#000c;color:#fff;font-size:11px;font-weight:700;text-align:center;border-radius:4px;padding:2px}
+.lbl{position:absolute;left:8%;right:8%;top:6%;z-index:2;background:#fff;color:#111;font-size:10px;font-weight:700;text-align:center;border-radius:4px;padding:1px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#111;padding:4px;border-radius:8px}
+.duo{aspect-ratio:9/16;border-radius:8px;position:relative;overflow:hidden;background:linear-gradient(#c9d4dc,#7f8d99)}
+.p1,.p2{position:absolute;top:30%;width:26%;aspect-ratio:1;border-radius:50%;background:#e3b796}.p1{left:12%}.p2{right:12%;background:#d6a47e}
+.b1,.b2{position:absolute;top:52%;width:38%;bottom:-5%;border-radius:40% 40% 0 0;background:#2c3340}.b1{left:6%}.b2{right:6%;background:#5a3b3b}
+.s1,.s2{position:absolute;z-index:2;font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px;max-width:46%}.s1{left:5%;top:20%;background:#fff;color:#111}.s2{right:5%;top:12%;background:#ffe14d;color:#111;font-family:serif}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+th{font-weight:700;color:var(--soft)}
+.who{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.who span{padding:2px 8px;font-size:12px}.who .on{background:var(--blue);color:#fff}
+.scroll{overflow-x:auto}
+.side h3{font-size:15px;margin:16px 0 6px}.side ul{margin:0;padding-left:18px;font-size:15px}.side li{margin-bottom:6px}
+.ask{background:color-mix(in srgb,var(--new) 28%,var(--card));border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px}
+.ask b{display:block;margin-bottom:4px}
+.foot{font-size:13px;color:var(--soft)}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>쇼트컷 0.2 화면 설계</h1>
+<p class="lead">릴리컷에서 아직 안 옮긴 기능을 앱 어디에 어떻게 넣을지 그린 설계예요. 모양은 지금 쇼트컷 앱 그대로이고, <span class="newb">새로</span> 표시가 이번에 생기는 곳이에요. 이 설계대로 만든 뒤 맥 설치 파일(DMG)을 새로 만들어요. 두 사람 대화 자막(R117·R118·S23)은 이번에 빼기로 했어요(2026-12-07).</p>
+<nav class="toc"><a href="#home">처음 화면</a><a href="#how">만드는 방법 · 점프컷</a><a href="#pick">장면 고르기 · 세 칸 비교</a><a href="#font">설정 · 글꼴</a><a href="#about">설정 · 정보</a><a href="#ask">정한 것</a></nav>
+</div></section>
+
+<section class="band sec" id="home"><div class="wrap row">
+<div class="win"><div class="bar"><span class="logo">쇼트컷</span><span class="btn">설정</span></div><div class="body">
+<p class="t">무엇을 만들까요?</p>
+<div class="note">쇼트컷 0.2로 바뀌었어요. 릴리컷 화면 효과와 모션 그래픽, 세트, 점프컷이 들어왔어요. <u>새로워진 점 보기</u></div>
+<div class="cards" style="margin-top:10px"><div class="c"><b>릴스 만들기</b><small>말하는 영상에서 짧은 릴스를 만들어요.</small></div><div class="c"><b>영상 없이 만들기</b><small>움직이는 장면을 골라 글자만 바꿔요.</small></div><div class="c"><b>카드뉴스 만들기</b><small>표현과 예문을 카드로 정리해요.</small></div></div>
+<div class="c" style="margin-top:10px"><b>최근에 만든 것</b><small>아직 만든 영상이나 카드가 없어요.</small></div>
+</div></div>
+<div class="side"><h2>처음 화면</h2><p>지금과 같아요. 업데이트한 뒤 처음 열 때만 위에 한 줄 안내가 뜨고, 누르면 새로워진 점을 보여 줘요. 한 번 닫으면 다시 뜨지 않아요.</p>
+<h3>릴리컷에서 가져오는 것</h3><ul><li>없음(안내만 추가)</li></ul></div>
+</div></section>
+
+<section class="band sec" id="how"><div class="wrap row">
+<div class="win"><div class="bar"><span class="logo">쇼트컷</span><span class="btn">설정</span></div><div class="body">
+<div class="steps"><span>1. 영상</span><span class="on">2. 만드는 방법</span><span>3. 자료</span><span>4. 만들기</span><span>5. 확인</span><span>6. 완성</span></div>
+<p class="t">어떤 릴스를 만들까요?</p>
+<div class="opt"><span class="q">말 없는 부분과 더듬은 부분을 잘라낼까요?</span><div class="seg"><span class="on">잘라내기</span><span>자르지 않기</span></div></div>
+<div class="opt"><span class="q">말 사이에 전체 화면 장면을 넣을까요?</span><div class="seg"><span class="on">알아서</span><span>넣지 않기</span></div></div>
+<div class="opt hl"><span class="q">컷 사이마다 화면 거리를 바꿀까요? <span class="newb">새로</span><br><small style="font-weight:400;color:var(--soft)">잘린 곳마다 가까이·보통을 번갈아 보여 줘서 끊긴 느낌을 줄여요(점프컷).</small></span><div class="seg"><span class="on">바꾸지 않기</span><span>가볍게</span><span>또렷하게</span></div></div>
+<div style="text-align:right;margin-top:10px"><span class="btn">이전</span> <span class="btn p">다음</span></div>
+</div></div>
+<div class="side"><h2>만드는 방법 단계</h2><p>지금 있는 질문 아래에 점프컷 질문이 하나 더 생겨요.</p>
+<h3>점프컷</h3><ul><li>잘린 자리마다 화면을 1.15배(가볍게)나 1.22배(또렷하게)로 순간 바꿔요. 릴리컷 기본값과 같아요.</li><li>기본은 <b>바꾸지 않기</b>예요. 예전에 확대가 갑작스럽다고 하셔서요. 확대가 움직이지 않고 컷에서만 바뀌어 덜 어지러워요.</li><li>AI 자동 구성은 이 설정을 따르기만 하고 스스로 켜지 않아요.</li></ul></div>
+</div></section>
+
+<section class="band sec" id="pick"><div class="wrap row">
+<div class="win"><div class="bar"><span class="logo">쇼트컷</span><span class="btn">설정</span></div><div class="body">
+<p class="t">장면 고르기</p>
+<div class="opt"><span class="q">예: R05, M05, 5</span><span class="btn">세트로 고르기</span></div>
+<div class="grid">
+<div class="tile"><div class="vid"><div class="lbl">저장 12K</div></div>R35 유리 위젯 <span class="newb">새로</span></div>
+<div class="tile"><div class="three" style="padding:2px;gap:2px"><div class="vid"></div><div class="vid" style="filter:saturate(.3)"></div><div class="vid" style="filter:hue-rotate(40deg)"></div></div>R116 세 칸 비교 <span class="newb">새로</span></div>
+<div class="tile"><div class="vid"><div class="cap">어깨 너머</div></div>R43 어깨 너머 카메라</div>
+<div class="tile"><div class="vid"><div class="cap">팔로우</div></div>R13 팔로우 카드</div>
+</div>
+<p class="t" style="font-size:17px;margin:16px 0 8px">세 칸 비교 글자 <span class="newb">새로</span></p>
+<div class="three"><div class="vid"><div class="lbl">I'm bored</div></div><div class="vid" style="filter:saturate(.3)"><div class="lbl">I'm boring</div></div><div class="vid" style="filter:hue-rotate(40deg)"><div class="lbl">I'm tired</div></div></div>
+</div></div>
+<div class="side"><h2>장면 고르기</h2><p>지금 장면 고르기 그대로이고, 보류했던 효과가 <span class="newb">새로</span> 표시와 함께 들어와요. R 번호로 바로 찾을 수 있어요.</p>
+<h3>R35 유리 위젯</h3><ul><li>원본 그림에 박혀 있던 옛 문구를 빼고, 숫자와 이름표를 고칠 수 있게 다시 그려요.</li></ul>
+<h3>R116 세 칸 비교</h3><ul><li>내 영상을 세 칸에 나란히 놓고 칸마다 이름표와 색감을 달리해요. 예문 세 개를 비교할 때 좋아요.</li><li>칸 이름표 세 개만 고치면 돼요.</li></ul>
+<h3>R13 팔로우 카드</h3><ul><li>얼굴 사진을 눈 뜬 순간에서 골라요. 화면은 그대로예요.</li></ul></div>
+</div></section>
+
+<section class="band sec" id="font"><div class="wrap row">
+<div class="win"><div class="bar"><span class="logo">쇼트컷</span><span class="btn">설정</span></div><div class="body">
+<p class="t">설정 · 글꼴 <span class="newb">새로</span></p>
+<div class="scroll"><table><tr><th>릴리컷 글꼴</th><th>지금 대신 쓰는 글꼴</th><th>내 글꼴 파일</th></tr>
+<tr><td>잘난체</td><td>검은고딕, 굵은 프리텐다드</td><td><span class="btn">파일 넣기</span></td></tr>
+<tr><td>Giants</td><td>굵은 프리텐다드, 검은고딕</td><td><span class="btn">파일 넣기</span></td></tr>
+<tr><td>ONE Mobile POP</td><td>쓰는 곳 없음</td><td><span class="btn">파일 넣기</span></td></tr></table></div>
+<div class="note">글꼴 파일을 넣으면 이 컴퓨터에서만 원래 글꼴로 그려요. 쓸 권리가 있는 파일만 넣어 주세요.</div>
+</div></div>
+<div class="side"><h2>글꼴 세 가지</h2><p>잘난체, Giants, ONE Mobile POP은 앱에 함께 넣어도 되는지 아직 확인 중이라 설치 파일에는 넣지 않아요.</p>
+<h3>대신 이렇게 해요</h3><ul><li>지금처럼 비슷한 무료 글꼴로 대신 그려요.</li><li>사용자가 직접 받은 글꼴 파일을 넣으면 그 컴퓨터에서만 원래 글꼴로 그려요. 앱에는 들어가지 않아요.</li><li>라이선스가 확인되면 다음 판에서 앱에 바로 넣어요.</li></ul></div>
+</div></section>
+
+<section class="band sec" id="about"><div class="wrap row">
+<div class="win"><div class="bar"><span class="logo">쇼트컷</span><span class="btn">설정</span></div><div class="body">
+<p class="t">설정 · 정보</p>
+<div class="c"><b>쇼트컷 0.2.0</b><small>릴리컷을 더 쉽고 좋게 업그레이드한 쇼트컷이에요.</small></div>
+<div class="c" style="margin-top:10px"><b>새로워진 점</b><small>모션 그래픽 100편 · 화면 효과 117종 · 세트 23종 · 분위기 10종 · 카드뉴스 예시 105종 · 효과음 62개 · 화면 맞추기 · 영상 없이 만들기 · 점프컷</small></div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><span class="btn">업데이트 확인</span><span class="btn">글꼴과 소리 출처 보기</span></div>
+</div></div>
+<div class="side"><h2>정보와 설치 파일</h2><ul><li>앱 버전을 0.2.0으로 올려요.</li><li>맥 설치 파일 <b>short-cut-0.2.0-arm64.dmg</b>를 새로 만들어요. 지금 서명은 임시 서명이라, 처음 열 때 "확인되지 않은 개발자" 안내가 뜰 수 있어요.</li><li>크기는 지금 157MB에서 조금 늘어요(장면·소리·사진 추가).</li></ul></div>
+</div></section>
+
+<section class="band sec" id="ask"><div class="wrap">
+<h2>정한 것 (2026-12-07)</h2>
+<div class="row">
+<div><div class="ask"><b>1. 점프컷 기본값</b>"바꾸지 않기"로 시작해요. 사용자가 고르면 가볍게(1.15배)나 또렷하게(1.22배)로 바꿔요.</div>
+<div class="ask"><b>2. 두 사람 대화 자막</b>이번에는 빼요. R117·R118·세트 S23은 보류로 남겨요.</div></div>
+<div><div class="ask"><b>3. 내 글꼴 파일 넣기</b>설계대로 해요. 쓸 권리가 있는 사람이 직접 넣은 파일만 그 컴퓨터에서 써요.</div>
+<p class="foot" style="margin-top:14px">화면 속 영상과 사람은 설명용 그림이에요. 문구는 실제 앱에 들어갈 그대로예요.</p></div>
+</div></div></section>

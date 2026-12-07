@@ -53,7 +53,7 @@ function documentNotices({ fonts, photos, sounds, importedSounds = {}, native, d
   }
   for (const [name, model] of Object.entries(native.models)) {
     if (![model.version, model.source].every(present) || !sha.test(model.sha256)) incomplete(name)
-    entry(name, [model.version, 'Apache-2.0 (MediaPipe)', model.source, model.sha256])
+    entry(name, [model.version, 'Apache-2.0 (MediaPipe)', model.source, model.sha256, ...(model.modelCard ? [model.modelCard] : [])])
   }
   if (!downloads.items?.some(({ required }) => required) || !packages.length) incomplete('downloads/npm')
   for (const item of downloads.items) {

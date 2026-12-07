@@ -50,6 +50,8 @@ test('계획 v1은 정상 예제를 받고 잘못된 예제를 거부한다', ()
   const validate = new Ajv({ allErrors: true }).compile(schema)
   const valid = readJson('examples/plan.valid.json')
   assert.ok(validate(valid), JSON.stringify(validate.errors))
+  for (const jumpcut of ['none', 'light', 'strong']) assert.ok(validate({ ...valid, jumpcut }))
+  assert.equal(validate({ ...valid, jumpcut: 1.15 }), false)
   assert.equal(validate(readJson('examples/plan.invalid.json')), false)
   const defaulted = structuredClone(valid)
   delete defaulted.output.fps

@@ -6,22 +6,36 @@ import renderer from './tracker-renderer.mjs?asset'
 import { ApiError } from '../engine/errors.ts'
 import { isReadableFile, trackingPaths } from '../engine/paths.ts'
 import { DelegateFailed, trackerDeadline } from '../engine/analysis/track-video.ts'
-import type { OpenTrackingWindow, TrackResult } from '../engine/analysis/track-video.ts'
+import type { OpenTrackingWindow, TrackResult, TrackSetup, TrackBatch } from '../engine/analysis/track-video.ts'
+import type { EyeFrames, OpenEyeWindow } from '../engine/render/eye-stills.ts'
 
 const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>영상 분석</title><script type="module" src="/tracker.mjs"></script></html>'
 const csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:"
 const wasmStems = ['vision_wasm_internal', 'vision_wasm_module_internal']
 
 export function createTrackingWindow(resources: string): OpenTrackingWindow {
-  return async (signal) => {
+  return createOfflineWindow(resources, 'tracking')
+}
+
+export function createEyeWindow(resources: string): OpenEyeWindow {
+  const open = createOfflineWindow(resources, 'face-stills')
+  return async (signal) => await isReadableFile(trackingPaths(resources).landmarker) ? open(signal) : undefined
+}
+
+function createOfflineWindow(resources: string, mode: 'tracking' | 'face-stills') {
+  return async (signal: AbortSignal) => {
     signal.throwIfAborted()
     const paths = trackingPaths(resources)
     const assets = new Map<string, [string, string]>([
       ['/tracker.mjs', [renderer, 'text/javascript']],
       ['/vision_bundle.mjs', [paths.bundle, 'text/javascript']],
-      ['/models/face.tflite', [paths.face, 'application/octet-stream']],
-      ['/models/selfie.tflite', [paths.selfie, 'application/octet-stream']],
     ])
+    if (mode === 'tracking') {
+      assets.set('/models/face.tflite', [paths.face, 'application/octet-stream'])
+      assets.set('/models/selfie.tflite', [paths.selfie, 'application/octet-stream'])
+    } else {
+      assets.set('/models/face_landmarker.task', [paths.landmarker, 'application/octet-stream'])
+    }
     for (const stem of wasmStems) {
       assets.set(`/wasm/${stem}.js`, [paths.wasm(`${stem}.js`), 'text/javascript'])
       assets.set(`/wasm/${stem}.wasm`, [paths.wasm(`${stem}.wasm`), 'application/wasm'])
@@ -58,7 +72,7 @@ export function createTrackingWindow(resources: string): OpenTrackingWindow {
       throw new Error('분석 창에 오프라인 리소스를 제공할 수 없습니다.')
     }
     const origin = `http://127.0.0.1:${address.port}`
-    const isolated = session.fromPartition('shortcut-tracking')
+    const isolated = session.fromPartition(`shortcut-${mode}`)
     const network = { attempted: 0, blocked: 0 }
     isolated.webRequest.onBeforeRequest(({ url }, reply) => {
       const cancel = !url.startsWith(`${origin}/`) && !url.startsWith(`blob:${origin}/`)
@@ -115,8 +129,9 @@ export function createTrackingWindow(resources: string): OpenTrackingWindow {
       window.webContents.postMessage('tracker:port', null, [port2])
       await ready
       return {
-        init: (payload) => receive<void>({ type: 'init', payload }),
-        analyze: (payload) => receive<TrackResult>({ type: 'frames', payload }),
+        init: (payload: TrackSetup) => receive<void>({ type: 'init', payload }),
+        analyze: (payload: TrackBatch) => receive<TrackResult>({ type: 'frames', payload }),
+        scoreEyes: (payload: EyeFrames) => receive<(number | null)[]>({ type: 'eyes', payload }),
         network: () => ({ ...network }),
         close,
       }

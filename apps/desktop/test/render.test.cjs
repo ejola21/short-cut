@@ -7,7 +7,7 @@ const { dirname, join, resolve } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
 const { test } = require('node:test')
 const { startEngine } = require('../src/main/engine/service.ts')
-const { intersectBoxes } = require('../src/main/engine/render/layout.ts')
+const { headOnOutput, intersectBoxes } = require('../src/main/engine/render/layout.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { enginePaths, nativePaths } = require('../src/main/engine/paths.ts')
 
@@ -62,6 +62,78 @@ async function fixture(t, onLayerFrame, settings) {
   }
   return { directory, tools, nativeCtx, outputDir, call, project, source, mask, plan, job }
 }
+
+test('세 칸 비교의 글자와 유리 위젯은 각 머리 상자를 피해 고정된다', { timeout: 90_000 }, async (t) => {
+  const frames = new Map()
+  const f = await fixture(t, (_job, time, layer, rgba) => { if (layer === 'front') frames.set(time, rgba) })
+  if (!f) return
+  const { tools, source, nativeCtx, job, plan } = f
+  const width = 270, height = 480, band = height / 3
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=270x480:r=30:d=2',
+    '-c:v', 'mpeg4', source], nativeCtx)
+  const writeFaces = (faces) => writeFile(join(dirname(source), 'track.json'), JSON.stringify({
+    schemaVersion: 1, fps: 30, analysisWidth: width,
+    frames: Array.from({ length: 60 }, (_, i) => ({ t: i / 30, face: faces[i < 30 ? 0 : 1] })),
+  }))
+  const output = { width, height }
+  const times = [0.7, 1.4]
+  const preview = async (sceneId) => {
+    frames.clear()
+    await job('preview', { mode: 'stills', width, times, plan: { ...plan, sfx: false,
+      items: [{ sceneId, id: 'effect', start: 0, end: 2, params: {} }] } })
+    assert.equal(frames.size, 2)
+  }
+  const inkBox = (rgba, from, to) => {
+    let left = width, right = -1, top = height, bottom = -1
+    for (let y = from; y < to; y++) for (let x = 0; x < width; x++) {
+      if (rgba[(y * width + x) * 4 + 3] < 128) continue
+      left = Math.min(left, x); right = Math.max(right, x)
+      top = Math.min(top, y); bottom = Math.max(bottom, y)
+    }
+    assert.ok(left < right && top < bottom, '글자가 보여야 한다')
+    return { x: left / width, y: top / height, width: (right + 1 - left) / width, height: (bottom + 1 - top) / height }
+  }
+  const compare = [{ cx: 0.55, cy: 0.42, w: 0.22, h: 0.23, score: 1 },
+    { cx: 0.61, cy: 0.44, w: 0.22, h: 0.23, score: 1 }]
+  await writeFaces(compare)
+  await preview('full.compare-panels')
+  for (let row = 0; row < 3; row++) {
+    for (const rgba of frames.values()) {
+      const text = inkBox(rgba, row * band + 2, (row + 1) * band - 2)
+      for (const face of compare) {
+        const head = headOnOutput(face, output)
+        const crop = Math.floor(face.cy * height - band / 2)
+        const headTop = Math.max(0, head.y * height - crop)
+        const headBottom = Math.min(band, (head.y + head.height) * height - crop)
+        const rowHead = { ...head, y: (row * band + headTop) / height, height: (headBottom - headTop) / height }
+        assert.equal(intersectBoxes(text, rowHead), false, `${row + 1}번째 칸 글자와 머리`)
+      }
+    }
+  }
+  const widgets = [{ cx: 0.60, cy: 0.54, w: 0.28, h: 0.20, score: 1 },
+    { cx: 0.64, cy: 0.57, w: 0.28, h: 0.20, score: 1 }]
+  await writeFaces(widgets)
+  await preview('ui.glass-widgets')
+  for (const rgba of frames.values()) {
+    inkBox(rgba, 0, height)
+    let qualityRing = 0
+    for (let i = 0; i < rgba.length; i += 4) {
+      const [red, green, blue, alpha] = rgba.subarray(i, i + 4)
+      if (alpha >= 128 && green > red + 24 && green > blue + 20) qualityRing++
+    }
+    assert.ok(qualityRing > 5, '4K 화질 카드의 고리가 보여야 한다')
+    for (const face of widgets) {
+      const head = headOnOutput(face, output)
+      let overlap = 0
+      for (let y = Math.ceil(head.y * height); y < (head.y + head.height) * height; y++) {
+        for (let x = Math.ceil(head.x * width); x < (head.x + head.width) * width; x++) {
+          if (rgba[(y * width + x) * 4 + 3] >= 32) overlap++
+        }
+      }
+      assert.equal(overlap, 0, '유리 위젯과 머리가 겹친 픽셀')
+    }
+  }
+})
 
 test('머리 뒤 글자와 자막·제목을 한 화면에서 각각 읽을 수 있다', { timeout: 90_000 }, async (t) => {
   const layers = new Map()

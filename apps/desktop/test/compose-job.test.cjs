@@ -151,6 +151,16 @@ test('구성 규칙은 한 프레임 이내로 보정된 자막과 권유 끝점
   assert.ok(warnings.every((warning) => !warning.includes('영상 길이')))
 })
 
+test('AI 응답의 점프컷을 무시하고 사용자가 고른 값만 저장한다', () => {
+  const { validateComposition } = require('../src/main/engine/compose/compose-job.ts')
+  const { reelExample } = require('../src/main/engine/compose/rules.ts')
+  const input = { target: 'reel', duration: 20, hasTrack: true, brief: {},
+    lines: [{ start: 3, end: 5, language: 'en', text: 'Count on me.' }] }
+  const raw = { ...reelExample, jumpcut: 'strong' }
+  assert.equal(validateComposition(raw, catalog, input, true).value.jumpcut, undefined)
+  assert.equal(validateComposition(raw, catalog, { ...input, jumpcut: 'light' }, true).value.jumpcut, 'light')
+})
+
 test('릴스와 카드뉴스 결과의 룩은 요청을 따르며 모델 색상 덮어쓰기는 무시한다', async (t) => {
   const { reelExample } = require('../src/main/engine/compose/rules.ts')
   const { validateComposition } = require('../src/main/engine/compose/compose-job.ts')

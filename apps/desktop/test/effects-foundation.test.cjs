@@ -10,6 +10,8 @@ const { cameraCrop, cameraPadding, interpolateCamera, writeCameraCommands } = re
 const { collectSoundCues } = require('../src/main/engine/render/sound-effects.ts')
 const { buildGradeFilters } = require('../src/main/engine/render/grade.ts')
 const { compositeGraph } = require('../src/main/engine/render/composite.ts')
+const { panelScene, prepareVideoPanels, writePanelCommands } = require('../src/main/engine/render/video-panels.ts')
+const { createEyePicker } = require('../src/main/engine/render/eye-stills.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { nativePaths } = require('../src/main/engine/paths.ts')
 
@@ -160,4 +162,52 @@ test('LGPL 합성은 축소 채움과 같은 위치로 마스크를 옮겨 머�
   assert.equal(dominant(4, 4), 2, '바깥은 파란색')
   assert.equal(dominant(32, 36), 0, '머리 상자 안에서만 원본 빨강이 보인다')
   assert.equal(dominant(32, 60), 1, '사람의 어깨 위에 초록 효과가 보인다')
+})
+
+test('세 칸 비교는 지정한 프레임에서만 세 가지 색으로 쌓고 뒤 층을 끈다', async (t) => {
+  const f = await ffmpegFixture(t)
+  if (!f) return
+  const { directory, ffmpeg, root } = f
+  const sceneDirectory = join(root, 'packages/scenes/dist')
+  const catalog = JSON.parse(await readFile(join(sceneDirectory, 'catalog.json'), 'utf8'))
+  const compared = { ...plan, output, items: [{ ...item, sceneId: panelScene, start: 1 / 30, end: 2 / 30 }] }
+  const panels = await prepareVideoPanels(compared, catalog, sceneDirectory, t.signal)
+  await writePanelCommands(compared, undefined, [], output, directory, t.signal)
+  const graph = compositeGraph({ setup: { plan: compared }, panels, crops: [], count: 3, fps: 30, start: 0 }, true, false)
+  const pixels = ffmpeg('-f', 'lavfi', '-i', 'color=teal:s=64x96:r=30:d=1',
+    '-f', 'lavfi', '-i', 'color=black@0:s=64x192:r=30:d=1,format=rgba,drawbox=x=0:y=96:w=64:h=96:color=red:t=fill:replace=1',
+    '-f', 'lavfi', '-i', 'color=black:s=64x96:r=30:d=1,format=gray',
+    '-filter_complex', graph, '-map', '[video]', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-')
+  assert.equal(pixels.length, 3 * 64 * 96 * 3)
+  const at = (frame, y) => [...pixels.subarray((frame * 96 + y) * 64 * 3, (frame * 96 + y) * 64 * 3 + 3)]
+  assert.ok(at(0, 15)[0] > 230 && at(2, 15)[0] > 230)
+  const rows = [15, 45, 75].map((y) => at(1, y))
+  assert.ok(rows.every(([red]) => red < 130))
+  assert.equal(new Set(rows.map(String)).size, 3)
+})
+
+test('얼굴 조각은 눈을 더 뜬 프레임을 고르고 모델이 없으면 기존 시각을 유지한다', async (t) => {
+  const f = await ffmpegFixture(t)
+  if (!f) return
+  const { directory, ffmpeg, tools } = f
+  const source = join(directory, 'source.mp4')
+  ffmpeg('-f', 'lavfi', '-i', 'color=teal:s=64x96:r=30:d=1', '-c:v', 'mpeg4', source)
+  const face = { cx: 0.5, cy: 0.4, w: 0.2, h: 0.15, score: 1 }
+  const track = { fps: 30, frames: Array.from({ length: 30 }, (_, frame) => ({ t: frame / 30, face })) }
+  const ctx = { cwd: directory, signal: t.signal, trackChild: () => () => {}, log: { error() {}, info() {} } }
+  let scored = 0
+  const eyes = createEyePicker(async () => ({
+    scoreEyes({ size, frames }) {
+      scored++
+      assert.equal(frames.length, 5)
+      assert.ok(frames.every(({ byteLength }) => byteLength === size * size * 3))
+      return [0.1, 0.9, 0.2, 0.9, 0.3]
+    }, close() {},
+  }), tools, source, track, 30, 1, ctx)
+  assert.equal(await eyes.pick(0.5), 10 / 30)
+  assert.equal(await eyes.pick(0.5), 10 / 30)
+  assert.equal(scored, 1)
+  eyes.close()
+  const fallback = createEyePicker(async () => undefined, tools, source, track, 30, 1, ctx)
+  assert.equal(await fallback.pick(0.5), 0.5)
 })

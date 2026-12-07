@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Plan, SceneCatalog, Track } from '@short-cut/schema'
+import type { CutList, Plan, SceneCatalog, Track } from '@short-cut/schema'
 import { smoothedFace } from '../../../shared/scene-face.mjs'
 import { ApiError } from '../errors.ts'
 import { lookOpening, openingBlurCommands, openingCamera, openingShift } from './look-opening.ts'
@@ -54,14 +54,34 @@ export function cameraCrop(camera: Keyframe, { width, height }: Plan['output'] |
   }
 }
 
+export function jumpcutBoundaries(cutlist: CutList | undefined, sourceFps: number) {
+  const boundaries: number[] = []
+  let elapsed = 0
+  let previousEnd = 0
+  let previousSourceEnd = 0
+  for (const { start, end } of cutlist?.keeps ?? []) {
+    elapsed += end - start
+    // Match applyCuts: each segment ends on a rounded cumulative frame.
+    const segmentEnd = Math.round(elapsed * sourceFps)
+    if (segmentEnd <= previousEnd) continue
+    if (previousEnd > 0 && start > previousSourceEnd + 1e-8) boundaries.push(previousEnd / sourceFps)
+    previousEnd = segmentEnd
+    previousSourceEnd = end
+  }
+  return boundaries
+}
+
 export async function projectCameraCrops(
   plan: Plan, catalog: SceneCatalog, sceneDirectory: string, track: Track | undefined,
   output: { width: number; height: number; fps: number }, duration: number, signal?: AbortSignal,
+  cuts: number[] = [],
 ) {
   const manifests = new Map(catalog.scenes.filter((scene) => scene.kind === 'camera').map((scene) => [scene.id, scene]))
   const items = plan.items.filter((item) => manifests.has(item.sceneId)).sort((a, b) => a.start - b.start)
   const opening = lookOpening(plan.theme)
-  if (!items.length && !opening) return []
+  const zoom = plan.jumpcut === 'strong' ? 1.22 : plan.jumpcut === 'light' ? 1.15 : 1
+  const jumpcut = zoom > 1 && cuts.length > 0
+  if (!items.length && !opening && !jumpcut) return []
   const scenes = new Map<string, { keyframes: (params: unknown, ctx: unknown) => Keyframe[] }>()
   const animations = []
   for (const item of items) {
@@ -86,6 +106,8 @@ export async function projectCameraCrops(
     }
   }
   let index = 0
+  let cutIndex = 0
+  let shot = identity
   const crops: CameraCrop[] = []
   for (let frame = 0; frame < Math.ceil(duration * output.fps); frame++) {
     if ((frame & 255) === 0) {
@@ -94,10 +116,15 @@ export async function projectCameraCrops(
       await new Promise<void>((resolve) => setImmediate(resolve))
     }
     const time = frame / output.fps
+    // AD-39 limits animated zoom. A jumpcut switches directly to a fixed shot on the cut frame.
+    while (jumpcut && cutIndex < cuts.length && Math.round(cuts[cutIndex] * output.fps) <= frame) {
+      const face = smoothedFace(track, cuts[cutIndex++])
+      shot = cutIndex % 2 ? { ...identity, scale: zoom, cx: face?.cx ?? 0.5, cy: face?.cy ?? 0.5 } : identity
+    }
     while (animations[index] && animations[index].end <= time) index++
     const active = animations[index]
     const camera = active && active.start <= time ? interpolateCamera(active.samples, time - active.start)
-      : opening ? openingCamera(opening, time, smoothedFace(track, time)) ?? identity : identity
+      : jumpcut ? shot : opening ? openingCamera(opening, time, smoothedFace(track, time)) ?? identity : identity
     const crop = cameraCrop(camera, output)
     crops.push({ ...crop, shiftDown: openingShift(opening, output.height, time) })
   }
@@ -107,8 +134,9 @@ export async function projectCameraCrops(
 export async function writeCameraCommands(
   plan: Plan, catalog: SceneCatalog, sceneDirectory: string, track: Track | undefined,
   output: { width: number; height: number; fps: number }, duration: number, file: string, signal: AbortSignal,
+  cuts?: number[],
 ) {
-  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, duration, signal)
+  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, duration, signal, cuts)
   if (!crops.length) return crops
   const opening = lookOpening(plan.theme)
   const commands: string[] = []

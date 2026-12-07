@@ -4,7 +4,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, prot
 import { openRenderedResult } from './electron/open-result.ts'
 import { checkFont } from './electron/check-font.ts'
 import { connectUpdates } from './electron/update.ts'
-import { createTrackingWindow } from './electron/tracker.ts'
+import { createEyeWindow, createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
 import type { SceneCatalog } from '@short-cut/schema'
 import { compositorAssetsPath, devResourcesPath, enginePaths, nativePaths, soundAssetsPath } from './engine/paths.ts'
@@ -118,6 +118,7 @@ async function startEngineHost(): Promise<void> {
     rendering: catalog && {
       catalog, sceneDirectory: compositorAssetsPath(resourcesDirectory, app.isPackaged), get outputDir() { return settings.current.outputDir },
       soundDirectory: soundAssetsPath(resourcesDirectory, app.isPackaged),
+      openEyeWindow: createEyeWindow(resourcesDirectory),
       worker: { executable: process.execPath, appPath: app.isPackaged ? undefined : app.getAppPath() },
       readFonts: userFonts.snapshot,
     },

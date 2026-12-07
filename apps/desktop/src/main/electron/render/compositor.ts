@@ -6,7 +6,7 @@ import { BrowserWindow, MessageChannelMain, session } from 'electron'
 import type { BehindMask, CardGallery, PlanTheme, SceneCatalog, SceneLayer, Track, Transcript } from '@short-cut/schema'
 import { ApiError } from '../../engine/errors.ts'
 import type { RenderLayer } from '../../engine/render/frame-protocol.ts'
-import type { Layouts } from '../../engine/render/layout.ts'
+import type { Layouts, Rect } from '../../engine/render/layout.ts'
 import type { RenderFonts } from '../../engine/render/user-fonts.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
 import page from './compositor-page.mjs?asset'
@@ -26,6 +26,7 @@ export type CompositorPlan = {
   theme?: PlanTheme
   cardGallery?: CardGallery & { index: number; total: number; coverImage?: string }
   layouts?: Layouts
+  headGuards?: Record<string, (Rect | null)[]>
   measureInk?: boolean
   userFonts?: RenderFonts
   stills?: Record<string, string[]>

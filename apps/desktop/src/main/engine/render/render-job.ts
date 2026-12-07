@@ -1,7 +1,7 @@
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Artifact, Job, SceneCatalog, Track } from '@short-cut/schema'
+import type { Artifact, CutList, Job, SceneCatalog, Track } from '@short-cut/schema'
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
@@ -11,11 +11,11 @@ import type { JobContext, JobHandler, JobOutput } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
-import { writeCameraCommands } from './camera.ts'
+import { jumpcutBoundaries, writeCameraCommands } from './camera.ts'
 import { resolveBehind } from './behind-layout.ts'
-import { frameHeads, resolveLayouts } from './layout.ts'
+import { faceUnion, frameHeads, resolveLayouts } from './layout.ts'
 import type { RenderLayer } from './frame-protocol.ts'
-import type { CameraCrop } from './layout.ts'
+import type { CameraCrop, Rect } from './layout.ts'
 import { buildGradeFilters } from './grade.ts'
 import { composite } from './composite.ts'
 import { collectSoundCues } from './sound-effects.ts'
@@ -27,6 +27,8 @@ import type { Plan } from '@short-cut/schema'
 import type { RenderFonts } from './user-fonts.ts'
 import { markDuotoneTitles } from './user-fonts.ts'
 import { withLookOpening } from './look-opening.ts'
+import { prepareVideoPanels, writePanelCommands } from './video-panels.ts'
+import type { OpenEyeWindow } from './eye-stills.ts'
 
 type Paths = ReturnType<typeof enginePaths>
 export type RenderDependencies = {
@@ -35,6 +37,7 @@ export type RenderDependencies = {
   outputDir: string
   sceneDirectory: string
   soundDirectory: string
+  openEyeWindow?: OpenEyeWindow
   onLayerFrame?: (job: Job, time: number, layer: RenderLayer, rgba: Buffer) => void
   readFonts?: (plan: Plan) => Promise<{ fonts: RenderFonts; key: string }>
 }
@@ -72,7 +75,8 @@ export async function prepareComposite(
   const proposed = await checkRenderSource(paths, projectId, ctx.input, dependencies.catalog)
   const media = proposed.source.kind === 'graphic' ? undefined : await renderMedia(paths, projectId)
   const source = media?.source ?? paths.jobFile(projectId, id, 'graphic-base.mp4')
-  const duration = media ? (await probeVideo(tools, source, native)).duration : proposed.source.durationSec
+  const video = media && await probeVideo(tools, source, native)
+  const duration = video?.duration ?? proposed.source.durationSec
   const [transcript, track, hasMask] = media ? await Promise.all([
     readTranscript(paths, projectId), readJson<Track>(media.trackFile), isReadableFile(media.maskFile),
   ]) : []
@@ -80,10 +84,14 @@ export async function prepareComposite(
     durationSec: duration, transcript: Boolean(transcript), track: Boolean(track), mask: Boolean(hasMask),
   })
   const plan = withLookOpening(validated.plan)
+  const cuts = video && plan.jumpcut && plan.jumpcut !== 'none'
+    ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), video.fps)
+    : []
   if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
-  const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx)
+  const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx, dependencies.openEyeWindow)
+  const panels = await prepareVideoPanels(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal)
   return {
-    setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration,
+    setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration, cuts, panels,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal, ctx.jobDir, track, width),
     soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
     cues: collectSoundCues(plan, dependencies.catalog, duration, transcript),
@@ -98,6 +106,12 @@ export async function prepareVisualLayout(
   const { track, transcript } = preparation.setup
   const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
   const faces = frameHeads(track, output.fps, preparation.duration, output, crops)
+  const headGuards: Record<string, (Rect | null)[]> = preparation.panels
+    ? await writePanelCommands(plan, track, crops, output, ctx.jobDir, ctx.signal, faces)
+    : Object.create(null)
+  for (const item of plan.items) {
+    if (item.sceneId === 'ui.glass-widgets') headGuards[item.id] = [faceUnion(faces, item, output.fps) ?? null]
+  }
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
   const headBoxes = plan.items.some(({ layer, behindMask }) => layer === 'behind' && behindMask === 'head')
     ? frameHeads(track, output.fps, preparation.duration, output, crops, 0) : undefined
@@ -120,7 +134,7 @@ export async function prepareVisualLayout(
   await ctx.warn(warnings)
   await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings, behind: behind.decisions }))
   return { ...preparation.setup, fontKey: localFonts?.key,
-    plan: { ...renderPlan, output, layouts, stills: preparation.stills, userFonts: localFonts?.fonts } }
+    plan: { ...renderPlan, output, layouts, headGuards, stills: preparation.stills, userFonts: localFonts?.fonts } }
 }
 
 export function outputName(value: unknown, video = false) {
@@ -169,7 +183,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       const count = Math.ceil(preparation.duration * fps - 1e-7)
       const crops = await writeCameraCommands(preparation.setup.plan, dependencies.catalog, dependencies.sceneDirectory,
         preparation.setup.track, { ...preparation.setup.plan.output, fps }, preparation.duration,
-        paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
+        paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal, preparation.cuts)
       const setup = await prepareVisualLayout(preparation, dependencies, tools, crops, { ...preparation.setup.plan.output, fps }, ctx)
       const final = paths.artifact(projectId, id, 'final.mp4').file
       const poster = paths.artifact(projectId, id, 'poster.jpg').file

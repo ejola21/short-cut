@@ -29,6 +29,7 @@ export function trackingPaths(resourcesDirectory: string, env = process.env) {
   return {
     face: join(models, 'face.tflite'),
     selfie: join(models, 'selfie.tflite'),
+    landmarker: join(models, 'face_landmarker.task'),
     bundle: join(vision, 'vision_bundle.mjs'),
     wasm: (asset: string) => join(vision, 'wasm', asset),
   }
