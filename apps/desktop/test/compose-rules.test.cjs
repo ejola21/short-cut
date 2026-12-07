@@ -51,3 +51,18 @@ test('릴스 요청에는 영상별 목표와 규칙을 통과한 20초 예시�
     assert.equal(checkReelRules(plan, catalog, example).some(({ code }) => code === 'hook'), expected)
   }
 })
+
+test('녹화 응답은 효과 번호를 풀고 모르는 모양이나 훅 밖의 빠른 카메라를 정리한다', () => {
+  const { normalizeComposition } = require('../src/main/engine/compose/normalize.ts')
+  const catalog = { scenes: [
+    { id: 'fx.word-pop', legacyId: 'R64' },
+    { id: 'title.hook' },
+    { id: 'camera.punch-in', kind: 'camera', uses: ['hook'],
+      presets: [{ id: 'fast', legacyId: 'R05', options: { speed: 'fast' } }] },
+  ] }
+  const raw = extractJsonObject('{"sfx":true,"items":[{"sceneId":"R64","params":{"position":"top","x":4,"y":3,"sfx":false}},{"sceneId":"title.hook","presetId":"missing"},{"sceneId":"r05","start":3,"end":4},{"sceneId":"R199"}]}')
+  const { value, findings } = normalizeComposition(raw, catalog, { sfx: false })
+  assert.deepEqual(value, { sfx: false, items: [{ sceneId: 'fx.word-pop', params: {} }, { sceneId: 'title.hook' }] })
+  assert.deepEqual(findings.map(({ code }) => code), ['unknown_preset', 'hook_fast', 'off_list'])
+  assert.equal(raw.items[0].sceneId, 'R64')
+})

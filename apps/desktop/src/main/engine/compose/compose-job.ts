@@ -11,6 +11,7 @@ import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
 import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
+import { normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
 import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, themeForBrief } from './rules.ts'
@@ -38,9 +39,10 @@ export function validateComposition(raw: unknown, catalog: SceneCatalog, input: 
   const themed = raw && typeof raw === 'object' && !Array.isArray(raw)
     ? { ...raw, theme: themeForBrief(input.brief) } : raw
   if (input.target === 'reel') {
-    const parsed = parsePlan(themed)
+    const normalized = normalizeComposition(themed, catalog, input)
+    const parsed = parsePlan(normalized.value)
     for (const item of parsed.items) item.end = snapPlanEnd(item.end, input.duration, parsed.output.fps)
-    const findings = checkReelRules(parsed, catalog, input)
+    const findings = [...normalized.findings, ...checkReelRules(parsed, catalog, input)]
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
     const { plan, warnings } = validatePlan(parsed, catalog,
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
@@ -60,7 +62,7 @@ const retryMessages = {
   schema: '출력 스키마의 필수 키, 값 범위, 장면 또는 카드 옵션을 확인해 주세요.',
 }
 
-export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration): JobHandler {
+export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirectory: string, config?: ProviderConfiguration, settings?: import('../transport.ts').Route): JobHandler {
   const today = join(sceneDirectory, 'card', 'templates', 'tpl.today-expression.json')
   return {
     type: 'compose', lane: 'ai', inputSchema,
@@ -79,13 +81,15 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       const started = performance.now()
       const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
       const { projectId, id } = ctx.job
-      const [script, hasTrack, hasMask] = await Promise.all([
+      const [script, hasTrack, hasMask, preferences] = await Promise.all([
         readTranscript(paths, projectId),
         isReadableFile(paths.analysisFile(projectId, 'track.json').file),
         isReadableFile(paths.analysisFile(projectId, 'mask.mkv').file),
+        settings?.({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined }),
       ])
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
-      const input: ComposeInput = { target, brief, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+      const { sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
+      const input: ComposeInput = { target, brief, sfx, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
       const available = new Map(config?.providers.map((item) => [item.id, item]))
       const warnings: string[] = []
       const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]
