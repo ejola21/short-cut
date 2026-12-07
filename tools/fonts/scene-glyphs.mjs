@@ -1,5 +1,5 @@
 // Pretendard는 모든 룩이 함께 쓰는 대체 글꼴이다. 파일 해시는 글꼴 빌드에서 검사한다.
-const unsupported = /[^\t\r\n\x20-\x7e\u3131-\u3163\uac00-\ud7a3‘’“”…「」·–—]/u
+const unsupported = /[^\t\r\n\x20-\x7e\u3131-\u3163\uac00-\ud7a3‘’“”…「」·–—→]/u
 
 export function checkSceneGlyphs(source, file) {
   if (file.endsWith('.css')) source = source.replace(/\\([\da-f]{1,6})\s?/giu, '&#x$1;')
@@ -25,6 +25,11 @@ export function verifyFallbackGlyphs(font) {
 
 export function verifyImportedGlyphs(font, file) {
   verifyFontGlyphs(font, [...'09Aa한글'].map((letter) => letter.codePointAt(0)).sort((a, b) => a - b), file)
+}
+
+export function verifyTextGlyphs(font, texts, label) {
+  const codes = [...new Set(texts.flatMap((text) => [...text].map((letter) => letter.codePointAt(0))))].sort((a, b) => a - b)
+  verifyFontGlyphs(font, codes, label)
 }
 
 function verifyFontGlyphs(font, codes, label) {

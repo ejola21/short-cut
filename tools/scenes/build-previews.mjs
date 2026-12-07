@@ -11,6 +11,10 @@ import { nativePaths } from '../../apps/desktop/src/main/engine/paths.ts'
 import { startEngine } from '../../apps/desktop/src/main/engine/service.ts'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
+const [mode, folder] = process.argv.slice(2)
+if (mode && (mode !== '--preset-stills' || !folder || process.argv.length !== 4)) {
+  throw new Error('사용법: pnpm build:previews [--preset-stills <저장 폴더>]')
+}
 const appPath = join(root, 'apps/desktop')
 const sceneDirectory = join(root, 'packages/scenes/dist')
 const catalogPath = join(sceneDirectory, 'catalog.json')
@@ -46,7 +50,7 @@ try {
   const project = await request('projects', { kind: 'reel' })
   const analysis = join(dataDirectory, 'projects', project.id, 'analysis')
   await mkdir(analysis, { recursive: true })
-  const reelScenes = catalog.scenes.filter(({ kind }) => kind !== 'card')
+  const reelScenes = catalog.scenes.filter(({ kind, presets }) => kind !== 'card' && (!folder || presets?.length))
   const duration = Math.max(...reelScenes.map(({ sample }) => sample.source.durationSec))
   const fps = 30
   const grid = 'drawgrid=w=45:h=45:t=1:c=0x354451'
@@ -74,10 +78,11 @@ try {
     writeFile(join(analysis, 'transcript.json'), JSON.stringify(transcript)),
   ])
 
-  for (const scene of reelScenes) {
-    signal.throwIfAborted()
+  async function preview(scene, input, params) {
+    const sample = scene.sample
+    const items = params ? sample.items.map((item) => item.sceneId === scene.id ? { ...item, params } : item) : sample.items
     const { id } = await request('jobs', { projectId: project.id, type: 'preview',
-      input: { mode: 'video', width: 540, plan: { ...scene.sample, source: { ...scene.sample.source, durationSec: duration } } } })
+      input: { ...input, plan: { ...sample, items, source: { ...sample.source, durationSec: duration } } } })
     let current
     do {
       await delay(100, undefined, { signal })
@@ -87,7 +92,24 @@ try {
     if (current.status !== 'completed' || unexpected.length) {
       throw new Error(`장면 미리보기를 확인해 주세요. ${scene.id} ${JSON.stringify(current.error ?? unexpected)}`)
     }
-    const video = current.artifacts.find(({ kind }) => kind === 'video').path
+    return current.artifacts
+  }
+
+  if (folder) await mkdir(folder, { recursive: true })
+  for (const scene of reelScenes) {
+    signal.throwIfAborted()
+    for (const preset of scene.presets ?? []) {
+      const { end } = scene.sample.items.find(({ sceneId }) => sceneId === scene.id)
+      const time = folder ? (Math.ceil(end * fps) - 1) / fps : scene.sampleAt
+      const [frame] = await preview(scene, { mode: 'stills', width: folder ? 1080 : 270, times: [time] }, preset.params)
+      const still = `${scene.id}.${preset.id}.png`
+      await cp(frame.path, join(folder ?? output, still))
+      preset.still = `_previews/${still}`
+      console.log(`미리보기 렌더 완료: ${scene.id} ${preset.id}`)
+    }
+    if (folder) continue
+    const artifacts = await preview(scene, { mode: 'video', width: 540 })
+    const video = artifacts.find(({ kind }) => kind === 'video').path
     const still = `${scene.id}.png`
     const frames = join(dataDirectory, scene.id)
     await mkdir(frames)
@@ -100,23 +122,25 @@ try {
     scene.preview = { still: `_previews/${still}`, motion: `_previews/${scene.id}.webp` }
     console.log(`미리보기 렌더 완료: ${scene.id}`)
   }
-  const manifestPath = join(dataDirectory, 'webp.json')
-  await writeFile(manifestPath, JSON.stringify({ output, entries: manifest }))
-  await promisify(execFile)(electron, [join(import.meta.dirname, 'make-webp.cjs'), manifestPath], {
-    signal, timeout: 120_000,
-  })
+  if (!folder) {
+    const manifestPath = join(dataDirectory, 'webp.json')
+    await writeFile(manifestPath, JSON.stringify({ output, entries: manifest }))
+    await promisify(execFile)(electron, [join(import.meta.dirname, 'make-webp.cjs'), manifestPath], {
+      signal, timeout: 120_000,
+    })
 
-  const destination = join(sceneDirectory, '_previews')
-  await rm(destination, { force: true, recursive: true })
-  await cp(output, destination, { recursive: true })
-  await writeFile(catalogPath + '.part', JSON.stringify(catalog, null, 2) + '\n')
-  await rename(catalogPath + '.part', catalogPath)
-  const sizes = await Promise.all(manifest.map(async ({ id, still }) => ({
-    png: (await stat(join(output, still))).size,
-    webp: (await stat(join(output, `${id}.webp`))).size,
-  })))
-  console.log(`정지 PNG ${sizes.reduce((sum, item) => sum + item.png, 0)} 바이트, 움직이는 WebP ${sizes.reduce((sum, item) => sum + item.webp, 0)} 바이트`)
-  console.log(`모아보기: ${join(destination, 'contact.png')}`)
+    const destination = join(sceneDirectory, '_previews')
+    await rm(destination, { force: true, recursive: true })
+    await cp(output, destination, { recursive: true })
+    await writeFile(catalogPath + '.part', JSON.stringify(catalog, null, 2) + '\n')
+    await rename(catalogPath + '.part', catalogPath)
+    const sizes = await Promise.all(manifest.map(async ({ id, still }) => ({
+      png: (await stat(join(output, still))).size,
+      webp: (await stat(join(output, `${id}.webp`))).size,
+    })))
+    console.log(`정지 PNG ${sizes.reduce((sum, item) => sum + item.png, 0)} 바이트, 움직이는 WebP ${sizes.reduce((sum, item) => sum + item.webp, 0)} 바이트`)
+    console.log(`모아보기: ${join(destination, 'contact.png')}`)
+  }
 } finally {
   await engine?.stop()
   await rm(dataDirectory, { recursive: true, force: true })

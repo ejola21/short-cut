@@ -40,8 +40,8 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
   function setItem(update: Partial<NonNullable<typeof item>>) {
     setDraft({ ...draft, items: draft.items.map((entry) => entry.id === selected ? { ...entry, ...update } : entry) })
   }
-  function choose(entry: SceneCatalogEntry) {
-    const next = replaceScene(draft, entry, adding ? undefined : selected)
+  function choose(entry: SceneCatalogEntry, params?: Record<string, unknown>) {
+    const next = replaceScene(draft, entry, adding ? undefined : selected, params)
     setDraft(next); setSelected(adding ? next.items.at(-1)?.id : selected)
     setPick(false); setAdding(false)
   }
@@ -104,9 +104,12 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
               onChange={(event) => setItem({ params: editTextField(item.params, keys, event.target.value) })}/></label>))}
         </div>}
         {pick && <section aria-label={ko.sceneList}><h3>{ko.chooseScene}</h3><div className="grid catalog">
-          {catalog.scenes.filter(({ kind }) => kind !== 'card').map((entry) => <button key={entry.id} disabled={busy} onClick={() => choose(entry)}>
-            {entry.preview && <img loading="lazy" alt="" src={imageUrl(entry.preview.still)}/>}<span>{entry.name}</span>
-            {entry.description && <small>{entry.description}</small>}</button>)}
+          {catalog.scenes.filter(({ kind }) => kind !== 'card').flatMap((entry) => entry.presets
+            ? entry.presets.map(({ id, name, params, still }) => <button key={`${entry.id}.${id}`} disabled={busy} onClick={() => choose(entry, params)}>
+              {still && <img loading="lazy" alt="" src={imageUrl(still)}/>}<span>{name}</span><small>{entry.name}</small></button>)
+            : <button key={entry.id} disabled={busy} onClick={() => choose(entry)}>
+              {entry.preview && <img loading="lazy" alt="" src={imageUrl(entry.preview.still)}/>}<span>{entry.name}</span>
+              {entry.description && <small>{entry.description}</small>}</button>)}
         </div></section>}
       </section>}
       {panel === 'cuts' && <section><h2>{ko.cutEdit}</h2>{analysis.cuts?.cuts.length ? analysis.cuts.cuts.map((cut, index) =>

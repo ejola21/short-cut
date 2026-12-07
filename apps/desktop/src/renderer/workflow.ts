@@ -126,13 +126,14 @@ export function planAfterRecut(plan: Plan, before: import('@short-cut/schema').C
   }
 }
 
-export function replaceScene(plan: Plan, scene: SceneCatalog['scenes'][number], id?: string): Plan {
+export function replaceScene(plan: Plan, scene: SceneCatalog['scenes'][number], id?: string, preset?: Record<string, unknown>): Plan {
   const original = plan.items.find((item) => item.id === id)
   const params = Object.fromEntries(Object.entries((scene.options.properties ?? {}) as Record<string, { default?: unknown }>)
     .filter(([, value]) => Object.hasOwn(value, 'default')).map(([key, value]) => [key, structuredClone(value.default)]))
   const start = original?.start ?? 0
   const item = { id: original?.id ?? crypto.randomUUID(), sceneId: scene.id, start,
-    end: original?.end ?? Math.min(plan.source.durationSec, start + (scene.defaultDuration ?? 2.5)), layer: scene.layerHint, params }
+    end: original?.end ?? Math.min(plan.source.durationSec, start + (scene.defaultDuration ?? 2.5)), layer: scene.layerHint,
+    params: { ...params, ...structuredClone(preset) } }
   return { ...plan, items: original ? plan.items.map((entry) => entry.id === id ? item : entry) : [...plan.items, item] }
 }
 

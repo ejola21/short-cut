@@ -157,6 +157,7 @@ export interface SceneCatalogEntry {
   summaryKey?: string
   sample?: Plan
   sampleAt?: number
+  presets?: { id: string; name: string; params: Record<string, unknown>; still?: string }[]
   preview?: { still: string; motion: string }
 }
 export interface SceneCatalog {

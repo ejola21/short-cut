@@ -62,6 +62,15 @@ async function checkScene(root, category, name) {
       manifest.sampleAt >= sampleItem.end || manifest.sampleAt >= manifest.sample.source.durationSec)) {
     throw new Error(`견본 계획의 장면, 옵션, 대표 시각을 확인해 주세요. ${id}`)
   }
+  if (manifest.presets) {
+    const defaults = Object.fromEntries(Object.entries(manifest.options.properties ?? {})
+      .filter(([, field]) => Object.hasOwn(field, 'default')).map(([key, field]) => [key, field.default]))
+    for (const preset of manifest.presets) preset.params = { ...defaults, ...preset.params }
+    if (new Set(manifest.presets.map(({ id }) => id)).size !== manifest.presets.length ||
+        manifest.presets.some(({ params }) => !optionsValid(params))) {
+      throw new Error(`장면 예시의 번호와 옵션을 확인해 주세요. ${id}`)
+    }
+  }
   for (const key of manifest.textSlots) {
     let field = manifest.options
     for (const part of key.split('.')) {

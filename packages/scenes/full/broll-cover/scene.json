@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "full.broll-cover",
+  "name": "사진 위 제목 카드",
+  "description": "사진 위에 제목과 댓글 안내를 얹은 표지 화면이에요.",
+  "kind": "overlay",
+  "category": "full",
+  "uses": [
+    "hook",
+    "body",
+    "cta"
+  ],
+  "defaultDuration": 3.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "badge",
+    "titleLines[]",
+    "highlight",
+    "topLine",
+    "sub",
+    "handle",
+    "nextLabel"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "background": {
+        "anyOf": [
+          {
+            "enum": [
+              "broll/001",
+              "broll/014",
+              "broll/027",
+              "broll/041",
+              "broll/058",
+              "photos/001",
+              "photos/014",
+              "photos/027",
+              "photos/041",
+              "photos/058",
+              "photos/073",
+              "photos/before",
+              "photos/after"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$"
+          }
+        ],
+        "default": "broll/001"
+      },
+      "badge": {
+        "type": "string",
+        "maxLength": 72,
+        "default": "무료 공유 · 댓글 '표현'"
+      },
+      "badgeBackground": {
+        "type": "string",
+        "pattern": "^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$",
+        "default": "#FFE14D"
+      },
+      "badgeColor": {
+        "type": "string",
+        "pattern": "^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$",
+        "default": "#1E1E1E"
+      },
+      "titleLines": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "items": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 1
+        },
+        "default": [
+          "헷갈리는 영어 표현",
+          "10가지 총정리"
+        ]
+      },
+      "highlight": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "총정리"
+      },
+      "highlightColor": {
+        "type": "string",
+        "pattern": "^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$",
+        "default": "#E6AA00"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 120,
+        "default": "댓글에 '표현' 남기면 DM으로 보내드려요"
+      },
+      "topLine": {
+        "type": "string",
+        "maxLength": 90,
+        "default": ""
+      },
+      "handle": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "@내계정"
+      },
+      "nextLabel": {
+        "type": "string",
+        "maxLength": 40,
+        "default": "다음 →"
+      },
+      "titleFont": {
+        "enum": [
+          "pretendard",
+          "nanum-pen"
+        ],
+        "default": "pretendard"
+      },
+      "panel": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "full.broll-cover",
+        "start": 0,
+        "end": 3.2,
+        "layer": "front",
+        "params": {
+          "background": "broll/001",
+          "badge": "무료 공유 · 댓글 '표현'",
+          "badgeBackground": "#FFE14D",
+          "badgeColor": "#1E1E1E",
+          "titleLines": [
+            "헷갈리는 영어 표현",
+            "10가지 총정리"
+          ],
+          "highlight": "총정리",
+          "highlightColor": "#E6AA00",
+          "sub": "댓글에 '표현' 남기면 DM으로 보내드려요",
+          "topLine": "",
+          "handle": "@내계정",
+          "nextLabel": "다음 →",
+          "titleFont": "pretendard",
+          "panel": true
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.75,
+  "presets": [
+    {
+      "id": "001",
+      "name": "헷갈리는 영어 표현",
+      "params": {
+        "background": "broll/001",
+        "badge": "무료 공유 · 댓글 '표현'",
+        "badgeBackground": "#FFE14D",
+        "badgeColor": "#1E1E1E",
+        "titleLines": [
+          "헷갈리는 영어 표현",
+          "10가지 총정리"
+        ],
+        "highlight": "총정리",
+        "highlightColor": "#E6AA00",
+        "sub": "댓글에 '표현' 남기면 DM으로 보내드려요"
+      }
+    },
+    {
+      "id": "014",
+      "name": "매일 쓰는 영어 회화",
+      "params": {
+        "background": "broll/014",
+        "badge": "무료 공유 · 댓글 '회화'",
+        "badgeBackground": "#962828",
+        "badgeColor": "#FFFFFF",
+        "titleLines": [
+          "원어민이 매일 쓰는",
+          "영어 회화 표현 83개"
+        ],
+        "highlight": "83개",
+        "highlightColor": "#AA2828",
+        "sub": "댓글에 '회화' 남기면 DM으로 보내드려요",
+        "topLine": "ENGLISH MAGAZINE … No. 01"
+      }
+    },
+    {
+      "id": "027",
+      "name": "출근 첫날 직장 영어",
+      "params": {
+        "background": "broll/027",
+        "badge": "저장 필수",
+        "badgeBackground": "#2563EB",
+        "badgeColor": "#FFFFFF",
+        "titleLines": [
+          "토익 없이 바로 쓰는",
+          "직장 영어 4가지"
+        ],
+        "highlight": "4가지",
+        "highlightColor": "#2563EB",
+        "sub": "출근 첫날부터 쓰는 표현만 모았어요"
+      }
+    },
+    {
+      "id": "041",
+      "name": "손글씨 영어 단어장",
+      "params": {
+        "background": "broll/041",
+        "badge": "무료 공유 · 댓글 '단어'",
+        "badgeBackground": "#962828",
+        "badgeColor": "#FFFFFF",
+        "titleLines": [
+          "손글씨로 외우는",
+          "영어 단어장 만들기"
+        ],
+        "highlight": "단어장",
+        "highlightColor": "#C85028",
+        "sub": "댓글에 '단어' 남기면 DM으로 보내드려요",
+        "titleFont": "nanum-pen"
+      }
+    },
+    {
+      "id": "058",
+      "name": "카페 영어 주문",
+      "params": {
+        "background": "broll/058",
+        "badge": "무료 공유 · 댓글 '카페'",
+        "badgeBackground": "#FFE14D",
+        "badgeColor": "#1E1E1E",
+        "titleLines": [
+          "카페에서 바로 쓰는",
+          "영어 주문 표현"
+        ],
+        "highlight": "주문",
+        "highlightColor": "#E6AA00",
+        "sub": "댓글에 '카페' 남기면 DM으로 보내드려요"
+      }
+    },
+    {
+      "id": "073",
+      "name": "영어 표현 공부법",
+      "params": {
+        "background": "#111111",
+        "badge": "무료 공유 · 댓글 '공부'",
+        "badgeBackground": "#FFE14D",
+        "badgeColor": "#1E1E1E",
+        "titleLines": [
+          "2026 버전",
+          "영어 표현 공부법"
+        ],
+        "highlight": "공부법",
+        "highlightColor": "#FFE14D",
+        "sub": "댓글에 '공부' 남기면 DM으로 보내드려요",
+        "panel": false
+      }
+    }
+  ]
+}
