@@ -34,7 +34,7 @@ export function create(root, ctx) {
     const type=(t,chs,car,tx,s,e)=>{const n=Math.round(clamp((t-s)/(e-s))*chs.length); chs.forEach((c,i)=>{c.style.opacity=i<n?1:0;});
       const last=n>0?chs[n-1]:null; car.style.left=(tx.offsetLeft+(last?last.offsetLeft+last.offsetWidth:0)+6)+"px"; car.style.opacity=(t>s-.2&&t<e+.5&&(t<e||Math.floor(t*5)%2===0))?1:0;};
     M.render=t=>{
-    
+
       tws.forEach(o=>{o.b.style.opacity=.12+.3*(.5+.5*Math.sin(t*2.2+o.ph)); o.b.style.transform=`scale(${o.s})`;});
       const h=out5(prog(t,.1,.5)); $("#hd").style.opacity=h; $("#hd").style.transform=`translateY(${(1-h)*-30}px)`;
       // 별이 차례로 채워지며 통통 튀고 숫자가 같이 오른다

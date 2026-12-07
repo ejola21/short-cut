@@ -96,7 +96,7 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
   const scene = { markup, defaults, overrides: replacements, seconds: sec }
   const module = generated + `import { createMotion } from '../../_kit/motion.mjs'\n\n` +
     `const scene = ${json(scene)}\n\nexport function create(root, ctx) {\n  return createMotion(root, ctx, scene, (M, stage) => {\n` +
-    code.split('\n').map((line) => line ? '    ' + line.trimEnd() : '').join('\n') + '\n  })\n}\n'
+    code.split('\n').map((line) => line.trim() ? '    ' + line.trimEnd() : '').join('\n') + '\n  })\n}\n'
   const directory = join(repository, 'packages/scenes/motion', name)
   await mkdir(directory, { recursive: true })
   await Promise.all([

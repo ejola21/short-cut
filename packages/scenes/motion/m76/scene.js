@@ -29,7 +29,7 @@ export function create(root, ctx) {
     const OH=[...Array(10)].map((_,i)=>{const d=document.createElement("div"); d.className="a oh"; d.innerHTML=HP.replace("FILL","#fff"); $("#ohs").appendChild(d);
       return {d,b:1.7+i*.42+rnd()*.2,x:i%2?(60+rnd()*90):(930+rnd()*90),sz:.5+rnd()*.7,ph:rnd()*6.28,life:2.3+rnd()*.5};});
     M.render=t=>{
-    
+
       const p=spring(prog(t,.15,.9)), cnt=prog(t,1.3,3.9), going=cnt>0&&cnt<1;
       $("#ph").style.opacity=clamp(prog(t,.15,.15)); $("#ph").style.transform=`translateY(${(1-out(prog(t,.15,.5)))*320}px) scale(${lerp(.88,1,p)}) rotate(${going?Math.sin(t*17)*.35:0}deg)`;
       $("#o1").style.transform=`translate(${Math.sin(t*.9)*14}px,${Math.cos(t*.8)*12}px)`; $("#o2").style.transform=`scale(${1+.05*Math.sin(t*1.3)})`; $("#o3").style.transform=`translateY(${Math.sin(t*1.6)*16}px)`;

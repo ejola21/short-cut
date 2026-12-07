@@ -21,7 +21,7 @@ export function create(root, ctx) {
     const rnd=M.rand(74), ST=[...Array(18)].map(()=>{const b=document.createElement("div"); b.className="a star"; b.style.left=(30+rnd()*616)+"px"; b.style.top=(90+rnd()*820)+"px"; $("#stars").appendChild(b); return {b,ph:rnd()*6.28,s:.6+rnd()*1.2};});
     const R0=.7;                                             // 알람이 울리기 시작하는 때
     M.render=t=>{
-    
+
       const h=out5(prog(t,.1,.5)); $("#hd").style.opacity=h; $("#hd").style.transform=`translateY(${(1-h)*-36}px)`;
       // 밀어서 끄기: 손가락이 손잡이를 잡고 옆으로 민다
       const sl=inout(prog(t,3.35,.75)), sx=424*sl, off=prog(t,4.12,.25);

@@ -24,7 +24,7 @@ export function create(root, ctx) {
     const T0=1.7, TD=2.4, TE=T0+TD;
     const pr=t=>{const u=prog(t,T0,TD); return u<.45?lerp(0,.58,inout(u/.45)):u<.6?lerp(.58,.63,(u-.45)/.15):lerp(.63,1,inout((u-.6)/.4));};
     M.render=t=>{
-    
+
       $("#dots").style.backgroundPosition=`0px ${-t*26}px`;
       // 빈 칸(점선이 흐른다) → 파일 카드가 툭 떨어진다
       const z=back(prog(t,.1,.55)), land=Math.sin(clamp((t-1.22)/.35)*Math.PI), fin=prog(t,TE,.3);

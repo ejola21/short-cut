@@ -30,7 +30,7 @@ export function create(root, ctx) {
     const tc=cells[D-1], RX=47+tc.c*CW+CW/2, RY=GT+tc.r*RH+RH/2; $("#ring").style.left=(RX-100)+"px"; $("#ring").style.top=(RY-100)+"px";
     const tks=$$("#tk line"), TA=[-68,-42,-16]; tks.forEach((l,i)=>{const a=TA[i]*Math.PI/180; l.dataset.a=a;});
     M.render=t=>{
-    
+
       $("#bl1").style.transform=`translate(${Math.sin(t*.7)*24}px,${Math.cos(t*.6)*18}px)`; $("#bl2").style.transform=`translate(${Math.cos(t*.5)*20}px,${Math.sin(t*.8)*22}px)`;
       // 달력이 올라오고 날짜가 줄줄이 찍힌다
       const c=back(prog(t,.1,.6)); $("#cal").style.transform=`translateY(${(1-c)*220}px) scale(${lerp(.94,1,c)})`; $("#cal").style.opacity=clamp(prog(t,.1,.2));

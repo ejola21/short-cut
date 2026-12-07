@@ -25,7 +25,7 @@ export function create(root, ctx) {
     const CH=(()=>{const el=$("#code"); M.split(el); return [...el.children].filter(child=>child.nodeName==="SPAN");})();
     const SK=[...Array(14)].map((_,i)=>{const b=document.createElement("div"); b.className="a sk"; b.style.background=i%3?"#FFE14D":"#fff"; $("#sks").appendChild(b); return {b,a:(i/14*360+12)*Math.PI/180,d:i%2?1:.72};});
     M.render=t=>{
-    
+
       TW.forEach((b,i)=>{b.style.transform=`rotate(${t*30+i*40}deg) scale(${.55+.45*Math.abs(Math.sin(t*1.8+i*1.3))})`; b.style.opacity=.35+.5*Math.abs(Math.sin(t*1.8+i*1.3));});
       const h=out5(prog(t,.1,.5)); $("#hd").style.opacity=h; $("#hd").style.transform=`translateY(${(1-h)*-40}px)`;
       // 쿠폰이 줄에 매달린 듯 흔들리며 내려온다

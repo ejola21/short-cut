@@ -35,7 +35,7 @@ export function create(root, ctx) {
     const refl=$("#refl"), RF=[...Array(7)].map((_,i)=>{const e=document.createElementNS("http://www.w3.org/2000/svg","rect"); e.setAttribute("height",1.5); e.setAttribute("rx",.75); refl.appendChild(e); return e;});
     $("#ttl").style.transformOrigin=$("#dt").style.transformOrigin="0 100%";
     M.render=t=>{
-    
+
       const h=out5(prog(t,.1,.5)); $("#hd").style.opacity=h; $("#hd").style.transform=`translateY(${(1-h)*-36}px)`;
       // 사진첩이 위로 휙휙 흘러가다 멈춘다
       const y=-SC*(.52*out(prog(t,.7,.85))+.48*out5(prog(t,1.55,1.2)));

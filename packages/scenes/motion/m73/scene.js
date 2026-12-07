@@ -33,7 +33,7 @@ export function create(root, ctx) {
     const SEG=PTS.slice(1).map((p,i)=>Math.hypot(p[0]-PTS[i][0],p[1]-PTS[i][1])), LEN=SEG.reduce((a,b)=>a+b,0);
     const at=q=>{let d=clamp(q)*LEN; for(let i=0;i<SEG.length;i++){if(d<=SEG[i]||i===SEG.length-1){const k=clamp(d/SEG[i]); return [lerp(PTS[i][0],PTS[i+1][0],k),lerp(PTS[i][1],PTS[i+1][1],k)];} d-=SEG[i];}};
     M.render=t=>{
-    
+
       $("#r1").style.transform=`scale(${1+.05*Math.sin(t*1.2)})`; $("#r2").style.transform=`scale(${1+.06*Math.cos(t*1.1)})`;
       const h=out5(prog(t,.1,.5)); $("#hd").style.opacity=h; $("#hd").style.transform=`translateY(${(1-h)*-36}px)`;
       const p=spring(prog(t,.15,.9)); $("#ph").style.opacity=clamp(prog(t,.15,.15)); $("#ph").style.transform=`translateY(${(1-out(prog(t,.15,.5)))*320}px) scale(${lerp(.88,1,p)})`;
