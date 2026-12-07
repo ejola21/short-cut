@@ -100,6 +100,12 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
     'return [...el.children].filter(child=>child.nodeName==="SPAN");')
   if (legacyId === 'M85') code = code.replace(/const nameEl=.*?\n\s*nameEl\.textContent=.*?, SP=/u,
     'const LET=M.split($("#name"), true), SP=')
+  if (legacyId === 'M02') {
+    code = code.replace('const lis=$$(".li");', () => `const lis=$$(".li");
+const ink=document.createElement("canvas").getContext("2d");
+ink.font="600 50px Pretendard";
+$("#tx").style.fontSize=Math.min(50,50*605/Math.max(1,ink.measureText(MSG).width))+"px";`)
+  }
   if (legacyId === 'M07') {
     code = code.replace(/fitSize=\(s,base\)=>Math.min.*?(?=;|, cv=)/u, 'fitSize=(s,base)=>M.particleSize(s,base,670)').replaceAll('p.ax-540', 'p.ax-475')
       .replace('x.fillText(text,540,300)', 'x.fillText(text,475,300)')
@@ -120,6 +126,7 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
       .replace('귀에 꽂혀요</em></div>', '귀에 꽂혀요</em></div></div>')
   }
   const viewportCss = {
+    M03: '#plot{top:815px;transform:scale(.9);transform-origin:0 0}.note{top:1483px}',
     M10: '#eq{top:965px;transform-origin:50% 100%;transform:scale(.82)}.bar{top:1395px}.tk{top:1381px}.end{top:1430px}',
     M12: '#rows{inset:0;overflow:hidden}',
     M49: '#cam{top:1206px}.sub{top:1420px}',

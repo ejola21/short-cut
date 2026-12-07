@@ -28,6 +28,9 @@ const scene = {
 export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M; const MSG=M.txt("msg","오늘의 표현 알려 줘"); const lis=$$(".li");
+    const ink=document.createElement("canvas").getContext("2d");
+    ink.font="600 50px Pretendard";
+    $("#tx").style.fontSize=Math.min(50,50*605/Math.max(1,ink.measureText(MSG).width))+"px";
     M.render=t=>{
       const a=out5(prog(t,.1,.5)), away=inout(prog(t,4.55,.4));
       $("#hd").style.opacity=a*(1-away); $("#hd").style.transform=`translateY(${(1-a)*40}px)`;
