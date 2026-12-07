@@ -4,7 +4,7 @@ import { box, label, picture, fitLabel, pct, readyImages } from '../../_kit/effe
 
 export function create(host, ctx) {
   const { width, height } = ctx.size
-  const background = box({ inset: '0', background: '#fff8ee5e', backdropFilter: 'blur(18px) saturate(1.25)' })
+  const background = box({ inset: '0', background: '#fff8ee5e' })
   host.append(background)
   const views = ctx.params.views.split('|')
   const gap = 33 / 2160

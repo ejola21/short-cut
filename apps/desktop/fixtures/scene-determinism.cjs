@@ -82,6 +82,10 @@ app.whenReady().then(async () => {
   const compositor = await openCompositor(resolve(__dirname, '../../..'), output, new AbortController().signal)
   try {
     const overlays = compositor.catalog.scenes.filter(({ kind, category }) => kind === 'overlay' && category !== 'motion')
+    const fullFrame = new Set(['fx.dot-reveal', 'fx.face-lock', 'fx.film-frame', 'fx.flash', 'fx.freeze', 'fx.light-leak',
+      'fx.spotlight', 'fx.tunnel', 'fx.vhs-frame', 'fx.wipe-handle', 'prop.broll-split', 'title.headline-card',
+      'ui.delete-glitch', 'ui.profile-grid', 'ui.reel-frame'])
+    const stillSample = '/scenes/_media/photos/001.jpg'
     assert.ok(overlays.length)
     async function capture(scene, time, checkBounds = false, bitmapOnly = false) {
       await compositor.seek(time, scene.layerHint === 'behind' && scene.behindMask === 'head' ? 'head' : scene.layerHint)
@@ -100,7 +104,7 @@ app.whenReady().then(async () => {
           maxX = Math.max(maxX, pixel % output.width)
         }
         assert.ok(maxY > minY, `${scene.id} 표본이 비었습니다.`)
-        if (scene.layerHint === 'front' && !/^(?:full|fx\.title-basic|caption\.basic)/u.test(scene.id)) {
+        if (scene.layerHint === 'front' && !fullFrame.has(scene.id) && !/^(?:full|fx\.title-basic|caption\.basic)/u.test(scene.id)) {
           assert.ok(minY >= output.height * 0.08 - 1 && maxY < output.height * 0.8 && maxX < output.width * 0.88,
             `${scene.id} 안전 영역: ${minY}, ${maxY}, ${maxX}`)
         }
@@ -234,7 +238,9 @@ app.whenReady().then(async () => {
     }
     for (const scene of overlays) {
       const item = scene.sample?.items[0] ?? { id: 'sample', sceneId: scene.id, start: 0, end: 2, params: {} }
-      const plan = { seed: 42, output, items: [item] }
+      const plan = { seed: 42, output, items: [item],
+        ...(scene.id !== 'fx.freeze' && fullFrame.has(scene.id) && scene.stills &&
+          { stills: { [item.id]: Array.from({ length: scene.stills[0].count ?? 1 }, () => stillSample) } }) }
       if (scene.id === 'full.broll-cover') {
         const finished = new Set()
         for (const { id, params } of scene.presets) {
@@ -265,6 +271,21 @@ app.whenReady().then(async () => {
       for (const t of [time, alternate, time, alternate]) hashes.push(await capture(scene, t, hashes.length === 0))
       assert.equal(hashes[0], hashes[2], scene.id)
       assert.equal(hashes[1], hashes[3], scene.id)
+      if (fullFrame.has(scene.id) && scene.textSlots.length) {
+        const part = { 'fx.face-lock': 'tag', 'fx.spotlight': 'word', 'fx.freeze': 'title' }[scene.id]
+        const params = { ...item.params, ...(part && { part }), ...(scene.id === 'fx.freeze' && { style: 'title' }) }
+        const samples = [longText, `${longText.split('.')[0]}\n연습한 영어 표현을 문장으로 말해요.`]
+        for (const key of scene.textSlots) for (const text of samples) {
+          const variant = { ...plan, items: [{ ...item, params: { ...params, [key]: text } }],
+            ...(part && { layouts: [[{ start: item.start, end: item.end,
+              box: { x: 0.12, y: 0.19, width: 0.76, height: 0.13, scale: 1 } }]] }) }
+          assert.deepEqual((await compositor.setup(variant, transcript, track)).warnings, [], `${scene.id}/${key}`)
+          const first = await capture(scene, time)
+          await capture(scene, item.end - 1 / 30)
+          await capture(scene, item.start)
+          assert.equal(await capture(scene, time), first, `${scene.id}/${key}`)
+        }
+      }
       if (['caption.basic', 'caption.pop', 'fx.title-basic'].includes(scene.id)) assert.notEqual(hashes[0], hashes[1], scene.id)
       if (scene.id.startsWith('title.')) {
         const longPlan = { ...plan, items: [{ ...item, params: { text: longText } }] }
@@ -329,7 +350,8 @@ app.whenReady().then(async () => {
         assert.deepEqual((await compositor.setup(longMeaning, transcript, track)).warnings, [])
         await capture(scene, time, true)
       }
-      if (scene.layout && scene.layerHint === 'front') {
+      if (scene.layout && scene.layerHint === 'front' &&
+          Object.entries(scene.layout.when ?? {}).every(([key, value]) => item.params[key] === value)) {
         const box = { x: 0.04, y: 0.08, width: 0.79, height: 0.32, scale: 0.65 }
         const fixed = { ...plan, layouts: [[{ start: item.start, end: item.end, box }]] }
         assert.deepEqual((await compositor.setup(fixed, transcript, track)).warnings, [])

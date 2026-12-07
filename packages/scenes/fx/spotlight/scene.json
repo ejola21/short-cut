@@ -201,7 +201,7 @@
   },
   "sampleAt": 1.5,
   "layout": {
-    "preferredHeight": 305,
+    "preferredHeight": 232,
     "minScale": 0.4,
     "when": {
       "part": "word"

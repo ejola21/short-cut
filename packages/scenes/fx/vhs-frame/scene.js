@@ -7,7 +7,8 @@ export function create(host, ctx) {
   const { width, height } = ctx.size
   const lineHeight = Math.max(1, height * 3 / 1080)
   const scanlines = box({ inset: '0', background: `repeating-linear-gradient(transparent 0px ${lineHeight}px, #000 0px ${2 * lineHeight}px)` })
-  const tracking = box({ left: '0', right: '0', height: '0.9%', backdropFilter: 'brightness(1.15)', background: '#fff1' })
+  const tracking = box({ left: '0', right: '0', height: '0.9%',
+    background: 'linear-gradient(transparent, #fff3 45%, #fff1 70%, transparent)' })
   const ui = box({ inset: '0', color: '#f0f0f0', textShadow: '0 2px 4px #000' })
   const play = box({ top: '9%', left: '12%', font: `700 ${width * 0.035}px Galmuri11` })
   const triangle = box({ width: '2%', aspectRatio: '1', top: '9.45%', left: '8.9%', background: '#f0f0f0',
