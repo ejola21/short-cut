@@ -61,7 +61,6 @@ export async function prepareRenderPlan(
   const { projectId } = ctx.job
   ctx.signal.throwIfAborted()
   if (!(type === 'preview' ? checkPreview : checkRender)(ctx.input)) throw invalidInput('렌더 작업 입력을 확인해 주세요.')
-  if (!await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) throw invalidInput('먼저 분석을 끝내 주세요')
   let planId: string
   let raw: unknown
   if (typeof ctx.input.planId === 'string') {
@@ -70,10 +69,14 @@ export async function prepareRenderPlan(
     raw = existing.plan
   } else {
     raw = ctx.input.plan
-    planId = await savePlan(paths, projectId, raw)
+    planId = ''
   }
   ctx.signal.throwIfAborted()
   const { plan, warnings } = validatePlan(raw, catalog, analysis)
+  if (plan.source.kind === 'analysis' && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
+    throw invalidInput('먼저 분석을 끝내 주세요')
+  }
+  if (!planId) planId = await savePlan(paths, projectId, raw)
   const file = paths.jobFile(projectId, ctx.job.id, 'plan.validated.json')
   await writeJson({ file, temp: `${file}.part` }, plan)
   await ctx.warn(warnings)

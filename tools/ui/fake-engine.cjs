@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, protocol } = require('electron')
 const { resolve } = require('node:path')
 const desktop = resolve(__dirname, '../../apps/desktop')
 const catalog = require('../../packages/scenes/dist/catalog.json')
+const { buildGraphicPlan } = require('../../apps/desktop/src/main/engine/render/graphic-plan.ts')
 const deck = require('../../packages/scenes/card/templates/tpl.today-expression.json')
 const id = '01' + 'A'.repeat(24)
 const project = { id, kind: 'reel', title: '시험 영상', createdAt: '2026-12-07', updatedAt: '2026-12-07' }
@@ -12,6 +13,7 @@ const cuts = { schemaVersion: 1, sourceDurationSec: 13, keeps: [{ start: 0, end:
   cuts: [{ start: 4, end: 5, reason: 'silence', detail: '쉼' }], outputDurationSec: 12, params: {} }
 let state = null, plan, added = false, failOnce = process.argv.includes('--fake-render-error')
 let currentDeck = deck
+let reframe = { applied: true, reason: 'landscape' }
 const jobs = []
 const artifact = (kind, path) => ({ kind, path, bytes: 4, label: '시험 결과' })
 const result = (body, status = 200) => ({ status, body })
@@ -42,12 +44,16 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
     if (method === 'PUT') state = input
     return result(state)
   }
-  if (path.endsWith('/analysis')) return result({ transcript, cuts, steps: {} })
+  if (path.endsWith('/analysis')) return result({ transcript, cuts, steps: {}, reframe })
   if (path.endsWith('/transcript')) {
     for (const { id, text } of input.segments) transcript.segments.find((item) => item.id === id).text = text
     return result(transcript)
   }
   if (path.endsWith('/plans') && method === 'POST') { plan = input; return result({ id: 'saved-plan' }, 201) }
+  if (path.endsWith('/graphic-plan') && method === 'POST') {
+    plan = buildGraphicPlan(input, catalog)
+    return result({ planId: 'saved-plan', plan }, 201)
+  }
   if (path.endsWith('/plans/latest')) return result({ id: 'saved-plan', plan })
   if (path.endsWith('/decks') && method === 'POST') { currentDeck = input; return result({ id: 'saved-deck' }, 201) }
   if (path.endsWith('/decks/latest')) return result({ id: 'saved-deck', deck: currentDeck })
@@ -55,7 +61,9 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
   if (pathOnly === '/v1/jobs' && method === 'POST') {
     if (input.type === 'render' && failOnce) { failOnce = false; return fail('runtime_missing', 503) }
     const job = { id: `job-${jobs.length}`, status: 'completed', progress: { stage: 'completed', percent: 100 }, ...input, artifacts: [] }
-    if (job.type === 'compose') {
+    if (job.type === 'analyze') {
+      reframe = job.input.reframe === false ? { applied: false, reason: 'disabled' } : { applied: true, reason: 'landscape' }
+    } else if (job.type === 'compose') {
       if (job.input.target === 'cardnews') job.deckId = 'saved-deck'
       else job.planId = 'saved-plan'
     } else if (job.type === 'preview') {

@@ -116,6 +116,43 @@ test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출
   t.diagnostic(JSON.stringify({ behind, front, timings: result.timings }))
 })
 
+test('영상 없이 고른 세 장면을 1080×1920 30 fps로 만들고 같은 시각의 픽셀이 일치한다', { timeout: 120_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { directory, tools, nativeCtx, call, project, job } = f
+  const endpoint = `projects/${project.id}/graphic-plan`
+  const scenes = [{ id: 'M3', texts: { h: '합성 영상의 조회수' } }, { id: 'm31' }, { id: 'M32' }]
+  assert.equal((await call(endpoint, { scenes: [{ id: 'M03' }] })).status, 400)
+  assert.equal((await call(endpoint, { scenes: [{ id: 'M103' }, { id: 'M31' }] })).status, 400)
+  assert.equal((await call(endpoint, { scenes: [{ id: 'M03', texts: { wrong: '없는 칸' } }, { id: 'M31' }] })).status, 400)
+  const saved = await call(endpoint, { scenes, sfx: false })
+  assert.equal(saved.status, 201, JSON.stringify(saved.data))
+  const { planId, plan } = saved.data
+  assert.equal(plan.source.kind, 'graphic')
+  assert.deepEqual(plan.items.map(({ sceneId }) => sceneId), ['motion.m03', 'motion.m31', 'motion.m32'])
+  assert.equal(plan.items[0].params.h, '합성 영상의 조회수')
+  assert.equal(plan.items[1].start, plan.items[0].end)
+  assert.equal(plan.items[2].end, plan.source.durationSec)
+  const times = plan.items.map(({ start, end }) => (start + end) / 2)
+  const first = await job('preview', { planId, mode: 'stills', times })
+  const second = await job('preview', { planId, mode: 'stills', times })
+  async function frameHashes(group) {
+    return Promise.all(group.artifacts.filter(({ path }) => path.endsWith('.png')).map(async ({ path }) =>
+      createHash('sha256').update(await readFile(path)).digest('hex')))
+  }
+  const hashes = await frameHashes(first)
+  assert.equal(new Set(hashes).size, 3)
+  assert.deepEqual(hashes, await frameHashes(second))
+  const result = await job('render', { planId, outputName: '영상 없이 만들기 시험' })
+  const final = result.artifacts.find(({ kind }) => kind === 'video').path
+  assert.ok(final.startsWith(directory))
+  const { stdout } = await tools.ffprobe(['-v', 'error', '-show_streams', '-of', 'json', final], nativeCtx)
+  const [video, audio] = JSON.parse(stdout).streams
+  assert.deepEqual([video.width, video.height, video.avg_frame_rate, video.codec_name], [1080, 1920, '30/1', 'h264'])
+  assert.equal(Number(video.nb_frames), Math.round(plan.source.durationSec * 30))
+  assert.equal(audio.codec_name, 'aac')
+})
+
 test('카메라 확대를 적용한 격자의 간격은 계획 배율과 1% 이내에서 일치한다', { timeout: 80_000 }, async (t) => {
   const f = await fixture(t)
   if (!f) return

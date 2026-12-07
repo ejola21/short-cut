@@ -69,7 +69,7 @@ export async function createReelPreview(api: WorkflowApi, id: string, initial: G
     return api.wait(job.id, display, signal)
   }
   await run('analysis', 'analyze', { model: settings.model })
-  if (!state.choices.cut) await run('recut', 'analyze', { cut: { enabled: false }, steps: ['plan_cuts', 'apply_cuts', 'track'] })
+  if (!state.choices.cut) await run('recut', 'analyze', { cut: { enabled: false }, steps: ['plan_cuts', 'apply_cuts', 'track', 'reframe'] })
   if (!state.planId) {
     const endpoint = api.projectPath(id)
     const analysis = await api.request<AnalysisSummary>('GET', endpoint + '/analysis')

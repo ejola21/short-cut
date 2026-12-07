@@ -26,9 +26,11 @@ function started(projectId, result, message) {
 }
 
 function jobStatus(record) {
-  const { id: jobId, status, progress, type, projectId, question, planId, deckId, warnings, error } = record
+  const { id: jobId, status, progress, type, projectId, question, planId, deckId, warnings, error, input, artifacts } = record
   const percent = progress?.percent == null ? '' : ` (${Math.round(progress.percent)}%)`
-  const next = { analyze: 'compose_brief로 구성 요청서를 받아 주세요.',
+  const fitted = artifacts?.find(({ kind, path }) => kind === 'video' && basename(path) === 'reframe.mp4')
+  const onlyFit = type === 'analyze' && input?.steps?.length === 1 && input.steps[0] === 'reframe'
+  const next = { analyze: onlyFit ? 'preview_start로 달라진 화면을 확인해 주세요.' : 'compose_brief로 구성 요청서를 받아 주세요.',
     preview: 'preview_result로 한눈에보기를 확인해 주세요.',
     render: 'result_open으로 완성 파일을 열어 주세요.', cardnews: 'result_open으로 완성 파일을 열어 주세요.',
     compose: deckId ? '카드 묶음 번호와 함께 cardnews_start를 호출해 주세요.' : '구성 번호와 함께 preview_start를 호출해 주세요.' }
@@ -38,7 +40,8 @@ function jobStatus(record) {
         : status === 'input_required' ? `${question?.prompt ?? '확인이 필요해요.'} short-cut 앱에서 답한 뒤 job_wait를 다시 불러 주세요.`
           : `${progress?.message || '아직 만드는 중이에요.'}${percent} job_wait를 다시 불러 주세요.`
   return { content: [{ type: 'text', text: creatorCopy(summary) }], structuredContent: { jobId, projectId, type, status, progress,
-    ...(planId && { planId }), ...(deckId && { deckId }), ...(warnings?.length && { warnings: warnings.map(creatorCopy) }) } }
+    ...(planId && { planId }), ...(deckId && { deckId }), ...(fitted && { reframedPath: fitted.path }),
+    ...(warnings?.length && { warnings: warnings.map(creatorCopy) }) } }
 }
 
 function ensureConsent(settings, provider) {
@@ -50,12 +53,35 @@ function ensureConsent(settings, provider) {
 export function registerWorkflow(tool, answer) {
   tool('reel_start', '고른 영상으로 릴스를 만들 준비를 시작해요.', z.object({
     sourcePath: z.string().max(4096).refine(isAbsolute, '영상의 절대 경로를 보내 주세요.'),
-    title: filename.optional(), cut: z.boolean().optional(),
-  }), async ({ sourcePath, title, cut = true }, call) => {
+    title: filename.optional(), cut: z.boolean().optional(), reframe: z.boolean().optional(),
+  }), async ({ sourcePath, title, cut = true, reframe }, call) => {
     const settings = await call('GET', '/v1/settings')
     const { id: projectId } = await call('POST', '/v1/projects', { kind: 'reel', sourcePath, title })
-    const result = await startJob(call, projectId, 'analyze', { model: settings.model, cut: { enabled: cut } })
+    const result = await startJob(call, projectId, 'analyze', { model: settings.model, cut: { enabled: cut }, reframe })
     return started(projectId, result, '영상 속 말을 자막으로 옮기기 시작했어요.')
+  })
+
+  tool('reel_reframe', '가로 영상이나 얼굴이 크게 나온 영상을 세로 화면에 맞추는 설정을 바꿔요.', z.object({
+    projectId: id, enabled: z.boolean(),
+  }), async ({ projectId, enabled }, call) => started(projectId,
+    await startJob(call, projectId, 'analyze', { steps: ['reframe'], reframe: enabled }), '화면 맞추기를 적용하는 중이에요.'))
+
+  tool('graphic_reel_new', 'M03,M31,M32처럼 장면 번호를 골라 영상 없이 릴스 구성을 만들어요.', z.object({
+    assets: z.string().max(80), projectId: id.optional(), title: filename.optional(),
+    texts: z.array(z.record(z.string(), z.string().max(250)).nullable()).max(8).optional(),
+    background: z.string().regex(/^#[0-9a-fA-F]{6}$/u).optional(), sfx: z.boolean().optional(),
+  }), async ({ assets, projectId, title, texts, background, sfx }, call) => {
+    const ids = assets.split(/[,\s]+/u).filter(Boolean)
+    if (ids.length < 2 || ids.length > 8 || ids.some((number) => !/^[Mm]0*(?:[1-9]\d?|100)$/u.test(number))) {
+      throw new EngineError('M01에서 M100까지 장면 번호를 두 개에서 여덟 개까지 골라 주세요.')
+    }
+    if (texts && texts.length !== ids.length) throw new EngineError('고른 장면마다 글자 칸을 보내 주세요. 본보기 글자를 쓸 장면은 비워 주세요.')
+    const selected = projectId ?? (await call('POST', '/v1/projects', { kind: 'reel', title: title || '영상 없이 만들기' })).id
+    const result = await call('POST', project(selected) + '/graphic-plan', {
+      scenes: ids.map((id, index) => ({ id: `M${Number(id.slice(1))}`, ...(texts?.[index] && { texts: texts[index] }) })), background, sfx,
+    })
+    return answer(`장면 구성을 저장했어요. 글자를 바꾸려면 이 릴스 번호로 graphic_reel_new를 다시 불러 주세요. 내용이 좋으면 preview_start로 미리보기를 시작해 주세요.`,
+      { projectId: selected, ...result })
   })
 
   tool('job_wait', '지금 얼마나 만들어졌는지 최대 40초 동안 기다려 알려 줘요.', z.object({

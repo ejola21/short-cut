@@ -43,9 +43,10 @@ export function createServer(engine) {
     const catalog = await call('GET', '/v1/catalog')
     const scenes = catalog.scenes.filter((scene) => (!category || scene.category === category) &&
       (!use || scene.uses.includes(use) || scene.uses.includes('any')))
-      .map(({ id, name, description, kind, category, uses, presets }) => ({ id, name, description, kind, category, uses,
+      .map(({ id, name, description, kind, category, uses, presets, legacyId }) => ({ id, name, description, kind, category, uses,
+        ...(category === 'motion' && legacyId && { legacyId }),
         ...(presets && { presets: presets.map(({ id, name, params }) => ({ id, name, params })) }) }))
-    return answer(scenes.map(({ name, description }) => description ? `${name} · ${description}` : name).join('\n') ||
+    return answer(scenes.map(({ name, description, legacyId }) => [legacyId, name, description].filter(Boolean).join(' · ')).join('\n') ||
       '조건에 맞는 장면이 없어요. 다른 종류를 골라 보세요.', { scenes })
   })
 
