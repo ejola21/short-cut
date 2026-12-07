@@ -119,7 +119,7 @@ async function setup({ plan, catalog, transcript, track }) {
           seed,
           random: (index) => randomAt(seed, index),
           transcript: needs.includes('transcript') ? transcriptWindow(transcript, item) : undefined,
-          face: (t) => needs.includes('track') || head ? smoothedFace(track, item.start + t) : null,
+          face: (t) => needs.includes('track') || scene.id.startsWith('caption.') || head ? smoothedFace(track, item.start + t) : null,
           assetUrl(path) {
             const url = new URL(path, base)
             if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {

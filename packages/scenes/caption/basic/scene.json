@@ -7,7 +7,7 @@
   "category": "caption",
   "uses": ["any"],
   "defaultDuration": null,
-  "needs": ["transcript", "track"],
+  "needs": ["transcript"],
   "layerHint": "front",
   "textSlots": [],
   "options": {

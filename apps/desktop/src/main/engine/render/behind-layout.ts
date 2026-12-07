@@ -1,6 +1,6 @@
 import { open, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Plan, SceneCatalog, Track, Transcript } from '@short-cut/schema'
+import type { Plan, SceneCatalog, SceneCatalogEntry, Track, Transcript } from '@short-cut/schema'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { faceUnion, fixedTextSpans, freeBands, intersectBoxes, layoutForItem, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
@@ -51,6 +51,13 @@ function candidatesFor(face: ReturnType<typeof faceUnion>, preferredHeight: numb
     candidate('right', headRight, sideY, right - headRight, bottom - sideY),
     candidate('shoulders', safe.x, Math.max(safe.y, shoulders - height), safe.width, shoulders - safe.y),
   ].filter(({ box }) => box.width > 0 && box.height > 0)
+}
+
+export function behindPlacementCandidates(face: ReturnType<typeof faceUnion>, forehead: ReturnType<typeof faceUnion>,
+  size: NonNullable<SceneCatalogEntry['layout']>, topOnly: boolean, occupied: ReturnType<typeof occupiedBoxes>) {
+  return (topOnly ? aboveHeadCandidates((size.behindPosition === 'top' ? forehead : face)?.y,
+    size.preferredHeight / 1920, size.minScale, occupied) : candidatesFor(face, size.preferredHeight))
+    .filter(({ box }) => !occupied.some((area) => intersectBoxes(area, box)))
 }
 
 export function inkVisibility(rgba: Buffer, mask: Buffer, head?: {
@@ -117,11 +124,8 @@ export async function resolveBehind(
         const reports = []
         let best: { candidate: Candidate; ratio: number; area: number } | undefined
         const occupied = occupiedBoxes([...fixed, ...layouts.flatMap((spans) => spans ?? [])], item)
-        const candidates = topOnly
-          ? aboveHeadCandidates((size.behindPosition === 'top' ? faceUnion(forehead, item, output.fps) : face)?.y, size.preferredHeight / 1920, size.minScale, occupied)
-          : candidatesFor(face, size.preferredHeight)
+        const candidates = behindPlacementCandidates(face, faceUnion(forehead, item, output.fps), size, topOnly, occupied)
         for (const candidate of candidates) {
-          if (occupied.some((box) => intersectBoxes(box, candidate.box))) continue
           const measure = { ...plan, output: { width, height }, measureInk: true, stills,
             items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
           let minimum: number | undefined

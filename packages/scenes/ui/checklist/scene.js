@@ -9,6 +9,7 @@ export function create(host, ctx) {
   if (ctx.params.look === 'tasks') return tasks(host, ctx)
   const list = card()
   const items = ctx.params.text.split('|').filter(Boolean).slice(0, 5)
+  const ticks = ctx.params.ticks?.split('|').filter((tick) => tick.trim()).map(Number)
   const width = 0.5
   const height = (items.length + 1) * 0.0365 + 0.038
   const face = ctx.face(0)
@@ -47,7 +48,7 @@ export function create(host, ctx) {
       gap: '.45em', marginTop: '.7em' })
     row.append(check, label)
     list.append(row)
-    return { check, label, mark }
+    return { row, check, label, mark }
   })
   host.append(list)
   const band = faceBand(ctx, height * ctx.size.height, 'top', 0, true)
@@ -58,8 +59,11 @@ export function create(host, ctx) {
     list.style.scale = String((spot?.scale ?? 1) * (0.8 + 0.2 * back(t / 0.3)))
     list.style.opacity = String(Math.min(1, t / 0.12, (ctx.duration - t) / 0.2))
     let done = 0
-    for (const [index, { check, label, mark }] of rows.entries()) {
-      const complete = t >= ctx.duration * (index + 1) / (rows.length + 1)
+    for (const [index, { row, check, label, mark }] of rows.entries()) {
+      const spokenAt = ticks?.[index]
+      const timed = Number.isFinite(spokenAt)
+      const complete = timed ? t + ctx.start + 1e-6 >= spokenAt : t >= ctx.duration * (index + 1) / (rows.length + 1)
+      if (timed) row.style.visibility = complete ? 'visible' : 'hidden'
       if (complete) done++
       mark.hidden = !complete
       check.style.background = complete ? '#34c759' : 'transparent'

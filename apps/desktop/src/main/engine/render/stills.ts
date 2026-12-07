@@ -57,7 +57,7 @@ export async function prepareStills(
         const fallback = `/scenes/_media/${fallbackFolder}/${photo}`
         const input = folder && selected.length && !request.crop ? join(folder, selected[urls.length % selected.length]) : undefined
         const isMontage = request.at === undefined && times.length > 1
-        if (!input && (fallbackFolder === 'broll' || plan.source.kind === 'graphic' || (duration < 3 && isMontage))) {
+        if (!input && ((fallbackFolder === 'broll' && item.params.images !== '') || plan.source.kind === 'graphic' || (duration < 3 && isMontage))) {
           urls.push(fallback)
           continue
         }

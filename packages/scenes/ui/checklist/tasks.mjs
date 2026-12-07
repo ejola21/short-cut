@@ -7,6 +7,7 @@ export function tasks(root, ctx) {
   const plane = frame(root, ctx)
   const { width } = ctx.size
   const list = parts(ctx.params.text, 5)
+  const ticks = ctx.params.ticks?.split('|').filter((tick) => tick.trim()).map(Number)
   const w = width * .76
   const rowHeight = width * .096
   const h = rowHeight * list.length + width * .131
@@ -30,14 +31,16 @@ export function tasks(root, ctx) {
     detail.height = Math.ceil(rowHeight)
     const content = element(row, { display: 'none' })
     appendEmojiText(content, meta)
-    return { spin, mark, task, detail, content }
+    return { row, spin, mark, task, detail, content }
   })
   const band = faceBand(ctx, h)
   const per = Math.max(.4, ctx.duration - .55) / Math.max(1, rows.length)
   return seekView(root, (t) => {
     let done = 0
-    rows.forEach(({ spin, mark, task, detail, content }, i) => {
-      const elapsed = t - (.3 + per * i)
+    rows.forEach(({ row, spin, mark, task, detail, content }, i) => {
+      const followed = Number.isFinite(ticks?.[i])
+      const elapsed = followed ? t + ctx.start - ticks[i] : t - (.3 + per * i)
+      if (followed) row.style.visibility = elapsed >= 0 ? 'visible' : 'hidden'
       const on = elapsed >= per
       const active = elapsed >= 0 && !on
       if (on) done++
