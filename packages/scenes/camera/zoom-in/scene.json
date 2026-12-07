@@ -40,7 +40,9 @@
           "headline",
           "broll",
           "reel",
-          "grid"
+          "grid",
+          "shoulder",
+          "photo-side"
         ]
       },
       "height": {
@@ -52,6 +54,17 @@
         "type": "number",
         "minimum": 0.2,
         "maximum": 1
+      },
+      "side": {
+        "enum": [
+          "left",
+          "right"
+        ]
+      },
+      "zoom": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 2
       }
     },
     "additionalProperties": false

@@ -156,6 +156,7 @@ export interface GradeSettings {
 }
 export interface SceneCompanion {
   sceneId: string
+  presetId?: string
   params?: Record<string, unknown>
   layer?: SceneLayer
   behindMask?: BehindMask
@@ -212,6 +213,15 @@ export interface SceneCatalog {
   scenes: SceneCatalogEntry[]
   sounds?: { id: string; label: string; group: 'original' | 'reelycut' }[]
   templates?: CardTemplate[]
+  sets?: SceneSet[]
+}
+
+export interface SceneSet {
+  id: string
+  name: string
+  description: string
+  baseDurationSec: number
+  items: { legacyId: string; start: number; end: number; params: Record<string, unknown> }[]
 }
 
 export interface CardTemplate {

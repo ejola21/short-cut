@@ -43,6 +43,17 @@
       "sfx": {
         "reelycut": "photo-note"
       }
+    },
+    {
+      "id": "slide-side",
+      "name": "화면 옆으로 캡처 넣기",
+      "params": {
+        "look": "slide",
+        "pos": "side"
+      },
+      "sfx": {
+        "reelycut": "screenshot-slide"
+      }
     }
   ],
   "textSlots": [
@@ -88,7 +99,8 @@
           "top",
           "bottom",
           "center",
-          "auto"
+          "auto",
+          "side"
         ]
       },
       "color": {
@@ -102,6 +114,11 @@
         "minimum": -26,
         "maximum": 26,
         "default": -5
+      },
+      "zoom": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 2
       }
     },
     "additionalProperties": false
@@ -141,5 +158,21 @@
   "sampleAt": 1.8,
   "sfx": {
     "reelycut": "screenshot-slide"
-  }
+  },
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "motion": "photo-side"
+      },
+      "when": {
+        "look": "slide",
+        "pos": "side"
+      },
+      "inherit": [
+        "zoom",
+        "side"
+      ]
+    }
+  ]
 }

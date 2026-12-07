@@ -1,6 +1,8 @@
 import { back, easeInOut, easeOutCubic } from '../../_kit/ease.mjs'
 import { countUp, drawBar, drawLine, drawRing, numberValue } from '../../_kit/numbers.mjs'
 import { art, clamp, drawing, element, fade, lines, mono, scene, svg } from '../../_kit/reel-text.mjs'
+import { faceAfterCamera, shoulderCamera } from '../../_kit/side-camera.mjs'
+import { safeArea } from '../../_kit/safe-area.mjs'
 
 function glass(node, width, height) {
   const surface = element(node, { position: 'absolute', inset: 0, width: '100%', height: '100%' }, 'canvas')
@@ -23,7 +25,7 @@ function glass(node, width, height) {
 }
 
 export function create(root, ctx) {
-  const { text, from = '0', to, look = 'card', color = '#34D36E', part, donut, kpi, bars } = ctx.params
+  const { text, from = '0', to, look = 'card', color = '#34D36E', part, donut, kpi, bars, zoom } = ctx.params
   if (part === 'front' && look !== 'bento') return scene(() => {})
   const front = part === 'front'
   const shoulder = look === 'shoulder'
@@ -40,7 +42,7 @@ export function create(root, ctx) {
     surface.width = 820 * surface.innerWidth
     surface.height = surface.width * tileWidth * Math.max(...tileHeights)
   }
-  const chart = art(root, ctx, { width: surface.width / surface.innerWidth, height: surface.height / surface.innerHeight,
+  const chart = art(root, shoulder ? { ...ctx, layout: undefined } : ctx, { width: surface.width / surface.innerWidth, height: surface.height / surface.innerHeight,
     y: shoulder || bento && !front ? 0.255 : 0.66, side: (shoulder || bento) && !front ? 'above' : 'below', preserveAspect: true })
   const wrap = element(chart.stage, { position: 'absolute', inset: surface.inset, color: 'white' })
   const units = lines(text, 2), targets = lines(to, 2)
@@ -120,9 +122,20 @@ export function create(root, ctx) {
       second.style.visibility = index ? 'visible' : 'hidden'
       smallBars.forEach((bar) => bar(p))
     }
-    wrap.style.transform = shoulder || q < 1
-      ? `translate(${shoulder ? index ? 25 : -25 : 0}%,${(1 - q) * 17}%) scale(${0.88 + 0.12 * q})`
-      : 'none'
+    wrap.style.transform = q < 1 ? `translateY(${(1 - q) * 17}%) scale(${0.88 + 0.12 * q})` : 'none'
+    if (shoulder) {
+      const face = ctx.face(t)
+      const framed = faceAfterCamera(face, shoulderCamera(face, Math.min(1, progress), zoom))
+      const margin = index ? safeArea.right : safeArea.left
+      const room = Math.max(0, (index ? 1 - framed.cx : framed.cx) - framed.w * .72 - margin - .02)
+      const cardWidth = chart.w * surface.innerWidth / ctx.size.width
+      const scale = Math.min(1, room / cardWidth)
+      const x = index ? 1 - margin - room / 2 : margin + room / 2
+      const holder = chart.stage.parentElement
+      holder.style.left = `calc(${x * 100}% - ${chart.w / 2}px)`
+      holder.style.top = `calc(25.5% - ${chart.h / 2}px)`
+      holder.style.transform = `scale(${scale})`
+    }
     const visibility = !shoulder ? 1 : index ? clamp((progress - 0.84) / 0.065)
       : clamp((progress - 0.42) / 0.065) * (1 - clamp((progress - 0.66) / 0.055))
     wrap.style.opacity = String(fade(ctx, t) * visibility)

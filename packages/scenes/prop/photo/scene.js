@@ -1,11 +1,13 @@
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
 import { centered, clamp, element, faceBand, fade, fittedLabel, frame, seekView } from '../../_kit/ui.mjs'
 import { photo } from '../../_kit/reel-photos.mjs'
+import { faceAfterCamera, photoCamera, photoOnLeft } from '../../_kit/side-camera.mjs'
+import { safeArea } from '../../_kit/safe-area.mjs'
 
 export function create(root, ctx) {
   const plane = frame(root, ctx, true)
   const { width, height } = ctx.size
-  const { look, color, text, angle, size, side } = ctx.params
+  const { look, color, text, angle, size, side, pos, zoom } = ctx.params
   const note = look === 'note'
   const w = width * size
   const picture = photo(plane, ctx, 0, w, { broll: true, vary: false, radius: w * .05, border: note ? width * .008 : 0 })
@@ -19,8 +21,25 @@ export function create(root, ctx) {
     }
     return band(t)
   }
-  const left = side ? side === 'left' : (ctx.face(0)?.cx ?? .5) > .5
+  const left = photoOnLeft(side, ctx.face(0))
   if (!note) return seekView(root, (t) => {
+    if (pos === 'side') {
+      const original = ctx.face(t)
+      const face = faceAfterCamera(original, photoCamera(original, left, zoom))
+      const imageHeight = w * picture.naturalHeight / picture.naturalWidth
+      picture.style.height = `${imageHeight}px`
+      const margin = left ? safeArea.left : safeArea.right
+      const room = (left ? face.cx : 1 - face.cx) - face.w * .6 - margin
+      const scale = Math.max(0, Math.min(1, room * width / w, height * (1 - safeArea.top - safeArea.bottom) / imageHeight))
+      const home = left ? margin * width + w * scale / 2 : (1 - margin) * width - w * scale / 2
+      const half = imageHeight * scale / 2
+      const y = Math.max(height * safeArea.top + half,
+        Math.min(height * (1 - safeArea.bottom) - half, face.cy * height + face.w * width * .1))
+      const k = Math.min(easeOutCubic(t / .45), easeOutCubic((ctx.duration - t) / .4))
+      const away = left ? -w : width + w
+      centered(picture, away + (home - away) * k, y, scale, (left ? -3 : 3) * (1 - k))
+      return
+    }
     const { y, scale } = placement(t)
     const k = Math.min(easeOutCubic(t / .45), easeOutCubic((ctx.duration - t) / .4))
     const home = (left ? width * .12 + w * scale / 2 : width * .88 - w * scale / 2)

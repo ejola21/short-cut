@@ -90,5 +90,19 @@
       }
     ]
   },
-  "sampleAt": 1.4
+  "sampleAt": 1.4,
+  "companions": [
+    {
+      "sceneId": "cta.follow",
+      "presetId": "card",
+      "params": {
+        "color": "#8053DB"
+      },
+      "inherit": [
+        "name",
+        "handle",
+        "role"
+      ]
+    }
+  ]
 }
