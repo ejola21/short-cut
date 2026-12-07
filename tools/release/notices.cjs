@@ -8,7 +8,7 @@ const sha = /^[a-f0-9]{64}$/u
 const present = (value) => typeof value === 'string' && value.trim()
 const lines = (values) => values.map(escape).join(' · ')
 
-function documentNotices({ fonts, photos, sounds, importedSounds = {}, native, downloads, packages }) {
+function documentNotices({ fonts, photos, sounds, importedSounds = {}, native, downloads, packages, reelycutLicense }) {
   const incomplete = (name) => { throw new Error(`설치 고지에 필요한 출처나 라이선스가 없습니다. ${name}`) }
   const blocks = []
   function entry(title, content, details) {
@@ -33,6 +33,7 @@ function documentNotices({ fonts, photos, sounds, importedSounds = {}, native, d
     return `<li>${lines([label, source, `${durationSec.toFixed(3)}초`, sha256])}</li>`
   })
   if (importedEntries.length) blocks.push(`<section><h2>효과음</h2><ul>${importedEntries.join('')}</ul></section>`)
+  if (reelycutLicense) entry('claude-video-effects', ['Vibha Ramprakash', 'MIT', 'https://github.com/Vibha-Ramprakash/claude-video-effects'], reelycutLicense)
   if (!photos?.length) incomplete('사진')
   const photoEntries = photos.map(({ path, description, origin, reelycutId, sha256 }) => {
     if (![path, description, origin, reelycutId].every(present) || !sha.test(sha256)) incomplete(path)
@@ -70,10 +71,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}p{overflow-wrap:anywhere}</style
 }
 
 async function generate() {
-  const [fonts, photos, sounds, native, downloads, importedSounds] = await Promise.all([
+  const [fonts, photos, sounds, native, downloads, importedSounds, reelycutLicense] = await Promise.all([
     read('packages/scenes/_fonts/sources.json'), read('packages/scenes/_media/sources.json'),
     read('packages/sounds/sources.json'), read('native/manifest.json'), read('apps/desktop/downloads.json'),
     read('packages/scenes/_sfx/reelycut/sources.json'),
+    readFile(join(root, 'docs/legal/claude-video-effects-MIT.txt'), 'utf8'),
   ])
   for (const [name, font] of Object.entries(fonts)) {
     font.text = await readFile(join(root, 'packages/scenes/_fonts', name, 'OFL.txt'), 'utf8')
@@ -103,7 +105,7 @@ async function generate() {
   const output = join(root, 'apps/desktop/out/notices.html')
   await mkdir(dirname(output), { recursive: true })
   const temporary = output + '.' + process.pid + '.tmp'
-  await writeFile(temporary, documentNotices({ fonts, photos, sounds, importedSounds, native, downloads, packages: [...packages.values()] }))
+  await writeFile(temporary, documentNotices({ fonts, photos, sounds, importedSounds, native, downloads, packages: [...packages.values()], reelycutLicense }))
   await rename(temporary, output)
 }
 if (require.main === module) generate().catch((error) => { console.error(error.message); process.exitCode = 1 })

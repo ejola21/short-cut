@@ -1,4 +1,5 @@
-import type { Plan, SceneCatalog } from '@short-cut/schema'
+import { reelycutCues } from '../../../../../../packages/scenes/_sfx/reelycut-cues.mjs'
+import type { Plan, SceneCatalog, SceneSoundCue } from '@short-cut/schema'
 import { openingSound } from './look-opening.ts'
 
 export type TimedSoundCue = { time: number; sound: string; gain: number }
@@ -16,7 +17,16 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     }
     const scene = scenes.get(item.sceneId)
     const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
-    const cues = scene?.sfx ?? (plan.source.kind === 'graphic' ? [{ at: 'start' as const, sound: 'whoosh-soft', gain: 0.6 }] : [])
+    const base = scene?.sfx
+    const preset = scene?.presets?.find(({ id }) => id === item.presetId)?.sfx
+    const fixed = (sfx: typeof base) => Array.isArray(sfx) ? sfx : sfx?.fixed ?? []
+    const reference = [preset, base].find((sfx) => sfx && !Array.isArray(sfx))
+    const defaultParams = Object.fromEntries(Object.entries(options ?? {}).map(([key, { default: value }]) => [key, value]))
+    const params = { ...defaultParams, ...item.params }
+    const imported = reference && !Array.isArray(reference)
+      ? reelycutCues(reference.reelycut, params, item.end - item.start).filter(({ at }) => at >= 0) : []
+    const cues: SceneSoundCue[] = [...imported, ...fixed(base), ...fixed(preset)]
+    if (!base && !preset && plan.source.kind === 'graphic') cues.push({ at: 'start', sound: 'whoosh-soft', gain: 0.6 })
     return cues.filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)
       .map(({ at, sound, gain = 1 }) =>
       ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain }))

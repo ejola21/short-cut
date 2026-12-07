@@ -41,7 +41,7 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
       assert.ok(title && description, path)
       check(title, path)
       check(description, path)
-      for (const preset of presets ?? []) check(preset.name, path)
+      for (const preset of presets ?? []) check(preset.name ?? title, path)
       if (sceneCategory === 'motion') {
         for (const field of Object.values(options.properties)) {
           assert.ok(field.title, path)

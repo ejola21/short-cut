@@ -2,6 +2,7 @@ const clamp = (value) => Math.max(0, Math.min(1, value))
 
 export const easeIn = (t) => clamp(t) ** 2
 export const easeOut = (t) => 1 - (1 - clamp(t)) ** 2
+export const easeOutCubic = (t) => 1 - (1 - clamp(t)) ** 3
 export function easeInOut(t) {
   const p = clamp(t)
   return p * p * (3 - 2 * p)

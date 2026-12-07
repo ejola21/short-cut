@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.checklist",
+  "legacyId": "R11",
+  "name": "할 일 카드",
+  "description": "머리 옆에 할 일 카드가 뜨고 한 줄씩 체크돼요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "title",
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "default": "받는 법",
+        "maxLength": 40
+      },
+      "text": {
+        "type": "string",
+        "default": "팔로우|댓글에 '폰트'|DM 확인",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "behindMask": "head",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.checklist",
+        "start": 0,
+        "end": 3,
+        "params": {
+          "title": "받는 법",
+          "text": "팔로우|댓글에 '폰트'|DM 확인"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.25
+}

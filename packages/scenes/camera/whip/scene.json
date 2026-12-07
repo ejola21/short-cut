@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "camera.whip",
+  "legacyId": "R56",
+  "name": "옆에서 휙 들어오는 화면",
+  "description": "화면이 흐려지면서 옆에서 빠르게 들어와요.",
+  "kind": "camera",
+  "category": "camera",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 1.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "default": "right",
+        "enum": [
+          "left",
+          "right"
+        ]
+      },
+      "rampSec": {
+        "type": "number",
+        "minimum": 0.18,
+        "maximum": 0.6,
+        "default": 0.35
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "whip-pan"
+  },
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 1.2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "camera.whip",
+        "start": 0,
+        "end": 1.2,
+        "params": {
+          "from": "right",
+          "rampSec": 0.35
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.2
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.moody",
+  "legacyId": "R09",
+  "name": "차분한 영화 색감",
+  "description": "색이 차분해지면서 모서리가 서서히 어두워져요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "license": "own",
+  "filterNames": [
+    "hue",
+    "curves",
+    "vignette"
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.moody",
+        "start": 0,
+        "end": 3,
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 1.25
+}

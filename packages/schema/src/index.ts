@@ -126,7 +126,31 @@ export interface Track {
 }
 
 export type SceneLayer = 'front' | 'behind'
-export type SceneNeed = 'transcript' | 'track'
+export type SceneNeed = 'transcript' | 'track' | 'stills'
+export type BehindMask = 'person' | 'head'
+export interface StillRequest {
+  at?: 'start' | 'end' | number
+  count?: number
+  spread?: number
+  crop?: 'face'
+}
+export type SceneSfx = SceneSoundCue[] | { reelycut: string; fixed?: SceneSoundCue[] }
+export type ScenePreset = { id: string; name?: string; still?: string; sfx?: SceneSfx } & (
+  { legacyId: string; options: Record<string, unknown>; params?: never } |
+  { legacyId?: never; options?: never; params: Record<string, unknown> }
+)
+export interface GradeFilter {
+  name: string
+  args: Record<string, number | string>
+}
+export interface GradeSettings {
+  filters: GradeFilter[]
+  fadeIn?: number
+  fadeOut?: number
+  keys?: { t: number; filter: number | 'region'; values: Record<string, number> }[]
+  region?: { type: 'wipe'; angle: number; from: number; to: number } |
+    { type: 'rect'; x: number; y: number; w: number; h: number }
+}
 export interface SceneSoundCue {
   at: 'start' | 'end' | number
   sound: string
@@ -143,23 +167,26 @@ export interface SceneCatalogEntry {
   legacyId?: string
   group?: string
   uses: ('hook' | 'body' | 'proof' | 'cta' | 'any')[]
-  defaultDuration: number | null
+  defaultDuration: number | 'end' | null
   needs: SceneNeed[]
   layerHint: SceneLayer
+  behindMask?: BehindMask
+  speed?: 'fast'
+  stills?: StillRequest[]
   textSlots: string[]
   options: Record<string, unknown>
   license: string
   directory: string
   module: string
   css?: string
-  sfx?: SceneSoundCue[]
+  sfx?: SceneSfx
   layout?: { preferredHeight: number; minScale: number; bandOrder?: ['top', 'bottom'] | ['bottom', 'top'] }
   filterNames?: string[]
   size?: [1080, 1350]
   summaryKey?: string
   sample?: Plan
   sampleAt?: number
-  presets?: { id: string; name: string; params: Record<string, unknown>; still?: string }[]
+  presets?: ScenePreset[]
   preview?: { still: string; motion?: string }
 }
 export interface SceneCatalog {
@@ -213,6 +240,10 @@ export interface PlanItem {
   start: number
   end: number
   layer?: SceneLayer
+  behindMask?: BehindMask
+  speed?: 'fast'
+  stills?: StillRequest[]
+  presetId?: string
   params: Record<string, unknown>
 }
 export type ThemeFont = 'Pretendard' | 'Black Han Sans' | 'LINE Seed Sans KR' | 'SUIT'

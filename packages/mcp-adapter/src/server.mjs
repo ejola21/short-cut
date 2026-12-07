@@ -1,3 +1,4 @@
+import { isSceneNumber, matchesSceneNumber } from './scene-lookup.mjs'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { matchesTemplate, registerWorkflow, templateNumber } from './workflow.mjs'
@@ -39,23 +40,45 @@ export function createServer(engine) {
 
   tool('scenes_list', '영상에 넣을 장면과 카드뉴스 만들기 예시를 보여 줘요.', z.object({
     category: z.string().optional(), use: z.enum(['hook', 'body', 'proof', 'cta', 'any']).optional(),
-    template: templateNumber.optional(),
-  }), async ({ category, use, template }, call) => {
+    template: templateNumber.optional(), query: z.string().max(100).optional(),
+  }), async ({ category, use, template, query }, call) => {
     const catalog = await call('GET', '/v1/catalog')
+    const numbered = Boolean(query && isSceneNumber(query))
+    const matches = (id, ...names) => !query || (numbered ? matchesSceneNumber(id, query)
+      : [id, ...names].some((value) => value?.toLowerCase().includes(query.trim().toLowerCase())))
     const scenes = catalog.scenes.filter((scene) => !template && (!category || scene.category === category) &&
       (!use || scene.uses.includes(use) || scene.uses.includes('any')))
-      .map(({ id, name, description, kind, category, uses, presets, legacyId }) => ({ id, name, description, kind, category, uses,
-        ...(category === 'motion' && legacyId && { legacyId }),
-        ...(presets && { presets: presets.map(({ id, name, params }) => ({ id, name, params })) }) }))
-    const templates = (!use && (!category || category === 'card') ? catalog.templates ?? [] : [])
+      .flatMap(({ id, name, description, kind, category, uses, presets, legacyId }) => {
+        const variants = presets?.filter((preset) => matches(preset.legacyId, name, preset.name, description))
+          .map(({ id, name, params, legacyId, options, sfx }) =>
+            ({ id, name, ...(legacyId ? { legacyId, options } : { params }), ...(sfx && { sfx }) }))
+        const match = matches(legacyId, name, description)
+        return match || variants?.length
+          ? [{ id, name, description, kind, category, uses, ...(match && legacyId && { legacyId }),
+            ...(variants?.length && { presets: variants }) }]
+          : []
+      })
+    const templates = (!query && !use && (!category || category === 'card') ? catalog.templates ?? [] : [])
       .filter((entry) => !template || matchesTemplate(entry, template))
       .map(({ id, legacyId, name, group, description }) => ({ id, legacyId, name, group, description }))
+    const groups = {
+      motion: scenes.flatMap(({ presets: _presets, ...entry }) => entry.legacyId?.startsWith('M') ? [entry] : []),
+      effects: scenes.flatMap(({ legacyId, ...entry }) => {
+        if (legacyId?.startsWith('R')) return [{ ...entry, legacyId }]
+        return entry.presets?.length ? [entry] : []
+      }),
+    }
+    const describe = (entries) => entries.flatMap(({ name, description, legacyId, presets }) => [
+      ...(numbered && !matches(legacyId) ? [] : [[legacyId, name, description].filter(Boolean).join(' · ')]),
+      ...(numbered ? (presets ?? []).map((preset) => [preset.legacyId, preset.name ?? name].join(' · ')) : []),
+    ])
     const labels = [
-      ...scenes.map(({ name, description, legacyId }) => [legacyId, name, description].filter(Boolean).join(' · ')),
+      ...(numbered ? [...(groups.motion.length ? ['모션 그래픽', ...describe(groups.motion)] : []),
+        ...(groups.effects.length ? ['영상 효과', ...describe(groups.effects)] : [])] : describe(scenes)),
       ...templates.map(({ legacyId, name, group }) => [legacyId, name, group].filter(Boolean).join(' · ')),
     ]
     return answer(labels.join('\n') || '조건에 맞는 장면이나 예시가 없어요. 다른 종류를 골라 보세요.',
-      { scenes, ...(templates.length && { templates }) })
+      { scenes, ...(numbered && { groups }), ...(templates.length && { templates }) })
   })
 
   registerWorkflow(tool, answer)

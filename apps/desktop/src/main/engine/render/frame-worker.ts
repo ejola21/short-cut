@@ -1,13 +1,13 @@
 import { spawn } from 'node:child_process'
-import type { Deck, SceneLayer } from '@short-cut/schema'
+import type { Deck } from '@short-cut/schema'
 import { ApiError, invalidInput } from '../errors.ts'
 import type { JobContext } from '../handlers.ts'
 import { renderProfilePath } from '../paths.ts'
-import type { FrameRequest, FrameResponse, FrameSetup } from './frame-protocol.ts'
+import type { FrameRequest, FrameResponse, FrameSetup, RenderLayer } from './frame-protocol.ts'
 
 type Command = { executable: string; appPath?: string }
 type Context = Pick<JobContext<unknown>, 'jobDir' | 'signal' | 'trackChild' | 'warn'>
-export type CapturedFrame = { frame: number; layer: SceneLayer; rgba: Buffer; retries: number; rss: number }
+export type CapturedFrame = { frame: number; layer: RenderLayer; rgba: Buffer; retries: number; rss: number }
 
 
 type Success = Extract<FrameResponse, { ok: true }>
@@ -113,7 +113,7 @@ async function withFrameWorker(command: Command, context: Context, run: (send: S
 }
 
 export async function renderFrames(
-  command: Command, context: Context, setup: FrameSetup, range: { count: number; fps: number; start?: number; onReady?: (layers: SceneLayer[]) => void },
+  command: Command, context: Context, setup: FrameSetup, range: { count: number; fps: number; start?: number; onReady?: (layers: RenderLayer[]) => void },
   consume: (frame: CapturedFrame) => Promise<void> | void,
 ) {
   const { signal } = context
@@ -127,7 +127,9 @@ export async function renderFrames(
   await withFrameWorker(command, context, async (send) => {
     const { response } = await send({ type: 'setup', data: setup }, 0, 35_000)
     await context.warn(response.warnings ?? [])
-    const layers: SceneLayer[] = response.hasBehind ? ['front', 'behind'] : ['front']
+    const layers: RenderLayer[] = ['front']
+    if (response.hasBehind || response.hasHead) layers.push('behind')
+    if (response.hasHead) layers.push('head')
     range.onReady?.(layers)
     for (let frame = 0; frame < range.count; frame++) {
       const time = (range.start ?? 0) + frame / range.fps

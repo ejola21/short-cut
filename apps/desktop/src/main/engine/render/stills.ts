@@ -1,0 +1,94 @@
+import { copyFile, mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import type { Plan, PlanItem, SceneCatalog, StillRequest, Track } from '@short-cut/schema'
+import type { JobContext } from '../handlers.ts'
+import type { NativeTools } from '../native-tools.ts'
+import { smoothedFace } from '../../../shared/scene-face.mjs'
+
+export function stillTimes(request: StillRequest, item: PlanItem, duration: number, fps: number) {
+  const { at, count = 1, spread = 0 } = request
+  const end = Math.max(0, duration - 1 / fps)
+  const start = at === 'end' ? item.end : item.start + (typeof at === 'number' ? at : 0)
+  return Array.from({ length: count }, (_, index) => {
+    const fraction = count === 1 ? 0 : index / (count - 1)
+    const time = at === undefined ? end * fraction : start + spread * fraction
+    return Math.min(end, Math.floor((time + 1e-7) * fps) / fps)
+  })
+}
+
+const imageFile = /\.(?:png|jpe?g|webp)$/iu
+
+export async function prepareStills(
+  plan: Plan, catalog: SceneCatalog, directory: string, source: string, duration: number, track: Track | undefined,
+  tools: NativeTools, ctx: JobContext<unknown>,
+) {
+  const scenes = new Set(catalog.scenes.filter(({ needs }) => needs.includes('stills')).map(({ id }) => id))
+  if (!plan.items.some(({ sceneId, stills }) => stills?.length && scenes.has(sceneId))) return undefined
+  const photos = (await readdir(join(directory, '_media', 'photos'))).filter((name) => /^\d+\.jpg$/u.test(name)).sort()
+  const work = join(ctx.jobDir, 'stills')
+  await mkdir(work, { recursive: true })
+  const result: Record<string, string[]> = Object.create(null)
+  const cache = new Map<string, string>()
+  const native = { ...ctx, cwd: ctx.jobDir }
+
+  for (const item of plan.items) {
+    if (!scenes.has(item.sceneId) || !item.stills?.length) continue
+    const urls: string[] = []
+    const folder = typeof item.params.images === 'string' && item.params.images ? resolve(item.params.images) : undefined
+    const selected = folder ? (await readdir(folder, { withFileTypes: true }).catch(() => []))
+      .filter((entry) => entry.isFile() && imageFile.test(entry.name)).map(({ name }) => name).sort() : []
+    for (const request of item.stills) {
+      const times = stillTimes(request, item, duration, plan.output.fps)
+      for (const time of times) {
+        ctx.signal.throwIfAborted()
+        const photo = photos[urls.length % photos.length]
+        const fallback = `/scenes/_media/photos/${photo}`
+        const input = folder && selected.length ? join(folder, selected[urls.length % selected.length]) : undefined
+        const isMontage = request.at === undefined && times.length > 1
+        if (!input && (plan.source.kind === 'graphic' || (duration < 3 && isMontage))) {
+          urls.push(fallback)
+          continue
+        }
+
+        const face = !input && request.crop === 'face' ? smoothedFace(track, time) : null
+        if (!input && request.crop && !face) {
+          urls.push(fallback)
+          continue
+        }
+        const key = input ?? `${time}:${request.crop ?? ''}`
+        const existing = cache.get(key)
+        if (existing) {
+          urls.push(existing)
+          continue
+        }
+        const id = String(cache.size + 1).padStart(4, '0')
+        const file = join(work, `still-${id}.png`)
+        const staged = join(work, 'photo-input' + (input?.match(imageFile)?.[0]?.toLowerCase() ?? '.png'))
+        const filter = [face && [
+          'crop=w=iw*' + Math.min(1, face.w), 'h=ih*' + Math.min(1, face.h),
+          'x=iw*' + Math.max(0, face.cx - face.w / 2), 'y=ih*' + Math.max(0, face.cy - face.h / 2),
+        ].join(':'), isMontage || face || input ? "scale=w='min(iw,540)':h=-1" : undefined].filter(Boolean).join(',')
+        try {
+          // Work files keep user-selected folder names outside FFmpeg's argument list.
+          if (input) await copyFile(input, staged)
+          const args = input ? ['-i', staged] : ['-ss', time.toFixed(9), '-i', source]
+          await tools.ffmpeg(['-nostdin', '-y', '-v', 'error', ...args, ...(filter ? ['-vf', filter] : []),
+            '-frames:v', '1', '-threads', '1', '-update', '1', file],
+          native)
+          if (!(await stat(file)).size) throw new Error('정지 화면을 준비하지 못했어요.')
+          const url = `/stills/still-${id}.png`
+          cache.set(key, url)
+          urls.push(url)
+        } catch {
+          ctx.signal.throwIfAborted()
+          cache.set(key, fallback)
+          urls.push(fallback)
+        } finally {
+          if (input) await rm(staged, { force: true })
+        }
+      }
+    }
+    result[item.id] = urls
+  }
+  return result
+}

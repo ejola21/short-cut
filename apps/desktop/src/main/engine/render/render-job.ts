@@ -1,7 +1,7 @@
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Artifact, Job, SceneCatalog, SceneLayer, Track } from '@short-cut/schema'
+import type { Artifact, Job, SceneCatalog, Track } from '@short-cut/schema'
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
@@ -14,6 +14,7 @@ import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
 import { resolveBehind } from './behind-layout.ts'
 import { frameHeads, resolveLayouts } from './layout.ts'
+import type { RenderLayer } from './frame-protocol.ts'
 import type { CameraCrop } from './layout.ts'
 import { buildGradeFilters } from './grade.ts'
 import { composite } from './composite.ts'
@@ -21,6 +22,7 @@ import { collectSoundCues } from './sound-effects.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
 import { checkGraphicPlan, createGraphicBase } from './graphic-plan.ts'
+import { prepareStills } from './stills.ts'
 import { withLookOpening } from './look-opening.ts'
 
 type Paths = ReturnType<typeof enginePaths>
@@ -30,7 +32,7 @@ export type RenderDependencies = {
   outputDir: string
   sceneDirectory: string
   soundDirectory: string
-  onLayerFrame?: (job: Job, time: number, layer: SceneLayer, rgba: Buffer) => void
+  onLayerFrame?: (job: Job, time: number, layer: RenderLayer, rgba: Buffer) => void
 }
 
 export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>, catalog: SceneCatalog) {
@@ -74,9 +76,10 @@ export async function prepareComposite(
   })
   const plan = withLookOpening(validated.plan)
   if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
+  const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx)
   return {
-    setup: { plan, transcript, track }, source, mask: hasMask ? media?.maskFile : undefined, duration,
-    gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal),
+    setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration,
+    gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal, ctx.jobDir),
     soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
     cues: collectSoundCues(plan, dependencies.catalog, duration),
   }
@@ -91,12 +94,25 @@ export async function prepareVisualLayout(
   const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
   const faces = frameHeads(track, output.fps, preparation.duration, output, crops)
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
+  const headBoxes = plan.items.some(({ layer, behindMask }) => layer === 'behind' && behindMask === 'head')
+    ? frameHeads(track, output.fps, preparation.duration, output, crops, 0) : undefined
   const behind = await resolveBehind(plan, dependencies.catalog, transcript, track, faces, output, preparation.mask,
-    crops, tools, dependencies.worker, ctx, layouts)
+    crops, tools, dependencies.worker, ctx, layouts, headBoxes, preparation.stills)
+  if (headBoxes) {
+    const commands = headBoxes.map((box, index) => {
+      const x = box ? Math.round(box.x * output.width) : -2
+      const y = box ? Math.round(box.y * output.height) : -2
+      const w = box ? Math.max(1, Math.round(box.width * output.width)) : 1
+      const h = box ? Math.max(1, Math.round(box.height * output.height)) : 1
+      const commands = Object.entries({ x, y, w, h }).map(([key, number]) => `drawbox@head ${key} ${number}`)
+      return `${Math.max(0, (index - 0.25) / output.fps).toFixed(6)} ${commands.join(',')};`
+    })
+    await writeFile(join(ctx.jobDir, 'head-mask.cmd'), commands.join('\n'))
+  }
   warnings.push(...behind.warnings)
   await ctx.warn(warnings)
   await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings, behind: behind.decisions }))
-  return { ...preparation.setup, plan: { ...plan, output, layouts } }
+  return { ...preparation.setup, plan: { ...plan, output, layouts, stills: preparation.stills } }
 }
 
 export function outputName(value: unknown, video = false) {
@@ -147,7 +163,6 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
         preparation.setup.track, { ...preparation.setup.plan.output, fps }, preparation.duration,
         paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
       const setup = await prepareVisualLayout(preparation, dependencies, tools, crops, { ...preparation.setup.plan.output, fps }, ctx)
-      const camera = crops.length > 0
       const final = paths.artifact(projectId, id, 'final.mp4').file
       const poster = paths.artifact(projectId, id, 'poster.jpg').file
       const plan = paths.artifact(projectId, id, 'plan.json')
@@ -155,7 +170,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       phase = performance.now()
       ctx.progress('load', 2, '장면을 준비하는 중입니다.')
       await composite(tools, dependencies.worker, ctx, {
-        ...preparation, setup, count, fps, camera, encoder, output: final, poster,
+        ...preparation, setup, count, fps, crops, encoder, output: final, poster,
         filterFile: paths.jobFile(projectId, id, 'composite.filter'),
       }, () => {
         timings.load = (performance.now() - phase) / 1000

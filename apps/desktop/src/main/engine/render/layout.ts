@@ -32,11 +32,11 @@ export function occupiedBoxes(placed: LayoutSpan[], range: Range) {
   }))
 }
 
-export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop): Rect {
+export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
   const { width, height } = size
-  const horizontal = face.w * (0.5 + 0.20 + 0.08)
-  const top = face.cy - face.h * (0.5 + 0.60 + 0.08)
-  const bottom = face.cy + face.h * (0.5 + 0.08)
+  const horizontal = face.w * (0.5 + 0.20 + margin)
+  const top = face.cy - face.h * (0.5 + 0.60 + margin)
+  const bottom = face.cy + face.h * (0.5 + margin)
   const left = face.cx - horizontal, right = face.cx + horizontal
   if (!crop) return { x: left, y: top, width: right - left, height: bottom - top }
   const angle = Number(crop.angle)
@@ -62,10 +62,10 @@ function enclose(boxes: Rect[]): Rect | undefined {
   return { x, y, width: x2 - x, height: y2 - y }
 }
 
-export function frameHeads(track: Track | undefined, fps: number, duration: number, output: Size, crops: CameraCrop[]) {
+export function frameHeads(track: Track | undefined, fps: number, duration: number, output: Size, crops: CameraCrop[], margin = 0.08) {
   return Array.from({ length: Math.ceil(duration * fps) }, (_, frame) => {
     const face = track?.frames[Math.min(track.frames.length - 1, Math.round(frame / fps * track.fps))]?.face
-    return face ? headOnOutput(face, output, crops[frame]) : undefined
+    return face ? headOnOutput(face, output, crops[frame], margin) : undefined
   })
 }
 

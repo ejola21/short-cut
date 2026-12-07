@@ -6,6 +6,7 @@ import type { NativeTools } from '../native-tools.ts'
 import { faceUnion, intersectBoxes, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
 import type { CameraCrop, LayoutBox, Layouts } from './layout.ts'
 import { renderFrames } from './frame-worker.ts'
+import { cameraFilter } from './camera.ts'
 import { openingFilters } from './look-opening.ts'
 
 const sampleFps = 5
@@ -34,12 +35,17 @@ function candidatesFor(face: ReturnType<typeof faceUnion>, preferredHeight: numb
   ].filter(({ box }) => box.width > 0 && box.height > 0)
 }
 
-export function inkVisibility(rgba: Buffer, mask: Buffer) {
+export function inkVisibility(rgba: Buffer, mask: Buffer, head?: {
+  box?: { x: number; y: number; width: number; height: number }; width: number; height: number
+}) {
+  const box = head?.box
   let ink = 0, visible = 0
   for (let i = 0; i < mask.length; i++) {
     if (rgba[i * 4 + 3] <= 127) continue
     ink++
-    if (mask[i] <= 127) visible++
+    const x = head ? (i % head.width) / head.width : 0
+    const y = head ? Math.floor(i / head.width) / head.height : 0
+    if (mask[i] <= 127 || head && (!box || x < box.x || x >= box.x + box.width || y < box.y || y >= box.y + box.height)) visible++
   }
   return ink ? visible / ink : undefined
 }
@@ -48,6 +54,7 @@ export async function resolveBehind(
   plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined, track: Track | undefined,
   faces: FaceFrames, output: { width: number; height: number; fps: number }, maskFile: string | undefined, crops: CameraCrop[],
   tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>, layouts: Layouts,
+  headBoxes?: FaceFrames, stills?: Record<string, string[]>,
 ) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.flatMap((item, index) => {
@@ -62,12 +69,10 @@ export async function resolveBehind(
   const height = Math.round(output.height * width / output.width)
   const bytes = width * height
   const scratch = join(ctx.jobDir, 'layout-mask.gray')
-  const camera = crops.length
-    ? `,sendcmd=f=camera-mask.cmd,rotate@mask=0:ow=iw:oh=ih,crop@mask=iw:ih:0:0:exact=1,scale=${output.width}:${output.height}`
-    : ''
+  const camera = cameraFilter(crops, output, true)
   const step = output.fps / sampleFps
   const push = openingFilters(plan.theme, output, true)
-  const filters = `fps=${output.fps},scale=${output.width}:${output.height}${camera},format=gray,${push}gblur=sigma=1,` +
+  const filters = `fps=${output.fps},scale=${output.width}:${output.height},${camera}format=gray,${push}gblur=sigma=1,` +
     `select=not(mod(n\\,${step})),scale=${width}:${height}`
   const warnings = []
   try {
@@ -88,7 +93,7 @@ export async function resolveBehind(
         const occupied = occupiedBoxes(layouts.flatMap((spans) => spans ?? []), item)
         for (const candidate of candidatesFor(face, size.preferredHeight)) {
           if (occupied.some((box) => intersectBoxes(box, candidate.box))) continue
-          const measure = { ...plan, output: { width, height }, measureInk: true,
+          const measure = { ...plan, output: { width, height }, measureInk: true, stills,
             items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
           let minimum: number | undefined
           if (frameCount) await renderFrames(worker, ctx, { plan: measure, transcript, track }, { fps: sampleFps, count, start },
@@ -96,7 +101,9 @@ export async function resolveBehind(
               const index = Math.min(frameCount - 1, Math.round((start + frame / sampleFps) * sampleFps))
               const { bytesRead } = await file.read(mask, 0, bytes, index * bytes)
               if (bytesRead !== bytes) return
-              const ratio = inkVisibility(rgba, mask)
+              const head = item.behindMask === 'head'
+                ? { box: headBoxes?.[Math.round(index * output.fps / sampleFps)], width, height } : undefined
+              const ratio = inkVisibility(rgba, mask, head)
               if (ratio !== undefined) minimum = Math.min(minimum ?? 1, ratio)
             })
           reports.push({ position: candidate.position, ratio: minimum ?? null })
@@ -109,7 +116,8 @@ export async function resolveBehind(
           layouts[index] = [{ start: item.start, end: item.end, box: best.candidate.box }]
           decisions.push({ id: item.id, position: best.candidate.position, ratio: best.ratio, candidates: reports })
         } else {
-          plan.items[index] = { ...item, layer: 'front' }
+          const { behindMask: _behindMask, ...front } = item
+          plan.items[index] = { ...front, layer: 'front' }
           const moved = resolveLayouts(plan, catalog, transcript, faces, output.fps, layouts)
           layouts[index] = moved.layouts[index]
           warnings.push(fallback, ...moved.warnings)

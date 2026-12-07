@@ -96,9 +96,11 @@ try {
     return current.artifacts
   }
 
-  async function preview(scene, input, params) {
+  async function preview(scene, input, preset) {
     const sample = scene.sample
-    const items = params ? sample.items.map((item) => item.sceneId === scene.id ? { ...item, params } : item) : sample.items
+    const items = preset ? sample.items.map((item) => item.sceneId === scene.id
+      ? { ...item, ...(preset.options?.speed === 'fast' && { end: Math.min(item.end, item.start + 1.5) }),
+        params: preset.options ?? preset.params, presetId: preset.id } : item) : sample.items
     return renderJob(project.id, 'preview',
       { ...input, plan: { ...sample, items, source: { ...sample.source, durationSec: duration } } }, scene.id)
   }
@@ -108,8 +110,8 @@ try {
     signal.throwIfAborted()
     for (const preset of scene.presets ?? []) {
       const { end } = scene.sample.items.find(({ sceneId }) => sceneId === scene.id)
-      const time = presetFolder ? (Math.ceil(end * fps) - 1) / fps : scene.sampleAt
-      const [frame] = await preview(scene, { mode: 'stills', width: presetFolder ? 1080 : 270, times: [time] }, preset.params)
+      const time = preset.options?.speed === 'fast' ? Math.min(scene.sampleAt, 1.4) : presetFolder ? (Math.ceil(end * fps) - 1) / fps : scene.sampleAt
+      const [frame] = await preview(scene, { mode: 'stills', width: presetFolder ? 1080 : 270, times: [time] }, preset)
       const still = `${scene.id}.${preset.id}.png`
       await cp(frame.path, join(presetFolder ?? output, still))
       preset.still = `_previews/${still}`

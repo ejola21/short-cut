@@ -47,6 +47,7 @@ export const ko = {
     portrait: '얼굴 크기가 알맞아 화면을 그대로 뒀어요.', disabled: '화면 맞추기를 껐어요.' },
   sceneAdd: '장면 추가', sceneReplace: '이 장면으로 바꾸기', sceneDelete: '장면 지우기', sceneList: '장면 목록',
   motionGraphics: '모션 그래픽', motionSearch: '모션 그래픽 검색', motionSearchExample: 'M01, 01, 1',
+  sceneSearch: '장면 이름이나 번호', sceneSearchExample: '예: R05, M05, 5', reelEffects: '영상 효과',
   motionSearchEmpty: '검색에 맞는 모션 그래픽이 없어요.',
   motionGroups: ['글자 모션', '사진', '화면 시연', '폰', '차트', '흐름도', '도형', '파티클', '캐릭터', '음악', '코드'],
   sceneTime: '시작 시간(초)', sceneEnd: '끝나는 시간(초)', sceneText: '장면 글자', chooseScene: '장면을 골라 주세요.',
