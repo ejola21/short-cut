@@ -300,6 +300,7 @@ export interface PlanTheme {
     surface: string; surfaceOpacity: number; stroke: string; radius: number
   }>
 }
+export type Jumpcut = 'none' | 'light' | 'strong'
 export interface Plan {
   schemaVersion: 1
   kind: 'reel'
@@ -309,5 +310,6 @@ export interface Plan {
   seed: number
   theme?: PlanTheme
   sfx?: boolean
+  jumpcut?: Jumpcut
   items: PlanItem[]
 }

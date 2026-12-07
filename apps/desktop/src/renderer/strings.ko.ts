@@ -33,6 +33,11 @@ export const ko = {
   videoTitle: '릴스로 만들 영상을 끌어다 놓거나 골라 주세요',
   selectVideo: '영상 고르기', dragHint: '여기에 영상 파일을 놓으세요.', busyVideo: '영상을 가져오는 중이에요.',
   methods: '어떤 릴스를 만들까요?', recommended: '추천',
+  jumpcut: {
+    question: '컷 사이마다 화면 거리를 바꿀까요?',
+    help: '잘린 곳마다 가까이·보통을 번갈아 보여 줘서 끊긴 느낌을 줄여요(점프컷).',
+    choices: { none: '바꾸지 않기', light: '가볍게', strong: '또렷하게' },
+  },
   questions: [
     { name: '말 없는 부분과 더듬은 부분을 잘라낼까요?', labels: ['잘라내기', '그대로 두기'] },
     { name: '화면 효과는 어떻게 고를까요?', labels: ['알아서 골라 주세요', '직접 고를게요'] },

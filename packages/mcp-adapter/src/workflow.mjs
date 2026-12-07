@@ -13,6 +13,7 @@ const brief = z.object({ topic, keyword, look: z.enum(['clean', 'bold', 'friendl
   accent: z.string().regex(/^#[0-9A-Fa-f]{6}$/u).optional(),
   notes: z.string().max(2000).optional() }).optional()
 const target = z.enum(['reel', 'cardnews'])
+const jumpcutOption = z.enum(['none', 'light', 'strong']).describe('점프컷. none은 바꾸지 않기, light는 가볍게, strong은 또렷하게예요.').optional()
 export const templateNumber = z.string().trim().min(1).max(100)
 export function matchesTemplate(entry, value) {
   const query = value.toLowerCase()
@@ -119,9 +120,11 @@ export function registerWorkflow(tool, answer) {
 
   for (const [name, kind, field] of [['plan_submit', 'reel', 'plan'], ['deck_submit', 'cardnews', 'deck']]) {
     tool(name, kind === 'reel' ? '릴스에 넣을 장면과 순서를 확인하고 저장해요.' : '카드 문구와 순서를 확인하고 저장해요.', z.object({
-      projectId: id, [field]: document, brief,
-    }), async ({ projectId, [field]: submitted, brief }, call) => {
-      const result = await call('POST', project(projectId) + '/composition/submit', { target: kind, document: submitted, brief })
+      projectId: id, [field]: document, brief, ...(kind === 'reel' && { jumpcut: jumpcutOption }),
+    }), async ({ projectId, [field]: submitted, brief, jumpcut }, call) => {
+      const result = await call('POST', project(projectId) + '/composition/submit', {
+        target: kind, document: jumpcut === undefined ? submitted : { ...submitted, jumpcut }, brief,
+      })
       const next = result.planId ? `preview_start로 구성 ${result.planId}을 확인해 주세요.`
         : `cardnews_start로 묶음 ${result.deckId}을 만들어 주세요.`
       const warnings = result.warnings.map(creatorCopy)
@@ -130,8 +133,9 @@ export function registerWorkflow(tool, answer) {
   }
 
   tool('compose_auto', '사용자가 원하면 앱에서 AI 또는 기본 규칙으로 장면을 고르기 시작해요.', z.object({
-    projectId: id, target: target.default('reel'), provider: z.enum(['auto', 'rules']).default('auto'), brief,
+    projectId: id, target: target.default('reel'), provider: z.enum(['auto', 'rules']).default('auto'), brief, jumpcut: jumpcutOption,
   }), async ({ projectId, provider, ...input }, call) => {
+    if (input.target !== 'reel' && input.jumpcut !== undefined) throw new EngineError('점프컷은 말하는 영상으로 릴스를 만들 때 쓸 수 있어요.')
     const settings = await call('GET', '/v1/settings')
     ensureConsent(settings, provider)
     const result = await compose(call, projectId, { ...input, provider, brief: { look: settings.look, accent: settings.accent ?? undefined, ...input.brief } })

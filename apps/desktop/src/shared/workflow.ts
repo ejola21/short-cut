@@ -1,10 +1,10 @@
-import type { CutList, Deck, Job, Plan, PlanTheme, Transcript } from '@short-cut/schema'
+import type { CutList, Deck, Job, Jumpcut, Plan, PlanTheme, Transcript } from '@short-cut/schema'
 import type { ReframeDecision } from '../main/engine/analysis/reframe.ts'
 
 export type GuideState = {
   kind: 'reel' | 'cardnews' | 'graphic'
   step: number
-  choices: { cut: boolean; auto: boolean; position: 'auto' | 'bottom' | 'top'; full: boolean }
+  choices: { cut: boolean; auto: boolean; position: 'auto' | 'bottom' | 'top'; full: boolean; jumpcut?: Jumpcut }
   topic: string
   keyword: string
   template: string
