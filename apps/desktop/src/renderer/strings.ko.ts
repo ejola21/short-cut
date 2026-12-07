@@ -9,6 +9,19 @@ export const ko = {
   productVersion: (version: string) => `쇼트컷 ${version}`,
   releaseFeatures: (motion: number, effects: number, sets: number, looks: number, templates: number, sounds: number) =>
     `모션 그래픽 ${motion}편 · 화면 효과 ${effects}종 · 세트 ${sets}종 · 분위기 ${looks}종 · 카드뉴스 예시 ${templates}종 · 효과음 ${sounds}개 · 화면 맞추기 · 영상 없이 만들기 · 점프컷`,
+  fonts: {
+    title: '글꼴', columns: ['릴리컷 글꼴', '지금 대신 쓰는 글꼴', '내 글꼴 파일'],
+    rows: {
+      jalnan: ['잘난체', '검은고딕, 굵은 프리텐다드'],
+      giants: ['Giants', '굵은 프리텐다드, 검은고딕'],
+      'one-mobile-pop': ['ONE Mobile POP', '쓰는 곳 없음'],
+    },
+    note: '글꼴 파일을 넣으면 이 컴퓨터에서만 원래 글꼴로 그려요. 쓸 권리가 있는 파일만 넣어 주세요.',
+    install: '파일 넣기', remove: '빼기', fileType: '글꼴 파일', userAdded: '사용자가 넣은 글꼴',
+    invalid: '읽을 수 있는 글꼴 파일이 아니에요. 다른 .ttf 또는 .otf 파일을 골라 주세요.',
+    storage: '글꼴을 저장하거나 뺄 수 없었어요. 잠시 뒤 다시 해 주세요.',
+    missing: (glyphs: string, remaining: number) => `이 글꼴에는 장면에서 쓰는 글자 ${glyphs}${remaining > 0 ? ` 외 ${remaining}개` : ''}가 없어요. 해당 글자가 들어 있는 파일을 골라 주세요.`,
+  },
   frameRate: (count: number) => `초당 ${count}장`,
   updateCheck: '업데이트 확인', updateInstall: '다시 시작해 업데이트', updateLabel: '앱 업데이트',
   updateStates: { disabled: '지금은 새 버전을 받을 수 없어요.', idle: '업데이트를 확인할 수 있어요.', checking: '새 버전을 확인하는 중이에요.',

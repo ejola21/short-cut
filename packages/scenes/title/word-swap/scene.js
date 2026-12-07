@@ -1,5 +1,6 @@
 import { easeOutCubic } from '../../_kit/ease.mjs'
 import { art, element, fade, lines, scene, yellow } from '../../_kit/reel-text.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   const words = lines(ctx.params.words)
@@ -8,7 +9,8 @@ export function create(root, ctx) {
   strip.text(ctx.params.text, { x: 0.02, width: 0.50, y: 0.18, height: 0.64, size, align: 'right' })
   const mask = element(strip.stage, { position: 'absolute', inset: '18% 2% 18% 54%', overflow: 'hidden' })
   const replacements = words.map((word) => {
-    const node = strip.text(word, { parent: mask, width: 0.43, height: 0.62, size, align: 'left', color: ctx.params.color ?? yellow })
+    const node = strip.text(word, { parent: mask, width: 0.43, height: 0.62, size, align: 'left',
+      color: ctx.params.color ?? yellow, family: originalFont(ctx, 'title.word-swap', 'words') })
     node.style.width = '100%'
     node.style.height = '100%'
     return node

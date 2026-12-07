@@ -1,4 +1,5 @@
 import { art, background, clamp, element, fade, glyphSpans, lines, mono, scene } from '../../_kit/reel-text.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   const { text, look = 'led', color, speed = 14 } = ctx.params
@@ -10,7 +11,8 @@ export function create(root, ctx) {
       border: '3px solid #363124', boxShadow: '0 4px 18px #000a' })
   }
   const word = sign.text(lines(text, 5).join('\n'), { x: 0.06, width: 0.88, y: 0.08, height: 0.84,
-    size: led ? 86 : 118, family: led ? mono : undefined, color: color ?? (led ? '#FFB030' : '#FF50B4'), shadow: false })
+    size: led ? 86 : 118, family: originalFont(ctx, 'title.sign', 'text', led ? mono : undefined),
+    color: color ?? (led ? '#FFB030' : '#FF50B4'), shadow: false })
   word.style.textShadow = led ? `0 0 .15em ${word.style.color}` : `0 0 .06em white, 0 0 .16em ${word.style.color}, 0 0 .32em ${word.style.color}`
   const glyphs = led ? [...word.children].flatMap(glyphSpans) : []
   if (led) word.style.maskImage = 'radial-gradient(circle at center,#000 53%,transparent 57%)'

@@ -1,11 +1,13 @@
 import { back } from '../../_kit/ease.mjs'
 import { art, clamp, cream, element, fade, scene } from '../../_kit/reel-text.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   const clock = art(root, ctx, { width: 324, height: 410, y: 0.22, side: 'above' })
   const face = element(clock.stage, { position: 'absolute', inset: '3%', background: '#1E1E22',
     borderRadius: '12%', overflow: 'hidden', boxShadow: '0 4px 12px #0009' })
-  const digit = () => clock.text('00', { parent: face, size: 254, color: cream, shadow: false })
+  const digit = () => clock.text('00', { parent: face, size: 254, color: cream, shadow: false,
+    family: originalFont(ctx, 'title.flip-countdown', 'digits') })
   const top = digit(), bottom = digit(), flap = digit()
   element(face, { position: 'absolute', left: 0, right: 0, top: '50%', height: '1%', background: 'black' })
   const count = ctx.params.from ?? 3

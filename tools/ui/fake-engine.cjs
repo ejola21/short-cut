@@ -15,12 +15,22 @@ let state = null, plan, added = false, failOnce = process.argv.includes('--fake-
 let currentDeck = deck
 let reframe = { applied: true, reason: 'landscape' }
 const jobs = []
+let fonts = { files: {}, key: '' }
 const artifact = (kind, path) => ({ kind, path, bytes: 4, label: '시험 결과' })
 const result = (body, status = 200) => ({ status, body })
 const fail = (code, status = 400) => result({ error: { code } }, status)
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'sc-media', privileges: { standard: true, secure: true, stream: true } }])
-ipcMain.handle('shortcut:desktop', (_event, request) => request === 'video' ? '/tmp/시험 영상.mov' : true)
+ipcMain.handle('shortcut:desktop', (_event, request, value) => {
+  if (request === 'video') return '/tmp/시험 영상.mov'
+  if (request === 'list-fonts') return fonts
+  if (request === 'install-font' || request === 'remove-font') {
+    fonts = request === 'install-font' ? { files: { [value]: '예시 글꼴.otf' }, key: value + ':' + 'a'.repeat(64) }
+      : { files: {}, key: '' }
+    return { state: fonts }
+  }
+  return true
+})
 ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
   const pathOnly = path.split('?')[0]
   if (pathOnly === '/v1/projects' && globalThis.nextUiError) {
@@ -68,6 +78,7 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
       if (job.input.target === 'cardnews') job.deckId = 'saved-deck'
       else job.planId = 'saved-plan'
     } else if (job.type === 'preview') {
+      job.fontKey = fonts.key
       const legacy = globalThis.nextLegacyContact
       if (job.input.mode === 'stills') globalThis.nextLegacyContact = false
       job.artifacts = job.input.mode === 'stills' ? [

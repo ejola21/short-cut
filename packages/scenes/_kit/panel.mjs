@@ -40,10 +40,10 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
   place()
   return {
     element,
-    line(text, { size = 74, height: lineHeight = 120, body = false, accent = false, textWidth = available, inlineColor } = {}) {
+    line(text, { size = 74, height: lineHeight = 120, body = false, accent = false, textWidth = available, inlineColor, family } = {}) {
       const child = document.createElement('div')
       const varName = body ? '--sc-font-body' : '--sc-font-display'
-      const font = tokens.getPropertyValue(varName).trim() || 'sans-serif'
+      const font = family ?? (tokens.getPropertyValue(varName).trim() || 'sans-serif')
       const weight = (body ? ctx.theme?.fontBodyWeight : ctx.theme?.fontDisplayWeight) ?? 700
       const measure = canvasMeasure(canvas, font, weight)
       const bounds = { width: textWidth * 0.97, height: lineHeight * scale }
@@ -51,7 +51,7 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
       const fitted = fitText(plain, bounds, measure, { min: scale, max: size * scale, lineHeight: 1.13 })
       const color = boxed ? 'var(--sc-accent-on-surface)' : 'var(--sc-accent-on-video)'
       Object.assign(child.style, {
-        fontFamily: `var(${varName})`, fontWeight: String(weight), lineHeight: '1.13', whiteSpace: 'pre-line', wordBreak: 'keep-all',
+        fontFamily: family ?? `var(${varName})`, fontWeight: String(weight), lineHeight: '1.13', whiteSpace: 'pre-line', wordBreak: 'keep-all',
         fontSize: `${fitted.size}px`, ...(accent ? { color } : {}),
       })
       if (plain === text) child.textContent = fitted.lines.join('\n')

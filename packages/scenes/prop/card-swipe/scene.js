@@ -1,6 +1,7 @@
 import { back, easeInOut } from '../../_kit/ease.mjs'
 import { centered, faceBand, fade, fittedLabel, frame, seekView } from '../../_kit/ui.mjs'
 import { photo } from '../../_kit/reel-photos.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   const plane = frame(root, ctx, true)
@@ -9,7 +10,7 @@ export function create(root, ctx) {
   const w = width * size
   const cards = Array.from({ length: count }, (_, i) => photo(plane, ctx, i, w, { broll: true }))
   const stamp = fittedLabel(plane, text, w * .26, w * .7, 1, { color: 'white', background: '#34d366',
-    borderRadius: '.16em', padding: '.04em .2em', fontFamily: 'Black Han Sans', zIndex: count + 1 })
+    borderRadius: '.16em', padding: '.04em .2em', fontFamily: originalFont(ctx, 'prop.card-swipe', 'text', 'Black Han Sans'), zIndex: count + 1 })
   const per = Math.max(.7, (ctx.duration - .2) / count)
   const band = faceBand(ctx, w * 16 / 9, 'bottom', .6)
   return seekView(root, (t) => {

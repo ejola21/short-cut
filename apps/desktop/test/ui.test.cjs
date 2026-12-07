@@ -67,6 +67,29 @@ test('영상 없이 만들기에서 번호로 순서를 고르고 글자를 바�
   await heading('완성했어요')
 })
 
+test('확인 화면으로 돌아오면 글꼴을 넣거나 뺀 뒤 새 미리보기를 만든다', { timeout: 35_000 }, async (t) => {
+  const { page, button, heading } = await setup(t)
+  await button(/^릴스 만들기/u).click()
+  await button('영상 고르기').click()
+  await button('직접 고를게요').click()
+  await button('다음').click()
+  await button('만들기').click()
+  await heading('이렇게 보일 거예요')
+  const giants = page.getByRole('row', { name: /^Giants/u })
+  const previews = () => page.evaluate(async () => (await window.shortcut.api.request('GET', '/v1/jobs')).body
+    .filter(({ type }) => type === 'preview').map(({ fontKey }) => fontKey))
+  assert.deepEqual(await previews(), [''])
+  for (const [label, key] of [['파일 넣기', 'giants:' + 'a'.repeat(64)], ['빼기', '']]) {
+    await button('설정').click()
+    await giants.getByRole('button', { name: label, exact: true }).click()
+    await giants.getByText('예시 글꼴.otf').waitFor({ state: label === '파일 넣기' ? 'visible' : 'hidden' })
+    await button('이전').click()
+    await page.waitForFunction(async (fontKey) => (await window.shortcut.api.request('GET', '/v1/jobs')).body
+      .filter(({ type }) => type === 'preview').at(-1).fontKey === fontKey, key)
+  }
+  assert.deepEqual(await previews(), ['', 'giants:' + 'a'.repeat(64), ''])
+})
+
 test('릴스 확인 화면에서 화면 맞추기를 끄고 켜면 미리보기에 반영한다', { timeout: 40_000 }, async (t) => {
   const { page, button, heading } = await setup(t)
   await button(/^릴스 만들기/u).click()

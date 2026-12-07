@@ -19,6 +19,8 @@ const shortcut: ShortcutBridge = {
   desktop: {
     filePath: (file) => webUtils.getPathForFile(file),
     choose: (action) => ipcRenderer.invoke(desktopChannel, action),
+    userFonts: () => ipcRenderer.invoke(desktopChannel, 'list-fonts'),
+    changeFont: (action, id) => ipcRenderer.invoke(desktopChannel, action === 'install' ? 'install-font' : 'remove-font', id),
     act: (action, id) => ipcRenderer.invoke(desktopChannel, action, id),
   },
 }

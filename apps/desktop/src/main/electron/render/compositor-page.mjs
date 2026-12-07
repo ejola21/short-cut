@@ -7,6 +7,7 @@ import { smoothedFace } from '/scene-face.mjs'
 const containers = { front: document.querySelector('#front'), behind: document.querySelector('#behind'), head: document.querySelector('#head') }
 let instances = []
 let graphic = false
+const loadedUserFonts = new Map()
 const tag = document.querySelector('#tag')
 const tagContext = tag.getContext('2d', { alpha: false })
 
@@ -34,6 +35,16 @@ async function setup({ plan, catalog, transcript, track }) {
   graphic = plan.source?.kind === 'graphic'
   for (const container of Object.values(containers)) container.hidden = false
   const theme = applyTheme(document.documentElement.style, plan.theme)
+  const userFontFamilies = Object.fromEntries(await Promise.all((plan.userFonts ?? []).map(async ({ id, hash, base64 }) => {
+    const family = `Local-${id}-${hash}`
+    if (!loadedUserFonts.has(family)) {
+      const face = new FontFace(family, Uint8Array.fromBase64(base64), { weight: '100 900' })
+      await face.load()
+      document.fonts.add(face)
+      loadedUserFonts.set(family, face)
+    }
+    return [id, family]
+  })))
   applySafeArea(document.documentElement.style)
   const sceneIds = new Set(plan.items.map(({ sceneId }) => sceneId))
   const reelycutFonts = []
@@ -110,6 +121,7 @@ async function setup({ plan, catalog, transcript, track }) {
           params: item.params,
           layer,
           theme,
+          userFontFamilies,
           start: item.start,
           hookEnd: Math.min(7, transcript?.segments.find(({ end }) => end >= 3)?.end ?? 5),
           cardGallery: plan.cardGallery,

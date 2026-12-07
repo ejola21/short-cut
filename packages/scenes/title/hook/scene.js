@@ -2,6 +2,7 @@ import { entrance, panel } from '../../_kit/panel.mjs'
 import { titleLook, titleText } from '../../_kit/title-look.mjs'
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
 import { art, clamp, fade, ink, scene } from '../../_kit/reel-text.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   if (ctx.params.lines || ctx.params.size === 'max') {
@@ -12,7 +13,8 @@ export function create(root, ctx) {
     const words = rows.map((row, i) => {
       const boxed = ctx.params.boxLine === i + 1
       const line = title.text(row, { x: 0.03, width: 0.94, y: 0.038 + i * step, height: step,
-        size: biggest ? 410 : 101, color: boxed ? ink : 'white', shadow: !boxed })
+        size: biggest ? 410 : 101, color: boxed ? ink : 'white', shadow: !boxed,
+        family: originalFont(ctx, 'title.hook', ctx.params.lines ? 'lines' : 'text') })
       if (boxed) for (const child of line.children) Object.assign(child.style, { background: 'white', padding: '0 0.1em' })
       return line
     })

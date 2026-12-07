@@ -21,6 +21,11 @@ export type Settings = { outputDir: string; fps: 30 | 60; look: NonNullable<Plan
   model: 'medium' | 'small'; consentAt: string | null; priority: string[] }
 export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string }
 
+export const userFontIds = ['jalnan', 'giants', 'one-mobile-pop'] as const
+export type UserFontId = typeof userFontIds[number]
+export type UserFontState = { files: Partial<Record<UserFontId, string>>; key: string }
+export type UserFontChange = { state: UserFontState; error?: 'invalid' | 'missing' | 'storage'; missing?: string[] }
+
 export type SetupStatus = {
   phase: 'path' | 'missing' | 'downloading' | 'paused' | 'checking' | 'ready' | 'failed'
   model: Settings['model']

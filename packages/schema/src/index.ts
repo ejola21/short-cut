@@ -54,6 +54,7 @@ export interface Job extends JobStart {
   error?: ErrorBody['error']
   question?: { prompt: string; schema: Record<string, unknown> }
   timings?: Record<string, number>
+  fontKey?: string
   warnings?: string[]
   artifacts?: Artifact[]
   exportPath?: string
