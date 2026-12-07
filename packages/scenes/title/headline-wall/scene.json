@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "title.headline-wall",
+  "name": "헤드라인 벽",
+  "description": "머리 뒤에 제목 카드가 쌓이고 앞에 합계가 올라와요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text",
+    "total",
+    "label"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "하루 한 문장::197K|매일 따라 말하기::124K|여행 영어::83K|카페 영어::50K"
+      },
+      "total": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "672K"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "영어 영상 조회수"
+      },
+      "count": {
+        "type": "integer",
+        "default": 13,
+        "minimum": 1,
+        "maximum": 24
+      },
+      "gap": {
+        "type": "number",
+        "default": 0.09,
+        "minimum": 0.03,
+        "maximum": 1
+      },
+      "part": {
+        "enum": [
+          "back",
+          "front"
+        ],
+        "default": "back"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "headline-wall"
+  },
+  "layout": {
+    "preferredHeight": 160,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "behindMask": "head",
+  "legacyId": "R33",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.headline-wall",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "하루 한 문장::197K|매일 따라 말하기::124K|여행 영어::83K|카페 영어::50K",
+          "total": "672K",
+          "label": "영어 영상 조회수",
+          "count": 13,
+          "gap": 0.09,
+          "part": "back"
+        }
+      },
+      {
+        "id": "front",
+        "sceneId": "title.headline-wall",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "하루 한 문장::197K|매일 따라 말하기::124K|여행 영어::83K|카페 영어::50K",
+          "total": "672K",
+          "label": "영어 영상 조회수",
+          "count": 13,
+          "gap": 0.09,
+          "part": "front"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

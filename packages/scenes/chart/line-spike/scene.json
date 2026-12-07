@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "chart.line-spike",
+  "name": "조회수 급등",
+  "description": "선 그래프가 끝에서 치솟고 급등 문구가 떠요.",
+  "kind": "overlay",
+  "category": "chart",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "to",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "조회수"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "197K"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "급등"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#EE2222"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "views-spike"
+  },
+  "layout": {
+    "preferredHeight": 475,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R104",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "chart.line-spike",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "조회수",
+          "to": "197K",
+          "sub": "급등",
+          "color": "#EE2222"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

@@ -1,12 +1,12 @@
 import { reelycutCues } from '../../../../../../packages/scenes/_sfx/reelycut-cues.mjs'
-import type { Plan, SceneCatalog, SceneSoundCue } from '@short-cut/schema'
+import type { Plan, SceneCatalog, SceneSoundCue, Transcript } from '@short-cut/schema'
 import { openingSound } from './look-opening.ts'
 
 export type TimedSoundCue = { time: number; sound: string; gain: number }
 const dedupeSeconds = 0.08
 const sampleRate = 48_000
 
-export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number): TimedSoundCue[] {
+export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number, transcript?: Transcript): TimedSoundCue[] {
   if (plan.sfx === false) return []
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const sounds = new Set(catalog.sounds?.map(({ id }) => id))
@@ -23,11 +23,20 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     const fixed = (sfx: typeof base) => Array.isArray(sfx) ? sfx : sfx?.fixed ?? []
     const reference = [preset, base].find((sfx) => sfx && !Array.isArray(sfx))
     const defaultParams = Object.fromEntries(Object.entries(options ?? {}).map(([key, { default: value }]) => [key, value]))
-    const params = { ...defaultParams, ...item.params, start: item.start }
+    const params: Record<string, unknown> = { ...defaultParams, ...item.params, start: item.start }
+    if (reference && !Array.isArray(reference) && reference.reelycut === 'captions') {
+      params.words = transcript?.segments.flatMap(({ words }) => words)
+        .filter(({ start }) => start >= item.start && start < item.end) ?? []
+      params.emph = Array.isArray(params.emphasis) ? params.emphasis.join('|') : ''
+    }
+    if (reference && !Array.isArray(reference) && reference.reelycut === 'numbered-list' && Array.isArray(params.items)) {
+      params.text = params.items.join('|')
+    }
     const imported = reference && !Array.isArray(reference)
       ? reelycutCues(reference.reelycut, params, item.end - item.start).filter(({ at }) => at >= 0) : []
+    const baseCues = preset && !Array.isArray(preset) && Array.isArray(base) ? [] : fixed(base)
     const cues: (SceneSoundCue & { imported?: true })[] = [
-      ...imported.map((cue) => ({ ...cue, imported: true as const })), ...fixed(base), ...fixed(preset),
+      ...imported.map((cue) => ({ ...cue, imported: true as const })), ...baseCues, ...fixed(preset),
     ]
     if (!base && !preset && plan.source.kind === 'graphic') cues.push({ at: 'start', sound: 'whoosh-soft', gain: 0.6 })
     return cues.filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)

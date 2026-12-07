@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "title.receipt",
+  "name": "영수증",
+  "description": "머리 위에서 영수증이 한 줄씩 인쇄돼요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "연습 #1021|듣기 1회|따라 말하기 1회|복습 1회|합계: 3회"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "the-bill"
+  },
+  "layout": {
+    "preferredHeight": 350,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "behindMask": "head",
+  "legacyId": "R08",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.receipt",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "연습 #1021|듣기 1회|따라 말하기 1회|복습 1회|합계: 3회"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

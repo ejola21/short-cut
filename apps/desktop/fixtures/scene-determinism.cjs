@@ -2,6 +2,7 @@ const { app } = require('electron')
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const { resolve } = require('node:path')
+const { textBoxes, overlap } = require('./text-boxes.cjs')
 const { openCompositor } = require('../out/main/compositor.js')
 
 async function checkCoverInk(directory, params) {
@@ -60,7 +61,7 @@ async function checkCoverInk(directory, params) {
   }
 }
 
-async function inspectBatchText({ directory, module, params, size, layout, stillSample, samples, companionTop }) {
+async function inspectBatchText(textBoxes, overlap, { directory, module, params, size, layout, stillSample, samples, companionTop }) {
   const { create } = await import('/scenes/' + directory + '/' + module)
   const { applyTheme } = await import('/scenes/_kit/theme.mjs')
   const { create: createCaption } = await import('/scenes/caption/pop/scene.js')
@@ -100,45 +101,19 @@ async function inspectBatchText({ directory, module, params, size, layout, still
         title.seek(time)
         caption.seek(time)
         const boxes = new Map()
-        const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT)
-        while (walker.nextNode()) {
-          const node = walker.currentNode
-          const value = node.data
-          if (!value.trim()) continue
-          let owner = node.parentElement
-          while (getComputedStyle(owner).display === 'inline') owner = owner.parentElement
-          let visible = true
-          for (let parent = node.parentElement; parent && parent !== stage; parent = parent.parentElement) {
-            const style = getComputedStyle(parent)
-            if (style.display === 'none' || style.visibility === 'hidden' || +style.opacity < .03) visible = false
-          }
-          if (!visible) continue
-          const range = document.createRange()
-          for (const match of value.matchAll(/[가-힣]+/gu)) {
-            range.setStart(node, match.index)
-            range.setEnd(node, match.index + match[0].length)
-            if ([...range.getClientRects()].filter(({ width, height }) => width && height).length > 1) {
-              issues.push(`단어가 갈라졌습니다. ${match[0]} / ${slot ?? '기본값'} / ${time}초`)
-            }
-          }
-          range.selectNodeContents(node)
-          const rects = boxes.get(owner) ?? []
-          rects.push(...[...range.getClientRects()].filter(({ width, height }) => width && height))
-          boxes.set(owner, rects)
+        for (const { text, bounds } of textBoxes(stage, true)) {
+          if (bounds.length > 1) issues.push(`단어가 갈라졌습니다. ${text} / ${slot ?? '기본값'} / ${time}초`)
         }
-        const groups = [...boxes.values()]
+        for (const { owner, bounds } of textBoxes(stage)) {
+          boxes.set(owner, [...boxes.get(owner) ?? [], ...bounds])
+        }
         for (const [item, container] of [['효과', host], ['제목', titleHost], ['자막', captionHost]]) {
-          if (![...boxes].some(([owner, group]) => container.contains(owner) && group.length)) {
+          if (![...boxes.keys()].some((owner) => container.contains(owner))) {
             issues.push(`보이는 글자 상자가 없습니다. ${item} / ${slot ?? '기본값'} / ${time}초`)
           }
         }
-        for (const [index, group] of groups.entries()) {
-          for (const other of groups.slice(index + 1)) {
-            if (group.some((a) => other.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) {
-              issues.push(`동시에 보이는 글자 상자가 겹쳤습니다. ${slot ?? '기본값'} / ${time}초`)
-            }
-          }
+        if (overlap([...boxes.values()])) {
+          issues.push(`동시에 보이는 글자 상자가 겹쳤습니다. ${slot ?? '기본값'} / ${time}초`)
         }
       }
     } finally {
@@ -193,7 +168,7 @@ app.whenReady().then(async () => {
           maxX = Math.max(maxX, pixel % output.width)
         }
         assert.ok(maxY > minY, `${scene.id} 표본이 비었습니다.`)
-        if (scene.layerHint === 'front' && !fullFrame.has(scene.id) && !/^(?:full|fx\.title-basic|caption\.basic)/u.test(scene.id)) {
+        if (scene.layerHint === 'front' && !fullFrame.has(scene.id) && !/^(?:full|fx\.title-basic|caption\.basic|title\.quote)/u.test(scene.id)) {
           assert.ok(minY >= output.height * 0.08 - 1 && maxY < output.height * 0.8 && maxX < output.width * 0.88,
             `${scene.id} 안전 영역: ${minY}, ${maxY}, ${maxX}`)
         }
@@ -268,6 +243,43 @@ app.whenReady().then(async () => {
       }
     }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
+    const glassRatios = await compositor.window.webContents.executeJavaScript(`(async (size) => {
+      const { create } = await import('/scenes/chart/glass-graph/scene.js')
+      const surfaces = []
+      for (const [look, part] of [['card', 'back'], ['shoulder', 'back'], ['bento', 'back'], ['bento', 'front']]) {
+        for (const height of [.36, .095]) {
+          const layout = { x: .12, y: .08, width: .76, height }
+          const host = document.createElement('div')
+          host.style.cssText = 'position:absolute;inset:0'
+          document.body.append(host)
+          const effect = create(host, {
+            layout, size, face: () => null, duration: 3,
+            params: { look, part, text: '저장 수|댓글 수', to: '12K|23K', bars: '12|23', kpi: '12K', donut: '29%' },
+          })
+          await effect.ready
+          effect.seek(1.65)
+          const sizes = [...host.querySelectorAll('canvas')].map((canvas) => {
+            const { width, height } = canvas.getBoundingClientRect()
+            return { width, height }
+          })
+          surfaces.push(sizes)
+          host.remove()
+        }
+      }
+      return surfaces
+    })(${JSON.stringify(output)})`)
+    const originalRatios = [[.74 / .46], [1760 / 1056], [.9 * output.width / (.3 * output.height)], [1, 1 / .56, 1 / 1.3]]
+    for (const [index, ratios] of originalRatios.entries()) {
+      const [roomy, tight] = glassRatios.slice(index * 2, index * 2 + 2)
+      assert.equal(roomy.length, ratios.length)
+      assert.equal(tight.length, ratios.length)
+      for (const [tile, ratio] of ratios.entries()) {
+        for (const { width, height } of [roomy[tile], tight[tile]]) {
+          assert.ok(Math.abs(width / height - ratio) < .005, JSON.stringify({ index, tile, width, height, ratio }))
+        }
+        assert.ok(tight[tile].width < roomy[tile].width && tight[tile].height < roomy[tile].height)
+      }
+    }
     const textCases = [
       ['fx.face-lock', { part: 'tag' }, true], ['fx.spotlight', { part: 'word', mode: 'spot' }, true],
       ['fx.spotlight', { part: 'word', mode: 'sparkle' }, true], ['fx.freeze', {}, false],
@@ -286,11 +298,13 @@ app.whenReady().then(async () => {
       const layout = placed ? { x: .12, y: .18, width: .76, height: .15, scale: 1 } : undefined
       const companionTop = { 'prop.broll-split': .47, 'ui.profile-grid': .39, 'ui.reel-frame': .22 }[id] ?? .42
       const issues = await compositor.window.webContents.executeJavaScript(
-        `(${inspectBatchText})(${JSON.stringify({ directory: scene.directory, module: scene.module,
+        `(${inspectBatchText})(${textBoxes}, ${overlap}, ${JSON.stringify({ directory: scene.directory, module: scene.module,
           params, size: output, layout, stillSample, samples, companionTop })})`)
       assert.deepEqual(issues, [], `${id}/${JSON.stringify(override)}`)
     }
-    const markupScenes = compositor.catalog.scenes.filter(({ id }) => /^(?:caption\.|title\.|fx\.title-basic$|full\.title-card$|(?:card|expr)\.compare$|card\.cover$)/u.test(id))
+    const markupScenes = compositor.catalog.scenes.filter(({ id, textSlots }) =>
+      id.startsWith('title.') ? textSlots.includes('text')
+        : /^(?:caption\.|fx\.title-basic$|full\.title-card$|(?:card|expr)\.compare$|card\.cover$)/u.test(id))
     for (const { id: preset } of compositor.catalog.looks) {
       const results = await compositor.window.webContents.executeJavaScript(`(async ({ scenes, preset, size }) => {
         const { applyTheme } = await import('/scenes/_kit/theme.mjs')
@@ -398,7 +412,7 @@ app.whenReady().then(async () => {
         }
       }
       if (['caption.basic', 'caption.pop', 'fx.title-basic'].includes(scene.id)) assert.notEqual(hashes[0], hashes[1], scene.id)
-      if (scene.id.startsWith('title.')) {
+      if (scene.id.startsWith('title.') && scene.textSlots.includes('text')) {
         const longPlan = { ...plan, items: [{ ...item, params: { text: longText } }] }
         assert.deepEqual((await compositor.setup(longPlan, transcript, track)).warnings, [])
         assert.notEqual(await capture(scene, time, true), hashes[0], scene.id)
@@ -464,7 +478,8 @@ app.whenReady().then(async () => {
       if (scene.layout && scene.layerHint === 'front' &&
           Object.entries(scene.layout.when ?? {}).every(([key, value]) => item.params[key] === value)) {
         const box = { x: 0.04, y: 0.08, width: 0.79, height: 0.32, scale: 0.65 }
-        const fixed = { ...plan, layouts: [[{ start: item.start, end: item.end, box }]] }
+        const fixed = { ...plan, ...(scene.id === 'title.quote' && { measureInk: true }),
+          layouts: [[{ start: item.start, end: item.end, box }]] }
         assert.deepEqual((await compositor.setup(fixed, transcript, track)).warnings, [])
         const pixels = await capture(scene, time, false, true)
         let count = 0
@@ -503,33 +518,11 @@ app.whenReady().then(async () => {
       void 0
     }`)
     function textInk(wholeWords = false) {
-      return compositor.window.webContents.executeJavaScript(`((wholeWords) => {
-        const result = []
-        for (const [item, host] of [...document.querySelectorAll('.item')].entries()) {
-          if (!host.shadowRoot || host.hidden || host.parentElement.hidden) continue
-          const ink = document.createTreeWalker(host.shadowRoot, NodeFilter.SHOW_TEXT)
-          while (ink.nextNode()) {
-            const node = ink.currentNode
-            const parent = node.parentElement
-            if (parent.closest('style,script') || getComputedStyle(parent).visibility === 'hidden') continue
-            let visible = true
-            for (let ancestor = parent; ancestor; ancestor = ancestor.parentElement) {
-              if (Number(getComputedStyle(ancestor).opacity) < .15) visible = false
-            }
-            if (!visible || !parent.getClientRects().length) continue
-            const tokens = wholeWords ? [...node.data.matchAll(/[가-힣]{2,}/gu)] :
-              node.data.trim() ? [{ index: 0, 0: node.data }] : []
-            for (const word of tokens) {
-              const range = document.createRange()
-              range.setStart(node, word.index)
-              range.setEnd(node, word.index + word[0].length)
-              const rects = [...range.getClientRects()].filter(({ width, height }) => width > 0 && height > 0)
-              result.push({ item, text: word[0], bounds: rects.map(({ left, top, right, bottom }) => ({ left, top, right, bottom })) })
-            }
-          }
-        }
-        return result
-      })(${wholeWords})`)
+      return compositor.window.webContents.executeJavaScript(`((read, words) =>
+        [...document.querySelectorAll('.item')].flatMap((host, item) =>
+          host.shadowRoot && !host.hidden && !host.parentElement.hidden
+            ? read(host.shadowRoot, words).map(({ text, bounds }) => ({ item, text, bounds })) : [])
+        )(${textBoxes}, ${wholeWords})`)
     }
     for (const cta of ['cta.comment', 'cta.follow']) {
       const scene = overlays.find(({ id }) => id === cta)
@@ -560,11 +553,8 @@ app.whenReady().then(async () => {
             Math.max(0, Math.min(rect.bottom, mask.bottom) - Math.max(rect.top, mask.top)), 0)
           assert.ok(1 - covered / ink >= .7, `${cta} ${t} 머리 뒤 글자 노출`)
         }
-        for (const [i, group] of boards.entries()) for (const a of group) for (const b of boards.slice(i + 1).flat()) {
-          const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
-          const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
-          assert.ok(x <= .5 || y <= .5, `${cta} ${t} 겹치는 글자 상자 ${JSON.stringify({ a, b })}`)
-        }
+        const collision = overlap(boards, .5)
+        assert.equal(collision, undefined, `${cta} ${t} 겹치는 글자 상자 ${JSON.stringify(collision)}`)
       }
     }
     console.log('댓글창·팔로우 카드와 머리 뒤 제목·자막의 글자 겹침 6장 및 머리 뒤 글자 노출 확인')
@@ -584,7 +574,11 @@ app.whenReady().then(async () => {
       const plan = build(sample.params)
       const layerFor = ({ layer, behindMask = scene.behindMask }) => layer === 'behind' && behindMask === 'head' ? 'head' : layer
       const layers = [...new Set(plan.items.map(layerFor))]
-      const hash = async (t) => Promise.all(layers.map((layer) => capture(scene, t, false, false, layer)))
+      async function hash(t) {
+        const hashes = []
+        for (const layer of layers) hashes.push(await capture(scene, t, false, false, layer))
+        return hashes
+      }
       assert.deepEqual((await compositor.setup(plan, transcript, middleTrack)).warnings, [], legacyId)
       const first = await hash(.3)
       await hash(3.2)

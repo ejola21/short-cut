@@ -35,11 +35,25 @@ async function setup({ plan, catalog, transcript, track }) {
   for (const container of Object.values(containers)) container.hidden = false
   const theme = applyTheme(document.documentElement.style, plan.theme)
   applySafeArea(document.documentElement.style)
+  const sceneIds = new Set(plan.items.map(({ sceneId }) => sceneId))
+  const reelycutFonts = []
+  if (['title.magazine', 'title.quote', 'title.article-cut', 'title.select-resize'].some((id) => sceneIds.has(id)) ||
+      plan.items.some(({ sceneId, params }) => sceneId === 'title.behind' && params.font === 'serif')) {
+    reelycutFonts.push('900 48px "Noto Serif KR"')
+  }
+  if (sceneIds.has('title.magazine') || sceneIds.has('title.handwrite') ||
+      plan.items.some(({ sceneId, params }) => sceneId === 'title.pill' && params.look === 'tape')) {
+    reelycutFonts.push('400 48px "Nanum Pen"')
+  }
+  if (plan.items.some(({ sceneId, params }) => sceneId === 'fx.counter' && params.format === 'original')) {
+    reelycutFonts.push('400 48px "Black Han Sans"')
+  }
   await Promise.all([
     document.fonts.load(`${theme.fontBodyWeight} 48px "${theme.fontBody}"`, '한글 Aa'),
     document.fonts.load(`${theme.fontDisplayWeight} 48px "${theme.fontDisplay}"`, '한글 Aa'),
     document.fonts.load(`${theme.fontEmphasisWeight} 48px "${theme.fontEmphasis}"`, '한글 Aa'),
     document.fonts.load('700 48px Pretendard', '한글 Aa'),
+    ...reelycutFonts.map((font) => document.fonts.load(font, '한글 Aa0123')),
   ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const kind = plan.kind === 'card' ? 'card' : 'overlay'
@@ -94,6 +108,7 @@ async function setup({ plan, catalog, transcript, track }) {
             })
           },
           params: item.params,
+          layer,
           theme,
           start: item.start,
           hookEnd: Math.min(7, transcript?.segments.find(({ end }) => end >= 3)?.end ?? 5),
@@ -103,8 +118,8 @@ async function setup({ plan, catalog, transcript, track }) {
           duration: item.end - item.start,
           seed,
           random: (index) => randomAt(seed, index),
-          transcript: scene.needs.includes('transcript') ? transcriptWindow(transcript, item) : undefined,
-          face: (t) => needs.includes('track') ? smoothedFace(track, item.start + t) : null,
+          transcript: needs.includes('transcript') ? transcriptWindow(transcript, item) : undefined,
+          face: (t) => needs.includes('track') || head ? smoothedFace(track, item.start + t) : null,
           assetUrl(path) {
             const url = new URL(path, base)
             if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {

@@ -131,7 +131,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warn(`${missing.map((need) => need === 'transcript' ? '대본' : '얼굴 추적').join('·')} 결과가 없어 건너뛰었습니다.`)
       return false
     }
-    item.layer = preset?.layer ?? item.layer ?? scene.layerHint
+    item.layer = (item.params.part === 'front' ? undefined : preset?.layer) ?? item.layer ?? scene.layerHint
     if (layoutForItem(scene, item)?.behindPosition === 'top') {
       if (analysis.mask === false) {
         warn('머리 가림 자료가 없어 글자를 숨겼습니다.')
@@ -140,7 +140,8 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       item.layer = 'behind'
       item.behindMask = 'head'
     }
-    if (item.layer === 'behind' && scene.behindMask) item.behindMask ??= scene.behindMask
+    const behindMask = preset?.behindMask ?? scene.behindMask
+    if (item.layer === 'behind' && behindMask) item.behindMask ??= behindMask
     if (item.layer === 'behind' && analysis.mask === false) {
       item.layer = 'front'
       delete item.behindMask

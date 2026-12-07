@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "title.lower-third",
+  "name": "방송 자막 띠",
+  "description": "이름과 소개를 적은 띠가 왼쪽에서 들어와요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "내 계정"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "하루 한 문장 영어 연습"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#0A84FF"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "lower-third"
+  },
+  "layout": {
+    "preferredHeight": 180,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R70",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.lower-third",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "내 계정",
+          "sub": "하루 한 문장 영어 연습",
+          "color": "#0A84FF"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

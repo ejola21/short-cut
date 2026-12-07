@@ -76,9 +76,13 @@ export async function resolveBehind(
 ) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.flatMap((item, index) => {
-    const size = layoutForItem(scenes.get(item.sceneId), item)
-    return item.layer === 'behind' && size ? [{ item, index, size }] : []
-  }).sort((a, b) => Number(!!a.size.behindPosition) - Number(!!b.size.behindPosition))
+    const scene = scenes.get(item.sceneId)
+    const size = layoutForItem(scene, item)
+    if (item.layer !== 'behind' || !scene || !size) return []
+    const above = (item.behindMask === 'head' && (scene.category === 'title' || scene.category === 'chart')) ||
+      scene.id === 'title.pastel' || scene.id === 'title.article-cut'
+    return [{ item, index, size, topOnly: above || size.behindPosition === 'top' }]
+  }).sort((a, b) => Number(a.topOnly) - Number(b.topOnly))
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
   if (!entries.length || !maskFile) return { warnings: [], decisions }
 
@@ -104,7 +108,7 @@ export async function resolveBehind(
     try {
       const frameCount = Math.floor((await file.stat()).size / bytes)
       const mask = Buffer.alloc(bytes)
-      for (const { item, index, size } of entries) {
+      for (const { item, index, size, topOnly } of entries) {
         const face = faceUnion(faces, item, output.fps)
         const first = Math.ceil(item.start * sampleFps - 1e-8)
         const end = Math.min(frameCount, Math.ceil(item.end * sampleFps - 1e-8))
@@ -113,9 +117,8 @@ export async function resolveBehind(
         const reports = []
         let best: { candidate: Candidate; ratio: number; area: number } | undefined
         const occupied = occupiedBoxes([...fixed, ...layouts.flatMap((spans) => spans ?? [])], item)
-        const topOnly = size.behindPosition === 'top'
         const candidates = topOnly
-          ? aboveHeadCandidates(faceUnion(forehead, item, output.fps)?.y, size.preferredHeight / 1920, size.minScale, occupied)
+          ? aboveHeadCandidates((size.behindPosition === 'top' ? faceUnion(forehead, item, output.fps) : face)?.y, size.preferredHeight / 1920, size.minScale, occupied)
           : candidatesFor(face, size.preferredHeight)
         for (const candidate of candidates) {
           if (occupied.some((box) => intersectBoxes(box, candidate.box))) continue
@@ -144,7 +147,7 @@ export async function resolveBehind(
           decisions.push({ id: item.id, position: best.candidate.position, ratio: best.ratio, candidates: reports })
         } else if (topOnly) {
           layouts[index] = []
-          warnings.push('머리 위에 스포트라이트 글자를 넣을 자리가 없어 글자를 숨겼어요')
+          warnings.push('머리 위에 글자를 넣을 자리가 없어 글자를 숨겼어요')
           decisions.push({ id: item.id, position: 'hidden', ratio: null, candidates: reports })
         } else {
           const { behindMask: _behindMask, ...front } = item

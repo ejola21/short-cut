@@ -67,8 +67,10 @@
       "type": "object", "additionalProperties": false, "required": ["preferredHeight", "minScale"],
       "properties": {
         "preferredHeight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1920 },
-        "behindPosition": { "const": "top" },
+        "frontPreferredHeight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1920 },
         "minScale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "fitPreferredBand": { "type": "boolean" },
+        "behindPosition": { "const": "top" },
         "when": { "type": "object", "additionalProperties": { "type": "string" } },
         "bandOrder": {
           "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
@@ -93,6 +95,7 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
           "name": { "type": "string", "minLength": 1 },
+          "behindMask": { "enum": ["person", "head"] },
           "params": { "type": "object" },
           "options": { "type": "object" },
           "layer": { "enum": ["front", "behind"] },

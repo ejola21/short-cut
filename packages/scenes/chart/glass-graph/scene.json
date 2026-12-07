@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "chart.glass-graph",
+  "name": "유리 그래프",
+  "description": "유리 카드에서 숫자가 올라가고 선 그래프가 자라요.",
+  "kind": "overlay",
+  "category": "chart",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "from",
+    "to",
+    "donut",
+    "kpi",
+    "bars"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "저장 수"
+      },
+      "from": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "0"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "12K"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#34D36E"
+      },
+      "look": {
+        "enum": [
+          "card",
+          "shoulder",
+          "bento"
+        ],
+        "default": "card"
+      },
+      "donut": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "87%"
+      },
+      "kpi": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "197K"
+      },
+      "bars": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "47|72|54|87"
+      },
+      "part": {
+        "enum": [
+          "back",
+          "front"
+        ],
+        "default": "back"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "liquid-glass-graph"
+  },
+  "layout": {
+    "preferredHeight": 500,
+    "frontPreferredHeight": 225,
+    "minScale": 0.4,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "presets": [
+    {
+      "id": "card",
+      "name": "유리 그래프",
+      "legacyId": "R37",
+      "options": {
+        "look": "card"
+      },
+      "sfx": {
+        "reelycut": "liquid-glass-graph"
+      }
+    },
+    {
+      "id": "shoulder",
+      "name": "어깨너머 줌+그래프",
+      "legacyId": "R43",
+      "options": {
+        "look": "shoulder",
+        "text": "조회수|저장",
+        "to": "197K|12K"
+      },
+      "sfx": {
+        "reelycut": "over-the-shoulder-zoom"
+      }
+    },
+    {
+      "id": "bento",
+      "name": "유리 대시보드",
+      "legacyId": "R54",
+      "layer": "behind",
+      "behindMask": "head",
+      "options": {
+        "look": "bento",
+        "text": "저장 수",
+        "to": "12K",
+        "donut": "29%::저장 비율",
+        "kpi": "1,027::댓글 수",
+        "bars": "197|140|124::영어 영상 조회수"
+      },
+      "sfx": {
+        "reelycut": "liquid-glass-graph"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "chart.glass-graph",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "저장 수",
+          "from": "0",
+          "to": "12K",
+          "color": "#34D36E",
+          "look": "card",
+          "donut": "87%",
+          "kpi": "197K",
+          "bars": "47|72|54|87",
+          "part": "back"
+        }
+      },
+      {
+        "id": "front",
+        "sceneId": "chart.glass-graph",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "저장 수",
+          "from": "0",
+          "to": "12K",
+          "color": "#34D36E",
+          "look": "card",
+          "donut": "87%",
+          "kpi": "197K",
+          "bars": "47|72|54|87",
+          "part": "front"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

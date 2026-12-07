@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "title.select-resize",
+  "name": "선택 상자 키우기",
+  "description": "마우스가 파란 선택 상자의 모서리를 끌어 글자를 키워요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "1,027"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "select-resize"
+  },
+  "layout": {
+    "preferredHeight": 360,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "behindMask": "head",
+  "legacyId": "R47",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.select-resize",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "1,027"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

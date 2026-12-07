@@ -21,10 +21,50 @@
         "type": "string",
         "maxLength": 200,
         "default": "한 문장만 기억해요."
+      },
+      "look": {
+        "enum": [
+          "marker",
+          "hand-underline"
+        ]
+      },
+      "reveal": {
+        "type": "number",
+        "minimum": 0
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
       }
     },
     "additionalProperties": false
   },
+  "presets": [
+    {
+      "id": "marker",
+      "name": "형광펜",
+      "legacyId": "R65",
+      "options": {
+        "look": "marker",
+        "text": "영어 한 문장을 {소리 내어} 말해요"
+      },
+      "sfx": {
+        "reelycut": "highlight-box"
+      }
+    },
+    {
+      "id": "hand-underline",
+      "name": "손 밑줄",
+      "legacyId": "R76",
+      "options": {
+        "look": "hand-underline",
+        "text": "영어 한 문장이면 충분해요"
+      },
+      "sfx": {
+        "reelycut": "underline-draw"
+      }
+    }
+  ],
   "license": "own",
   "sfx": [
     {

@@ -12,7 +12,8 @@
   "needs": [],
   "layerHint": "front",
   "textSlots": [
-    "text"
+    "text",
+    "sub"
   ],
   "options": {
     "type": "object",
@@ -21,10 +22,63 @@
         "type": "string",
         "maxLength": 200,
         "default": "오늘의 영어"
+      },
+      "look": {
+        "enum": [
+          "tape",
+          "sticker",
+          "pill-title"
+        ]
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 200
       }
     },
     "additionalProperties": false
   },
+  "presets": [
+    {
+      "id": "tape",
+      "name": "노란 테이프",
+      "legacyId": "R46",
+      "defaultDuration": "end",
+      "options": {
+        "look": "tape",
+        "text": "오늘의 영어"
+      },
+      "sfx": {
+        "reelycut": "tape-label"
+      }
+    },
+    {
+      "id": "sticker",
+      "name": "스티커 글자",
+      "legacyId": "R69",
+      "defaultDuration": "end",
+      "options": {
+        "look": "sticker",
+        "text": "전부 무료"
+      },
+      "sfx": {
+        "reelycut": "sticker-text"
+      }
+    },
+    {
+      "id": "pill-title",
+      "name": "알약 타이틀",
+      "legacyId": "R109",
+      "defaultDuration": 3.5,
+      "options": {
+        "look": "pill-title",
+        "text": "오늘의 영어|소리 내어 {연습}",
+        "sub": "하루 한 문장"
+      },
+      "sfx": {
+        "reelycut": "pill-title"
+      }
+    }
+  ],
   "license": "own",
   "sfx": [
     {

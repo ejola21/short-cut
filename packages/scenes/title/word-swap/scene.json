@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "title.word-swap",
+  "name": "단어 교체",
+  "description": "앞부분은 그대로 두고 끝에 나오는 단어만 바뀌어요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "words"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "오늘 연습할 곳은"
+      },
+      "words": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "공항|카페|호텔|식당"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFD60A"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "word-swap"
+  },
+  "layout": {
+    "preferredHeight": 220,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R74",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.word-swap",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "오늘 연습할 곳은",
+          "words": "공항|카페|호텔|식당",
+          "color": "#FFD60A"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

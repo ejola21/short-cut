@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "title.flip-countdown",
+  "name": "3-2-1 플립",
+  "description": "머리 위 시계가 한 장씩 넘어가요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 3.5,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "integer",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 20
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "countdown-flip"
+  },
+  "layout": {
+    "preferredHeight": 410,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "behindMask": "head",
+  "legacyId": "R19",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.5
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.flip-countdown",
+        "start": 0,
+        "end": 3.5,
+        "layer": "behind",
+        "params": {
+          "from": 3
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

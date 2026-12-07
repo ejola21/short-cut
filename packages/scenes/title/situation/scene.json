@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "title.situation",
+  "name": "상황 자막 전환",
+  "description": "제목은 그대로 두고 아래 상황 문구만 차례로 바꿔요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "sub",
+    "items"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "실패 vs 성공"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "영어 상황극"
+      },
+      "items": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "카페에서|공항에서|호텔에서"
+      },
+      "ticks": {
+        "type": "string",
+        "maxLength": 600,
+        "default": ""
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#0A84FF"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "situation-title"
+  },
+  "layout": {
+    "preferredHeight": 365,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "legacyId": "R113",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.situation",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "실패 vs 성공",
+          "sub": "영어 상황극",
+          "items": "카페에서|공항에서|호텔에서",
+          "ticks": "",
+          "color": "#0A84FF"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

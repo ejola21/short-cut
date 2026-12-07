@@ -21,10 +21,61 @@
         "type": "string",
         "maxLength": 200,
         "default": "한 문장"
+      },
+      "enter": {
+        "enum": [
+          "drop",
+          "pop"
+        ]
+      },
+      "strike": {
+        "type": "boolean"
+      },
+      "font": {
+        "enum": [
+          "serif",
+          "display"
+        ]
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
       }
     },
     "additionalProperties": false
   },
+  "presets": [
+    {
+      "id": "drop",
+      "name": "뒤에 큰 글자",
+      "legacyId": "R06",
+      "behindMask": "head",
+      "defaultDuration": 3,
+      "options": {
+        "text": "무료배포",
+        "enter": "drop"
+      },
+      "sfx": {
+        "reelycut": "backdrop-word"
+      }
+    },
+    {
+      "id": "strike",
+      "name": "큰 글자 취소선",
+      "legacyId": "R49",
+      "behindMask": "head",
+      "defaultDuration": 3,
+      "options": {
+        "text": "유료",
+        "enter": "pop",
+        "strike": true,
+        "font": "serif"
+      },
+      "sfx": {
+        "reelycut": "huge-strike"
+      }
+    }
+  ],
   "license": "own",
   "sfx": [
     {
