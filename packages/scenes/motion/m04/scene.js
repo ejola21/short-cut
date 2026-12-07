@@ -48,5 +48,5 @@ export function create(root, ctx) {
       $("#n2").style.filter=`brightness(${1+.18*Math.sin(clamp((t-2.8)/.5)*Math.PI)})`;
       const a=out5(prog(t,4.4,.5)); $("#end").style.opacity=a; $("#end").style.transform=`translateY(${(1-a)*40}px)`;
     };
-  })
+  }, "m04")
 }

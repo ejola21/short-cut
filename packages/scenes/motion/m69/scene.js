@@ -53,5 +53,5 @@ export function create(root, ctx) {
       const a=spring(prog(t,4.0,.8)); $("#al").style.transform=`translateY(${Math.sin(t*2.2)*4}px) rotate(${lerp(8,-4,out(prog(t,4.0,.5)))}deg) scale(${lerp(0,1,a)})`; $("#al").style.opacity=clamp(prog(t,4.0,.08));
       const rg=clamp(1-prog(t,4.2,1.5)); $("#bell").style.transformOrigin="26px 8px"; $("#bell").style.transform=`rotate(${Math.sin((t-4.2)*26)*20*rg*(t>4.2?1:0)+Math.sin(t*3)*4}deg)`;
     };
-  })
+  }, "m69")
 }

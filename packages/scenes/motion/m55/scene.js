@@ -2,7 +2,7 @@
 import { createMotion } from '../../_kit/motion.mjs'
 
 const scene = {
-  "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"glow\"></div><div class=\"k\">WAVEFORM · 55</div>\n<div class=\"hd\" id=\"hd\" data-slot=\"hd\" data-fit=\"950\">딱 <em>이 구간</em>만 기억해요</div>\n<div id=\"rg\"></div><div id=\"wv\"></div><div id=\"ph\"></div>\n<div id=\"tag\"><span data-slot=\"tag\" data-fit=\"540\">여기가 포인트</span></div>\n<div class=\"tm\" style=\"left:60px\" id=\"t0\">0:00</div><div class=\"tm pt\" style=\"left:562px\" id=\"ta\"></div><div class=\"tm pt\" style=\"right:247px\" id=\"tb\"></div><div class=\"tm\" style=\"right:60px\" id=\"t1\"></div>\n<div id=\"row\"><b id=\"now\">0:00</b><span id=\"tot\"></span></div><div id=\"br\"></div><div id=\"btn\"><i style=\"left:45px\"></i><i style=\"left:85px\"></i></div>\n<div class=\"last\" id=\"last\" data-slot=\"last\" data-fit=\"950\">여기서부터 <em>귀에 꽂혀요</em></div>\n</div>",
+  "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"glow\"></div><div class=\"k\">WAVEFORM · 55</div>\n<div class=\"hd\" id=\"hd\" data-slot=\"hd\" data-fit=\"950\">딱 <em>이 구간</em>만 기억해요</div>\n<div id=\"player\"><div id=\"rg\"></div><div id=\"wv\"></div><div id=\"ph\"></div>\n<div id=\"tag\"><span data-slot=\"tag\" data-fit=\"540\">여기가 포인트</span></div>\n<div class=\"tm\" style=\"left:60px\" id=\"t0\">0:00</div><div class=\"tm pt\" style=\"left:562px\" id=\"ta\"></div><div class=\"tm pt\" style=\"right:247px\" id=\"tb\"></div><div class=\"tm\" style=\"right:60px\" id=\"t1\"></div>\n<div id=\"row\"><b id=\"now\">0:00</b><span id=\"tot\"></span></div><div id=\"br\"></div><div id=\"btn\"><i style=\"left:45px\"></i><i style=\"left:85px\"></i></div>\n<div class=\"last\" id=\"last\" data-slot=\"last\" data-fit=\"950\">여기서부터 <em>귀에 꽂혀요</em></div></div>\n</div>",
   "defaults": {
     "hd": "딱 {이 구간}만 기억해요",
     "tag": "여기가 포인트",
@@ -45,5 +45,5 @@ export function create(root, ctx) {
       const b=back(prog(t,.6,.45)), q=(t*1.25)%1; $("#btn").style.transform=`scale(${(prog(t,.6,.45)>0?b:0)*(1+hit*.06)})`; $("#br").style.transform=`scale(${1+q*.5})`; $("#br").style.opacity=t>.9?(1-q)*.5:0;
       const e=out5(prog(t,4.95,.45)); $("#last").style.opacity=e; $("#last").style.transform=`translateY(${(1-e)*36}px)`;
     };
-  })
+  }, "m55")
 }

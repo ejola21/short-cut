@@ -32,5 +32,5 @@ export function create(root, ctx) {
       $("#bar").style.opacity=clamp(prog(t,.8,.3)); $("#kn").style.left=(p*700)+"px";
       const e=back(prog(t,4.4,.45)); $("#sub").style.opacity=clamp(prog(t,4.4,.15)); $("#sub").style.transform=`translateY(${(1-e)*40}px)`;
     };
-  })
+  }, "m51")
 }

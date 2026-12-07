@@ -48,5 +48,5 @@ export function create(root, ctx) {
       // 4) 쪽지
       const n=$("#note"); if(t<2.9){n.style.opacity=0; n.style.transform="none";} else {const k=back(prog(t,2.9,.5)); n.style.opacity=clamp(prog(t,2.9,.12)); n.style.transform=`translateX(${(1-k)*420}px) rotate(${lerp(14,4,k)+Math.sin(t*2)*1.2}deg)`;}
     };
-  })
+  }, "m94")
 }

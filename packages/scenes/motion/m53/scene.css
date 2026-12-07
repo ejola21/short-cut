@@ -29,3 +29,4 @@
 .ln{left:80px;width:940px;height:140px}
 .md{left:0;top:42px;width:58px;height:58px;border-radius:50%;background:#1A1513}.md i{position:absolute;left:19px;top:19px;width:20px;height:20px;border-radius:50%;background:#E4472B}.md:after{content:"";position:absolute;left:27px;top:4px;width:4px;height:12px;border-radius:2px;background:#EDE3CF;opacity:.7}
 .tx{left:88px;top:0;font-weight:900;font-size:116px;line-height:140px;letter-spacing:-.045em;color:#2A201A;white-space:nowrap}.tx em{font-style:normal;color:#E4472B}
+#lyrics{inset:0;transform-origin:80px 1140px;transform:scale(.78)}#lyrics>*{position:absolute}

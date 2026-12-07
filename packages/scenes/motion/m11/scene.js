@@ -35,5 +35,5 @@ export function create(root, ctx) {
       const e=out5(prog(t,5.4,.45)); $("#end").style.opacity=e; $("#end").style.transform=`translateY(${(1-e)*30}px)`;
       $("#glow").style.transform=`scale(${1+.1*Math.sin(t*1.7)+pg*.25})`;
     };
-  })
+  }, "m11")
 }

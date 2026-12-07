@@ -1,10 +1,13 @@
+import { motionTextSafeArea } from './motion-safe.mjs';
+
 // 릴리컷 모션 에셋의 시간 계산과 글자 처리를 장면별로 실행한다.
 const fonts = ["600 40px Pretendard", "800 40px Pretendard", "900 40px Pretendard",
   "700 40px Galmuri11", "900 40px Noto Serif KR"]
 
-export function createMotion(root, ctx, { markup, defaults, overrides, seconds }, initialize) {
+export function createMotion(root, ctx, { markup, defaults, overrides, seconds }, initialize, asset) {
   root.innerHTML = markup
   const stage = root.querySelector("#stage")
+  const keepTextSafe = motionTextSafeArea(stage, asset, ctx.size)
   const ruler = document.createElement("span")
   ruler.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;display:inline-block"
   stage.append(ruler)
@@ -57,6 +60,14 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
     return letters
   }
   M.count = (from, to, k) => Math.round(M.lerp(from, to, k)).toLocaleString("ko-KR")
+  M.particleSize = (text, base, maxWidth) => {
+    const ink = document.createElement("canvas").getContext("2d")
+    ink.font = `900 ${base}px Pretendard`
+    ink.textAlign = "center"
+    const bounds = ink.measureText(text)
+    const diameter = 2 * Math.max(bounds.actualBoundingBoxLeft, bounds.actualBoundingBoxRight, 1)
+    return base * Math.min(1, maxWidth / diameter)
+  }
   M.rand = (seed) => () => {
     seed = (seed | 0) + 0x6D2B79F5 | 0
     let x = Math.imul(seed ^ seed >>> 15, 1 | seed)
@@ -116,15 +127,15 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
     initialize(M, stage)
     await Promise.all(pending)
     await Promise.all([...stage.querySelectorAll('img[src]')].map((image) => image.decode()))
-    M.render(0)
     const { width, height } = ctx.size
     stage.style.transform = `scale(${width / 1080},${height / 1920})`
+    keepTextSafe(() => M.render(0))
   })()
   return { ready, seek(t) {
     // Clear Chromium's retained paint before evaluating the next frame, including when seeking backward.
     stage.style.display = 'none'
     void stage.offsetWidth
     stage.style.display = ''
-    M.render(M.clamp(t * seconds / ctx.duration, 0, seconds))
+    keepTextSafe(() => M.render(M.clamp(t * seconds / ctx.duration, 0, seconds)))
   } }
 }

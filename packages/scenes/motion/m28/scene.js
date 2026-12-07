@@ -47,5 +47,5 @@ export function create(root, ctx) {
       const l=out5(prog(t,4.3,.5)); $("#last").style.opacity=clamp(prog(t,4.3,.2)); $("#last").style.transform=`translateY(${(1-l)*60}px)`;
       $("#ul").style.transform=`scaleX(${out5(prog(t,4.65,.5))})`;
     };
-  })
+  }, "m28")
 }

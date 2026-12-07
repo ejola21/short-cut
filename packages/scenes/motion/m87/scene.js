@@ -50,5 +50,5 @@ export function create(root, ctx) {
       [["#st1",FX+150,FY-150,0],["#st2",FX-140,FY-70,1.7]].forEach(([id,x,y,ph])=>{const on=out(prog(t,3.8+ph*.1,.3)), tw=.55+.45*Math.sin(t*3.4+ph); $(id).setAttribute("transform",`translate(${x} ${y}) rotate(${t*30}) scale(${on*tw})`);});
       const l=out5(prog(t,3.9,.5)); $("#line").style.opacity=l; $("#line").style.transform=`translateY(${(1-l)*36}px)`;
     };
-  })
+  }, "m87")
 }

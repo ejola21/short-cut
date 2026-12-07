@@ -35,5 +35,5 @@ export function create(root, ctx) {
     // 글꼴이 늦게 불려 와도 글자 폭을 다시 재서 맞춘다
     M.defer(); Promise.all(['900 40px "Pretendard"','800 40px "Pretendard"'].map(f=>document.fonts.load(f,"가"))).catch(()=>0).then(()=>{const st=$("#stage"), tr=st.style.transform; st.style.transform="none"; st.classList.add("m");
       $$("[data-fit]").forEach(e=>e.style.fontSize=""); M.slots(); st.classList.remove("m"); st.style.transform=tr; M.finish(); M.render(M.time||0);});
-  })
+  }, "m16")
 }

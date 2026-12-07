@@ -70,5 +70,5 @@ export function create(root, ctx) {
     M.defer();
     Promise.all(['900 20px "Pretendard"','800 20px "Pretendard"','700 20px "Galmuri11"'].map(f=>document.fonts.load(f,"가A1"))).catch(()=>{}).then(()=>{layout(); M.finish(); M.render(M.time||0);});
     layout();
-  })
+  }, "m100")
 }

@@ -37,5 +37,5 @@ export function create(root, ctx) {
       show($("#top"),t,.4,1.0,14,6); show($("#l1"),t,.9,1.5,22,16); show($("#l2"),t,2.2,1.4,20,12); show($("#sign"),t,3.8,1.1,12,6);
       const w=150*inout(prog(t,3.3,1.0)); $("#ln").style.width=w+"px"; $("#ln").style.left=(540-w/2)+"px"; $("#ln").style.opacity=.7;
     };
-  })
+  }, "m42")
 }

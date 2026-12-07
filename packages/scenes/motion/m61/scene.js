@@ -61,5 +61,5 @@ export function create(root, ctx) {
       $("#dots").style.backgroundPosition=`${t*14}px ${t*-10}px`;
     };
     Promise.all(["600","800","900"].map(w=>document.fonts.load(w+" 40px Pretendard","가A1").catch(()=>0))).then(()=>document.fonts.ready).then(()=>{ FR=true; M.finish(); M.render(M.time||0); });
-  })
+  }, "m61")
 }

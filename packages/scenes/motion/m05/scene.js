@@ -36,5 +36,5 @@ export function create(root, ctx) {
       $("#cnt").textContent=count(1204,1987,out(prog(t,3.0,2.2)));
       $("#ph").style.filter=`brightness(${1+.06*Math.sin(t*2)})`;
     };
-  })
+  }, "m05")
 }

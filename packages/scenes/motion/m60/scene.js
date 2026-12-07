@@ -60,5 +60,5 @@ export function create(root, ctx) {
       const ai=Math.max(0,act), hk2=act>=0?prog(t,TS[ai],TD[ai]):0, bx=BOX[ai];
       hl.style.left=bx[0]+"px"; hl.style.top=bx[1]+"px"; hl.style.width=bx[2]+"px"; hl.style.height=bx[3]+"px"; hl.style.opacity=hk2>0&&hk2<1?.55+.45*Math.sin(t*12):clamp(1-(t-TE[ai])/.25)*(act>=0?1:0);
     };
-  })
+  }, "m60")
 }

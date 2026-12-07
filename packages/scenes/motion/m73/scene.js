@@ -57,5 +57,5 @@ export function create(root, ctx) {
       const sh=back(prog(t,4.2,.55)); $("#sheet").style.transform=`translateY(${(1-sh)*360}px)`;
       const g=clamp(prog(t,4.75,.2)); $("#go").style.transform=`scale(${lerp(.9,1,back(prog(t,4.75,.4)))*(1+.025*Math.sin(t*5)*clamp(prog(t,5.1,.3)))})`; $("#go").style.opacity=lerp(.0,1,g);
     };
-  })
+  }, "m73")
 }

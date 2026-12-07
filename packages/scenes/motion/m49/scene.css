@@ -13,3 +13,4 @@
 .pl .tape{left:180px;top:-26px;width:160px;height:52px;background:rgba(255,216,74,.9);box-shadow:0 4px 8px rgba(0,0,0,.12)}
 #cam{left:716px;top:1276px;width:220px;height:200px;transform-origin:50% 100%}
 .sub{left:610px;top:1490px;width:430px;text-align:center;font:700 44px/1.35 "Galmuri11";color:#B5E3D3;white-space:nowrap}
+#cam{top:1206px}.sub{top:1420px}

@@ -36,5 +36,5 @@ export function create(root, ctx) {
       $("#note").style.opacity=.9*prog(t,4.9,.4);
       $("#grid").style.backgroundPosition=`0 ${-t*14}px`;
     };
-  })
+  }, "m03")
 }

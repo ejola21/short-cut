@@ -38,5 +38,5 @@ export function create(root, ctx) {
       const a=out5(prog(t,1.05,.45)); $("#top").style.opacity=a; $("#top").style.transform=`translateY(${(1-a)*30}px)`;
       const s=back(prog(t,1.45,.5)); $("#lw").style.transform=`scale(${lerp(.4,1,s)})`; $("#lw").style.opacity=clamp(prog(t,1.45,.1));
     };
-  })
+  }, "m41")
 }

@@ -50,5 +50,5 @@ export function create(root, ctx) {
       const s=back(prog(t,3.75,.45)); $("#sol").style.transform=`translateY(${(1-s)*90}px) scale(${lerp(.85,1,s)})`; $("#sol").style.opacity=clamp(prog(t,3.75,.12));
       tws.forEach((w,i)=>{const k=back(prog(t,T+.3+i*.15,.4)); w.style.transform=`scale(${k*(.75+.35*Math.sin(t*4+i*1.7))}) rotate(${t*60+i*25}deg)`; w.style.opacity=clamp(prog(t,T+.3+i*.15,.1));});
     };
-  })
+  }, "m48")
 }

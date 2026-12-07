@@ -51,5 +51,5 @@ export function create(root, ctx) {
       ems.forEach((e,i)=>{const ts=[2.6,3.7,4.95][i]||9, pu=Math.sin(clamp((t-ts)/.35)*Math.PI); e.style.display="inline-block"; e.style.transform=`scale(${1+.04*pu})`;});
     };
     Promise.all(["600","800","900"].map(w=>document.fonts.load(w+" 40px Pretendard","가A1").catch(()=>0))).then(()=>document.fonts.ready).then(()=>{ FR=true; M.finish(); M.render(M.time||0); });
-  })
+  }, "m67")
 }

@@ -100,15 +100,44 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
     'return [...el.children].filter(child=>child.nodeName==="SPAN");')
   if (legacyId === 'M85') code = code.replace(/const nameEl=.*?\n\s*nameEl\.textContent=.*?, SP=/u,
     'const LET=M.split($("#name"), true), SP=')
+  if (legacyId === 'M07') {
+    code = code.replace(/fitSize=\(s,base\)=>Math.min.*?(?=;|, cv=)/u, 'fitSize=(s,base)=>M.particleSize(s,base,670)').replaceAll('p.ax-540', 'p.ax-475')
+      .replace('x.fillText(text,540,300)', 'x.fillText(text,475,300)')
+  }
+  if (legacyId === 'M43') {
+    code = code.replace(/fitSize=\(s,base\)=>Math.min.*?(?=;)/u, 'fitSize=(s,base)=>M.particleSize(s,base,840)').replace('x.fillText(text,540,300)', 'x.fillText(text,475,300)')
+  }
+  if (legacyId === 'M66') {
+    markup = markup.replace('<div id="roll">', '<div id="roll-window"><div id="roll">')
+      .replace('</div></div>\n<div class="fd t">', '</div></div></div>\n<div class="fd t">')
+  }
+  if (legacyId === 'M53') {
+    markup = markup.replace('<div id="hdw">', '<div id="lyrics"><div id="hdw">')
+      .replace('시작돼요</em></div></div>', '시작돼요</em></div></div></div>')
+  }
+  if (legacyId === 'M55') {
+    markup = markup.replace('<div id="rg">', '<div id="player"><div id="rg">')
+      .replace('귀에 꽂혀요</em></div>', '귀에 꽂혀요</em></div></div>')
+  }
+  const viewportCss = {
+    M10: '#eq{top:965px;transform-origin:50% 100%;transform:scale(.82)}.bar{top:1395px}.tk{top:1381px}.end{top:1430px}',
+    M12: '#rows{inset:0;overflow:hidden}',
+    M49: '#cam{top:1206px}.sub{top:1420px}',
+    M53: '#lyrics{inset:0;transform-origin:80px 1140px;transform:scale(.78)}#lyrics>*{position:absolute}',
+    M54: '.last{top:1410px}',
+    M55: '#player{inset:0;transform-origin:60px 466px;transform:scale(.86)}#player>*{position:absolute}',
+    M66: '#roll-window{inset:0;overflow:hidden}#roll{position:absolute}#heart{top:1278px}#last{top:1364px}',
+    M97: '#band{top:1250px}.sub{top:1440px}#ln{top:1540px}',
+  }[legacyId] ?? ''
   const scene = { markup, defaults, overrides: replacements, seconds: sec }
   const module = generated + `import { createMotion } from '../../_kit/motion.mjs'\n\n` +
     `const scene = ${json(scene)}\n\nexport function create(root, ctx) {\n  return createMotion(root, ctx, scene, (M, stage) => {\n` +
-    code.split('\n').map((line) => line.trim() ? '    ' + line.trimEnd() : '').join('\n') + '\n  })\n}\n'
+    code.split('\n').map((line) => line.trim() ? '    ' + line.trimEnd() : '').join('\n') + `\n  }, ${JSON.stringify(name)})\n}\n`
   const directory = join(repository, 'packages/scenes/motion', name)
   await mkdir(directory, { recursive: true })
   await Promise.all([
     writeFile(join(directory, 'scene.json'), json(manifest) + '\n'),
     writeFile(join(directory, 'scene.js'), module),
-    writeFile(join(directory, 'scene.css'), base + fontNames(paths(originalCss[1].trim())) + '\n'),
+    writeFile(join(directory, 'scene.css'), base + fontNames(paths(originalCss[1].trim())) + '\n' + (viewportCss && viewportCss + '\n')),
   ])
 }

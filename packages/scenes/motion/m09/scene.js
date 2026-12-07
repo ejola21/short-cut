@@ -32,5 +32,5 @@ export function create(root, ctx) {
       $("#dots").style.opacity=row;
       const e=back(prog(t,5.2,.5)); $("#end").style.transform=`scale(${lerp(.8,1,e)}) translateY(${(1-e)*40}px)`; $("#end").style.opacity=clamp(prog(t,5.2,.15));
     };
-  })
+  }, "m09")
 }

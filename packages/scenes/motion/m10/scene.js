@@ -35,5 +35,5 @@ export function create(root, ctx) {
       const e=back(prog(t,5.0,.45)); $("#end").style.opacity=clamp(prog(t,5.0,.12)); $("#end").style.transform=`scale(${lerp(.85,1,e)})`;
       $("#bg").style.filter=`brightness(${1+hit*.18})`;
     };
-  })
+  }, "m10")
 }

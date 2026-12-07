@@ -45,5 +45,5 @@ export function create(root, ctx) {
       const ne=$("#num"); ne.style.fontSize=getComputedStyle($("#nsz")).fontSize; ne.textContent=!nm?NUM:Math.round(TARGET*lerp(.62,1,out(prog(t,2.4,3.2)))).toLocaleString("ko-KR")+nm[2];
       $("#ic").style.transform=`scale(${1+(t>2?Math.pow(Math.max(0,Math.sin((t-2)*Math.PI/.6)),6)*.28:0)})`;
     };
-  })
+  }, "m89")
 }

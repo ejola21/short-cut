@@ -52,5 +52,5 @@ export function create(root, ctx) {
       const s=out5(prog(t,4.2,.45)); $("#sub").style.opacity=.75*s; $("#sub").style.transform=`translateY(${(1-s)*30}px)`;
       const c=spring(prog(t,2.75,.7)), dn=inout(prog(t,3.8,.5)); $("#chip").style.transform=`translateY(${(1-dn)*-392}px) scale(${c*(1+.1*Math.sin(clamp((t-4.3)/.3)*Math.PI))}) rotate(${lerp(-6,0,out(prog(t,2.75,.5)))}deg)`; $("#chip").style.opacity=clamp(prog(t,2.75,.08));
     };
-  })
+  }, "m24")
 }

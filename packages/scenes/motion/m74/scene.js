@@ -45,5 +45,5 @@ export function create(root, ctx) {
       const mv=inout(prog(t,2.75,.5)), gone=prog(t,4.15,.25); $("#fin").style.left=lerp(520,126+sx,mv)+"px"; $("#fin").style.top=lerp(1290,1078,mv)+"px"; $("#fin").style.opacity=clamp(prog(t,2.75,.15))*(1-gone)*.95; $("#fin").style.transform=`scale(${t<3.25?1.15:.9})`;
       const o=spring(prog(t,4.28,.8)); $("#offp").style.opacity=clamp(prog(t,4.28,.08)); $("#offp").style.transform=`translateY(${Math.sin(t*2)*4}px) scale(${lerp(.4,1,o)})`;
     };
-  })
+  }, "m74")
 }

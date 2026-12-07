@@ -37,5 +37,5 @@ export function create(root, ctx) {
       $("#c2").style.transformOrigin="0 100%"; $("#c2").style.transform=`translateY(${(1-b)*120}px) scale(${lerp(.9,1,b)})`; $("#c2").style.opacity=clamp(prog(t,4.9,.15));
       $("#ul").style.width=(900*out5(prog(t,5.2,.5)))+"px"; $("#en").style.opacity=prog(t,5.4,.3);
     };
-  })
+  }, "m01")
 }

@@ -42,5 +42,5 @@ export function create(root, ctx) {
       const s=spring(prog(t,L+.95,.7)); $("#st").style.transform=`scale(${s}) rotate(${lerp(-30,12,out(prog(t,L+.95,.5)))+Math.sin(t*2.1)*3}deg)`; $("#st").style.opacity=clamp(prog(t,L+.95,.08));
       $("#bar").style.opacity=out(prog(t,L+1.1,.4));
     };
-  })
+  }, "m52")
 }

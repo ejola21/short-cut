@@ -55,5 +55,5 @@ export function create(root, ctx) {
       const R=$("#ring"), rk=out5(prog(t,DONE+.2,.8)); R.style.height=$("#card").offsetHeight+"px"; R.style.opacity=t<DONE+.2?0:(1-rk)*.9; R.style.transform=`scale(${1+rk*.09},${1+rk*.12})`;
       const L=$("#last"), c=out5(prog(t,DONE+.55,.45)); L.style.opacity=clamp(prog(t,DONE+.55,.2)); L.style.transform=`translateY(${(1-c)*40}px)`;
     };
-  })
+  }, "m99")
 }

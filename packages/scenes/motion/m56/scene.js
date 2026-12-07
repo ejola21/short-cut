@@ -53,5 +53,5 @@ export function create(root, ctx) {
       const s2=out5(prog(t,TG+.4,.4)); $("#sub").style.opacity=s2; $("#sub").style.transform=`translateY(${(1-s2)*24}px)`;
       $("#flash").style.opacity=t>=TG?(1-prog(t,TG,.3))*.55:0;
     };
-  })
+  }, "m56")
 }

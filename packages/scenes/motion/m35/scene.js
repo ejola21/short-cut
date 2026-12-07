@@ -49,5 +49,5 @@ export function create(root, ctx) {
     };
     M.defer();
     Promise.all(["600 40px Pretendard","800 40px Pretendard","900 40px Pretendard","700 40px Galmuri11"].map(f=>document.fonts.load(f,"가A1"))).catch(()=>{}).then(()=>{refit(); M.finish(); M.render(M.time||0);});
-  })
+  }, "m35")
 }

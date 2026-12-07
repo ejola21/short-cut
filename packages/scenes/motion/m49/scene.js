@@ -38,5 +38,5 @@ export function create(root, ctx) {
       $("#fl").style.fill=(t>4.0&&t<4.12)||(t>5.0&&t<5.1)?"#fff":"#FFD84A"; $("#slip").style.transform=`translateY(${lerp(-40,0,out5(prog(t,4.1,.5)))}px)`;
       const e=out5(prog(t,4.0,.45)); $("#sub").style.opacity=e; $("#sub").style.transform=`translateY(${(1-e)*30}px)`;
     };
-  })
+  }, "m49")
 }
