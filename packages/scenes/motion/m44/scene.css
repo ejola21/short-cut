@@ -1,0 +1,10 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:linear-gradient(180deg,#05061A 0%,#0B0C2A 55%,#1E1440 100%)}
+canvas{left:0;top:0;width:1080px;height:1920px}
+#city{left:0;top:0;width:1080px;height:1920px}.bd{background:#070819}.wd{width:10px;height:14px;background:#FFD37A}
+.top{left:60px;right:60px;top:800px;text-align:center;font-weight:800;font-size:64px;letter-spacing:.04em;color:#C9CCEE;white-space:nowrap}
+.num{left:60px;right:60px;top:870px;height:290px;line-height:290px;text-align:center;font-weight:900;font-size:250px;letter-spacing:-.04em;color:#FFF7E2;white-space:nowrap}.num em{font-style:normal;color:#FFD37A}
+.sub{left:60px;right:60px;top:1170px;text-align:center;font-weight:900;font-size:104px;letter-spacing:-.03em;color:#FFF7E2;white-space:nowrap}.sub em{font-style:normal;color:#FFD37A}

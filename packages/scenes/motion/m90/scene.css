@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:linear-gradient(180deg,#4B5C5E 0%,#34474A 45%,#1C2A2D 100%)}
+canvas{left:0;top:0;width:1080px;height:1920px}
+#haze{inset:0;background:linear-gradient(180deg,rgba(205,222,222,.10),rgba(205,222,222,.03) 60%,rgba(0,0,0,.12))}
+#shade{left:-60px;top:640px;width:1200px;height:640px;background:radial-gradient(closest-side,rgba(14,22,24,.62),rgba(14,22,24,.3) 60%,transparent)}
+.top{left:60px;right:60px;top:776px;text-align:center;font:600 44px "Pretendard";letter-spacing:.34em;color:#B9CDCC;white-space:nowrap}
+.ln{top:852px;height:3px;background:#B9CDCC;opacity:.6}
+.l1{left:50px;right:50px;top:872px;height:190px;line-height:190px;text-align:center;font:900 132px "Noto Serif KR";letter-spacing:-.02em;color:#F5F0E6;white-space:nowrap;text-shadow:0 6px 30px rgba(10,16,18,.7)}
+.l2{left:60px;right:60px;top:1082px;text-align:center;font:600 60px "Pretendard";letter-spacing:-.01em;color:#DDE7E5;white-space:nowrap;text-shadow:0 4px 20px rgba(10,16,18,.7)}
+.l1 em,.l2 em{font-style:normal;color:#FFC56B}.l2 em{font-weight:800}
+.fr{background:#0E1517}
+#sill{left:0;top:1716px;width:1080px;height:204px;background:linear-gradient(180deg,#1B2629 0,#1B2629 14px,#0B1011 14px)}
+#mug{left:150px;top:1590px;width:128px;height:128px;border-radius:10px 10px 34px 34px;background:#B9AD98}
+#mug:before{content:"";position:absolute;left:112px;top:26px;width:52px;height:64px;border:15px solid #B9AD98;border-radius:0 30px 30px 0;border-left:0}
+#mug:after{content:"";position:absolute;left:0;top:0;width:128px;height:12px;border-radius:10px 10px 0 0;background:#D9CFBC}
+#steam{left:100px;top:1380px;width:240px;height:220px;overflow:visible}#steam path{fill:none;stroke:#DCE8E8;stroke-width:7;stroke-linecap:round}

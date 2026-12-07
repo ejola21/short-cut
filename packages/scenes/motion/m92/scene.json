@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m92",
+  "legacyId": "M92",
+  "name": "모래시계 마감",
+  "description": "모래가 떨어지고 마감 시간이 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "파티클",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "big",
+    "left"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 한 줄",
+        "default": "신청은 오늘까지",
+        "maxLength": 250
+      },
+      "big": {
+        "type": "string",
+        "title": "모래시계 아래 큰 문구(4자 안쪽)",
+        "default": "곧 마감",
+        "maxLength": 250
+      },
+      "left": {
+        "type": "string",
+        "title": "남은 시간 한 줄({강조})",
+        "default": "{오늘 밤 12시}에 닫아요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m92",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "top": "신청은 오늘까지",
+          "big": "곧 마감",
+          "left": "{오늘 밤 12시}에 닫아요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

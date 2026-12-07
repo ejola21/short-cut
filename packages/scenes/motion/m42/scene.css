@@ -1,0 +1,14 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:linear-gradient(180deg,#4A617D 0%,#31425C 52%,#1D283B 100%)}
+#glow{left:-160px;top:300px;width:1400px;height:1100px;background:radial-gradient(closest-side,rgba(255,255,255,.13),transparent)}
+canvas{left:0;top:0;width:1080px;height:1920px}
+.hill{border-radius:50%}.tree{background:#162030;clip-path:polygon(50% 0,78% 38%,64% 38%,90% 70%,72% 70%,100% 100%,0 100%,28% 70%,10% 70%,36% 38%,22% 38%)}
+.top{left:60px;right:60px;top:596px;text-align:center;font:600 40px "Pretendard";letter-spacing:.32em;color:#B9C8DA;white-space:nowrap}
+.l1{left:60px;right:60px;top:670px;height:200px;line-height:200px;text-align:center;font:900 150px "Noto Serif KR";letter-spacing:-.02em;color:#F6F8FB;white-space:nowrap}
+.l2{left:60px;right:60px;top:884px;height:116px;line-height:116px;text-align:center;font:900 84px "Noto Serif KR";letter-spacing:-.01em;color:#F6F8FB;white-space:nowrap}
+.l1 em,.l2 em{font-style:normal;color:#FFD9A0}
+.ln{top:1058px;height:3px;background:#B9C8DA}
+.sign{left:60px;right:60px;top:1098px;text-align:center;font:600 44px "Pretendard";color:#B9C8DA;white-space:nowrap}

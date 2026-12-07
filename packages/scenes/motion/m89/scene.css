@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1100px 900px at 50% 108%,#8A2150,transparent 70%),linear-gradient(180deg,#2A0A20 0%,#3D0F2D 55%,#4A1233 100%)}
+canvas{left:0;top:0;width:1080px;height:1920px}
+.tag{left:80px;top:150px;font:700 30px "Galmuri11";letter-spacing:.04em;color:#FFB3C6;opacity:.5}
+.top{left:60px;right:60px;top:748px;text-align:center;font:600 50px "Pretendard";letter-spacing:.08em;color:#FFB3C6;white-space:nowrap;text-shadow:0 4px 24px #2A0A20}
+.bigw{left:0;right:0;top:820px;height:230px;text-align:center}
+.big{display:inline-block;font-weight:900;font-size:196px;line-height:230px;letter-spacing:-.04em;color:#FFF5F7;white-space:nowrap;text-shadow:0 8px 40px rgba(42,10,32,.9)}
+.sub{left:60px;right:60px;top:1078px;text-align:center;font:600 56px "Pretendard";letter-spacing:-.02em;color:#FBDCE4;white-space:nowrap;text-shadow:0 4px 24px #2A0A20}.sub em{font-style:normal;font-weight:800;color:#FF7D9C}
+.pillw{left:0;right:0;top:1212px;text-align:center}
+.pill{display:inline-block;height:108px;padding:0 44px 0 36px;border-radius:54px;background:rgba(42,10,32,.72);border:3px solid rgba(255,179,198,.5);color:#fff;font:800 58px/102px "Pretendard";white-space:nowrap}
+.pill svg{width:58px;height:58px;vertical-align:-11px;margin-right:16px}.pill path{fill:#FF4D79}
+#nsz{left:0;top:0;visibility:hidden;font:800 58px/102px "Pretendard";white-space:nowrap}

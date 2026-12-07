@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m41",
+  "legacyId": "M41",
+  "name": "색종이 축하",
+  "description": "색종이가 터지면서 축하 문구가 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "파티클",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "big",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "큰 글자 위 작은 줄",
+        "default": "드디어 해냈어요",
+        "maxLength": 250
+      },
+      "big": {
+        "type": "string",
+        "title": "가운데 큰 축하 문구(5자 안쪽)",
+        "default": "축하해요!",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "아래 알약 한 줄({강조})",
+        "default": "{1주년}을 함께해 주셔서 고마워요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m41",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "드디어 해냈어요",
+          "big": "축하해요!",
+          "sub": "{1주년}을 함께해 주셔서 고마워요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

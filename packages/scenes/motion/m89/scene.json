@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m89",
+  "legacyId": "M89",
+  "name": "하트 오름",
+  "description": "작은 하트가 날아오르고 옆 숫자가 올라가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "파티클",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "big",
+    "sub",
+    "num"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "큰 글자 위 작은 줄",
+        "default": "오늘도 와 주셔서",
+        "maxLength": 250
+      },
+      "big": {
+        "type": "string",
+        "title": "가운데 큰 고마움 문구(6자 안쪽)",
+        "default": "고맙습니다",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "큰 글자 아래 한 줄({강조})",
+        "default": "{하트 하나하나} 다 보고 있어요",
+        "maxLength": 250
+      },
+      "num": {
+        "type": "string",
+        "title": "하트 옆 숫자(숫자로 쓰면 올라가요)",
+        "default": "1,280",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m89",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "top": "오늘도 와 주셔서",
+          "big": "고맙습니다",
+          "sub": "{하트 하나하나} 다 보고 있어요",
+          "num": "1,280"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}
