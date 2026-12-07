@@ -24,6 +24,7 @@ import { parsePlan } from './validate-plan.ts'
 import { checkGraphicPlan, createGraphicBase } from './graphic-plan.ts'
 import { prepareStills } from './stills.ts'
 import { withLookOpening } from './look-opening.ts'
+import { prepareVideoPanels, writePanelCommands } from './video-panels.ts'
 
 type Paths = ReturnType<typeof enginePaths>
 export type RenderDependencies = {
@@ -82,8 +83,9 @@ export async function prepareComposite(
     : []
   if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
   const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx)
+  const panels = await prepareVideoPanels(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal)
   return {
-    setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration, cuts,
+    setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration, cuts, panels,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal, ctx.jobDir, track, width),
     soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
     cues: collectSoundCues(plan, dependencies.catalog, duration, transcript),
@@ -97,6 +99,7 @@ export async function prepareVisualLayout(
 ) {
   const { track, transcript } = preparation.setup
   const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
+  if (preparation.panels) await writePanelCommands(plan, track, crops, output, ctx.jobDir, ctx.signal)
   const faces = frameHeads(track, output.fps, preparation.duration, output, crops)
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
   const headBoxes = plan.items.some(({ layer, behindMask }) => layer === 'behind' && behindMask === 'head')

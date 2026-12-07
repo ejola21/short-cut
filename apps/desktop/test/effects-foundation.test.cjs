@@ -10,6 +10,7 @@ const { cameraCrop, cameraPadding, interpolateCamera, writeCameraCommands } = re
 const { collectSoundCues } = require('../src/main/engine/render/sound-effects.ts')
 const { buildGradeFilters } = require('../src/main/engine/render/grade.ts')
 const { compositeGraph } = require('../src/main/engine/render/composite.ts')
+const { panelScene, prepareVideoPanels, writePanelCommands } = require('../src/main/engine/render/video-panels.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { nativePaths } = require('../src/main/engine/paths.ts')
 
@@ -160,4 +161,26 @@ test('LGPL 합성은 축소 채움과 같은 위치로 마스크를 옮겨 머�
   assert.equal(dominant(4, 4), 2, '바깥은 파란색')
   assert.equal(dominant(32, 36), 0, '머리 상자 안에서만 원본 빨강이 보인다')
   assert.equal(dominant(32, 60), 1, '사람의 어깨 위에 초록 효과가 보인다')
+})
+
+test('세 칸 비교는 지정한 프레임에서만 세 가지 색으로 쌓고 뒤 층을 끈다', async (t) => {
+  const f = await ffmpegFixture(t)
+  if (!f) return
+  const { directory, ffmpeg, root } = f
+  const sceneDirectory = join(root, 'packages/scenes/dist')
+  const catalog = JSON.parse(await readFile(join(sceneDirectory, 'catalog.json'), 'utf8'))
+  const compared = { ...plan, output, items: [{ ...item, sceneId: panelScene, start: 1 / 30, end: 2 / 30 }] }
+  const panels = await prepareVideoPanels(compared, catalog, sceneDirectory, t.signal)
+  await writePanelCommands(compared, undefined, [], output, directory, t.signal)
+  const graph = compositeGraph({ setup: { plan: compared }, panels, crops: [], count: 3, fps: 30, start: 0 }, true, false)
+  const pixels = ffmpeg('-f', 'lavfi', '-i', 'color=teal:s=64x96:r=30:d=1',
+    '-f', 'lavfi', '-i', 'color=black@0:s=64x192:r=30:d=1,format=rgba,drawbox=x=0:y=96:w=64:h=96:color=red:t=fill:replace=1',
+    '-f', 'lavfi', '-i', 'color=black:s=64x96:r=30:d=1,format=gray',
+    '-filter_complex', graph, '-map', '[video]', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-')
+  assert.equal(pixels.length, 3 * 64 * 96 * 3)
+  const at = (frame, y) => [...pixels.subarray((frame * 96 + y) * 64 * 3, (frame * 96 + y) * 64 * 3 + 3)]
+  assert.ok(at(0, 15)[0] > 230 && at(2, 15)[0] > 230)
+  const rows = [15, 45, 75].map((y) => at(1, y))
+  assert.ok(rows.every(([red]) => red < 130))
+  assert.equal(new Set(rows.map(String)).size, 3)
 })

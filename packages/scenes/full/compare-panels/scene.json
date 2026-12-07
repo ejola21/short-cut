@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "full.compare-panels",
+  "name": "세 칸 비교",
+  "description": "같은 영상을 세 칸에 쌓아 다른 색감과 예문을 비교해요.",
+  "kind": "overlay",
+  "category": "full",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3.5,
+  "needs": [],
+  "layerHint": "front",
+  "legacyId": "R116",
+  "sfx": {
+    "reelycut": "triple-stack"
+  },
+  "textSlots": [
+    "topLabel",
+    "middleLabel",
+    "bottomLabel",
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "topLabel": {
+        "type": "string",
+        "maxLength": 32,
+        "title": "위 칸 이름표",
+        "default": "아주 좋아요"
+      },
+      "middleLabel": {
+        "type": "string",
+        "maxLength": 32,
+        "title": "가운데 칸 이름표",
+        "default": "좋아요"
+      },
+      "bottomLabel": {
+        "type": "string",
+        "maxLength": 32,
+        "title": "아래 칸 이름표",
+        "default": "아쉬워요"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "title": "예문 (칸은 |, 바뀌는 묶음은 ||로 나눠요)",
+        "default": "가장 쉽게 이해돼요|쉽게 이해돼요|조금 어려워요||한눈에 알아봐요|설명을 읽으면 알아요|몇 번 봐야 알아요"
+      },
+      "ticks": {
+        "type": "string",
+        "maxLength": 120,
+        "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?(?:\\|[0-9]+(?:\\.[0-9]+)?)*)?$",
+        "default": ""
+      }
+    }
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.5
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "full.compare-panels",
+        "start": 0,
+        "end": 3.5,
+        "params": {
+          "topLabel": "아주 좋아요",
+          "middleLabel": "좋아요",
+          "bottomLabel": "아쉬워요",
+          "text": "가장 쉽게 이해돼요|쉽게 이해돼요|조금 어려워요||한눈에 알아봐요|설명을 읽으면 알아요|몇 번 봐야 알아요",
+          "ticks": ""
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.0
+}
