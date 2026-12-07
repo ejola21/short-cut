@@ -1,4 +1,5 @@
 import type { SceneCatalog } from '@short-cut/schema'
+import type { Settings } from '../../../shared/workflow.ts'
 import { ApiError, invalidInput, notFound } from '../errors.ts'
 import { isReadableFile } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
@@ -29,14 +30,14 @@ export async function compositionSubmission(paths: ReturnType<typeof enginePaths
   const submitting = endpoint === 'composition/submit'
   if (submitting !== Boolean(document)) throw invalidInput('제출할 JSON 객체를 확인해 주세요.')
   const prefs = settings && (await settings({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined })).body
-  const look = (prefs as { look?: Brief['look'] } | undefined)?.look
+  const { look, accent } = (prefs ?? {}) as Partial<Settings>
   const [script, hasTrack, hasMask] = await Promise.all([
     readTranscript(paths, id),
     isReadableFile(paths.analysisFile(id, 'track.json').file),
     isReadableFile(paths.analysisFile(id, 'mask.mkv').file),
   ])
   if (target === 'reel' && (!script || !(script.durationSec > 0))) throw invalidInput('먼저 영상의 대본 분석을 끝내 주세요.')
-  const input: ComposeInput = { target, brief: { look, ...brief }, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+  const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
 
   if (!document) {
     const { system, user, truncated } = composePrompt(catalog, input)

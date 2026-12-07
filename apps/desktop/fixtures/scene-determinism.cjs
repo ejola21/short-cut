@@ -290,6 +290,15 @@ app.whenReady().then(async () => {
         assert.ok(count > 0, scene.id)
       }
       if (scene.id.startsWith('caption.')) await checkCaptionSpacing(scene)
+      if (/^(?:caption\.|title\.|fx\.title-basic$)/u.test(scene.id)) {
+        for (const { id: preset } of compositor.catalog.looks) {
+          const themed = { ...plan, theme: { preset } }
+          assert.deepEqual((await compositor.setup(themed, transcript, track)).warnings, [], `${scene.id}/${preset}`)
+          const first = await capture(scene, time, true)
+          await capture(scene, alternate)
+          assert.equal(await capture(scene, time), first, `${scene.id}/${preset}`)
+        }
+      }
       console.log(`${scene.id}: ${hashes[0]} ${hashes[1]}`)
     }
   } finally {

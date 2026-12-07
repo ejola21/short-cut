@@ -15,6 +15,7 @@ export type AnalysisSummary = { transcript?: Transcript; cuts?: CutList; steps?:
 export type PlanSnapshot = { id: string; plan: Plan }
 export type DeckSnapshot = { id: string; deck: Deck }
 export type Settings = { outputDir: string; fps: 30 | 60; look: NonNullable<PlanTheme['preset']>; sfx: boolean;
+  accent?: string | null;
   model: 'medium' | 'small'; consentAt: string | null; priority: string[] }
 export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string }
 

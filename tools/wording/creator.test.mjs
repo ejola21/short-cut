@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import test from 'node:test'
 import { ko } from '../../apps/desktop/src/renderer/strings.ko.ts'
 import { creatorCopy } from '../../packages/mcp-adapter/src/creator-copy.mjs'
+import { lookNames } from '../../packages/scenes/_kit/theme.mjs'
 
 const root = new URL('../../', import.meta.url)
 const read = (path) => readFile(new URL(path, root), 'utf8')
@@ -55,6 +56,19 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
     assert.ok(title && description, path)
     check(title, path)
     check(description, path)
+  }
+})
+
+test('새 분위기와 효과음 이름은 쉬운 우리말을 쓴다', async () => {
+  const [original, imported] = await Promise.all([
+    json('packages/scenes/_sfx/labels.json'), json('packages/scenes/_sfx/reelycut/sources.json'),
+  ])
+  const sounds = [...Object.values(original), ...Object.values(imported).map(({ label }) => label)]
+  assert.equal(Object.keys(lookNames).length, 10)
+  assert.equal(sounds.length, 62)
+  for (const label of [...Object.values(lookNames), ...sounds]) {
+    check(label, '분위기와 효과음')
+    assert.match(label, /^[가-힣0-9 ]+$/u)
   }
 })
 

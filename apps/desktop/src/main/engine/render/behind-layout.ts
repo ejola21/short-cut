@@ -6,6 +6,7 @@ import type { NativeTools } from '../native-tools.ts'
 import { faceUnion, intersectBoxes, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
 import type { CameraCrop, LayoutBox, Layouts } from './layout.ts'
 import { renderFrames } from './frame-worker.ts'
+import { openingFilters } from './look-opening.ts'
 
 const sampleFps = 5
 const fallback = '사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요'
@@ -65,7 +66,8 @@ export async function resolveBehind(
     ? `,sendcmd=f=camera-mask.cmd,rotate@mask=0:ow=iw:oh=ih,crop@mask=iw:ih:0:0:exact=1,scale=${output.width}:${output.height}`
     : ''
   const step = output.fps / sampleFps
-  const filters = `fps=${output.fps},scale=${output.width}:${output.height}${camera},format=gray,gblur=sigma=1,` +
+  const push = openingFilters(plan.theme, output, true)
+  const filters = `fps=${output.fps},scale=${output.width}:${output.height}${camera},format=gray,${push}gblur=sigma=1,` +
     `select=not(mod(n\\,${step})),scale=${width}:${height}`
   const warnings = []
   try {

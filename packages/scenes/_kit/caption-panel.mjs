@@ -1,7 +1,9 @@
 import { captionEmphasis, makeChunks } from './captions.mjs'
 import { panel } from './panel.mjs'
+import { themedCaption } from './themed-caption.mjs'
 
 export function chunkCaption(root, ctx, pop) {
+  if (ctx.theme?.captionStyle) return themedCaption(root, ctx)
   const { params } = ctx
   const words = ctx.transcript?.words ?? []
   const chunks = makeChunks(words, params.wordsPerChunk ?? 3)
@@ -36,7 +38,7 @@ export function chunkCaption(root, ctx, pop) {
               const highlight = emphasized(text)
               word.textContent = text
               if (highlight) {
-                word.style.color = params.emphasisColor ?? '#FFE14D'
+                word.style.color = params.emphasisColor ?? (ctx.theme?.customAccent ? 'var(--sc-accent-on-video)' : '#FFE14D')
                 word.style.display = 'inline-block'
               }
               line.append(word)

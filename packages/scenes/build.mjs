@@ -5,12 +5,13 @@ import Ajv from 'ajv'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkSceneGlyphs, verifyFallbackGlyphs, verifyImportedGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
-import { lookNames } from './_kit/theme.mjs'
+import { lookNames, resolveTheme } from './_kit/theme.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import { checkMedia } from './check-media.mjs'
 import { checkReelyCutSounds } from './_sfx/check.mjs'
 import { reelycutCues } from './_sfx/reelycut-cues.mjs'
 import ownSounds from '../sounds/sources.json' with { type: 'json' }
+import ownSoundLabels from './_sfx/labels.json' with { type: 'json' }
 import schema from '../schema/scene.schema.json' with { type: 'json' }
 import deckSchema from '../schema/deck.schema.json' with { type: 'json' }
 
@@ -145,11 +146,10 @@ if (grades.length) {
 }
 const output = join(root, 'dist')
 const shared = await readdir(root)
-const ownSoundLabels = {
-  'whoosh-soft': '부드러운 휙', 'whoosh-fast': '빠른 휙', pop: '톡', ding: '딩', correct: '정답',
-  wrong: '오답', click: '딸깍', tick: '틱', 'impact-soft': '쿵', swipe: '슥', sparkle: '반짝', 'riser-short': '짧게 올라가는 소리',
-}
-const sounds = Object.keys(ownSounds).map((id) => ({ id, label: ownSoundLabels[id] ?? id, group: 'original' }))
+const sounds = Object.keys(ownSounds).map((id) => {
+  if (!ownSoundLabels[id]) throw new Error(`효과음 이름을 확인해 주세요. ${id}`)
+  return { id, label: ownSoundLabels[id], group: 'original' }
+})
 const importedSounds = join(root, '_sfx', 'reelycut')
 const hasSounds = shared.includes('_sfx')
 if (hasSounds) {
@@ -231,4 +231,8 @@ if (files.length) {
     await writeFile(join(output, path), source)
   }
 }
-await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks: Object.entries(lookNames).map(([id, name]) => ({ id, name })), scenes, templates, sounds }, null, 2) + '\n')
+const looks = Object.entries(lookNames).map(([id, name]) => {
+  const { surface, accent, accentOnSurface } = resolveTheme({ preset: id })
+  return { id, name, surface, accent, accentOnSurface }
+})
+await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds }, null, 2) + '\n')

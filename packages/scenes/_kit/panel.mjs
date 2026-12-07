@@ -43,12 +43,13 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
       const child = document.createElement('div')
       const varName = body ? '--sc-font-body' : '--sc-font-display'
       const font = tokens.getPropertyValue(varName).trim() || 'sans-serif'
-      const measure = canvasMeasure(canvas, font, 700)
+      const weight = (body ? ctx.theme?.fontBodyWeight : ctx.theme?.fontDisplayWeight) ?? 700
+      const measure = canvasMeasure(canvas, font, weight)
       const bounds = { width: textWidth * 0.97, height: lineHeight * scale }
       const fitted = fitText(text, bounds, measure, { min: scale, max: size * scale, lineHeight: 1.13 })
       Object.assign(child.style, {
-        fontFamily: `var(${varName})`, fontWeight: '700', lineHeight: '1.13', whiteSpace: 'pre-line',
-        fontSize: `${fitted.size}px`, ...(accent ? { color: 'var(--sc-accent)' } : {}),
+        fontFamily: `var(${varName})`, fontWeight: String(weight), lineHeight: '1.13', whiteSpace: 'pre-line',
+        fontSize: `${fitted.size}px`, ...(accent ? { color: boxed ? 'var(--sc-accent-on-surface)' : 'var(--sc-accent-on-video)' } : {}),
       })
       child.textContent = fitted.lines.join('\n')
       element.append(child)

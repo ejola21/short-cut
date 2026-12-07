@@ -86,6 +86,14 @@ test('설정 화면은 비밀번호 입력을 비우며 화면과 설정 조회�
   assert.doesNotMatch(await page.locator('body').innerText(), /unit-example-key-only/u)
   const prefs = await page.evaluate(async () => (await window.shortcut.api.request('GET', '/v1/settings')).body)
   assert.doesNotMatch(JSON.stringify(prefs), /unit-example-key-only/u)
+  await button('차분한 시작').click()
+  await page.getByLabel('포인트색', { exact: true }).fill('#1f4e79')
+  await page.waitForFunction(async () => {
+    const { body } = await window.shortcut.api.request('GET', '/v1/settings')
+    return body.look === 'calm-open' && body.accent === '#1f4e79'
+  })
+  await button('분위기 기본색으로').click()
+  await page.waitForFunction(async () => (await window.shortcut.api.request('GET', '/v1/settings')).body.accent === null)
   await button('초당 60장').click()
   await page.waitForFunction(async () => (await window.shortcut.api.request('GET', '/v1/settings')).body.fps === 60)
 })

@@ -9,7 +9,8 @@ const id = z.string().regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/u)
 const filename = z.string().trim().min(1).max(100)
 const topic = z.string().max(200).optional()
 const keyword = z.string().max(60).optional()
-const brief = z.object({ topic, keyword, look: z.enum(['clean', 'bold', 'friendly', 'mono']).optional(),
+const brief = z.object({ topic, keyword, look: z.enum(['clean', 'bold', 'friendly', 'mono', 'plain-mono', 'warm', 'navy', 'fast-open', 'calm-open', 'typewriter']).optional(),
+  accent: z.string().regex(/^#[0-9A-Fa-f]{6}$/u).optional(),
   notes: z.string().max(2000).optional() }).optional()
 const target = z.enum(['reel', 'cardnews'])
 const document = z.record(z.string(), z.unknown())
@@ -101,7 +102,7 @@ export function registerWorkflow(tool, answer) {
   }), async ({ projectId, provider, ...input }, call) => {
     const settings = await call('GET', '/v1/settings')
     ensureConsent(settings, provider)
-    const result = await compose(call, projectId, { ...input, provider, brief: { look: settings.look, ...input.brief } })
+    const result = await compose(call, projectId, { ...input, provider, brief: { look: settings.look, accent: settings.accent ?? undefined, ...input.brief } })
     return started(projectId, result, '앱에서 구성을 시작했어요.')
   })
 
@@ -146,6 +147,6 @@ export function registerWorkflow(tool, answer) {
       projectId = (await call('POST', '/v1/projects', { kind: 'cardnews', title: topic.trim().slice(0, 100) })).id
     }
     return started(projectId, await compose(call, projectId, { target: 'cardnews', provider,
-      brief: { topic, keyword, look: settings.look } }), '카드뉴스 구성을 시작했어요.')
+      brief: { topic, keyword, look: settings.look, accent: settings.accent ?? undefined } }), '카드뉴스 구성을 시작했어요.')
   })
 }

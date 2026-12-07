@@ -47,12 +47,14 @@ export function createCard(root, draw) {
   }
 
   function text(value, x, y, width, height, { max = 64, min = 32, display = false, accent = false, align = 'left',
-    weight = 700, color, opacity = 1, strike } = {}) {
+    weight, color, opacity = 1, strike } = {}) {
     const { plain, accents } = normalizedText(value)
     const variable = display ? '--sc-font-display' : '--sc-font-body'
     const family = tokens.getPropertyValue(variable).trim()
+    weight ??= Number(tokens.getPropertyValue(`${variable}-weight`)) || 700
     const measure = canvasMeasure(scratch, family, weight)
-    const bounds = { width: width - 6, height: height - 4 }
+    // Reserve room for the first and last line's font extents beyond the line box.
+    const bounds = { width: width - Math.max(6, width * .025), height: height - Math.max(8, max * .2) }
     const options = { min, max, lineHeight: 1.18 }
     let fitted = fitText(plain, bounds, measure, options)
     if (!fitted.fits) {
@@ -62,7 +64,7 @@ export function createCard(root, draw) {
     const element = block(x, y, width, height, {
       display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: align, fontWeight: String(weight),
       fontFamily: `var(${variable})`, fontSize: `${fitted.size}px`, lineHeight: '1.18', whiteSpace: 'pre',
-      overflow: 'hidden', color: color ?? (accent ? 'var(--sc-accent)' : 'var(--sc-text)'),
+      overflow: 'hidden', color: color ?? (accent ? 'var(--sc-accent-on-surface)' : 'var(--sc-text)'),
     })
     element.dataset.cardText = 'true'
     let offset = 0
@@ -74,7 +76,7 @@ export function createCard(root, draw) {
         let end = i + 1
         while (end < line.length && accents[start + end] === highlight) end++
         const part = document.createElement('span')
-        if (highlight && !color) part.style.color = 'var(--sc-accent)'
+        if (highlight && !color) part.style.color = 'var(--sc-accent-on-surface)'
         if (opacity !== 1) part.style.opacity = String(opacity)
         if (strike) {
           part.style.textDecoration = 'line-through'

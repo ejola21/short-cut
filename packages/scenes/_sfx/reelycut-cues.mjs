@@ -72,8 +72,10 @@ const dynamic = {
 }
 
 export const reelycutCueEffects = [...Object.keys(manifest.effects), ...Object.keys(dynamic)]
+const effectsByNumber = new Map(manifest.presets.map(({ legacyId, effect }) => [legacyId, effect]))
 
 export function reelycutCues(effect, options, duration) {
+  effect = effectsByNumber.get(effect) ?? effect
   const cues = Object.hasOwn(dynamic, effect) ? dynamic[effect](options, duration)
     : Object.hasOwn(manifest.effects, effect) ? manifest.effects[effect] : []
   return cues.filter(([at]) => Number.isFinite(at) && at < duration + 0.3).map(([at, sound, gain]) => {

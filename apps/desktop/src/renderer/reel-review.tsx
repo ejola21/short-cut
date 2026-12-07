@@ -12,9 +12,9 @@ type Props = {
 const imageUrl = (path: string) => `sc-assets://bundle/${path}`
 export function LookPicker({ catalog, current, select }: { catalog: SceneCatalog; current?: string;
   select: (id: SceneCatalog['looks'][number]['id']) => void }) {
-  return <div className="grid looks">{catalog.looks.map(({ id, name }) => <button key={id} data-look={id}
+  return <div className="grid looks">{catalog.looks.map(({ id, name, surface, accentOnSurface }) => <button key={id} data-look={id}
     aria-pressed={current === id} onClick={() => select(id)}>
-    <span className="swatch" aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
+    <span className="swatch" style={surface && id !== 'mono' ? { background: surface, color: accentOnSurface } : undefined} aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
 }
 export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onRefreshStills, onPublish, onPlan, onCaptions, onCuts }: Props) {
   const [panel, setPanel] = useState<'captions' | 'scenes' | 'cuts' | 'looks' | null>(showScenes ? 'scenes' : null)
@@ -157,7 +157,7 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
         <div><button className="primary" disabled={busy || !restored.size} onClick={() => onCuts(restored)}>{ko.applyCuts}</button></div>
       </section>}
       {panel === 'looks' && <section><h2>{ko.looks}</h2><LookPicker catalog={catalog} current={plan.theme?.preset} select={(preset) => {
-        if (!busy) onPlan({ ...plan, theme: { preset } })
+        if (!busy) onPlan({ ...plan, theme: { ...plan.theme, preset } })
       }}/></section>}
     </div>}
   </section>

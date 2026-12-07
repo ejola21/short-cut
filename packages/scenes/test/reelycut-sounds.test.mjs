@@ -21,5 +21,6 @@ test('릴리컷 효과음의 순서와 크기는 글자 수 및 장면 길이를
     { at: 0.4, sound: 'reelycut-pop', gain: 0.8 * 0.55 },
   ])
   assert.deepEqual(reelycutCues('focus-pull-in', {}, 1), [])
+  assert.deepEqual(reelycutCues('R109', {}, 2), reelycutCues('pill-title', {}, 2))
   assert.deepEqual(reelycutCues('typewriter', { text: '한글 ABC', speed: 10 }, 1).map(({ at }) => at), [0, 0.2, 0.4])
 })

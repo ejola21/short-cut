@@ -38,17 +38,20 @@ export function workflowApi(bridge: ShortcutBridge) {
 }
 export type WorkflowApi = ReturnType<typeof workflowApi>
 
+const settingsTheme = ({ look: preset, accent }: Settings): Plan['theme'] =>
+  ({ preset, ...(accent && { overrides: { accent } }) })
+
 export function manualPlan(analysis: AnalysisSummary, settings: Settings): Plan {
   const durationSec = analysis.cuts?.outputDurationSec ?? analysis.transcript?.durationSec
   if (durationSec === undefined) throw new RequestError('not_found')
   return { schemaVersion: 1, kind: 'reel', source: { kind: 'analysis', path: '', durationSec },
-    output: { width: 1080, height: 1920, fps: settings.fps }, seed: 0, theme: { preset: settings.look }, sfx: settings.sfx,
+    output: { width: 1080, height: 1920, fps: settings.fps }, seed: 0, theme: settingsTheme(settings), sfx: settings.sfx,
     items: analysis.transcript?.segments.length ? [{ id: 'caption', sceneId: 'caption.basic', params: {}, start: 0, end: durationSec, layer: 'front' }] : [],
   }
 }
 export function applyChoices(plan: Plan, guide: GuideState, settings: Settings, catalog: SceneCatalog): Plan {
   const kinds = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  return { ...plan, output: { ...plan.output, fps: settings.fps }, theme: { preset: settings.look }, sfx: settings.sfx,
+  return { ...plan, output: { ...plan.output, fps: settings.fps }, theme: settingsTheme(settings), sfx: settings.sfx,
     items: plan.items.filter((item) => guide.choices.full || !item.sceneId.startsWith('full.')).map((item): PlanItem => {
       if (guide.choices.position === 'auto' || !kinds.get(item.sceneId)?.layout) return item
       return { ...item, params: { ...item.params, position: guide.choices.position } }

@@ -321,6 +321,33 @@ test('색 보정 세 가지가 지정 구간의 픽셀만 바꾼다', async (t) 
   assert.ok(after.every((value, i) => Math.abs(value - regular[i]) <= 3))
 })
 
+test('움직이는 룩은 LGPL FFmpeg로 도입부만 바꾸고 다음 화면은 원본을 유지한다', { timeout: 75_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { directory, tools, nativeCtx, source, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
+    'color=c=0xC7CFDB:s=360x640:r=30:d=1,drawgrid=w=24:h=24:t=1:c=0x192830,drawbox=x=80:y=100:w=100:h=60:c=0x638AAB:t=fill',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  const hashes = new Map()
+  let afterOpening
+  for (const preset of ['clean', 'fast-open', 'calm-open', 'typewriter']) {
+    const { artifacts } = await job('preview', { mode: 'stills', width: 240, times: [0.067, 0.9],
+      plan: { ...plan, source: { ...plan.source, durationSec: 1 }, theme: { preset }, items: [] } })
+    const frames = artifacts.filter(({ timeSec }) => timeSec !== undefined)
+    assert.equal(frames.length, 2)
+    hashes.set(preset, createHash('sha256').update(await readFile(frames[0].path)).digest('hex'))
+    const decoded = join(directory, `${preset}.rgb`)
+    await tools.ffmpeg(['-y', '-v', 'error', '-i', frames[1].path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', decoded], nativeCtx)
+    const settled = await readFile(decoded)
+    if (!afterOpening) afterOpening = settled
+    assert.equal(settled.length, afterOpening.length)
+    const delta = settled.reduce((sum, byte, index) => sum + Math.abs(byte - afterOpening[index]), 0) / settled.length
+    t.diagnostic(`${preset}: 도입부가 끝난 뒤 채널별 평균 차이 ${delta.toFixed(3)}/255`)
+    assert.ok(delta <= 1, preset)
+  }
+  assert.equal(new Set(hashes.values()).size, 4)
+})
+
 test('사람 마스크가 글자 전체를 가리면 앞 층으로 옮기고 경고한다', { timeout: 80_000 }, async (t) => {
   const f = await fixture(t)
   if (!f) return

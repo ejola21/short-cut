@@ -164,7 +164,7 @@ export interface SceneCatalogEntry {
 }
 export interface SceneCatalog {
   schemaVersion: 1
-  looks: { id: NonNullable<PlanTheme['preset']>; name: string }[]
+  looks: { id: NonNullable<PlanTheme['preset']>; name: string; surface?: string; accent?: string; accentOnSurface?: string }[]
   scenes: SceneCatalogEntry[]
   sounds?: { id: string; label: string; group: 'original' | 'reelycut' }[]
   templates?: { id: string; name: string; description?: string; path: string; deck?: Deck }[]
@@ -197,7 +197,7 @@ export interface PlanItem {
 }
 export type ThemeFont = 'Pretendard' | 'Black Han Sans' | 'LINE Seed Sans KR' | 'SUIT'
 export interface PlanTheme {
-  preset?: 'clean' | 'bold' | 'friendly' | 'mono'
+  preset?: 'clean' | 'bold' | 'friendly' | 'mono' | 'plain-mono' | 'warm' | 'navy' | 'fast-open' | 'calm-open' | 'typewriter'
   overrides?: Partial<{
     fontBody: ThemeFont; fontDisplay: ThemeFont; text: string; textOnVideo: string; accent: string
     surface: string; surfaceOpacity: number; stroke: string; radius: number

@@ -8,10 +8,13 @@ import { readJson, writeJson } from './files.ts'
 import type { enginePaths } from './paths.ts'
 import type { Route } from './transport.ts'
 import { ajv } from './validation.ts'
+import planSchema from '../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 
+const themeSchema = planSchema.properties.theme.properties
 const validate = ajv.compile<Partial<Settings>>({
   type: 'object', additionalProperties: false, properties: {
-    outputDir: { type: 'string', maxLength: 2000 }, fps: { enum: [30, 60] }, look: { enum: ['clean', 'bold', 'friendly', 'mono'] },
+    outputDir: { type: 'string', maxLength: 2000 }, fps: { enum: [30, 60] }, look: { enum: themeSchema.preset.enum },
+    accent: { ...themeSchema.overrides.properties.accent, type: ['string', 'null'] },
     sfx: { type: 'boolean' }, model: { enum: ['small', 'medium'] }, consentAt: { enum: [null, 'accepted'] },
     priority: { type: 'array', uniqueItems: true, minItems: 4, maxItems: 4, items: { enum: providerIds } },
   },

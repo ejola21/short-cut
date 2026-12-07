@@ -19,6 +19,7 @@ import { composite } from './composite.ts'
 import { collectSoundCues } from './sound-effects.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
+import { withLookOpening } from './look-opening.ts'
 
 type Paths = ReturnType<typeof enginePaths>
 export type RenderDependencies = {
@@ -49,9 +50,10 @@ export async function prepareComposite(
     readJson<Track>(paths.analysisFile(projectId, 'track.json')),
     isReadableFile(maskFile),
   ])
-  const { plan } = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
+  const validated = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
     durationSec: media.duration, transcript: Boolean(transcript), track: Boolean(track), mask: hasMask,
   })
+  const plan = withLookOpening(validated.plan)
   return {
     setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal),

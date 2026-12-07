@@ -21,11 +21,12 @@ app.whenReady().then(async () => {
     return phrase
   }
   try {
-    for (const scene of cards) {
+    for (const { id: preset } of compositor.catalog.looks) for (const scene of cards) {
       const defaults = Object.fromEntries(Object.entries(scene.options.properties).map(([name, value]) => [name, value.default]))
       const params = extend(defaults)
-      await compositor.setup({ kind: 'card', seed: 0, output,
+      const { warnings } = await compositor.setup({ kind: 'card', seed: 0, output, theme: { preset },
         items: [{ id: 'glyph', sceneId: scene.id, start: 0, end: 1, params: defaults }] })
+      assert.deepEqual(warnings, [], `${scene.id}/${preset}`)
       const regions = await compositor.window.webContents.executeJavaScript(`(async ({ module, params }) => {
         const { create } = await import(module)
         const root = document.createElement('section')
@@ -38,17 +39,18 @@ app.whenReady().then(async () => {
           const range = document.createRange()
           range.selectNodeContents(node)
           const boxes = [...range.getClientRects()].map(({ left, top, right, bottom }) => ({ left, top, right, bottom }))
-          return { clipped: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1, boxes }
+          return { clipped: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1, boxes,
+            width: [node.scrollWidth, node.clientWidth], height: [node.scrollHeight, node.clientHeight] }
         })
         root.remove()
         return regions
       })(${JSON.stringify({ module: `/scenes/${scene.directory}/${scene.module}`, params })})`)
-      assert.ok(regions.length >= 2, scene.id)
+      assert.ok(regions.length >= 2, `${scene.id}/${preset}`)
       for (const region of regions) {
-        assert.equal(region.clipped, false, scene.id)
+        assert.equal(region.clipped, false, `${scene.id}/${preset} ${JSON.stringify(region)}`)
         for (const box of region.boxes) {
           assert.ok(box.left >= 64.8 && box.right <= 1015.2 && box.top >= 81 && box.bottom <= 1269,
-            `${scene.id} ${JSON.stringify(box)}`)
+            `${scene.id}/${preset} ${JSON.stringify(box)}`)
         }
       }
     }
