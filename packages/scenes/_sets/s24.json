@@ -1,0 +1,32 @@
+{
+  "id": "S24",
+  "name": "증거 벽",
+  "description": "프로필과 영상 격자를 보여 주고 선택 상자와 네온 글자를 넣어요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R28",
+      "start": 0,
+      "end": 4,
+      "params": {}
+    },
+    {
+      "legacyId": "R45",
+      "start": 4,
+      "end": 7,
+      "params": {}
+    },
+    {
+      "legacyId": "R47",
+      "start": 7,
+      "end": 9,
+      "params": {}
+    },
+    {
+      "legacyId": "R68",
+      "start": 9,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

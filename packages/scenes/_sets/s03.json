@@ -1,0 +1,28 @@
+{
+  "id": "S3",
+  "name": "받는 법 3단계",
+  "description": "할 일을 차례로 확인하고 노란 테이프로 댓글을 안내해요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R05",
+      "start": 0,
+      "end": 1.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R11",
+      "start": 1.5,
+      "end": 7,
+      "params": {}
+    },
+    {
+      "legacyId": "R46",
+      "start": 7,
+      "end": 10,
+      "params": {
+        "text": "댓글에 '질감'"
+      }
+    }
+  ]
+}

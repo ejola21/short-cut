@@ -1,0 +1,32 @@
+{
+  "id": "S7",
+  "name": "DM 받는 법",
+  "description": "세 단계로 받는 법을 설명하고 메시지와 저장을 보여 줘요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R57",
+      "start": 0,
+      "end": 1.2,
+      "params": {}
+    },
+    {
+      "legacyId": "R93",
+      "start": 1.2,
+      "end": 5,
+      "params": {}
+    },
+    {
+      "legacyId": "R87",
+      "start": 5,
+      "end": 8.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R89",
+      "start": 8.5,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

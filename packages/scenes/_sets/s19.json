@@ -1,0 +1,36 @@
+{
+  "id": "S19",
+  "name": "잡지 느낌",
+  "description": "잡지 표지, 인용문과 기사 화면 뒤에 팔로우 카드를 넣어요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R21",
+      "start": 0,
+      "end": 3,
+      "params": {}
+    },
+    {
+      "legacyId": "R71",
+      "start": 3,
+      "end": 6,
+      "params": {
+        "text": "댓글 한 줄이면 DM으로 갑니다"
+      }
+    },
+    {
+      "legacyId": "R39",
+      "start": 6,
+      "end": 8.5,
+      "params": {
+        "text": "템플릿 100개 무료 배포"
+      }
+    },
+    {
+      "legacyId": "R13",
+      "start": 8.5,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

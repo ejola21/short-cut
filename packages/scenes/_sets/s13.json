@@ -1,0 +1,28 @@
+{
+  "id": "S13",
+  "name": "매거진 표지 훅",
+  "description": "잡지 표지로 시작해 번호 목록과 공유 화면으로 이어져요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R53",
+      "start": 0,
+      "end": 3.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R72",
+      "start": 3.5,
+      "end": 7.5,
+      "params": {
+        "text": "템플릿 100개|폰트 30종|가이드 PDF"
+      }
+    },
+    {
+      "legacyId": "R90",
+      "start": 7.5,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

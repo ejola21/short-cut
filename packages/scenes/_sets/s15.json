@@ -1,0 +1,36 @@
+{
+  "id": "S15",
+  "name": "다운로드 느낌",
+  "description": "폴더를 열고 내려받기 진행, 전송 완료와 링크 복사를 보여 줘요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R79",
+      "start": 0,
+      "end": 3,
+      "params": {}
+    },
+    {
+      "legacyId": "R80",
+      "start": 3,
+      "end": 6,
+      "params": {
+        "text": "카드뉴스 템플릿.zip"
+      }
+    },
+    {
+      "legacyId": "R96",
+      "start": 6,
+      "end": 8,
+      "params": {
+        "text": "DM 전송 완료"
+      }
+    },
+    {
+      "legacyId": "R81",
+      "start": 8,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

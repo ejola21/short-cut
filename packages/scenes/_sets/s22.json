@@ -1,0 +1,34 @@
+{
+  "id": "S22",
+  "name": "레트로 방송",
+  "description": "옛날 필름 느낌에 방송 자막 띠와 알림 표시를 더해요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R58",
+      "start": 0,
+      "end": 10,
+      "params": {}
+    },
+    {
+      "legacyId": "R20",
+      "start": 0,
+      "end": 3,
+      "params": {}
+    },
+    {
+      "legacyId": "R70",
+      "start": 3,
+      "end": 8,
+      "params": {
+        "text": "무료 템플릿 100개 배포 중"
+      }
+    },
+    {
+      "legacyId": "R88",
+      "start": 8,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

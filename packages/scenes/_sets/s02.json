@@ -1,0 +1,28 @@
+{
+  "id": "S2",
+  "name": "증거 먼저",
+  "description": "숫자 그래프와 기사 제목으로 보여 주고 댓글을 받아요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R37",
+      "start": 0,
+      "end": 3.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R33",
+      "start": 3.5,
+      "end": 7,
+      "params": {}
+    },
+    {
+      "legacyId": "R12",
+      "start": 7,
+      "end": 10,
+      "params": {
+        "text": "시트"
+      }
+    }
+  ]
+}

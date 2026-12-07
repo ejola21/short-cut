@@ -6,6 +6,8 @@ const { test } = require('node:test')
 const { enginePaths } = require('../src/main/engine/paths.ts')
 const { prepareRenderPlan, readPlan } = require('../src/main/engine/render/plans.ts')
 const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
+const { workflowRoute } = require('../src/main/engine/workflow.ts')
+const { applySet } = require('../../../packages/scenes/_sets/apply.mjs')
 
 const overlay = (id, options = { type: 'object' }, other = {}) => ({
   id, kind: 'overlay', layerHint: 'front', needs: [], options, ...other,
@@ -17,6 +19,64 @@ const create = (items) => ({
 const item = (sceneId, fields = {}) => ({ id: sceneId, sceneId, start: 0, end: 2, params: {}, ...fields })
 const analyze = { durationSec: 10, transcript: true, track: true }
 const assertKorean = (messages) => assert.ok(messages.length && messages.every((warning) => /[가-힣]/.test(warning)))
+
+test('릴리컷 세트를 영상 길이에 맞추고 번호의 장면과 함께 쓸 효과를 연결한다', async () => {
+  const catalog = JSON.parse(await readFile(join(__dirname, '../../../packages/scenes/dist/catalog.json'), 'utf8'))
+  for (const durationSec of [3, 10, 60]) {
+    const base = create([])
+    base.source.durationSec = durationSec
+    for (const set of catalog.sets) {
+      const applied = applySet(base, set, catalog.scenes)
+      const checked = validatePlan(applied, catalog, { ...analyze, durationSec, mask: true })
+      assert.equal(checked.plan.items.some(({ end }) => end > durationSec), false)
+      assert.equal(checked.plan.items.filter(({ speed }) => speed === 'fast').every(({ start, end }) => end - start <= 2), true)
+      assert.deepEqual(checked.warnings, [], set.id)
+    }
+  }
+  const plan = create([])
+  plan.source.durationSec = 10
+  const check = (id) => validatePlan(applySet(plan, catalog.sets.find((set) => set.id === id), catalog.scenes),
+    catalog, { ...analyze, mask: true }).plan.items
+  assert.equal(check('S6').some(({ sceneId, params }) => sceneId === 'camera.zoom-in' && params.motion === 'shoulder'), true)
+  assert.equal(check('S13').find(({ sceneId }) => sceneId === 'grade.moody').end, 3.5)
+  assert.ok(check('S16').some(({ sceneId, presetId, start, end, stills }) =>
+    sceneId === 'cta.follow' && presetId === 'card' && start === 8 && end === 10 && stills[0].crop === 'face'))
+  assert.equal(check('S18').some(({ sceneId, presetId }) => sceneId === 'chart.bars' && presetId === 'vs'), true)
+  const slide = applySet(plan, catalog.sets.find(({ id }) => id === 'S12'), catalog.scenes)
+  const shot = slide.items.find(({ sceneId }) => sceneId === 'prop.photo')
+  shot.presetId = 'slide-side'
+  shot.params.pos = 'side'
+  assert.ok(validatePlan(slide, catalog, { ...analyze, mask: true }).plan.items.some(({ sceneId, params, start, end }) =>
+    sceneId === 'camera.zoom-in' && params.motion === 'photo-side' && start === 3 && end === 6))
+})
+
+test('세트 적용 API가 원본 구성을 보존하고 현재 분석 길이로 새 구성을 저장한다', async (t) => {
+  const catalog = JSON.parse(await readFile(join(__dirname, '../../../packages/scenes/dist/catalog.json'), 'utf8'))
+  const directory = await mkdtemp(join(tmpdir(), 'short-cut-set-plan-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const paths = enginePaths(directory)
+  const projectId = '01K8M000000000000000000001'
+  const projectUrl = 'http://127.0.0.1/v1/projects/' + projectId
+  const route = workflowRoute(paths, () => ({}), catalog)
+  const post = (path, body) => route({ method: 'POST', url: new URL(projectUrl + path), body })
+  await assert.rejects(post('/set-plan', { setId: 'S11' }), { status: 400 })
+  await mkdir(paths.project(projectId).analysis, { recursive: true })
+  await writeFile(paths.analysisFile(projectId, 'transcript.json').file, JSON.stringify({ durationSec: 20, segments: [] }))
+  await assert.rejects(post('/set-plan', { setId: 'S23' }), { status: 404 })
+  const base = { ...create([]), theme: { preset: 'friendly' }, sfx: false }
+  const original = await post('/plans', base)
+  const result = await post('/set-plan', { setId: 's11', planId: original.body.id })
+  assert.equal(result.status, 201)
+  assert.notEqual(result.body.planId, original.body.id)
+  assert.equal(result.body.plan.source.durationSec, 20)
+  assert.equal(result.body.plan.theme.preset, 'friendly')
+  assert.equal(result.body.plan.sfx, false)
+  assert.deepEqual(result.body.plan.items.map(({ sceneId, start, end }) => [sceneId, start, end]), [
+    ['caption.pop', 0, 20], ['title.pill', 0, 7], ['fx.counter', 13, 16.6], ['cta.follow', 16.6, 20],
+  ])
+  assert.deepEqual((await readPlan(paths, projectId, original.body.id)).plan, base)
+  assert.equal((await readPlan(paths, projectId)).id, result.body.planId)
+})
 
 test('규칙 1: 구조가 맞으면 기본 30 fps와 명시 60 fps를 사용하고 잘못된 계획은 거부한다', () => {
   const catalog = { scenes: [overlay('fx.allowed')] }

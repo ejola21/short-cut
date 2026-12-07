@@ -1,0 +1,28 @@
+{
+  "id": "S5",
+  "name": "자료 미리보기",
+  "description": "결과물을 돌려 보여 주고 밝은 간판으로 댓글을 안내해요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R04",
+      "start": 0,
+      "end": 4,
+      "params": {}
+    },
+    {
+      "legacyId": "R31",
+      "start": 4,
+      "end": 7,
+      "params": {}
+    },
+    {
+      "legacyId": "R41",
+      "start": 7,
+      "end": 10,
+      "params": {
+        "text": "댓글에 템플릿|DM으로 보내요"
+      }
+    }
+  ]
+}

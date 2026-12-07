@@ -1,0 +1,32 @@
+{
+  "id": "S8",
+  "name": "숫자로 증명",
+  "description": "색이 퍼지는 화면 뒤에 조회수 그래프, 막대와 링크를 보여 줘요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R105",
+      "start": 0,
+      "end": 2,
+      "params": {}
+    },
+    {
+      "legacyId": "R104",
+      "start": 2,
+      "end": 5,
+      "params": {}
+    },
+    {
+      "legacyId": "R99",
+      "start": 5,
+      "end": 8,
+      "params": {}
+    },
+    {
+      "legacyId": "R81",
+      "start": 8,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

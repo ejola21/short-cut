@@ -1,0 +1,36 @@
+{
+  "id": "S14",
+  "name": "마감 임박",
+  "description": "3부터 세고 남은 시간, 짧은 알림과 프로필을 보여 줘요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R19",
+      "start": 0,
+      "end": 2.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R97",
+      "start": 2.5,
+      "end": 7,
+      "params": {
+        "text": "오늘 자정까지"
+      }
+    },
+    {
+      "legacyId": "R92",
+      "start": 7,
+      "end": 8.5,
+      "params": {
+        "text": "댓글 '폰트' 남기면 끝"
+      }
+    },
+    {
+      "legacyId": "R98",
+      "start": 8.5,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}

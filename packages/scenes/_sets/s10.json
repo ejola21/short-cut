@@ -1,0 +1,32 @@
+{
+  "id": "S10",
+  "name": "유료 vs 무료 2",
+  "description": "화면을 흔들어 확대하고 막대로 비교한 뒤 가격과 글자를 보여 줘요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R55",
+      "start": 0,
+      "end": 1.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R100",
+      "start": 1.5,
+      "end": 4.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R73",
+      "start": 4.5,
+      "end": 7.5,
+      "params": {}
+    },
+    {
+      "legacyId": "R69",
+      "start": 7.5,
+      "end": 10,
+      "params": {}
+    }
+  ]
+}
