@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.scribble",
+  "name": "손으로 그린 표시",
+  "description": "동그라미, 화살표, 반짝이가 얼굴 주위에 그려져요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "legacyId": "R22",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "여기!",
+        "title": "화면 글자"
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7,
+        "default": "#ffd60a",
+        "pattern": "^#[A-Fa-f0-9]{6}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.scribble",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "여기!",
+          "color": "#ffd60a"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.card-swipe",
+  "name": "카드 넘기기",
+  "description": "카드에 저장 표시가 찍힌 뒤 옆으로 넘어가요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "front",
+  "legacyId": "R78",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "stillFallback": "broll",
+  "sfx": {
+    "reelycut": "card-swipe"
+  },
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "저장",
+        "title": "화면 글자"
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.16,
+        "maximum": 0.5,
+        "default": 0.34
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "default": 4
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.card-swipe",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "저장",
+          "size": 0.34,
+          "count": 4
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

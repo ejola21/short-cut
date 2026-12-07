@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.photo",
+  "name": "설명을 붙인 사진",
+  "description": "사진을 옆에서 넣거나 손글씨와 화살표로 짚어 줘요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "front",
+  "stills": [
+    {
+      "at": "start"
+    }
+  ],
+  "stillFallback": "broll",
+  "presets": [
+    {
+      "id": "slide",
+      "name": "캡처 슬라이드",
+      "legacyId": "R114",
+      "options": {
+        "look": "slide"
+      },
+      "sfx": {
+        "reelycut": "screenshot-slide"
+      }
+    },
+    {
+      "id": "note",
+      "name": "사진과 손글씨",
+      "legacyId": "R115",
+      "options": {
+        "look": "note",
+        "size": 0.6
+      },
+      "sfx": {
+        "reelycut": "photo-note"
+      }
+    }
+  ],
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "look": {
+        "type": "string",
+        "enum": [
+          "slide",
+          "note"
+        ],
+        "default": "slide"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.2,
+        "maximum": 0.76,
+        "default": 0.44
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "이 표현을 기억해요",
+        "title": "화면 글자"
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "side": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right"
+        ]
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7,
+        "default": "#ffffff",
+        "pattern": "^#[A-Fa-f0-9]{6}$"
+      },
+      "angle": {
+        "type": "number",
+        "minimum": -26,
+        "maximum": 26,
+        "default": -5
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.photo",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "look": "slide",
+          "size": 0.44,
+          "text": "이 표현을 기억해요",
+          "color": "#ffffff",
+          "angle": -5
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8,
+  "sfx": {
+    "reelycut": "screenshot-slide"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.carousel-3d",
+  "name": "릴스 회전목마",
+  "description": "내 영상 장면이 어두워진 방에서 입체적으로 돌다가 멈춰요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "behind",
+  "legacyId": "R38",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "prop.carousel-3d",
+      "params": {
+        "part": "back"
+      },
+      "layer": "behind"
+    },
+    {
+      "sceneId": "prop.carousel-3d",
+      "params": {
+        "part": "front"
+      },
+      "layer": "front"
+    }
+  ],
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 16,
+        "default": 10
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 0.45,
+        "default": 0.3
+      },
+      "turns": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 5,
+        "default": 1.1
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "part": {
+        "type": "string",
+        "enum": [
+          "back",
+          "front",
+          "room"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.carousel-3d",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "count": 10,
+          "size": 0.3,
+          "turns": 1.1
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

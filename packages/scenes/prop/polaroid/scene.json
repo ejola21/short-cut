@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.polaroid",
+  "name": "즉석사진",
+  "description": "흰 테두리의 사진이 떨어지고 아래에 손글씨가 붙어요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "front",
+  "legacyId": "R77",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "stillFallback": "broll",
+  "sfx": {
+    "reelycut": "polaroid-drop"
+  },
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "표현|예문|가이드",
+        "title": "화면 글자"
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.14,
+        "maximum": 0.44,
+        "default": 0.3
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.polaroid",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "표현|예문|가이드",
+          "size": 0.3
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

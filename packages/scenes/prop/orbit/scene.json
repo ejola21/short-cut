@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.orbit",
+  "name": "머리 주위 회전",
+  "description": "내 영상 장면들이 머리 주위를 앞뒤로 돌아요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "behind",
+  "behindMask": "head",
+  "legacyId": "R04",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "prop.orbit",
+      "params": {
+        "part": "front"
+      },
+      "layer": "front"
+    }
+  ],
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "default": 6
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.08,
+        "maximum": 0.42,
+        "default": 0.2
+      },
+      "speed": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 10,
+        "default": 1.9
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "part": {
+        "type": "string",
+        "enum": [
+          "back",
+          "front"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.orbit",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "count": 6,
+          "size": 0.2,
+          "speed": 1.9
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}
