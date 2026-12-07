@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T020",
+  "group": "만들기 서식",
+  "title": "하이라이트 표지 세트",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "pastel_card",
+    "palette": "PK",
+    "handle": "@내계정"
+  },
+  "keyword": "커버",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "프로필 깔끔해지는\n하이라이트 커버 {40종}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true,
+        "gridImages": [
+          "photos/027",
+          "photos/041",
+          "photos/058",
+          "photos/073"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "하이라이트 아이콘이 제각각",
+          "색이 안 맞음",
+          "만들기 귀찮음"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "선 아이콘형",
+        "body": [
+          "흰 바탕 검정 선",
+          "20개"
+        ],
+        "number": "01",
+        "image": "photos/027"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "파스텔형",
+        "body": [
+          "5색 배경",
+          "10개"
+        ],
+        "number": "02",
+        "image": "photos/041"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "글자형",
+        "body": [
+          "한글 2글자",
+          "10개"
+        ],
+        "number": "03",
+        "image": "photos/058"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "PNG 다운로드"
+          },
+          {
+            "number": "2",
+            "text": "스토리에 올리기"
+          },
+          {
+            "number": "3",
+            "text": "하이라이트 커버 지정"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "커버",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

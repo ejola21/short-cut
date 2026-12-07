@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T085",
+  "group": "유형 찾기",
+  "title": "진짜 MBTI 테스트 링크",
+  "description": "질문으로 시작해 나에게 맞는 유형을 찾는 방법을 보여 줘요.",
+  "gallery": {
+    "layout": "pastel_card",
+    "palette": "LV",
+    "handle": "@내계정"
+  },
+  "keyword": "테스트",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "사회생활 MBTI 말고\n진짜 MBTI 찾기",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "유형 찾기"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "회사에서의 나 vs 집에서의 나",
+        "body": [
+          "검사할 때마다 결과가 바뀜",
+          "환경에 맞춘 답을 고르기 때문"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "이 테스트는",
+        "body": [
+          "상황 없이 본능 질문 20개",
+          "3분"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "이런 유형이 나와요",
+        "items": [
+          "INFP처럼 보이는 ENFP",
+          "ISTJ처럼 일하는 INFJ",
+          "ESTJ 가면의 INTP",
+          "결과 16가지 + 해설"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "테스트",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

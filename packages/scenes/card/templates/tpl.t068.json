@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T068",
+  "group": "돈 관리",
+  "title": "일을 소개하는 영어",
+  "description": "경험담을 먼저 들려주고 끝에서 숫자와 내용을 정리해요.",
+  "gallery": {
+    "layout": "phone_mock",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "영어 표현",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "{어떤 일을 하는지} 말해요",
+        "subtitle": "I work on this after hours.",
+        "tag": "영어 표현 연습",
+        "image": "broll/041"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "뜻부터 알아봐요",
+        "body": [
+          "I work on this after hours.",
+          "정규 근무 시간 뒤에 하는 일을 말해요."
+        ],
+        "image": "broll/041"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "한 문장을 소리 내어",
+        "body": [
+          "I work on this after hours.",
+          "무슨 일을 하는지 한 문장 덧붙여 보세요."
+        ],
+        "image": "broll/041"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "연습할 세 가지",
+        "items": [
+          "I work on this after hours.",
+          "정규 근무 시간 뒤에 하는 일을 말해요.",
+          "무슨 일을 하는지 한 문장 덧붙여 보세요."
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "세 번 연습해요",
+        "items": [
+          {
+            "number": "1",
+            "text": "첫 예문을 천천히 읽어요."
+          },
+          {
+            "number": "2",
+            "text": "소리 내어 따라 해요."
+          },
+          {
+            "number": "3",
+            "text": "내 문장을 댓글로 남겨요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "예문을 저장하고\n다시 써 보세요",
+        "keyword": "영어 표현",
+        "guide": "댓글에 오늘 연습한 한 문장을 남겨 주세요.",
+        "button": "한 문장 남기기"
+      }
+    }
+  ]
+}

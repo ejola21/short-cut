@@ -86,6 +86,7 @@ async function setup({ plan, catalog, transcript, track }) {
           theme,
           start: item.start,
           hookEnd: Math.min(7, transcript?.segments.find(({ end }) => end >= 3)?.end ?? 5),
+          cardGallery: plan.cardGallery,
           size: { width: plan.output.width, height: plan.output.height },
           duration: item.end - item.start,
           seed,

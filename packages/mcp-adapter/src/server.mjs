@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
-import { registerWorkflow } from './workflow.mjs'
+import { matchesTemplate, registerWorkflow, templateNumber } from './workflow.mjs'
 import { EngineError } from './engine.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 
@@ -37,17 +37,25 @@ export function createServer(engine) {
     return answer(`short-cut ${health.engineVersion}에 연결했어요. 더 정확한 받아쓰기는 ${states[models.whisperMedium] ?? '상태 확인 필요'}, 더 빠른 받아쓰기는 ${states[models.whisperSmall] ?? '상태 확인 필요'}예요.`, health)
   })
 
-  tool('scenes_list', '영상에 넣을 수 있는 자막, 제목, 화면 효과를 보여 줘요.', z.object({
+  tool('scenes_list', '영상에 넣을 장면과 카드뉴스 만들기 예시를 보여 줘요.', z.object({
     category: z.string().optional(), use: z.enum(['hook', 'body', 'proof', 'cta', 'any']).optional(),
-  }), async ({ category, use }, call) => {
+    template: templateNumber.optional(),
+  }), async ({ category, use, template }, call) => {
     const catalog = await call('GET', '/v1/catalog')
-    const scenes = catalog.scenes.filter((scene) => (!category || scene.category === category) &&
+    const scenes = catalog.scenes.filter((scene) => !template && (!category || scene.category === category) &&
       (!use || scene.uses.includes(use) || scene.uses.includes('any')))
       .map(({ id, name, description, kind, category, uses, presets, legacyId }) => ({ id, name, description, kind, category, uses,
         ...(category === 'motion' && legacyId && { legacyId }),
         ...(presets && { presets: presets.map(({ id, name, params }) => ({ id, name, params })) }) }))
-    return answer(scenes.map(({ name, description, legacyId }) => [legacyId, name, description].filter(Boolean).join(' · ')).join('\n') ||
-      '조건에 맞는 장면이 없어요. 다른 종류를 골라 보세요.', { scenes })
+    const templates = (!use && (!category || category === 'card') ? catalog.templates ?? [] : [])
+      .filter((entry) => !template || matchesTemplate(entry, template))
+      .map(({ id, legacyId, name, group, description }) => ({ id, legacyId, name, group, description }))
+    const labels = [
+      ...scenes.map(({ name, description, legacyId }) => [legacyId, name, description].filter(Boolean).join(' · ')),
+      ...templates.map(({ legacyId, name, group }) => [legacyId, name, group].filter(Boolean).join(' · ')),
+    ]
+    return answer(labels.join('\n') || '조건에 맞는 장면이나 예시가 없어요. 다른 종류를 골라 보세요.',
+      { scenes, ...(templates.length && { templates }) })
   })
 
   registerWorkflow(tool, answer)

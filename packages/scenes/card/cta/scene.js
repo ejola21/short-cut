@@ -1,6 +1,9 @@
 import { createCard } from '../../_kit/card.mjs'
+import { createGalleryCard } from '../../_kit/card-gallery.mjs'
 
-export function create(root, { params }) {
+export function create(root, context) {
+  const { params, cardGallery } = context
+  if (cardGallery) return createGalleryCard(root, context, 'cta')
   return createCard(root, ({ text, panel, icon, header }) => {
     header('내 문장으로 연습하기')
     text(params.headline, 78, 248, 924, 358, { max: 95, min: 44, display: true })

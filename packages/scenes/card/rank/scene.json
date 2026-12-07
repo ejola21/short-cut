@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "card.rank",
+  "name": "순위를 알려 주는 카드",
+  "description": "큰 숫자와 함께 항목과 까닭을 보여 줘요.",
+  "kind": "card",
+  "category": "card",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": null,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "title",
+    "body[]"
+  ],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 360,
+        "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$",
+        "default": "가장 자주 쓰는 인사"
+      },
+      "rank": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999,
+        "default": 1
+      },
+      "body": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360,
+          "pattern": "^[\\t\\r\\n\\x20-\\x7E\\u3131-\\u3163\\uac00-\\ud7a3‘’“”…「」·–—]+$"
+        },
+        "default": [
+          "{Take your time.} 천천히 해도 돼요.",
+          "서두르지 않아도 될 때 써 보세요."
+        ]
+      },
+      "image": {
+        "enum": [
+          "photos/001",
+          "photos/014",
+          "photos/027",
+          "photos/041",
+          "photos/058",
+          "photos/073",
+          "photos/before",
+          "photos/after",
+          "broll/001",
+          "broll/014",
+          "broll/027",
+          "broll/041",
+          "broll/058"
+        ]
+      }
+    }
+  },
+  "license": "LicenseRef-ReelyCut",
+  "size": [
+    1080,
+    1350
+  ],
+  "summaryKey": "title"
+}

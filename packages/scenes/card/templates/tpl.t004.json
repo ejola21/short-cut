@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T004",
+  "group": "만들기 서식",
+  "title": "노션 서식 모음",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "notion_doc",
+    "palette": "W_K",
+    "handle": "@내계정"
+  },
+  "keyword": "노션",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "영어 공부에 쓰는\n노션 서식 {37개}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true,
+        "gridImages": [
+          "broll/001",
+          "broll/014",
+          "broll/058",
+          "photos/001"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "할 일은 많은데 정리가 안 됨",
+          "템플릿 찾다가 하루 다 감",
+          "만들다 포기한 적 3번 이상"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "주간 플래너",
+        "body": [
+          "월~일 한 화면",
+          "할 일·일정·메모 한 번에"
+        ],
+        "number": "01",
+        "image": "broll/001"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "독서 노트",
+        "body": [
+          "책 표지 자동 불러오기",
+          "한 줄 평 · 별점 · 인용"
+        ],
+        "number": "02",
+        "image": "broll/014"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "가계부",
+        "body": [
+          "카테고리별 자동 합계",
+          "월별 그래프까지"
+        ],
+        "number": "03",
+        "image": "broll/058"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "링크 열고 [복제]"
+          },
+          {
+            "number": "2",
+            "text": "내 워크스페이스에 저장"
+          },
+          {
+            "number": "3",
+            "text": "항목 채우기"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "노션",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

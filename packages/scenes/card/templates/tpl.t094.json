@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T094",
+  "group": "생활과 공부",
+  "title": "제주 코스 지도",
+  "description": "세 가지 주제로 나누고 확인할 일을 목록으로 보여 줘요.",
+  "gallery": {
+    "layout": "map_pin",
+    "palette": "SB",
+    "handle": "@내계정"
+  },
+  "keyword": "제주",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "제주 3박 4일\n코스 지도",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "생활과 공부"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "CHAPTER 1  1일차 동쪽",
+        "items": [
+          "성산 - 섭지코지 - 광치기",
+          "이동 20분 단위",
+          "웨이팅 없는 시간대"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "CHAPTER 2  2일차 남쪽",
+        "items": [
+          "쇠소깍 - 올레 7코스 - 중문",
+          "맛집 3곳",
+          "노을 시간"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "CHAPTER 3  3~4일차 서쪽",
+        "items": [
+          "협재 - 금능 - 애월 카페",
+          "렌터카 반납 동선",
+          "공항 30분 전"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "제주",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

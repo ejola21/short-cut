@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T044",
+  "group": "AI 쓰는 법",
+  "title": "룩북 질문 예시 30개",
+  "description": "한 주제에 딸린 여러 가지 예를 묶어서 차례로 보여 줘요.",
+  "gallery": {
+    "layout": "magazine",
+    "palette": "CR_B",
+    "handle": "@내계정"
+  },
+  "keyword": "패션",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "패션 룩북\n프롬프트 {30개}.zip",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법",
+        "image": "broll/014"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "01  스튜디오 8",
+        "items": [
+          "흰 배경 전신",
+          "회색 배경 반신",
+          "컬러 배경 포인트"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "02  거리 스냅 8",
+        "items": [
+          "도심 횡단보도",
+          "골목 벽",
+          "카페 앞"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "03  계절 8",
+        "items": [
+          "봄 트렌치",
+          "여름 린넨",
+          "겨울 코트"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.list",
+      "params": {
+        "heading": "04  쓰는 법",
+        "items": [
+          "모델 시트 먼저",
+          "의상만 교체",
+          "9:16 비율"
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "패션",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T060",
+  "group": "AI 쓰는 법",
+  "title": "AI 음악·BGM 질문 예시",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "neon_dark",
+    "palette": "PP",
+    "handle": "@내계정"
+  },
+  "keyword": "BGM",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "영상 BGM\nAI로 만드는 프롬프트",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법",
+        "image": "photos/after"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "그냥 하면 왜 안 될까?",
+        "body": [
+          "장르만 쓰면 뻔한 음악",
+          "길이·구조 지정이 없음"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "핵심 원리 3가지",
+        "items": [
+          "분위기 + 악기 + 템포(BPM)",
+          "구조 (인트로-빌드업-드롭)",
+          "길이 15·30·60초"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "브이로그",
+        "body": [
+          "어쿠스틱 90BPM",
+          "따뜻함"
+        ],
+        "number": "01",
+        "image": "photos/before"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "정보 릴스",
+        "body": [
+          "로파이 80BPM",
+          "집중"
+        ],
+        "number": "02",
+        "image": "broll/001"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "제품 소개",
+        "body": [
+          "일렉 120BPM",
+          "빌드업"
+        ],
+        "number": "03",
+        "image": "broll/014"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "BGM",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T091",
+  "group": "생활과 공부",
+  "title": "영어 표현집 100",
+  "description": "한 주제에 딸린 여러 가지 예를 묶어서 차례로 보여 줘요.",
+  "gallery": {
+    "layout": "sticky_note",
+    "palette": "W_K",
+    "handle": "@내계정"
+  },
+  "keyword": "영어",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "외국인 앞에서 막히는\n영어 표현 {100개}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "생활과 공부"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "01  카페·식당 25",
+        "items": [
+          "Can I get a ~?",
+          "For here or to go?",
+          "Could we get the check?"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "02  길·교통 25",
+        "items": [
+          "How do I get to ~?",
+          "Is it far from here?",
+          "Does this bus go to ~?"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "03  리액션 25",
+        "items": [
+          "No way!",
+          "That's fair.",
+          "I'm down."
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.list",
+      "params": {
+        "heading": "04  비즈니스 25",
+        "items": [
+          "Let's circle back.",
+          "Just to confirm,",
+          "I'll keep you posted."
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "영어",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T083",
+  "group": "인스타그램 운영",
+  "title": "쇼츠 대본 공식",
+  "description": "한 주제에 딸린 여러 가지 예를 묶어서 차례로 보여 줘요.",
+  "gallery": {
+    "layout": "black_bold",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "대본",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "쇼츠 대본 공식\n{15개}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "인스타그램 운영"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "01  정보형 5",
+        "items": [
+          "훅 - 3가지 - 저장",
+          "20초",
+          "자막 7자"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "02  썰형 5",
+        "items": [
+          "상황 - 반전 - 결말",
+          "~음 말투",
+          "30초"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "03  제품형 5",
+        "items": [
+          "불편 - 해결 - 가격",
+          "링크 댓글",
+          "25초"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.list",
+      "params": {
+        "heading": "04  쓰는 법",
+        "items": [
+          "초당 7자",
+          "장면 2초",
+          "마지막 댓글 유도"
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "대본",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

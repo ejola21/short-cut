@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T026",
+  "group": "정부 지원",
+  "title": "이달 정부지원금 총정리",
+  "description": "항목별로 한 장씩 소개하고 끝에서 한눈에 정리해요.",
+  "gallery": {
+    "layout": "black_bold",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "지원금",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "신청 가능한\n정부지원금 {총정리}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "정부 지원"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "청년도약계좌",
+        "body": [
+          "만 19~34세",
+          "5년 만기 정부 기여금"
+        ],
+        "number": "01",
+        "note": "최대 5천만 원"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "청년 월세 지원",
+        "body": [
+          "무주택 청년 독립가구",
+          "12개월"
+        ],
+        "number": "02",
+        "note": "월 20만 원"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "국민취업지원제도",
+        "body": [
+          "구직 중 청년·중장년",
+          "6개월 + 취업 성공수당"
+        ],
+        "number": "03",
+        "note": "월 50만 원"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "근로장려금",
+        "body": [
+          "소득 기준 충족 가구",
+          "5월 신청"
+        ],
+        "number": "04",
+        "note": "최대 330만 원"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.list",
+      "params": {
+        "heading": "한눈에 정리",
+        "items": [
+          "청년도약계좌 · 최대 5천만 원",
+          "청년 월세 지원 · 월 20만 원",
+          "국민취업지원제도 · 월 50만 원",
+          "근로장려금 · 최대 330만 원"
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "지원금",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

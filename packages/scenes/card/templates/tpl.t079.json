@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T079",
+  "group": "인스타그램 운영",
+  "title": "한 달 콘텐츠 달력",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "table_compare",
+    "palette": "MT",
+    "handle": "@내계정"
+  },
+  "keyword": "캘린더",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "한 달 콘텐츠\n캘린더 템플릿",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "인스타그램 운영",
+        "grid": true,
+        "gridImages": [
+          "broll/014",
+          "broll/027",
+          "broll/041",
+          "broll/058"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "뭘 올릴지 매일 고민",
+          "주제가 들쭉날쭉",
+          "기록이 없어 분석 불가"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "월간 보기",
+        "body": [
+          "주제 기둥 4개 색",
+          "업로드 요일"
+        ],
+        "number": "01",
+        "image": "broll/014"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "주간 보기",
+        "body": [
+          "제목·훅·키워드",
+          "제작 상태"
+        ],
+        "number": "02",
+        "image": "broll/027"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "성과 기록",
+        "body": [
+          "조회·저장·댓글",
+          "다음 달 반영"
+        ],
+        "number": "03",
+        "image": "broll/041"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "노션·구글시트 복제"
+          },
+          {
+            "number": "2",
+            "text": "기둥 4개 정하기"
+          },
+          {
+            "number": "3",
+            "text": "매주 일요일 채우기"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "캘린더",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T038",
+  "group": "정부 지원",
+  "title": "건강검진·의료 혜택",
+  "description": "항목별로 한 장씩 소개하고 끝에서 한눈에 정리해요.",
+  "gallery": {
+    "layout": "white_clean",
+    "palette": "MT",
+    "handle": "@내계정"
+  },
+  "keyword": "건강",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "몰라서 안 받는\n의료 혜택",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "정부 지원",
+        "image": "broll/058"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "국가건강검진",
+        "body": [
+          "2년마다",
+          "20세 이상"
+        ],
+        "number": "01",
+        "note": "무료"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "암 검진",
+        "body": [
+          "위·대장·유방 등",
+          "연령별"
+        ],
+        "number": "02",
+        "note": "무료·10%"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "치과 스케일링",
+        "body": [
+          "19세 이상",
+          "1만 원대"
+        ],
+        "number": "03",
+        "note": "연 1회 보험"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "정신건강 상담 바우처",
+        "body": [
+          "전국민 마음투자",
+          "지자체 신청"
+        ],
+        "number": "04",
+        "note": "8회 지원"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.list",
+      "params": {
+        "heading": "한눈에 정리",
+        "items": [
+          "국가건강검진 · 무료",
+          "암 검진 · 무료·10%",
+          "치과 스케일링 · 연 1회 보험",
+          "정신건강 상담 바우처 · 8회 지원"
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "건강",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

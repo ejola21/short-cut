@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T036",
+  "group": "정부 지원",
+  "title": "1인 가구 혜택",
+  "description": "항목별로 한 장씩 소개하고 끝에서 한눈에 정리해요.",
+  "gallery": {
+    "layout": "sticky_note",
+    "palette": "W_K",
+    "handle": "@내계정"
+  },
+  "keyword": "혜택",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "1인 가구\n혜택 {모음}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "정부 지원"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "1인 가구 안심 패키지",
+        "body": [
+          "지자체",
+          "여성·청년"
+        ],
+        "number": "01",
+        "note": "방범 세트"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "월세 세액공제",
+        "body": [
+          "연 750만 원 한도",
+          "연말정산"
+        ],
+        "number": "02",
+        "note": "최대 17%"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "전기·가스 절감 캐시백",
+        "body": [
+          "한전·가스공사",
+          "앱 신청"
+        ],
+        "number": "03",
+        "note": "절감량만큼"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "병원 동행 서비스",
+        "body": [
+          "서울 등",
+          "예약제"
+        ],
+        "number": "04",
+        "note": "시간당 5천 원"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.list",
+      "params": {
+        "heading": "한눈에 정리",
+        "items": [
+          "1인 가구 안심 패키지 · 방범 세트",
+          "월세 세액공제 · 최대 17%",
+          "전기·가스 절감 캐시백 · 절감량만큼",
+          "병원 동행 서비스 · 시간당 5천 원"
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "혜택",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

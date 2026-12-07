@@ -167,7 +167,24 @@ export interface SceneCatalog {
   looks: { id: NonNullable<PlanTheme['preset']>; name: string; surface?: string; accent?: string; accentOnSurface?: string }[]
   scenes: SceneCatalogEntry[]
   sounds?: { id: string; label: string; group: 'original' | 'reelycut' }[]
-  templates?: { id: string; name: string; description?: string; path: string; deck?: Deck }[]
+  templates?: CardTemplate[]
+}
+
+export interface CardTemplate {
+  id: string
+  name: string
+  description?: string
+  path: string
+  legacyId?: string
+  group?: string
+  thumbnail?: string
+  deck?: Deck
+}
+
+export interface CardGallery {
+  layout: string
+  palette: string
+  handle: string
 }
 
 export interface DeckSlide {
@@ -183,6 +200,9 @@ export interface Deck {
   description?: string
   theme?: PlanTheme
   keyword?: string
+  legacyId?: string
+  group?: string
+  gallery?: CardGallery
   slides: DeckSlide[]
   caption?: { lines?: string[]; hashtags?: string[] }
 }
