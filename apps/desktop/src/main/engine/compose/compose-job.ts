@@ -1,13 +1,13 @@
 import { performance } from 'node:perf_hooks'
 import { join } from 'node:path'
-import type { Jumpcut, SceneCatalog, Track } from '@short-cut/schema'
+import type { CutList, Jumpcut, SceneCatalog, Track } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobHandler } from '../handlers.ts'
 import { isReadableFile } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
-import { projectCameraCrops } from '../render/camera.ts'
+import { jumpcutBoundaries, projectCameraCrops } from '../render/camera.ts'
 import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
 import { fileArtifact, renderMedia } from '../render/render-job.ts'
@@ -88,7 +88,7 @@ export async function validateProjectComposition(raw: unknown, catalog: SceneCat
   const track = usableTrack(layoutInput?.track)
   if (!plan || !track || !sceneDirectory) return prepared.finish(layoutInput)
   const output = { ...plan.output, fps: plan.output.fps ?? 30 }
-  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, input.duration, signal)
+  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, input.duration, signal, layoutInput?.cuts)
   return prepared.finish({ ...layoutInput, crops })
 }
 
@@ -104,6 +104,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
     type: 'compose', lane: 'ai', inputSchema,
     async preflight(raw, project) {
       const input = raw as Input
+      if (input.jumpcut !== undefined && input.target !== 'reel') throw invalidInput('점프컷은 릴스에서 골라 주세요.')
       if (input.templateId && (input.target !== 'cardnews' || !catalog.templates?.some(({ id, deck }) => id === input.templateId && deck))) {
         throw invalidInput('카드뉴스 템플릿을 확인해 주세요.')
       }
@@ -124,9 +125,10 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         media && isReadableFile(media.maskFile),
         settings?.({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined }),
       ])
-      const layoutInput: ComposeLayoutInput | undefined = media
-        ? { transcript: script, track: hasTrack ? await readJson<Track>(media.trackFile) : undefined, hasMask }
-        : undefined
+      const track = media && hasTrack ? await readJson<Track>(media.trackFile) : undefined
+      const cuts = track && jumpcut && jumpcut !== 'none'
+        ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), track.fps) : undefined
+      const layoutInput: ComposeLayoutInput | undefined = media ? { transcript: script, track, hasMask, cuts } : undefined
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
       const { look, accent, sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
       const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx, jumpcut,

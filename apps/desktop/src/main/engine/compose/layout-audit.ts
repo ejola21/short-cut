@@ -4,7 +4,7 @@ import { faceUnion, fixedTextSpans, frameHeads, occupiedBoxes, resolveLayouts } 
 import type { CameraCrop } from '../render/layout.ts'
 import type { ComposeInput } from './rules.ts'
 
-export type ComposeLayoutInput = { transcript?: Transcript; track?: Track; hasMask?: boolean; crops?: CameraCrop[] }
+export type ComposeLayoutInput = { transcript?: Transcript; track?: Track; hasMask?: boolean; crops?: CameraCrop[]; cuts?: number[] }
 
 export function usableTrack(track?: Track) {
   return track && Array.isArray(track.frames) && track.fps > 0 ? track : undefined
