@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m40",
+  "legacyId": "M40",
+  "name": "블록 쌓기",
+  "description": "색 블록이 하나씩 내려와 쌓여요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "l1",
+    "l2",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 한 줄",
+        "default": "하나씩 쌓다 보면",
+        "maxLength": 250
+      },
+      "l1": {
+        "type": "string",
+        "title": "블록 판에 찍히는 첫 줄(4자 안쪽)",
+        "default": "어느새",
+        "maxLength": 250
+      },
+      "l2": {
+        "type": "string",
+        "title": "블록 판에 찍히는 둘째 줄(4자 안쪽)",
+        "default": "완성",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "오늘도 {한 칸} 올려요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m40",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "하나씩 쌓다 보면",
+          "l1": "어느새",
+          "l2": "완성",
+          "sub": "오늘도 {한 칸} 올려요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

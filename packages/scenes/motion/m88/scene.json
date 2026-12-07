@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m88",
+  "legacyId": "M88",
+  "name": "화살 흐름",
+  "description": "화살표가 흐르다가 가운데 낱말을 가리켜요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "word",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "위 검은 알약 한 줄",
+        "default": "다들 그냥 지나치지만",
+        "maxLength": 250
+      },
+      "word": {
+        "type": "string",
+        "title": "큰 화살표가 가리키는 낱말(3자 안쪽)",
+        "default": "여기",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "{딱 하나}만 보고 가세요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m88",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "다들 그냥 지나치지만",
+          "word": "여기",
+          "sub": "{딱 하나}만 보고 가세요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

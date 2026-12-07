@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m38",
+  "legacyId": "M38",
+  "name": "줄무늬 쓸기",
+  "description": "알록달록한 줄무늬가 화면을 가로질러요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 5.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "pre",
+    "big",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "pre": {
+        "type": "string",
+        "title": "처음 노란 화면의 한마디",
+        "default": "잠깐만요",
+        "maxLength": 250
+      },
+      "big": {
+        "type": "string",
+        "title": "줄무늬가 지나간 뒤 큰 단어(4자 안쪽)",
+        "default": "주목",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "큰 단어 아래 한 줄({강조})",
+        "default": "이것만 {알고} 가세요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 5.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m38",
+        "start": 0,
+        "end": 5.5,
+        "layer": "front",
+        "params": {
+          "pre": "잠깐만요",
+          "big": "주목",
+          "sub": "이것만 {알고} 가세요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.466666666666667
+}

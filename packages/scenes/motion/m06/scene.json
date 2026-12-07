@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m06",
+  "legacyId": "M06",
+  "name": "도형 타일",
+  "description": "여러 모양이 바둑판처럼 화면을 채워요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "plate",
+    "foot"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "plate": {
+        "type": "string",
+        "title": "가운데 알약({강조})",
+        "default": "매일 {다르게}",
+        "maxLength": 250
+      },
+      "foot": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "같은 조각, {다른 그림}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m06",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "plate": "매일 {다르게}",
+          "foot": "같은 조각, {다른 그림}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m86",
+  "legacyId": "M86",
+  "name": "뒤집는 판",
+  "description": "여러 조각이 뒤집히며 큰 낱말을 보여 줘요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "word",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "낱말 위 작은 줄",
+        "default": "뒤집어 보면",
+        "maxLength": 250
+      },
+      "word": {
+        "type": "string",
+        "title": "판 위에 드러나는 큰 낱말(4자 안쪽, {강조})",
+        "default": "새 소식",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "낱말 아래 알약 한 줄({강조})",
+        "default": "{이번 주} 달라진 세 가지",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m86",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "뒤집어 보면",
+          "word": "새 소식",
+          "sub": "{이번 주} 달라진 세 가지"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

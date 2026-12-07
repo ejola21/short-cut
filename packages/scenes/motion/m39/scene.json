@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m39",
+  "legacyId": "M39",
+  "name": "물결 원",
+  "description": "물결처럼 퍼지는 원 안에 글자가 보여요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "word",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 한 줄",
+        "default": "이번 주에 나와요",
+        "maxLength": 250
+      },
+      "word": {
+        "type": "string",
+        "title": "가운데 원 안 단어(3자 안쪽)",
+        "default": "신상",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 알약 한 줄({강조})",
+        "default": "{금요일} 오전 10시 공개",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m39",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "이번 주에 나와요",
+          "word": "신상",
+          "last": "{금요일} 오전 10시 공개"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

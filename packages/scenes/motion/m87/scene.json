@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m87",
+  "legacyId": "M87",
+  "name": "상자 쌓기",
+  "description": "상자가 쌓이면서 화면의 숫자가 올라가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "도형",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "num",
+    "line"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "숫자 위 작은 줄",
+        "default": "오늘로 벌써",
+        "maxLength": 250
+      },
+      "num": {
+        "type": "string",
+        "title": "큰 숫자(숫자로 시작하면 상자가 쌓일 때마다 올라가요)",
+        "default": "30일",
+        "maxLength": 250
+      },
+      "line": {
+        "type": "string",
+        "title": "숫자 아래 글({강조}, | 로 줄바꿈, 한 줄 8자 안쪽)",
+        "default": "{하루 한 칸}씩|쌓아 왔어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m87",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "오늘로 벌써",
+          "num": "30일",
+          "line": "{하루 한 칸}씩|쌓아 왔어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}
