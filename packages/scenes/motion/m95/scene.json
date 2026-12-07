@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m95",
+  "legacyId": "M95",
+  "name": "캐릭터 깜짝 알람",
+  "description": "졸던 인물이 알람에 놀라 눈을 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "t1",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "졸고 있을 때 뜨는 혼잣말(10자 안쪽)",
+        "default": "조금만 더 있다가…",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "알람 뒤 큰 문구({강조}, 7자 안쪽)",
+        "default": "{시작}할 시간!",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "큰 문구 아래 한 줄(14자 안쪽)",
+        "default": "미뤄 둔 일, 지금 꺼내요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m95",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "조금만 더 있다가…",
+          "t1": "{시작}할 시간!",
+          "sub": "미뤄 둔 일, 지금 꺼내요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m93",
+  "legacyId": "M93",
+  "name": "캐릭터 상자 도착",
+  "description": "인물이 상자를 받아 들고 도착 소식을 전해요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "t1",
+    "sub",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "기다리던 소식",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "큰 문구({강조}, 7자 안쪽)",
+        "default": "도착{했어요}!",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "큰 문구 아래 한 줄(14자 안쪽)",
+        "default": "이번 주 신상품이 왔어요",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "상자에 붙은 쪽지(5자 안쪽)",
+        "default": "오늘 도착",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m93",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "기다리던 소식",
+          "t1": "도착{했어요}!",
+          "sub": "이번 주 신상품이 왔어요",
+          "tag": "오늘 도착"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

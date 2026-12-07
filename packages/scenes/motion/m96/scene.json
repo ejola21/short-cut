@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m96",
+  "legacyId": "M96",
+  "name": "캐릭터 팻말 들기",
+  "description": "인물이 팻말을 뒤집어 질문과 답을 차례로 보여 줘요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "la",
+    "q",
+    "lb",
+    "ans"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "한 번 더 알려드려요",
+        "maxLength": 250
+      },
+      "la": {
+        "type": "string",
+        "title": "앞면 꼬리표(3자 안쪽)",
+        "default": "질문",
+        "maxLength": 250
+      },
+      "q": {
+        "type": "string",
+        "title": "팻말 앞면 문구(|로 줄바꿈, {강조}, 한 줄 7자 안쪽)",
+        "default": "주말에도|{문 여나요?}",
+        "maxLength": 250
+      },
+      "lb": {
+        "type": "string",
+        "title": "뒷면 꼬리표(3자 안쪽)",
+        "default": "대답",
+        "maxLength": 250
+      },
+      "ans": {
+        "type": "string",
+        "title": "팻말 뒷면 문구(|로 줄바꿈, {강조}, 한 줄 7자 안쪽)",
+        "default": "네! {매일}|열어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m96",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "한 번 더 알려드려요",
+          "la": "질문",
+          "q": "주말에도|{문 여나요?}",
+          "lb": "대답",
+          "ans": "네! {매일}|열어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

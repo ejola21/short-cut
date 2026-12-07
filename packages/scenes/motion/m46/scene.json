@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m46",
+  "legacyId": "M46",
+  "name": "캐릭터 둘이 대화",
+  "description": "인물 두 명이 차례로 말풍선을 띄워요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "tt",
+    "q",
+    "a"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "tt": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "자주 받는 {질문}",
+        "maxLength": 250
+      },
+      "q": {
+        "type": "string",
+        "title": "왼쪽 친구의 질문(12자 안쪽, {강조})",
+        "default": "매일 올려야 해요?",
+        "maxLength": 250
+      },
+      "a": {
+        "type": "string",
+        "title": "오른쪽 친구의 답(12자 안쪽, {강조})",
+        "default": "{주 3번}이면 충분해요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m46",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "tt": "자주 받는 {질문}",
+          "q": "매일 올려야 해요?",
+          "a": "{주 3번}이면 충분해요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

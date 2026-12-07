@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m48",
+  "legacyId": "M48",
+  "name": "캐릭터 아하",
+  "description": "고민하던 인물 위에 생각이 떠올라요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "q",
+    "aha",
+    "sol"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "title": "고민하는 혼잣말(10자 안쪽)",
+        "default": "뭘 올려야 하지…",
+        "maxLength": 250
+      },
+      "aha": {
+        "type": "string",
+        "title": "깨닫는 큰 글자(4자 안쪽)",
+        "default": "아하!",
+        "maxLength": 250
+      },
+      "sol": {
+        "type": "string",
+        "title": "해결 한 줄({강조}, 14자 안쪽)",
+        "default": "{받은 질문}부터 답하면 되네",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.2
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m48",
+        "start": 0,
+        "end": 6.2,
+        "layer": "front",
+        "params": {
+          "q": "뭘 올려야 하지…",
+          "aha": "아하!",
+          "sol": "{받은 질문}부터 답하면 되네"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.166666666666667
+}

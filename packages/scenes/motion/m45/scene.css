@@ -1,0 +1,29 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#2747F5}
+#rays{left:-980px;top:-220px;width:2800px;height:2800px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.1) 0 10deg,transparent 10deg 20deg)}
+#txt{left:60px;top:290px;width:960px;display:flex;flex-direction:column;align-items:center}
+.top{font:700 44px "Galmuri11";color:#C9D4FF;margin-bottom:22px;white-space:nowrap}
+.t1{font-weight:900;font-size:176px;line-height:1.08;letter-spacing:-.05em;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 10px 0 #141B4D}.t1 em{font-style:normal;color:#FFE14D}
+.sub{margin-top:44px;padding:0 46px;height:108px;line-height:92px;border-radius:54px;background:#fff;color:#141B4D;font-weight:800;font-size:54px;white-space:nowrap;border:8px solid #141B4D;box-shadow:0 10px 0 #141B4D}
+#head{left:180px;top:950px;width:480px;height:480px;transform-origin:50% 100%}
+.face{inset:0;border-radius:50%;background:#FFF3DC;border:12px solid #141B4D}
+.hat{inset:0;border-radius:50%;background:#FF6B3D;border:12px solid #141B4D;clip-path:inset(0 0 60% 0)}
+.brim{left:-8px;top:150px;width:496px;height:70px;border-radius:35px;background:#FF8F5E;border:12px solid #141B4D}
+.pom{left:190px;top:-66px;width:100px;height:100px;border-radius:50%;background:#FFF3DC;border:12px solid #141B4D}
+.eye{top:262px;width:50px;height:66px;border-radius:50%;background:#141B4D}.eye:after{content:"";position:absolute;left:10px;top:10px;width:16px;height:18px;border-radius:50%;background:#fff}
+.arc{top:262px;width:76px;height:52px}.arc path{fill:none;stroke:#141B4D;stroke-width:13;stroke-linecap:round}
+.chk{top:330px;width:76px;height:54px;border-radius:50%;background:#FF9EAA}
+.mouth{left:190px;top:346px;width:100px;height:60px;border-radius:14px 14px 50px 50px;background:#141B4D;overflow:hidden;transform-origin:50% 0}.mouth:after{content:"";position:absolute;left:22px;top:30px;width:56px;height:50px;border-radius:50%;background:#FF7A8C}
+#th{left:700px;top:1020px;width:240px;height:520px;transform-origin:50% 70%}
+#th .arm{left:78px;top:220px;width:84px;height:300px;background:#FFF3DC;border:12px solid #141B4D}
+#th .thumb{left:40px;top:0;width:74px;height:164px;border-radius:37px;background:#FF6B3D;border:12px solid #141B4D;transform-origin:37px 126px}
+#th .fist{left:26px;top:92px;width:188px;height:152px;border-radius:62px;background:#FF6B3D;border:12px solid #141B4D}
+#th .cuff{left:50px;top:226px;width:140px;height:54px;border-radius:20px;background:#FFF3DC;border:12px solid #141B4D}
+#ledge{left:0;right:0;top:1400px;bottom:0;background:#1630B8;border-top:12px solid #141B4D}#ledge:before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:#4D69FF}
+#lh{left:150px;top:1350px;width:136px;height:92px;border-radius:46px;background:#FF6B3D;border:12px solid #141B4D;transform-origin:50% 100%}
+.st{top:1485px;width:130px;height:130px}.st polygon{fill:#FFE14D;stroke:#141B4D;stroke-width:7;stroke-linejoin:round}
+.sp{left:777px;top:1000px;width:16px;height:60px;margin:-30px 0 0 -8px;border-radius:8px;background:#FFE14D}
+.tw{width:56px;height:56px;margin:-28px 0 0 -28px}.tw:before,.tw:after{content:"";position:absolute;left:22px;top:0;width:12px;height:56px;border-radius:6px;background:#FFE14D}.tw:after{transform:rotate(90deg)}

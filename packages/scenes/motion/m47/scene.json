@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m47",
+  "legacyId": "M47",
+  "name": "캐릭터 계단 오르기",
+  "description": "인물이 계단을 한 칸씩 올라가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "tt",
+    "s1",
+    "s2",
+    "s3",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "tt": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "목표까지 딱 세 걸음",
+        "maxLength": 250
+      },
+      "s1": {
+        "type": "string",
+        "title": "첫째 칸 이름(4자 안쪽)",
+        "default": "기획",
+        "maxLength": 250
+      },
+      "s2": {
+        "type": "string",
+        "title": "둘째 칸 이름(4자 안쪽)",
+        "default": "촬영",
+        "maxLength": 250
+      },
+      "s3": {
+        "type": "string",
+        "title": "셋째 칸 이름(4자 안쪽)",
+        "default": "올리기",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "꼭대기에서 뜨는 큰 글자({강조})",
+        "default": "{도착}했어요!",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.2
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m47",
+        "start": 0,
+        "end": 6.2,
+        "layer": "front",
+        "params": {
+          "tt": "목표까지 딱 세 걸음",
+          "s1": "기획",
+          "s2": "촬영",
+          "s3": "올리기",
+          "last": "{도착}했어요!"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.166666666666667
+}

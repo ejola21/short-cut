@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m94",
+  "legacyId": "M94",
+  "name": "캐릭터 확성기",
+  "description": "인물이 확성기를 들고 두 줄의 소식을 전해요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "tag",
+    "t1",
+    "t2",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "tag": {
+        "type": "string",
+        "title": "맨 위 알약 글자(6자 안쪽)",
+        "default": "알려드려요",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "공지 첫 줄(9자 안쪽)",
+        "default": "이번 주 토요일",
+        "maxLength": 250
+      },
+      "t2": {
+        "type": "string",
+        "title": "공지 둘째 줄, 더 크게({강조}, 8자 안쪽)",
+        "default": "{새 메뉴} 나와요!",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "오른쪽 아래 쪽지(|로 줄바꿈, 한 줄 8자 안쪽)",
+        "default": "자세한 내용은|고정 댓글에서",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m94",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "tag": "알려드려요",
+          "t1": "이번 주 토요일",
+          "t2": "{새 메뉴} 나와요!",
+          "sub": "자세한 내용은|고정 댓글에서"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

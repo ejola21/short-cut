@@ -1,0 +1,32 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#E9E1FF}#floor{left:0;right:0;top:1490px;bottom:0;background:#CFC2FF}
+.tt{left:60px;right:60px;top:180px;text-align:center;font-weight:900;font-size:84px;letter-spacing:-.04em;color:#2A1B4D;white-space:nowrap}.tt em{font-style:normal;color:#7A4DFF}
+#sc{left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1420px;transform:translateY(70px) scale(1.18)}
+.sh{top:1392px;height:56px;border-radius:50%;background:rgba(60,30,140,.2)}
+/* 왼쪽: 길쭉한 초록 친구 */
+#c1{left:165px;top:920px;width:230px;height:500px;transform-origin:50% 100%}
+#c1 .body{inset:0;border-radius:115px;background:#1FA67A;border:10px solid #2A1B4D}
+#c1 .belly{left:45px;top:262px;width:140px;height:190px;border-radius:70px;background:#7FE3BD}
+#c1 .stem{left:110px;top:-36px;width:10px;height:44px;background:#2A1B4D}#c1 .leaf{left:116px;top:-58px;width:62px;height:36px;border-radius:36px 4px 36px 4px;background:#7FE3BD;border:8px solid #2A1B4D;transform-origin:0 100%}
+#c1 .eye{top:118px;width:38px;height:48px;border-radius:50%;background:#2A1B4D}#c1 .eye:after,#c2 .pu:after{content:"";position:absolute;left:8px;top:8px;width:12px;height:12px;border-radius:50%;background:#fff}
+#c1 .mo{left:101px;top:190px;width:42px;height:30px;border-radius:8px 8px 21px 21px;background:#2A1B4D;transform-origin:50% 0}
+#c1 .arm{top:230px;width:34px;height:140px;border-radius:17px;background:#1FA67A;border:10px solid #2A1B4D;transform-origin:50% 14px}
+/* 오른쪽: 안경 쓴 네모 주황 친구 (발판 위) */
+#stool{left:650px;top:1310px;width:280px;height:112px;border-radius:26px;background:#fff;border:10px solid #2A1B4D}#stool:after{content:"";position:absolute;left:0;right:0;top:34px;height:10px;background:#2A1B4D}
+#c2{left:640px;top:990px;width:300px;height:330px;transform-origin:50% 100%}
+#c2 .leg{top:270px;width:40px;height:60px;border-radius:14px;background:#2A1B4D}
+#c2 .body{left:0;top:0;width:300px;height:290px;border-radius:76px;background:#FF9A2E;border:10px solid #2A1B4D}
+#c2 .hair{top:-34px;width:12px;height:46px;border-radius:6px;background:#2A1B4D;transform-origin:50% 100%}
+#c2 .gl{top:78px;width:96px;height:96px;border-radius:50%;background:#fff;border:10px solid #2A1B4D}#c2 .br{left:134px;top:118px;width:32px;height:10px;background:#2A1B4D}
+#c2 .pu{left:26px;top:26px;width:30px;height:34px;border-radius:50%;background:#2A1B4D}
+#c2 .mo{left:128px;top:204px;width:44px;height:30px;border-radius:8px 8px 22px 22px;background:#2A1B4D;transform-origin:50% 0}
+#c2 .arm{top:150px;width:34px;height:118px;border-radius:17px;background:#FF9A2E;border:10px solid #2A1B4D;transform-origin:50% 14px}
+.bub{height:168px;padding:0 50px;border-radius:56px;border:8px solid #2A1B4D;font-weight:900;font-size:66px;line-height:150px;white-space:nowrap;box-shadow:0 12px 0 #2A1B4D}
+.bub:after{content:"";position:absolute;bottom:-32px;width:44px;height:44px;border-right:8px solid #2A1B4D;border-bottom:8px solid #2A1B4D;transform:rotate(45deg)}
+#b1{left:70px;top:360px;background:#fff;color:#2A1B4D;transform-origin:150px 100%}#b1:after{left:130px;background:#fff}#b1 em{font-style:normal;color:#1FA67A}
+#b2{right:70px;top:600px;background:#2A1B4D;color:#fff;transform-origin:calc(100% - 150px) 100%}#b2:after{right:130px;background:#2A1B4D}#b2 em{font-style:normal;color:#FFB14A}
+.dot{top:920px;width:26px;height:26px;border-radius:50%;background:#2A1B4D}
+.ex{left:280px;top:870px;width:16px;height:54px;margin:-27px 0 0 -8px;border-radius:8px;background:#7A4DFF}

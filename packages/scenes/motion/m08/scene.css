@@ -1,0 +1,20 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#FFE9A8}#floor{left:0;right:0;top:1400px;bottom:0;background:#FFD45C}
+.sh{left:330px;top:1370px;width:420px;height:70px;border-radius:50%;background:rgba(120,80,0,.22)}
+#ch{left:340px;top:900px;width:400px;height:500px;transform-origin:50% 100%}
+.body{left:0;top:60px;width:400px;height:440px;border-radius:200px 200px 150px 150px;background:#3E6BFF;border:10px solid #17171A}
+.eye{top:210px;width:62px;height:76px;border-radius:50%;background:#fff;border:8px solid #17171A;overflow:hidden}.eye i{position:absolute;left:14px;top:18px;width:26px;height:30px;border-radius:50%;background:#17171A}
+.lid{left:-8px;top:-8px;width:78px;height:92px;background:#3E6BFF;transform-origin:50% 0}
+.mouth{left:160px;top:320px;width:80px;height:44px;border-radius:0 0 44px 44px;background:#17171A}
+.arm{top:270px;width:44px;height:170px;border-radius:22px;background:#3E6BFF;border:10px solid #17171A;transform-origin:50% 12px}
+.ant{left:188px;top:0;width:12px;height:70px;background:#17171A}.ant:after{content:"";position:absolute;left:-16px;top:-34px;width:44px;height:44px;border-radius:50%;background:#FF5A1F;border:8px solid #17171A}
+.bub{height:150px;padding:0 44px;border-radius:44px;background:#fff;border:8px solid #17171A;font-weight:900;font-size:60px;line-height:134px;color:#17171A;white-space:nowrap;box-shadow:0 12px 0 #17171A}
+.bub:after{content:"";position:absolute;bottom:-34px;width:44px;height:44px;background:#fff;border-right:8px solid #17171A;border-bottom:8px solid #17171A;transform:rotate(45deg)}
+#b1{left:110px;top:560px;transform-origin:20% 100%}#b1:after{left:120px}
+#b2{left:300px;top:380px;background:#17171A;color:#FFE9A8;transform-origin:80% 100%;box-shadow:0 12px 0 #FF5A1F}#b2:after{right:130px;background:#17171A}
+#b2 em{font-style:normal;color:#C8F04A}
+.star{width:60px;height:60px;margin:-30px 0 0 -30px}.star:before,.star:after{content:"";position:absolute;left:24px;top:0;width:12px;height:60px;border-radius:6px;background:#FF5A1F}.star:after{transform:rotate(90deg)}
+.k{left:0;right:0;top:210px;text-align:center;font:700 34px "Galmuri11";color:#8A6A00}

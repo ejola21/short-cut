@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m45",
+  "legacyId": "M45",
+  "name": "캐릭터 엄지척",
+  "description": "인물이 손을 올려 엄지손가락을 펴요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "캐릭터",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "t1",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "오늘의 칭찬",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "큰 칭찬 문구({강조}, 7자 안쪽)",
+        "default": "참 {잘했어요}!",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "알약 안 한 줄(12자 안쪽)",
+        "default": "어제보다 한 걸음 더",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m45",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "오늘의 칭찬",
+          "t1": "참 {잘했어요}!",
+          "sub": "어제보다 한 걸음 더"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

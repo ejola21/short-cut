@@ -1,0 +1,33 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#FF4F8B}
+#dots{inset:-80px;background-image:radial-gradient(circle,rgba(255,255,255,.2) 0 9px,transparent 10px);background-size:120px 120px}
+#halo{left:170px;top:700px;width:740px;height:740px;border-radius:50%;background:#FF86B0}
+#ring{left:170px;top:700px;width:740px;height:740px;border-radius:50%;border:14px solid #FFE14D}
+#floor{left:0;right:0;top:1490px;bottom:0;background:#E32E6C}#floor:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#3A1030}
+#sh{left:240px;top:1528px;width:600px;height:70px;border-radius:50%;background:#3A1030;opacity:.3}
+.top{top:250px;font:700 46px "Galmuri11";color:#FFE1EC;white-space:nowrap}
+.t1{top:340px;font-weight:900;font-size:200px;line-height:1.1;letter-spacing:-.05em;word-spacing:.1em;color:#fff;white-space:nowrap;text-shadow:0 12px 0 #3A1030}.t1 em{font-style:normal;color:#FFE14D}
+.sub{top:604px;font-weight:800;font-size:60px;color:#fff;white-space:nowrap}
+#ul{left:540px;top:690px;height:14px;border-radius:7px;background:#FFE14D}
+#wrap{left:280px;top:1160px;width:520px;height:400px;transform-origin:50% 100%}
+#ch{left:95px;top:34px;width:330px;height:356px;transform-origin:50% 100%}
+.body{inset:0;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;background:#FFD23F;border:10px solid #3A1030}
+.tf{left:150px;top:-50px;width:30px;height:76px;border-radius:50%;background:#FFD23F;border:10px solid #3A1030;transform-origin:50% 100%}
+.wing{top:150px;width:92px;height:156px;border-radius:50%;background:#FFB81F;border:10px solid #3A1030}
+.eye{top:124px;width:42px;height:56px;border-radius:50%;background:#3A1030}.eye:after{content:"";position:absolute;left:8px;top:8px;width:15px;height:17px;border-radius:50%;background:#fff}
+.chk{top:186px;width:58px;height:38px;border-radius:50%;background:#FF8FA8}
+.beak{left:133px;top:170px;width:64px;height:50px;transform-origin:50% 0}.beak path{fill:#FF7A1A;stroke:#3A1030;stroke-width:8;stroke-linejoin:round}
+.front{left:0;top:20px;width:520px;height:380px;background:#E2AC6C;border:10px solid #3A1030;border-radius:10px;overflow:hidden}
+.front:before{content:"";position:absolute;left:210px;top:0;width:80px;height:150px;background:#F6E3B5;border-radius:0 0 8px 8px}
+.front:after{content:"";position:absolute;left:0;right:0;bottom:0;height:50px;background:#C98F4F}
+.up{left:44px;top:206px;width:130px;height:110px}.up path{fill:none;stroke:#3A1030;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.lab{left:262px;top:186px;width:226px;height:138px;background:#fff;border:8px solid #3A1030;border-radius:10px;transform:rotate(-3deg)}
+.lab i{position:absolute;left:18px;top:16px;right:18px;height:30px;background:repeating-linear-gradient(90deg,#3A1030 0 6px,transparent 6px 10px,#3A1030 10px 13px,transparent 13px 20px)}
+.lab b{position:absolute;left:0;right:0;top:56px;text-align:center;font-weight:900;font-size:42px;line-height:60px;color:#3A1030;white-space:nowrap}
+.flap{top:0;width:266px;height:46px;background:#EFBF85;border:10px solid #3A1030;border-radius:10px}
+.shk{top:1250px;width:70px;height:150px}.shk path{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round}
+.cf{position:absolute;left:540px;top:1180px;width:30px;height:18px;margin:-9px 0 0 -15px;border-radius:5px}
+.puff{top:1520px;width:120px;height:70px;border-radius:50%;background:#FFC1D6}
