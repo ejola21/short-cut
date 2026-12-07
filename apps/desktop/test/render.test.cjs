@@ -93,8 +93,8 @@ test('세 칸 비교의 글자와 유리 위젯은 각 머리 상자를 피해 �
     assert.ok(left < right && top < bottom, '글자가 보여야 한다')
     return { x: left / width, y: top / height, width: (right + 1 - left) / width, height: (bottom + 1 - top) / height }
   }
-  const compare = [{ cx: 0.55, cy: 0.42, w: 0.31, h: 0.23, score: 1 },
-    { cx: 0.61, cy: 0.44, w: 0.31, h: 0.23, score: 1 }]
+  const compare = [{ cx: 0.55, cy: 0.42, w: 0.22, h: 0.23, score: 1 },
+    { cx: 0.61, cy: 0.44, w: 0.22, h: 0.23, score: 1 }]
   await writeFaces(compare)
   await preview('full.compare-panels')
   for (let row = 0; row < 3; row++) {

@@ -437,6 +437,59 @@ app.whenReady().then(async () => {
             `${scene.id} 전체 화면 글자 가림 영역: ${x}, ${y}`)
         }
         assert.ok(changes > 100, scene.id)
+        if (scene.id === 'full.compare-panels') {
+          const measured = await compositor.window.webContents.executeJavaScript(`(async ({ directory, module }) => {
+            const { create } = await import('/scenes/' + directory + '/' + module)
+            const copy = ['처음부터 이해돼요', '다시 보면 이해돼요', '설명만으로 어려워요']
+            const labels = ['Excellent', 'Good', 'Bad']
+            const samples = []
+            for (const width of [1080, 540]) for (const covered of [false, true]) {
+              const root = document.createElement('div')
+              document.body.append(root)
+              const height = width * 16 / 9
+              const headGuards = labels.map((_, row) => covered
+                ? { x: 0.08, y: row / 3, width: 0.84, height: 1 / 3 }
+                : { x: 0.46, y: row / 3, width: 0.43, height: 0.29 })
+              try {
+                const view = create(root, { size: { width, height }, headGuards, duration: 2,
+                  params: { text: copy.join('|'), ticks: '', topLabel: labels[0], middleLabel: labels[1], bottomLabel: labels[2] } })
+                await view.ready
+                // Check during the entry effect as well as after the fade.
+                for (const time of [0.04, 1]) {
+                  view.seek(time)
+                  const rows = labels.map((label, index) => {
+                    const rating = [...root.querySelectorAll('div')].find((node) => node.textContent === label)
+                    const explanation = [...rating.parentElement.children].find((node) => node.textContent === copy[index])
+                    const actual = (node) => {
+                      const font = Number.parseFloat(getComputedStyle(node).fontSize)
+                      let scale = 1
+                      for (let current = node; current !== root; current = current.parentElement) {
+                        const style = getComputedStyle(current)
+                        if (style.scale !== 'none') scale *= Number.parseFloat(style.scale)
+                        if (style.transform !== 'none') scale *= new DOMMatrix(style.transform).a
+                      }
+                      return font * scale * 1080 / width
+                    }
+                    const background = getComputedStyle(rating.parentElement).backgroundColor
+                    return { explanation: actual(explanation), rating: actual(rating), visible: rating.offsetWidth > 0,
+                      strip: background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent',
+                      bottomGap: (index + 1) * height / 3 - rating.parentElement.getBoundingClientRect().bottom }
+                  })
+                  samples.push({ covered, rows })
+                }
+              } finally { root.remove() }
+            }
+            return samples
+          })(${JSON.stringify({ directory: scene.directory, module: scene.module })})`)
+          for (const { covered, rows } of measured) {
+            for (const [index, row] of rows.entries()) {
+              assert.ok(row.visible && row.explanation >= 40 - .1 && row.rating >= 56 - .1,
+                `R116 ${index + 1}번째 칸 글자 크기 ${JSON.stringify(row)}`)
+              assert.equal(row.strip, covered, `R116 ${index + 1}번째 칸 배경 띠`)
+              if (covered) assert.ok(row.bottomGap >= 0 && row.bottomGap < 12, `R116 ${index + 1}번째 칸 아래쪽 띠`)
+            }
+          }
+        }
         if (scene.id === 'full.chat') {
           assert.notEqual(await capture(scene, 0.71), await capture(scene, 0.73), '지정한 시각에 답장 표시')
         }
