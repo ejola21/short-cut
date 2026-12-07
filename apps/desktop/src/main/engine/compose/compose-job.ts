@@ -48,7 +48,9 @@ export function validateComposition(raw: unknown, catalog: SceneCatalog, input: 
     const repairs = repair ? repairReel(parsed, catalog, input) : new Map<string, string>()
     const findings = repair ? normalized.findings.filter(({ code }) => code !== 'hook_fast') :
       [...normalized.findings, ...checkReelRules(parsed, catalog, input)]
-    if (repair) for (const { code, message } of normalized.findings) if (code === 'hook_fast') repairs.set(code, message)
+    if (repair && normalized.findings.some(({ code }) => code === 'hook_fast')) {
+      repairs.set('hook_fast', '도입부에 맞지 않는 빠른 화면 효과를 뺐어요.')
+    }
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
     const { plan, warnings } = validatePlan(parsed, catalog,
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
