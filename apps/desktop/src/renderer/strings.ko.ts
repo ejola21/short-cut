@@ -4,6 +4,11 @@ export const ko = {
   setReplaceHint: '세트를 고르면 지금 넣은 효과가 세트의 효과로 바뀌어요.',
   noSets: '찾는 세트가 없어요.',
   productIntro: '릴리컷을 더 쉽고 좋게 업그레이드한 쇼트컷이에요.',
+  releaseBanner: '쇼트컷 0.2로 바뀌었어요. 릴리컷 화면 효과와 모션 그래픽, 세트, 점프컷이 들어왔어요.',
+  releaseLink: '새로워진 점 보기', whatsNew: '새로워진 점',
+  productVersion: (version: string) => `쇼트컷 ${version}`,
+  releaseFeatures: (motion: number, effects: number, sets: number, looks: number, templates: number, sounds: number) =>
+    `모션 그래픽 ${motion}편 · 화면 효과 ${effects}종 · 세트 ${sets}종 · 분위기 ${looks}종 · 카드뉴스 예시 ${templates}종 · 효과음 ${sounds}개 · 화면 맞추기 · 영상 없이 만들기 · 점프컷`,
   frameRate: (count: number) => `초당 ${count}장`,
   updateCheck: '업데이트 확인', updateInstall: '다시 시작해 업데이트', updateLabel: '앱 업데이트',
   updateStates: { disabled: '지금은 새 버전을 받을 수 없어요.', idle: '업데이트를 확인할 수 있어요.', checking: '새 버전을 확인하는 중이에요.',
@@ -77,7 +82,7 @@ export const ko = {
   accentColor: '포인트색', resetAccent: '분위기 기본색으로',
   model: '받아쓰기 방식', models: { medium: '더 정확하게', small: '더 빠르게' },
   version: '앱 버전', notices: '쇼트컷에 들어 있는 글꼴, 효과음, 사진의 출처를 볼 수 있어요.',
-  noticesTitle: '사용한 글꼴·소리·사진 안내', openNotices: '출처 보기', report: '문제 보고 파일 만들기',
+  noticesTitle: '사용한 글꼴·소리·사진 안내', openNotices: '글꼴과 소리 출처 보기', report: '문제 보고 파일 만들기',
   reportSaved: '문제 보고 파일을 저장했어요. 필요한 곳에 직접 보내 주세요.', reportFailed: '파일을 열거나 저장하지 못했어요. 다른 폴더에서 다시 시도해 주세요.', logs: '앱 기록 폴더 열기',
   // wording-allow: AI 서비스에서 발급하는 이름이라 API 키를 그대로 쓴다.
   key: 'API 키', storeKey: '키 저장', removeKey: '키 지우기', keyPlaceholder: '새 키 입력',

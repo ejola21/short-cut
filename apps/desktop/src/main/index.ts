@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
 import { openRenderedResult } from './electron/open-result.ts'
@@ -91,7 +91,9 @@ async function startEngineHost(): Promise<void> {
     decrypt: (encrypted) => safeStorage.decryptString(encrypted),
   })
   uiSettings = await createDesktopSettings(paths, join(app.getPath('videos'), 'short-cut'), credentials,
-    !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__)
+    !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__, app.getVersion() === '0.2.0'
+      ? await readdir(paths.projects).then(() => true, () => false)
+      : undefined)
   const settings = uiSettings
   protocol.handle('sc-media', projectMedia(paths.projects))
   protocol.handle('sc-assets', bundledAssets(compositorAssetsPath(resourcesDirectory, app.isPackaged)))

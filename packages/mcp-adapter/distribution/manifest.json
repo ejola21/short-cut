@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "short-cut",
   "display_name": "쇼트컷",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "릴리컷을 더 쉽고 좋게 업그레이드한 쇼트컷으로 릴스와 카드뉴스를 만들어요.",
   "author": { "name": "short-cut" },
   "homepage": "https://github.com/ejola21/short-cut",

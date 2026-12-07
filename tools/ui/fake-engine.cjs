@@ -7,7 +7,7 @@ const deck = require('../../packages/scenes/card/templates/tpl.today-expression.
 const id = '01' + 'A'.repeat(24)
 const project = { id, kind: 'reel', title: '시험 영상', createdAt: '2026-12-07', updatedAt: '2026-12-07' }
 const settings = { outputDir: '/tmp', fps: 30, sfx: true, model: 'medium', look: 'clean', consentAt: null,
-  priority: ['claude-cli', 'codex-cli', 'anthropic-api', 'openai-api'] }
+  priority: ['claude-cli', 'codex-cli', 'anthropic-api', 'openai-api'], showRelease020: true }
 const transcript = { durationSec: 12, segments: [{ id: 's1', start: 1, end: 3, text: '한 문장을 연습해요.' }] }
 const cuts = { schemaVersion: 1, sourceDurationSec: 13, keeps: [{ start: 0, end: 4 }, { start: 5, end: 13 }],
   cuts: [{ start: 4, end: 5, reason: 'silence', detail: '쉼' }], outputDurationSec: 12, params: {} }
@@ -38,7 +38,8 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
   }
   if (path === '/v1/catalog') return result(catalog)
   if (path === '/v1/providers') return result(settings.priority.map((id) => ({ id, status: 'ready' })))
-  if (path === '/v1/health') return result({ engineVersion: '0.0.0', runtime: { models: { whisperMedium: 'ready', whisperSmall: 'ready' } } })
+  if (path === '/v1/health') return result({ engineVersion: require('../../apps/desktop/package.json').version,
+    runtime: { models: { whisperMedium: 'ready', whisperSmall: 'ready' } } })
   if (path.startsWith('/v1/secrets/')) return result({ saved: true })
   if (path.endsWith('/ui-state')) {
     if (method === 'PUT') state = input

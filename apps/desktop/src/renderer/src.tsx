@@ -29,6 +29,7 @@ export function App() {
   const [loadingAgain, setLoadingAgain] = useState(0)
   const backView = useRef<'home' | 'guide'>('home')
   const [view, setView] = useState<'home' | 'settings' | 'guide'>('home')
+  const [openWhatsNew, setOpenWhatsNew] = useState(false)
   const [projects, setProjects] = useState<Project[]>([])
   const [settings, setSettings] = useState<Settings>()
   const [catalog, setCatalog] = useState(emptyCatalog)
@@ -323,14 +324,24 @@ export function App() {
     <header><nav><button className="brand" aria-label={ko.home} disabled={busy} onClick={() => { setView('home'); setError(undefined) }}>{ko.app}</button>
       <button disabled={busy} onClick={() => {
         if (view === 'settings') setView(backView.current)
-        else { backView.current = view; setView('settings') }
+        else { backView.current = view; setOpenWhatsNew(false); setView('settings') }
       }}>{view === 'settings' ? ko.back : ko.settings}</button></nav></header>
     <main>{message && <div className="error row" role="alert"><span>{message}</span><button onClick={() => retry.current()}>{ko.retry}</button>
       {error === 'runtime_missing' && <button onClick={() => { backView.current = view === 'guide' ? 'guide' : 'home'; setView('settings') }}>{ko.settings}</button>}</div>}
       {view === 'home' && requireSetup && (!browsing || setup.phase === 'path')
       ? <SetupPanel api={api} status={setup} change={(next) => { if (setup.phase === 'path' && next.phase !== 'path') setLoadingAgain((value) => value + 1); setSetup(next) }}
         browse={() => setBrowsing(true)}/>
-      : view === 'home' ? <section><h1>{ko.homeTitle}</h1><p>{ko.productIntro}</p><div className="grid">
+      : view === 'home' ? <section>
+        {settings?.showRelease020 && <aside className="release-banner row">
+          <p>{ko.releaseBanner} <a href="#whats-new" onClick={(event) => {
+            event.preventDefault()
+            backView.current = 'home'; setOpenWhatsNew(true); setView('settings')
+          }}>{ko.releaseLink}</a></p>
+          <button disabled={busy} onClick={() => task(async () => {
+            setSettings(await api.request('PUT', '/v1/settings', { showRelease020: false }))
+          })}>{ko.close}</button>
+        </aside>}
+        <h1>{ko.homeTitle}</h1><p>{ko.productIntro}</p><div className="grid">
         {requireSetup && <button onClick={() => setBrowsing(false)}>{ko.setupTitle}</button>}
         <button className="tile" disabled={!settings || requireSetup} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('graphic')}><strong>{ko.graphic}</strong><small>{ko.graphicHint}</small></button>
@@ -340,7 +351,7 @@ export function App() {
           {posters[record.id] && <img className="recent-cover" alt="" src={window.shortcut.media.url(posters[record.id])}/>}
           {record.title}<small>{new Date(record.updatedAt).toLocaleDateString('ko-KR')}</small></button>) : <p>{ko.noRecent}</p>}</div></section>
       : view === 'settings' ? settings
-        ? <Preferences value={settings} catalog={catalog} api={api} busy={busy}
+        ? <Preferences value={settings} catalog={catalog} api={api} busy={busy} openWhatsNew={openWhatsNew}
           change={(patch) => task(async () => {
             setSettings(await api.request('PUT', '/v1/settings', patch))
             if (patch.model) { setBrowsing(false); setView('home') }

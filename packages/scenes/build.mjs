@@ -315,7 +315,9 @@ try {
     const { surface, accent, accentOnSurface } = resolveTheme({ preset: id })
     return { id, name, surface, accent, accentOnSurface }
   })
-  await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets, compose }, null, 2) + '\n')
+  const releaseCounts = { motion: scenes.filter(({ category }) => category === 'motion').length,
+    effects: new Set(reelNumbers).size, sets: sets.length, looks: looks.length, templates: templates.length, sounds: sounds.length }
+  await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets, compose, releaseCounts }, null, 2) + '\n')
 
   // A competing build can publish between these renames. Try again with its
   // completed output moved aside, then delete only our private staging tree.

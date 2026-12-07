@@ -17,6 +17,23 @@ async function setup(t, error = false) {
     heading: (name) => page.getByRole('heading', { name, exact: true }).waitFor() }
 }
 
+test('업데이트 안내는 정보의 새로워진 점을 열고 닫은 뒤 다시 표시하지 않는다', { timeout: 30_000 }, async (t) => {
+  const { page, button, heading } = await setup(t)
+  const notice = page.getByText('쇼트컷 0.2로 바뀌었어요.', { exact: false })
+  await notice.waitFor()
+  await page.getByRole('link', { name: '새로워진 점 보기' }).click()
+  await heading('새로워진 점')
+  await heading('쇼트컷 0.2.0')
+  await page.getByText(/모션 그래픽 100편.*카드뉴스 예시 105종.*점프컷/u).waitFor()
+  await button('이전').click()
+  await notice.waitFor()
+  await button('닫기').click()
+  await notice.waitFor({ state: 'hidden' })
+  await page.reload()
+  await button(/^릴스 만들기/u).waitFor()
+  assert.equal(await notice.count(), 0)
+})
+
 test('영상 없이 만들기에서 번호로 순서를 고르고 글자를 바꾼 뒤 미리보기와 완성 파일을 본다', { timeout: 40_000 }, async (t) => {
   const { page, button, heading } = await setup(t)
   await button(/^영상 없이 만들기/u).click()

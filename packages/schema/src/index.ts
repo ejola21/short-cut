@@ -215,6 +215,7 @@ export interface SceneCatalog {
   templates?: CardTemplate[]
   compose?: ComposeCandidate[]
   sets?: SceneSet[]
+  releaseCounts?: { motion: number; effects: number; sets: number; looks: number; templates: number; sounds: number }
 }
 
 export interface SceneSet {

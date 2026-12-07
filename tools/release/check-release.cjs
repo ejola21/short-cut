@@ -6,6 +6,7 @@ const { tmpdir } = require('node:os')
 const { performance } = require('node:perf_hooks')
 const { install, cleanRun, root } = require('./check.cjs')
 const { mirror } = require('./mirror.cjs')
+const { version } = require('../../apps/desktop/package.json')
 
 async function complete(app, page, call, work, storage) {
   const photo = join(root, 'sample_movie.MOV')
@@ -26,7 +27,7 @@ async function complete(app, page, call, work, storage) {
   await click('설정')
   await click('폴더 고르기')
   await page.getByText(output, { exact: true }).waitFor()
-  const notice = await Promise.all([app.waitForEvent('window'), click('출처 보기')]).then(([window]) => window)
+  const notice = await Promise.all([app.waitForEvent('window'), click('글꼴과 소리 출처 보기')]).then(([window]) => window)
   await notice.getByRole('heading', { name: '사용한 글꼴·소리·사진 안내', exact: true }).waitFor()
   await notice.getByRole('heading', { name: '사진', exact: true }).waitFor()
   await notice.getByText('ffmpeg (darwin-arm64)', { exact: true }).waitFor()
@@ -78,7 +79,7 @@ async function complete(app, page, call, work, storage) {
 }
 
 async function main() {
-  const dmg = resolve(process.argv[2] ?? join(root, 'release/short-cut-0.1.0-arm64.dmg'))
+  const dmg = resolve(process.argv[2] ?? join(root, `release/short-cut-${version}-arm64.dmg`))
   assert.ok(process.argv[3], '모델 원본 폴더를 로컬 미러에 지정해 주세요.')
   const base = await mkdtemp(join(tmpdir(), 'shortcut-e8-review-'))
   console.log(JSON.stringify({ work: base }))

@@ -5,16 +5,22 @@ import type { ProviderStatus, Settings, UpdateStatus } from '../shared/workflow.
 import { LookPicker } from './reel-review.tsx'
 import { ko } from './strings.ko.ts'
 import type { WorkflowApi } from './workflow.ts'
+import desktop from '../../package.json'
 
 type Props = {
   value: Settings; catalog: SceneCatalog; api: WorkflowApi; busy: boolean;
+  openWhatsNew: boolean;
   change: (patch: Omit<Partial<Settings>, 'consentAt'> & { consentAt?: 'accepted' | null }) => void;
   setKey: (id: string, key: string | null, changed: () => void) => void;
 }
-export function Preferences({ value, catalog, api, busy, change, setKey }: Props) {
+export function Preferences({ value, catalog, api, busy, openWhatsNew, change, setKey }: Props) {
   const [providers, setProviders] = useState<ProviderStatus[]>([])
   const [health, setHealth] = useState<Health>()
   const [diagnostics, setDiagnostics] = useState('')
+  useEffect(() => {
+    if (openWhatsNew) document.getElementById('whats-new')?.focus()
+  }, [openWhatsNew])
+  const counts = catalog.releaseCounts
   async function openDiagnostic(action: 'notices' | 'report') {
     const result = await window.shortcut.desktop.act(action).catch(() => false)
     setDiagnostics(result === false ? ko.reportFailed : result && action === 'report' ? ko.reportSaved : '')
@@ -95,7 +101,10 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     </select></label>
     {health && health.runtime.models[value.model === 'medium' ? 'whisperMedium' : 'whisperSmall'] !== 'ready' && <p>{ko.errors.runtime_missing}</p>}
   </section>
-  <section className="panel"><h2>{ko.about}</h2><p>{ko.productIntro}</p><p>{ko.version} {health?.engineVersion}</p><p>{ko.notices}</p>
+  <section className="panel" aria-label={ko.about}><h2>{ko.about}</h2>
+    <div><h3>{ko.productVersion(health?.engineVersion ?? desktop.version)}</h3><p>{ko.productIntro}</p></div>
+    <div><h3 id="whats-new" tabIndex={-1}>{ko.whatsNew}</h3>
+      {counts && <p>{ko.releaseFeatures(counts.motion, counts.effects, counts.sets, counts.looks, counts.templates, counts.sounds)}</p>}</div>
     <div className="row">
       <button onClick={() => void openDiagnostic('notices')}>{ko.openNotices}</button>
       <button onClick={() => void openDiagnostic('report')}>{ko.report}</button>
