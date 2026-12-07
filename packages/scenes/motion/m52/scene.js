@@ -2,7 +2,7 @@
 import { createMotion } from '../../_kit/motion.mjs'
 
 const scene = {
-  "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"ph\"><img id=\"im\"></div><div id=\"s1\"></div><div id=\"s2\"></div>\n<div class=\"mh\" id=\"mh\"><span id=\"mhi\" data-slot=\"mh\">월간 일상</span></div>\n<div id=\"rule\"></div><div class=\"no\" id=\"no\" data-slot=\"no\" data-fit=\"940\">봄호 · 일곱 번째 이야기</div>\n<div id=\"st\"><span data-slot=\"st\" data-fit=\"180\">이번 호<br>추천</span></div>\n<div id=\"arts\"><div class=\"bd\" id=\"bd\"><span data-slot=\"bd\" data-fit=\"400\">특집</span></div><div class=\"a1\" id=\"a1\"></div>\n <div class=\"sm\" id=\"a2\"><i></i><span data-slot=\"a2\" data-fit=\"900\">하루 10분, 아침이 달라지는 법</span></div><div class=\"sm\" id=\"a3\"><i></i><span data-slot=\"a3\" data-fit=\"900\">지금 바로 써먹는 정리법 일곱 가지</span></div></div>\n<div id=\"bar\"><div></div></div>\n</div>",
+  "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"ph\"><img id=\"im\"></div><div id=\"s1\"></div><div id=\"s2\"></div>\n<div class=\"mh\" id=\"mh\"><span id=\"mhi\" data-slot=\"mh\">월간 일상</span></div>\n<div id=\"rule\"></div><div class=\"no\" id=\"no\" data-slot=\"no\" data-fit-spacing=\".3\" data-fit=\"940\">봄호 · 일곱 번째 이야기</div>\n<div id=\"st\"><span data-slot=\"st\" data-fit=\"180\">이번 호<br>추천</span></div>\n<div id=\"arts\"><div class=\"bd\" id=\"bd\"><span data-slot=\"bd\" data-fit=\"400\">특집</span></div><div class=\"a1\" id=\"a1\"></div>\n <div class=\"sm\" id=\"a2\"><i></i><span data-slot=\"a2\" data-fit=\"900\">하루 10분, 아침이 달라지는 법</span></div><div class=\"sm\" id=\"a3\"><i></i><span data-slot=\"a3\" data-fit=\"900\">지금 바로 써먹는 정리법 일곱 가지</span></div></div>\n<div id=\"bar\"><div></div></div>\n</div>",
   "defaults": {
     "mh": "월간 일상",
     "no": "봄호 · 일곱 번째 이야기",

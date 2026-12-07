@@ -78,7 +78,22 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
   if (/\bwindow\.|\.\.\/사진\//u.test(code) || !code.includes('M.render=')) {
     throw new Error(`장면 시간이나 사진 경로를 확인해 주세요. ${legacyId}`)
   }
-  const scene = { markup: fontNames(paths(stage[1].trim())), defaults, overrides: replacements, seconds: sec }
+  let markup = fontNames(paths(stage[1].trim()))
+  // Measure these two editable lines against the widest spacing in their original motion.
+  if (legacyId === 'M52') markup = markup.replace('data-slot="no"', 'data-slot="no" data-fit-spacing=".3"')
+  if (legacyId === 'M66') markup = markup.replace('data-slot="last"', 'data-slot="last" data-fit-spacing="11.04px"')
+  // Explicitly hide collapsed bars so Chromium clears their previous paint when seeking backward.
+  if (legacyId === 'M78') code = code.replace('g.ba.style.height=ha+"px"; g.bb.style.height=hb+"px";',
+    'g.ba.style.height=Math.max(0,ha)+"px"; g.bb.style.height=Math.max(0,hb)+"px"; g.ba.hidden=ha<.01; g.bb.hidden=hb<.01;')
+  if (legacyId === 'M31') code = code.replace(
+    'const bu=$("#bub"), bw=bu.offsetWidth, bl=clamp(hp.x-bw/2,70,1010-bw); $("#bv").textContent=F(l>=1?V[N-1]:hp.v)+UNIT;',
+    '$("#bv").textContent=F(l>=1?V[N-1]:hp.v)+UNIT; const bu=$("#bub"), bw=bu.offsetWidth, bl=clamp(hp.x-bw/2,70,1010-bw);')
+  // Typing effects split formatted text into characters while retaining line breaks.
+  if (legacyId === 'M70' || legacyId === 'M71') code = code.replaceAll('return [...el.children];',
+    'return [...el.children].filter(child=>child.nodeName==="SPAN");')
+  if (legacyId === 'M85') code = code.replace(/const nameEl=.*?\n\s*nameEl\.textContent=.*?, SP=/u,
+    'const LET=M.split($("#name"), true), SP=')
+  const scene = { markup, defaults, overrides: replacements, seconds: sec }
   const module = generated + `import { createMotion } from '../../_kit/motion.mjs'\n\n` +
     `const scene = ${json(scene)}\n\nexport function create(root, ctx) {\n  return createMotion(root, ctx, scene, (M, stage) => {\n` +
     code.split('\n').map((line) => line ? '    ' + line.trimEnd() : '').join('\n') + '\n  })\n}\n'

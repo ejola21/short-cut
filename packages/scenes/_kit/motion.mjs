@@ -21,11 +21,32 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
   M.$$ = (selector, scope = root) => [...scope.querySelectorAll(selector)]
   M.set = (el, props) => { for (const k in props) el.style[k] = props[k]; };
   M.tf = (el, { x = 0, y = 0, s = 1, r = 0, sx, sy } = {}) => { el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx ?? s},${sy ?? s})`; };
-  M.split = (el, by = "char") => {                                        // 글자(또는 단어)를 span 으로 쪼갠다
-    const parts = by === "word" ? el.textContent.split(/(\s+)/) : [...el.textContent];
-    el.textContent = "";
-    return parts.map(p => { const s = document.createElement("span"); s.textContent = p; s.style.display = "inline-block"; s.style.whiteSpace = "pre"; el.appendChild(s); return s; }).filter(s => s.textContent.trim());
-  };
+  M.split = (element, fixedWidth = false) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+    const fragment = document.createDocumentFragment()
+    const letters = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeName === 'BR') fragment.append(document.createElement('br'))
+      if (node.nodeType !== Node.TEXT_NODE) continue
+      for (const char of node.data) {
+        const span = document.createElement('span')
+        span.style.cssText = 'display:inline-block;white-space:pre'
+        if (node.parentElement.closest('em')) {
+          const emphasis = document.createElement('em')
+          emphasis.textContent = char
+          span.append(emphasis)
+        } else span.textContent = char
+        if (fixedWidth) {
+          const wrapper = span.cloneNode(false)
+          wrapper.append(span)
+          fragment.append(wrapper)
+        } else fragment.append(span)
+        if (char.trim()) letters.push(span)
+      }
+    }
+    element.replaceChildren(fragment)
+    return letters
+  }
   M.count = (from, to, k) => Math.round(M.lerp(from, to, k)).toLocaleString("ko-KR");
   M.rand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
 
@@ -51,6 +72,7 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
     for (const element of M.$$('[data-fit]')) {
       const maxWidth = Number(element.dataset.fit)
       const style = getComputedStyle(element)
+      const widestSpacing = element.dataset.fitSpacing
       element.dataset.fs ??= String(parseFloat(style.fontSize))
       let size = Number(element.dataset.fs)
       for (const key of ['fontFamily', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing']) {
@@ -59,6 +81,14 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
       ruler.innerHTML = element.innerHTML
       for (let step = 0; step <= 70; step++) {
         ruler.style.fontSize = size + 'px'
+        if (Object.hasOwn(M.P, element.dataset.slot)) {
+          // In the original template the spacing may be set in em, so it shrinks with the text.
+          element.style.fontSize = ruler.style.fontSize
+          ruler.style.letterSpacing = widestSpacing
+            ? widestSpacing.endsWith('px') ? widestSpacing : size * Number(widestSpacing) + 'px'
+            : style.letterSpacing
+          ruler.style.wordSpacing = style.wordSpacing
+        }
         if (ruler.offsetWidth * 1.02 <= maxWidth) break
         size *= 0.95
       }
@@ -76,6 +106,10 @@ export function createMotion(root, ctx, { markup, defaults, overrides, seconds }
     stage.style.transform = `scale(${width / 1080},${height / 1920})`
   })()
   return { ready, seek(t) {
+    // Clear Chromium's retained paint before evaluating the next frame, including when seeking backward.
+    stage.style.display = 'none'
+    void stage.offsetWidth
+    stage.style.display = ''
     M.render(M.clamp(t * seconds / ctx.duration, 0, seconds))
   } }
 }

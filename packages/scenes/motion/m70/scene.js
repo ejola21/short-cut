@@ -29,7 +29,7 @@ export function create(root, ctx) {
     const sps=[]; stars.forEach((s,i)=>{for(let j=0;j<6;j++){const b=document.createElement("div"); b.className="a sp"; $("#sps").appendChild(b); sps.push({b,i,a:(j*60+i*17)*Math.PI/180});}});
     const rnd=M.rand(70), tws=[...Array(16)].map(()=>{const b=document.createElement("div"); b.className="a tw"; const x=60+rnd()*960, y=260+rnd()*1380, s=.6+rnd()*1.4; b.style.left=x+"px"; b.style.top=y+"px"; $("#tws").appendChild(b); return {b,s,ph:rnd()*6.28};});
     // 후기 글자는 한 자씩 쳐진다(칸은 미리 잡아 두고 보이기만)
-    const mk=id=>{const el=$(id); M.split(el); return [...el.children];}, T1=mk("#x1"), T2=mk("#x2");
+    const mk=id=>{const el=$(id); M.split(el); return [...el.children].filter(child=>child.nodeName==="SPAN");}, T1=mk("#x1"), T2=mk("#x2");
     $$(".ms").forEach(m=>{for(let i=0;i<5;i++){m.insertAdjacentHTML("beforeend",starSvg("#FFB300","#FFB300",8)); m.lastChild.style.left=(i*40)+"px";}});
     const type=(t,chs,car,tx,s,e)=>{const n=Math.round(clamp((t-s)/(e-s))*chs.length); chs.forEach((c,i)=>{c.style.opacity=i<n?1:0;});
       const last=n>0?chs[n-1]:null; car.style.left=(tx.offsetLeft+(last?last.offsetLeft+last.offsetWidth:0)+6)+"px"; car.style.opacity=(t>s-.2&&t<e+.5&&(t<e||Math.floor(t*5)%2===0))?1:0;};

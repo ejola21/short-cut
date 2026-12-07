@@ -56,7 +56,7 @@ export function create(root, ctx) {
       xls.forEach((e,i)=>{const a=clamp(prog(t,.55+i*.06,.3)), on=s>=CUM[i]-1&&l>0, cur=on&&(i===N-1||s<CUM[i+1]-1); e.style.opacity=a; e.style.color=cur?"#4DF0B0":on?"#C9EBDD":"#4E8A75"; e.style.transform=`translateY(${cur?-6:0}px)`;});
       const pulse=.5+.5*Math.sin(t*5); $("#hd").setAttribute("cx",hp.x); $("#hd").setAttribute("cy",hp.y); $("#halo").setAttribute("cx",hp.x); $("#halo").setAttribute("cy",hp.y); $("#halo").setAttribute("r",34+16*pulse);
       const hv=clamp(prog(t,T1-.1,.15)); $("#hd").style.opacity=hv; $("#halo").style.opacity=hv;
-      const bu=$("#bub"), bw=bu.offsetWidth, bl=clamp(hp.x-bw/2,70,1010-bw); $("#bv").textContent=F(l>=1?V[N-1]:hp.v)+UNIT;
+      $("#bv").textContent=F(l>=1?V[N-1]:hp.v)+UNIT; const bu=$("#bub"), bw=bu.offsetWidth, bl=clamp(hp.x-bw/2,70,1010-bw);
       bu.style.left=bl+"px"; bu.style.top=(hp.y-128)+"px"; $("#bp").style.left=clamp(hp.x-bl,30,bw-30)+"px";
       bu.style.transform=`translateY(${-6*done*Math.sin(t*3)}px) scale(${back(prog(t,T1-.05,.35))*(1+.12*Math.sin(clamp((t-T1-TD)/.4)*Math.PI))})`; bu.style.opacity=clamp(prog(t,T1-.05,.1));
       // 목표선: 이름은 왼쪽 위(깃대와 겹치면 오른쪽 아래로)

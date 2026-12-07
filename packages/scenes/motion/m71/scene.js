@@ -22,7 +22,7 @@ export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M;
     const TW=[[110,600],[985,560],[150,1400],[960,1420],[230,1590],[860,1580],[930,270]].map((p,i)=>{const b=document.createElement("div"); b.className="a tw"; b.style.left=p[0]+"px"; b.style.top=p[1]+"px"; $("#tws").appendChild(b); return b;});
-    const CH=(()=>{const el=$("#code"); M.split(el); return [...el.children];})();
+    const CH=(()=>{const el=$("#code"); M.split(el); return [...el.children].filter(child=>child.nodeName==="SPAN");})();
     const SK=[...Array(14)].map((_,i)=>{const b=document.createElement("div"); b.className="a sk"; b.style.background=i%3?"#FFE14D":"#fff"; $("#sks").appendChild(b); return {b,a:(i/14*360+12)*Math.PI/180,d:i%2?1:.72};});
     M.render=t=>{
     

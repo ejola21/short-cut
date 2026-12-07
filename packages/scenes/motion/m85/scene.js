@@ -16,8 +16,7 @@ export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M;
     // 이름을 한 글자씩 쪼갠다. 바깥 칸은 가만히 두고(폭 재기용) 안쪽 글자만 움직인다
-    const nameEl=$("#name"), CH=[...nameEl.textContent].map(ch=>{const o=document.createElement("span"), i=document.createElement("span"); o.style.cssText="display:inline-block;white-space:pre"; i.style.display="inline-block"; i.textContent=ch; o.appendChild(i); return [o,i];});
-    nameEl.textContent=""; CH.forEach(c=>nameEl.appendChild(c[0])); const LET=CH.map(c=>c[1]).filter(s=>s.textContent.trim()), SP=$$(".sp");
+    const LET=M.split($("#name"), true), SP=$$(".sp");
     const bounce=x=>{x=clamp(x); const n=7.5625,d=2.75; if(x<1/d)return n*x*x; if(x<2/d){x-=1.5/d; return n*x*x+.75;} if(x<2.5/d){x-=2.25/d; return n*x*x+.9375;} x-=2.625/d; return n*x*x+.984375;};
     const rock=(t,t0)=>t>t0?6*Math.exp(-5*(t-t0))*Math.sin(15*(t-t0)):0;
     M.render=t=>{ M.time=t;

@@ -44,7 +44,7 @@ export function create(root, ctx) {
       $("#base").style.transform=`scaleX(${out5(prog(t,.55,.6))})`; $("#grid").style.opacity=prog(t,.6,.5);
       const hl=inout(prog(t,3.55,.45));
       G.forEach(g=>{const {o,i}=g, t0=.8+i*.56, ka=back(prog(t,t0,.5)), kb=back(prog(t,t0+.2,.55)), ca=out(prog(t,t0,.5)), cb=out(prog(t,t0+.2,.55)), ha=HH(o.a)*ka, hb=HH(o.b)*kb;
-        g.ba.style.height=ha+"px"; g.bb.style.height=hb+"px";
+        g.ba.style.height=Math.max(0,ha)+"px"; g.bb.style.height=Math.max(0,hb)+"px"; g.ba.hidden=ha<.01; g.bb.hidden=hb<.01;
         g.va.style.bottom=(ha+14)+"px"; g.vb.style.bottom=(hb+14)+"px"; g.va.textContent=F(o.a*ca); g.vb.textContent=F(o.b*cb);
         g.va.style.opacity=clamp(prog(t,t0+.05,.2)); g.vb.style.opacity=clamp(prog(t,t0+.25,.2));
         const na=out5(prog(t,t0-.1,.4)); g.nm.style.opacity=na; g.nm.style.transform=`translateY(${(1-na)*20}px)`;

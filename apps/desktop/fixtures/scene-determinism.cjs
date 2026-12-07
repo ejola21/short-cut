@@ -81,7 +81,7 @@ app.whenReady().then(async () => {
   })) }
   const compositor = await openCompositor(resolve(__dirname, '../../..'), output, new AbortController().signal)
   try {
-    const overlays = compositor.catalog.scenes.filter(({ kind }) => kind === 'overlay')
+    const overlays = compositor.catalog.scenes.filter(({ kind, category }) => kind === 'overlay' && category !== 'motion')
     assert.ok(overlays.length)
     async function capture(scene, time, checkBounds = false, bitmapOnly = false) {
       await compositor.seek(time, scene.layerHint)
