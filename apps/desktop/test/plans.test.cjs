@@ -22,6 +22,10 @@ const assertKorean = (messages) => assert.ok(messages.length && messages.every((
 
 test('릴리컷 세트를 영상 길이에 맞추고 번호의 장면과 함께 쓸 효과를 연결한다', async () => {
   const catalog = JSON.parse(await readFile(join(__dirname, '../../../packages/scenes/dist/catalog.json'), 'utf8'))
+  for (const [legacyId, sceneId] of [['R40', 'motion.m23'], ['R91', 'motion.m21'], ['R101', 'motion.m29']]) {
+    assert.deepEqual(catalog.scenes.filter(({ presets }) => presets?.some((preset) => preset.legacyId === legacyId))
+      .map(({ id }) => id), [sceneId])
+  }
   for (const durationSec of [3, 10, 60]) {
     const base = create([])
     base.source.durationSec = durationSec
