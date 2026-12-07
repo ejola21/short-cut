@@ -596,6 +596,8 @@ components:
               text: { type: string, maxLength: 2000 }
     Plan:
       $ref: './plan.schema.json'
+    SceneManifest:
+      $ref: './scene.schema.json'
     Deck:
       $ref: './deck.schema.json'
     GuideState:
