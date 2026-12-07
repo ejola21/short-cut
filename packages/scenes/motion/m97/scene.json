@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m97",
+  "legacyId": "M97",
+  "name": "음악 둥근 막대",
+  "description": "둥근 막대가 소리에 맞춘 듯 움직이고 곡 이름이 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "tag",
+    "t1",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "tag": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "지금 재생 중",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "검은 띠 안 제목({강조}, 11자 안쪽)",
+        "default": "월요일 아침 {기분 전환}",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "띠 아래 한 줄(14자 안쪽)",
+        "default": "가볍게 몸 푸는 첫 번째 곡",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m97",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "tag": "지금 재생 중",
+          "t1": "월요일 아침 {기분 전환}",
+          "sub": "가볍게 몸 푸는 첫 번째 곡"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

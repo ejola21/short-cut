@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m98",
+  "legacyId": "M98",
+  "name": "건반과 음표",
+  "description": "건반 위에서 음표가 튀어 오르고 문구가 나타나요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "tag",
+    "t1",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "tag": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "천천히, 한 음씩",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "음표가 모인 자리에 뜨는 문구(|로 줄바꿈, {강조}, 한 줄 7자 안쪽)",
+        "default": "한 음씩 모여|{음악}이 돼요",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "문구 아래 한 줄(13자 안쪽)",
+        "default": "오늘 한 줄부터 시작해요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m98",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "tag": "천천히, 한 음씩",
+          "t1": "한 음씩 모여|{음악}이 돼요",
+          "sub": "오늘 한 줄부터 시작해요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

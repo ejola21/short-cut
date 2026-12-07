@@ -1,0 +1,17 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#0C0C0F}#glow{left:397px;top:600px;width:600px;height:600px;border-radius:50%;background:radial-gradient(#2EE6FF,transparent 66%);filter:blur(40px)}
+.k{left:0;right:0;top:150px;text-align:center;font:700 34px "Galmuri11";color:#5E5E6A}
+.hd{left:0;right:0;top:286px;text-align:center;font-weight:900;font-size:88px;letter-spacing:-.04em;color:#F4F4F7;white-space:nowrap}em{font-style:normal;color:#2EE6FF}
+#rg{left:560px;top:606px;width:275px;height:588px;border-radius:30px;border:5px dashed #2EE6FF}
+#wv{left:60px;top:640px;width:960px;height:520px}.b{width:9px;border-radius:4.5px}
+#ph{top:602px;width:6px;height:614px;border-radius:3px;background:#fff;box-shadow:0 0 22px rgba(255,255,255,.7)}#ph:before{content:"";position:absolute;left:-11px;top:-14px;width:28px;height:28px;border-radius:50%;background:#fff}
+#tag{left:697px;top:466px;height:112px;padding:0 44px;border-radius:56px;background:#2EE6FF;color:#06181C;font-weight:900;font-size:58px;line-height:112px;letter-spacing:-.03em;white-space:nowrap;transform-origin:50% 130%}
+#tag:after{content:"";position:absolute;left:50%;bottom:-22px;margin-left:-20px;border-top:26px solid #2EE6FF;border-left:20px solid transparent;border-right:20px solid transparent}
+.tm{top:1212px;font:700 34px "Galmuri11";color:#5E5E6A;white-space:nowrap}.tm.pt{color:#2EE6FF}
+#row{left:80px;top:1296px;white-space:nowrap;color:#F4F4F7;font-weight:900;font-size:176px;line-height:180px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#row span{font-weight:600;font-size:60px;color:#6C6C78;letter-spacing:0;margin-left:18px}
+#btn{left:836px;top:1316px;width:150px;height:150px;border-radius:50%;background:#F4F4F7}#btn i{position:absolute;top:44px;width:20px;height:62px;border-radius:6px;background:#0C0C0F}
+#br{left:836px;top:1316px;width:150px;height:150px;border-radius:50%;border:5px solid #F4F4F7}
+.last{left:0;right:0;top:1528px;text-align:center;font-weight:900;font-size:78px;letter-spacing:-.04em;color:#F4F4F7;white-space:nowrap}

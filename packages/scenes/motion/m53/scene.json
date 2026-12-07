@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m53",
+  "legacyId": "M53",
+  "name": "판 돌기",
+  "description": "음반이 돌아가고 곡 이름이 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "l1",
+    "l2",
+    "l3",
+    "lab"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "글줄 위 작은 줄",
+        "default": "지금 재생 중",
+        "maxLength": 250
+      },
+      "l1": {
+        "type": "string",
+        "title": "첫 줄",
+        "default": "바늘을 올리면",
+        "maxLength": 250
+      },
+      "l2": {
+        "type": "string",
+        "title": "둘째 줄",
+        "default": "이야기가",
+        "maxLength": 250
+      },
+      "l3": {
+        "type": "string",
+        "title": "셋째 줄({강조})",
+        "default": "{시작돼요}",
+        "maxLength": 250
+      },
+      "lab": {
+        "type": "string",
+        "title": "판 가운데 딱지 글자(3자 안쪽)",
+        "default": "A면",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m53",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "지금 재생 중",
+          "l1": "바늘을 올리면",
+          "l2": "이야기가",
+          "l3": "{시작돼요}",
+          "lab": "A면"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

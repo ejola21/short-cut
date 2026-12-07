@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m56",
+  "legacyId": "M56",
+  "name": "똑딱 초 세기",
+  "description": "박자에 맞춰 큰 숫자가 하나씩 줄어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "nums",
+    "go",
+    "sub",
+    "tk1",
+    "tk2"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "곧 시작합니다",
+        "maxLength": 250
+      },
+      "nums": {
+        "type": "string",
+        "title": "박자마다 세는 글자(| 로 4개)",
+        "default": "4|3|2|1",
+        "maxLength": 250
+      },
+      "go": {
+        "type": "string",
+        "title": "다 세고 나오는 큰 글자",
+        "default": "시작!",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "큰 글자 아래 작은 줄",
+        "default": "지금부터 따라 하세요",
+        "maxLength": 250
+      },
+      "tk1": {
+        "type": "string",
+        "title": "오른쪽에서 튀는 소리 글자",
+        "default": "똑",
+        "maxLength": 250
+      },
+      "tk2": {
+        "type": "string",
+        "title": "왼쪽에서 튀는 소리 글자",
+        "default": "딱",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m56",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "곧 시작합니다",
+          "nums": "4|3|2|1",
+          "go": "시작!",
+          "sub": "지금부터 따라 하세요",
+          "tk1": "똑",
+          "tk2": "딱"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

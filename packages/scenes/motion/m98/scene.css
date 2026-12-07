@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#19B7A8}
+#staff{left:0;top:0;width:1080px;height:1920px}#staff path{fill:none;stroke:#5AD3C6;stroke-width:7;stroke-linecap:round}
+#glow{left:540px;top:760px;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;border:14px solid #fff}
+.tag{top:212px;font:700 46px "Galmuri11";color:#0E2A47;white-space:nowrap}
+#tx{left:60px;top:520px;width:960px;height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t1{font-weight:900;font-size:140px;line-height:1.24;letter-spacing:-.05em;word-spacing:.08em;color:#0E2A47;text-align:center;white-space:nowrap}
+.t1>span{display:inline-block;line-height:1.24}.t1 em{font-style:normal;background:#FFD84A;padding:0 .14em;border-radius:.14em;margin:0 .02em}
+.sub{margin-top:34px;font-weight:800;font-size:56px;color:#0E2A47;white-space:nowrap}
+#notes,#minis{inset:0}
+.nt{left:0;top:0;width:110px;height:132px;margin:-66px 0 0 -55px}.nt svg{width:100%;height:100%;overflow:visible}
+.mn{left:0;top:0;width:64px;height:77px;margin:-38px 0 0 -32px}.mn svg{width:100%;height:100%;overflow:visible}
+#kb{left:40px;top:1300px;width:1000px;height:368px;transform-origin:50% 100%}
+#kb .base{inset:0;border-radius:30px;background:#0E2A47}
+#kb .felt{left:20px;top:22px;width:960px;height:14px;border-radius:7px;background:#FF5C4D}
+.wk{top:40px;width:114px;height:310px;border-radius:0 0 18px 18px;background:#FFFDF5;transform-origin:50% 0}
+.wk:after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:0 0 18px 18px;background:#D8D2C2}
+.bk{top:40px;width:74px;height:190px;border-radius:0 0 12px 12px;background:#0E2A47}.bk:after{content:"";position:absolute;left:10px;right:10px;top:0;bottom:22px;border-radius:0 0 8px 8px;background:#1E456E}

@@ -1,0 +1,23 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(900px 900px at 50% 32%,#FFD445,#FFC21A 70%)}
+.k{left:0;right:0;top:150px;text-align:center;font:700 34px "Galmuri11";color:rgba(23,19,10,.55)}
+.hd{left:0;right:0;top:226px;text-align:center;font-weight:800;font-size:56px;letter-spacing:-.03em;color:#17130A;white-space:nowrap}
+#num{left:0;right:0;top:300px;height:580px;text-align:center;font-weight:900;font-size:560px;line-height:580px;letter-spacing:-.05em;color:#17130A;white-space:nowrap}
+#halo{left:200px;top:245px;width:680px;height:680px;border-radius:50%;border:6px dashed #17130A}
+#disc{left:220px;top:265px;width:640px;height:640px;border-radius:50%;background:#17130A;box-shadow:0 30px 0 rgba(23,19,10,.18)}
+.go{left:0;right:0;top:158px;text-align:center;font-weight:900;font-size:230px;line-height:250px;letter-spacing:-.05em;color:#FFC61A;white-space:nowrap}
+.sub{left:0;right:0;top:414px;text-align:center;font-weight:600;font-size:46px;color:#FFF3CF;white-space:nowrap}
+#dots{top:958px;height:48px}.dt{top:0;width:48px;height:48px;border-radius:50%;border:7px solid #17130A}
+.tk{top:1000px;width:200px;text-align:center;font-weight:900;font-size:92px;line-height:110px;color:#17130A;white-space:nowrap}
+#mt{left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1810px}
+.body{left:250px;top:1068px;width:580px;height:690px;background:#17130A;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+.face{left:258px;top:64px;width:64px;height:540px;border-radius:32px;background:repeating-linear-gradient(180deg,rgba(255,198,26,.85) 0 5px,transparent 5px 54px),#2C2513}
+.foot{left:206px;top:1746px;width:668px;height:74px;border-radius:22px;background:#0D0A04}
+#arm{left:540px;top:1690px;width:0;height:0}
+.rod{left:-9px;top:-650px;width:18px;height:650px;border-radius:9px;background:#FFF6DA;border:5px solid #17130A}
+.wt{left:-56px;top:-470px;width:112px;height:84px;border-radius:16px;background:#E8371F;border:6px solid #17130A}
+.cap{left:508px;top:1658px;width:64px;height:64px;border-radius:50%;background:#FFC61A;border:10px solid #2C2513}
+#flash{inset:0;background:#fff;pointer-events:none}

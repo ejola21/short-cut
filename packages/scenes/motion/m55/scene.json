@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m55",
+  "legacyId": "M55",
+  "name": "소리의 물결",
+  "description": "소리의 높낮이처럼 막대가 오르내려요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "tag",
+    "sec",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "딱 {이 구간}만 기억해요",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "강조 구간 위 이름표",
+        "default": "여기가 포인트",
+        "maxLength": 250
+      },
+      "sec": {
+        "type": "string",
+        "title": "전체 길이(초, 숫자만)",
+        "default": "30",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "여기서부터 {귀에 꽂혀요}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m55",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "딱 {이 구간}만 기억해요",
+          "tag": "여기가 포인트",
+          "sec": "30",
+          "last": "여기서부터 {귀에 꽂혀요}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

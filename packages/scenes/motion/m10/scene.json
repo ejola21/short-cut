@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m10",
+  "legacyId": "M10",
+  "name": "박자 맞춤",
+  "description": "돌아가는 음반과 함께 박자마다 글자가 바뀌어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "song",
+    "by",
+    "beats",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "song": {
+        "type": "string",
+        "title": "곡 이름",
+        "default": "영어 한 문장 듣기",
+        "maxLength": 250
+      },
+      "by": {
+        "type": "string",
+        "title": "곡 아래 작은 줄",
+        "default": "오늘의 선곡 · 0:06",
+        "maxLength": 250
+      },
+      "beats": {
+        "type": "string",
+        "title": "박자마다 바뀌는 말(| 로 4개)",
+        "default": "하나|둘|셋|컷!",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "박자에 맞춰 {컷}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m10",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "song": "영어 한 문장 듣기",
+          "by": "오늘의 선곡 · 0:06",
+          "beats": "하나|둘|셋|컷!",
+          "last": "박자에 맞춰 {컷}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

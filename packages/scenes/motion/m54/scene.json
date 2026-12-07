@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m54",
+  "legacyId": "M54",
+  "name": "테이프 뒤집기",
+  "description": "카세트테이프가 돌아가다 뒤집혀요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "음악",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "a1",
+    "b1",
+    "sa",
+    "sb",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "이번 주 {플레이리스트}",
+        "maxLength": 250
+      },
+      "a1": {
+        "type": "string",
+        "title": "앞면 라벨에 쓰이는 제목",
+        "default": "출근길에 듣는 노래",
+        "maxLength": 250
+      },
+      "b1": {
+        "type": "string",
+        "title": "뒤집은 뒤 라벨 제목",
+        "default": "퇴근길에 듣는 노래",
+        "maxLength": 250
+      },
+      "sa": {
+        "type": "string",
+        "title": "앞면 큰 글자",
+        "default": "A면",
+        "maxLength": 250
+      },
+      "sb": {
+        "type": "string",
+        "title": "뒷면 큰 글자",
+        "default": "B면",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "뒤집으면 {또 다른 분위기}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m54",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "hd": "이번 주 {플레이리스트}",
+          "a1": "출근길에 듣는 노래",
+          "b1": "퇴근길에 듣는 노래",
+          "sa": "A면",
+          "sb": "B면",
+          "last": "뒤집으면 {또 다른 분위기}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}
