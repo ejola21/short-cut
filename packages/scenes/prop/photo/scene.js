@@ -17,7 +17,8 @@ export function create(root, ctx) {
     if (!band) {
       imageHeight = w * picture.naturalHeight / picture.naturalWidth
       picture.style.height = `${imageHeight}px`
-      band = faceBand(ctx, imageHeight + (note ? width * .16 : 0), 'bottom', .55)
+      const bandContext = pos === 'side' ? { ...ctx, params: { ...ctx.params, pos: 'bottom' } } : ctx
+      band = faceBand(bandContext, imageHeight + (note ? width * .16 : 0), 'bottom', .55)
     }
     return band(t)
   }
