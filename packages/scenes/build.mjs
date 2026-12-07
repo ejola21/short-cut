@@ -5,12 +5,13 @@ import Ajv from 'ajv'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkSceneGlyphs, verifyFallbackGlyphs, verifyImportedGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
+import { stripSupportedEmoji } from './_kit/emoji/index.mjs'
 import { lookNames, resolveTheme } from './_kit/theme.mjs'
 import { layouts as cardLayouts, palettes as cardPalettes } from './_kit/card-gallery.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import { checkMedia } from './check-media.mjs'
 import { checkReelyCutSounds } from './_sfx/check.mjs'
-import { reelycutCues } from './_sfx/reelycut-cues.mjs'
+import { reelycutCues, reelycutCueEffects } from './_sfx/reelycut-cues.mjs'
 import ownSounds from '../sounds/sources.json' with { type: 'json' }
 import ownSoundLabels from './_sfx/labels.json' with { type: 'json' }
 import schema from '../schema/scene.schema.json' with { type: 'json' }
@@ -55,7 +56,8 @@ async function checkScene(root, category, name) {
   const id = `${category}.${name}`
   const directory = join(root, category, name)
   // Preserve the original motion symbols. The motion renderer also tests the fonts they use.
-  const checkGlyphs = (value, file) => checkSceneGlyphs(category === 'motion' ? value.replace(/[−▲✓※○✔▶]/gu, '') : value, file)
+  const checkGlyphs = (value, file) => checkSceneGlyphs(
+    category === 'motion' ? value.replace(/[−▲✓※○✔▶]/gu, '') : stripSupportedEmoji(value), file)
   await noSymlinks(directory)
   const manifestSource = await readFile(join(directory, 'scene.json'), 'utf8')
   checkGlyphs(manifestSource, `${id}/scene.json`)
@@ -70,12 +72,20 @@ async function checkScene(root, category, name) {
       manifest.sampleAt >= sampleItem.end || manifest.sampleAt >= manifest.sample.source.durationSec)) {
     throw new Error(`견본 계획의 장면, 옵션, 대표 시각을 확인해 주세요. ${id}`)
   }
+  for (const { sfx } of [manifest, ...(manifest.presets ?? [])]) {
+    if (sfx && !Array.isArray(sfx) && !reelycutCueEffects.includes(sfx.reelycut)) {
+      throw new Error(`효과음 이름을 확인해 주세요. ${id}/${sfx.reelycut}`)
+    }
+  }
   if (manifest.presets) {
     const defaults = Object.fromEntries(Object.entries(manifest.options.properties ?? {})
       .filter(([, field]) => Object.hasOwn(field, 'default')).map(([key, field]) => [key, field.default]))
-    for (const preset of manifest.presets) preset.params = { ...defaults, ...preset.params }
+    for (const preset of manifest.presets) {
+      const key = preset.legacyId ? 'options' : 'params'
+      preset[key] = { ...defaults, ...preset[key] }
+    }
     if (new Set(manifest.presets.map(({ id }) => id)).size !== manifest.presets.length ||
-        manifest.presets.some(({ params }) => !optionsValid(params))) {
+        manifest.presets.some((preset) => !optionsValid(preset.options ?? preset.params))) {
       throw new Error(`장면 예시의 번호와 옵션을 확인해 주세요. ${id}`)
     }
   }
@@ -122,6 +132,9 @@ for (const category of await names(root)) {
     scenes.push(await checkScene(root, category, name))
   }
 }
+const reelNumbers = scenes.flatMap(({ legacyId, presets }) =>
+  [legacyId, ...(presets ?? []).map((preset) => preset.legacyId)].filter((id) => id?.startsWith('R')))
+if (new Set(reelNumbers).size !== reelNumbers.length) throw new Error('겹치는 릴리컷 효과 번호가 있습니다.')
 const grades = scenes.filter(({ kind }) => kind === 'grade')
 if (grades.length) {
   const ffmpeg = process.env.SHORTCUT_FFMPEG ?? resolve(import.meta.dirname, '../../native',
@@ -137,7 +150,8 @@ if (grades.length) {
     const module = await import(pathToFileURL(resolve(root, scene.directory, scene.module)))
     const params = Object.fromEntries(Object.entries(scene.options.properties ?? {}).filter(([, value]) =>
       Object.hasOwn(value, 'default')).map(([key, value]) => [key, value.default]))
-    if (!module.filters(params).every(({ name }) => scene.filterNames.includes(name))) {
+    const result = module.filters(params)
+    if (!(Array.isArray(result) ? result : result.filters).every(({ name }) => scene.filterNames.includes(name))) {
       throw new Error(`매니페스트에 등록하지 않은 색 보정 필터입니다. ${scene.id}`)
     }
     for (const name of scene.filterNames) {
@@ -160,7 +174,10 @@ if (hasSounds) {
 }
 const soundIds = new Set(sounds.map(({ id }) => id))
 for (const scene of scenes) {
-  if (scene.sfx?.some(({ sound }) => !soundIds.has(sound))) throw new Error(`목록에 없는 장면 효과음입니다. ${scene.id}`)
+  for (const { sfx } of [scene, ...(scene.presets ?? [])]) {
+    const fixed = Array.isArray(sfx) ? sfx : sfx?.fixed
+    if (fixed?.some(({ sound }) => !soundIds.has(sound))) throw new Error(`목록에 없는 장면 효과음입니다. ${scene.id}`)
+  }
 }
 const media = join(root, '_media')
 if (shared.includes('_media')) {
