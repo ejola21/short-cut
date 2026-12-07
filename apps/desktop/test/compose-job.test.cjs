@@ -198,13 +198,14 @@ test('MCP 제출은 앱의 요청서·검증기를 공유하고 파손된 계획
     assert.match(broken.body.error.message, /다시 제출/u)
     await assert.rejects(readFile(join(dataDirectory, 'projects', project.id, folder, 'latest')), { code: 'ENOENT' })
   }
-  const reel = await request(path + '/submit', { target: 'reel', brief, document: { ...reelExample,
+  const reel = await request(path + '/submit', { target: 'reel', brief, jumpcut: 'light', document: { ...reelExample, jumpcut: 'strong',
     items: reelExample.items.filter(({ sceneId }) => sceneId !== 'title.hook') } })
   assert.equal(reel.status, 201)
   assert.ok(reel.body.warnings.some((warning) => warning.includes('도입 제목')))
   const snapshot = await request(`projects/${project.id}/plans/latest`)
   assert.equal(snapshot.body.id, reel.body.planId)
   assert.equal(snapshot.body.plan.theme.preset, 'bold')
+  assert.equal(snapshot.body.plan.jumpcut, 'light')
   assert.ok(snapshot.body.plan.items.some(({ sceneId, start }) => /^(?:title\.|fx\.title)/u.test(sceneId) && start === 0))
   const deck = await request(path + '/submit', { target: 'cardnews', document: { ...template, slides: template.slides.slice(0, 1) } })
   assert.equal(deck.status, 201)

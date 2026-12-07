@@ -122,9 +122,7 @@ export function registerWorkflow(tool, answer) {
     tool(name, kind === 'reel' ? '릴스에 넣을 장면과 순서를 확인하고 저장해요.' : '카드 문구와 순서를 확인하고 저장해요.', z.object({
       projectId: id, [field]: document, brief, ...(kind === 'reel' && { jumpcut: jumpcutOption }),
     }), async ({ projectId, [field]: submitted, brief, jumpcut }, call) => {
-      const result = await call('POST', project(projectId) + '/composition/submit', {
-        target: kind, document: jumpcut === undefined ? submitted : { ...submitted, jumpcut }, brief,
-      })
+      const result = await call('POST', project(projectId) + '/composition/submit', { target: kind, document: submitted, brief, jumpcut })
       const next = result.planId ? `preview_start로 구성 ${result.planId}을 확인해 주세요.`
         : `cardnews_start로 묶음 ${result.deckId}을 만들어 주세요.`
       const warnings = result.warnings.map(creatorCopy)
