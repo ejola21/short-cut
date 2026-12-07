@@ -31,3 +31,21 @@ test('후보는 같은 대본에서 재현되고 추적과 성과 수치 조건�
   assert.ok(!pick({ ...input, lines: [{ ...input.lines[0], text: '조회수가 늘었어요.' }] })
     .candidates.some(({ when }) => when?.numbers))
 })
+
+test('없는 성과 숫자를 표시하는 후보는 정리하며 없는 숫자는 요청서에도 노출하지 않는다', () => {
+  const { normalizeComposition } = require(root + 'normalize.ts')
+  const { composePrompt } = require(root + 'rules.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = { target: 'reel', brief: {}, duration: 20, hasTrack: false,
+    lines: [{ start: 5, end: 10, text: '조회수가 200회예요.', language: 'ko' }] }
+  const normalize = (params) => normalizeComposition({ items: [{ sceneId: 'R66', start: 5, end: 7, params }] }, catalog, input)
+  assert.equal(normalize({ to: '1,200' }).findings[0].code, 'invented_number')
+  assert.equal(normalize({ to: '200' }).value.items[0].params.to, '200')
+  assert.equal(normalize({}).value.items[0].params.to, '200')
+  for (const fixture of require('../../../tools/compose/fixtures.json')) {
+    const { system, candidateChars } = composePrompt(catalog, fixture)
+    assert.ok(system.length <= 24000)
+    assert.ok(candidateChars <= 10000)
+  }
+  assert.doesNotMatch(composePrompt(catalog, { ...input, lines: [] }).system, /\bR66 \|/u)
+})

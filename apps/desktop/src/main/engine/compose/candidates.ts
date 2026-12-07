@@ -114,7 +114,7 @@ export function shortlist(catalog: SceneCatalog, beats: BeatLine[], input: Compo
     const matches = available.filter(({ beats, scene }) => beats.includes(beat) && scene.category !== 'motion')
     const byRef = (ref: string) => matches.find((entry) => entry.ref === ref)
     const anchors = (beat === 'number' ? ['R66'] : beat === 'list' ? ['R11', 'R72', ...(input.brief.look === 'typewriter' ? ['R93'] : [])] :
-      beat === 'hook' ? ['R109'] : beat === 'cta' ? ['R12', 'R13'] : beat === 'emphasis' ? ['camera.zoom-in'] : [])
+      beat === 'hook' ? ['R109'] : beat === 'cta' ? ['R12', 'R13'] : beat === 'emphasis' ? ['camera.zoom-in', 'fx.highlight'] : [])
       .flatMap((ref) => byRef(ref) ?? [])
     const others = stableRotate(matches.filter((item) => !anchors.includes(item)), key + beat +
       (beats.find((line) => line.beats.includes(beat))?.text ?? ''))

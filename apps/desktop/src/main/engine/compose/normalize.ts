@@ -1,5 +1,8 @@
 import type { SceneCatalog } from '@short-cut/schema'
 import { resolveRef } from '../../../shared/scene-ref.ts'
+import { displayedNumbers, scriptBeats, scriptNumbers } from './beats.ts'
+import { fillNumbers, shortlist } from './candidates.ts'
+import type { Candidate } from './candidates.ts'
 import type { ComposeInput, RuleFinding } from './rules.ts'
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -11,10 +14,14 @@ export const candidateKey = ({ sceneId, presetId }: { sceneId: string; presetId?
 export const requiredReelScene = (id: string) =>
   /^(?:caption|expr|cta)\./u.test(id) || id === 'title.hook' || id === 'full.title-card'
 
-export function normalizeComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, allowed?: ReadonlySet<string>) {
+export function normalizeComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, allowed?: ReadonlyMap<string, Candidate>) {
   const findings: RuleFinding[] = []
   const add = (code: string, message: string) => findings.push({ code, message })
   if (!record(raw) || !Array.isArray(raw.items)) return { value: raw, findings }
+  const beats = scriptBeats(input.lines ?? [], input.duration)
+  const selection = allowed ?? (catalog.compose && shortlist(catalog, beats, input).allowed)
+  const numbers = beats.flatMap(({ text }) => scriptNumbers(text))
+  const values = new Set(numbers.map(({ value }) => value))
   const items = raw.items.flatMap((original: unknown) => {
     if (!record(original) || typeof original.sceneId !== 'string') return [original]
     const item: Record<string, unknown> & { sceneId: string } = { ...original, sceneId: original.sceneId }
@@ -48,7 +55,25 @@ export function normalizeComposition(raw: unknown, catalog: SceneCatalog, input:
       return []
     }
     const key = candidateKey({ sceneId: item.sceneId, presetId: preset?.id })
-    if (allowed && !allowed.has(key) && !(requiredReelScene(item.sceneId) && !preset)) {
+    const numberDraft = catalog.compose?.find((entry) => entry.tier !== 'excluded' && entry.ref ===
+      (preset?.legacyId ?? scene.legacyId ?? scene.id))
+    const protectedScene = numberDraft?.tier === 'conditional' && numberDraft.when?.numbers
+    if (protectedScene && numberDraft.tier === 'conditional') {
+      const params = record(item.params) ? item.params : {}
+      const slots = new Set([...(numberDraft.numberSlots ?? []), ...scene.textSlots.filter((slot) => !slot.includes('.'))])
+      const newNumber = [...slots].some((slot) =>
+        displayedNumbers(String(params[slot] ?? '')).some(({ value }) => !values.has(value)))
+      if (!values.size || newNumber) {
+        add('invented_number', '대본에서 확인할 수 없는 숫자를 담은 장면을 건너뛰었어요.')
+        return []
+      }
+      const at = typeof item.start === 'number' ? item.start : 0
+      const known = numbers.filter((number) => beats.some((line) => line.start <= at + .3 &&
+        scriptNumbers(line.text).some(({ value }) => value === number.value)))
+      const defaults = fillNumbers({ ...numberDraft, scene, preset }, known.length ? known : numbers)
+      item.params = { ...defaults, ...params }
+    }
+    if (selection && !selection.has(key) && !(requiredReelScene(item.sceneId) && !preset)) {
       add('off_list', '이번 대본의 후보 목록에 없는 장면을 건너뛰었어요.')
       return []
     }
