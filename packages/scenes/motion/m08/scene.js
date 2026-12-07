@@ -4,8 +4,8 @@ import { createMotion } from '../../_kit/motion.mjs'
 const scene = {
   "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"floor\"></div><div class=\"k\">CHARACTER · 08</div>\n<div class=\"sh\" id=\"sh\"></div>\n<div id=\"ch\"><div class=\"a ant\"></div><div class=\"a arm\" id=\"al\" style=\"left:-30px\"></div><div class=\"a arm\" id=\"ar\" style=\"left:386px\"></div><div class=\"a body\"></div>\n <div class=\"a eye\" style=\"left:110px\"><i></i><div class=\"a lid\"></div></div><div class=\"a eye\" style=\"left:228px\"><i></i><div class=\"a lid\"></div></div><div class=\"a mouth\" id=\"mo\"></div></div>\n<div class=\"bub\" id=\"b1\"><span id=\"t1\"></span></div><div class=\"bub\" id=\"b2\"><span id=\"t2\"></span></div>\n<div class=\"star\" id=\"s1\"></div><div class=\"star\" id=\"s2\"></div><div class=\"star\" id=\"s3\"></div>\n</div>",
   "defaults": {
-    "q": "편집, 어려워요…",
-    "a": "순서만 알면 쉬워요!"
+    "q": "영어가 어려워요…",
+    "a": "한 문장씩 해 봐요!"
   },
   "overrides": {
     "q": "영어가 어려워요…",
@@ -16,7 +16,7 @@ const scene = {
 
 export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
-    M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M; const Q=M.txt("q","편집, 어려워요…"), A=M.txt("a","순서만 알면 쉬워요!"), HI=(A.split(" ")[0]||A).length; const lids=$$(".lid"), pup=$$(".eye i");
+    M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M; const Q=M.txt("q","영어가 어려워요…"), A=M.txt("a","한 문장씩 해 봐요!"), HI=(A.split(" ")[0]||A).length; const lids=$$(".lid"), pup=$$(".eye i");
     const ST=[["#s1",170,860],["#s2",900,820],["#s3",860,1180]];
     M.render=t=>{
       // 등장: 아래에서 통 튀어 올라와 앉는다. 숨 쉬듯 위아래로 살짝.

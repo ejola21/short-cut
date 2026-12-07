@@ -4,7 +4,7 @@ import { createMotion } from '../../_kit/motion.mjs'
 const scene = {
   "markup": "<div id=\"stage\"><div id=\"grid\"></div>\n<div class=\"sq\"><i></i><i></i><i></i></div><div class=\"tag\"><span data-slot=\"tag\" data-fit=\"560\">새 메모</span></div><div class=\"cnt\" id=\"cnt\">00</div><div class=\"hr\"></div>\n<div id=\"sh\" style=\"inset:0\"><div class=\"a\" id=\"ty\"></div></div>\n<div class=\"sub\" id=\"sub\"><span data-slot=\"sub\" data-fit=\"880\">방법만 알면 금방이에요</span></div>\n<div id=\"key\"></div><div id=\"pxs\"></div>\n</div>",
   "defaults": {
-    "pre": "편집은",
+    "pre": "영어는",
     "bad": "어렵다",
     "good": "쉽다",
     "sub": "방법만 알면 금방이에요",
@@ -19,7 +19,7 @@ const scene = {
 export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$}=M;
-    const PRE=M.txt("pre","편집은").replace(/\|/g,"\n"), BAD=M.txt("bad","어렵다"), GOOD=M.txt("good","쉽다"), CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+    const PRE=M.txt("pre","영어는").replace(/\|/g,"\n"), BAD=M.txt("bad","어렵다"), GOOD=M.txt("good","쉽다"), CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
     // 한글은 자판을 치듯 자음 → 자음+모음 → 받침 순서로 한 글자가 완성된다
     const steps=str=>{const o=[]; let done=""; for(const ch of str){const c=ch.charCodeAt(0)-0xAC00; if(ch.length===1&&c>=0&&c<11172){const a=Math.floor(c/588), b=Math.floor(c%588/28); o.push(done+CHO[a]); o.push(done+String.fromCharCode(0xAC00+a*588+b*28)); if(c%28) o.push(done+ch);} else o.push(done+ch); done+=ch;} return o;};
     const SP=steps(PRE), SB=steps(BAD), SG=steps(GOOD), BC=[...BAD], pick=(S,k)=>{const n=Math.floor(k*S.length+1e-6); return n>0?S[Math.min(n,S.length)-1]:"";}, html=s=>M.esc(s).replace(/\n/g,"<br>");

@@ -5,7 +5,7 @@ const scene = {
   "markup": "<div id=\"stage\"><div id=\"bg\"></div>\n<div class=\"hd\" id=\"hd\" data-slot=\"hd\" data-fit=\"960\">말 <em>한마디</em>면 돼요</div>\n<div class=\"card\" id=\"card\"><div class=\"a inp\"><span id=\"tx\"></span><span class=\"car\" id=\"car\"></span></div><div class=\"a btn\" id=\"btn\"></div>\n <div id=\"list\" class=\"a\" style=\"inset:0\"><div class=\"a li\" style=\"top:200px\"><span data-slot=\"i1\">컷편집</span><i></i></div><div class=\"a li\" style=\"top:304px\"><span data-slot=\"i2\">자막</span><i></i></div><div class=\"a li\" style=\"top:408px\"><span data-slot=\"i3\">효과 · 효과음</span><i></i></div><div class=\"a bar\" style=\"top:566px\"><b id=\"pb\"></b></div></div></div>\n<div class=\"ph\" id=\"ph\"><div class=\"a t1\" data-slot=\"r1\" data-fit=\"360\">편집은</div><div class=\"a t2\" data-slot=\"r2\" data-fit=\"360\">끝</div><div class=\"a pl\"></div></div>\n<div class=\"done\" id=\"dn\" data-slot=\"dn\" data-fit=\"960\">릴스가 돌아왔어요</div>\n<svg class=\"cur\" id=\"cur\" viewBox=\"0 0 64 90\"><path d=\"M6 4 L6 66 L22 52 L34 82 L46 77 L34 48 L56 48 Z\"/></svg>\n</div>",
   "defaults": {
     "hd": "말 {한마디}면 돼요",
-    "msg": "릴스 만들어 줘",
+    "msg": "오늘의 표현 알려 줘",
     "i1": "컷편집",
     "i2": "자막",
     "i3": "효과 · 효과음",
@@ -27,7 +27,7 @@ const scene = {
 
 export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
-    M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M; const MSG=M.txt("msg","릴스 만들어 줘"); const lis=$$(".li");
+    M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M; const MSG=M.txt("msg","오늘의 표현 알려 줘"); const lis=$$(".li");
     M.render=t=>{
       const a=out5(prog(t,.1,.5)), away=inout(prog(t,4.55,.4));
       $("#hd").style.opacity=a*(1-away); $("#hd").style.transform=`translateY(${(1-a)*40}px)`;

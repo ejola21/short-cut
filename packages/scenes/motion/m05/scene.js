@@ -5,7 +5,7 @@ const scene = {
   "markup": "<div id=\"stage\"><div id=\"bg\"></div>\n<div class=\"top\" id=\"top\" data-slot=\"top\" data-fit=\"980\">멈추게 하는 <em>한 장면</em></div>\n<div class=\"ph\" id=\"ph\"><div class=\"a notch\"></div><div class=\"a\" id=\"feed\"></div>\n <svg class=\"a heart\" id=\"heart\" viewBox=\"0 0 100 100\"><path d=\"M50 88 C20 66 6 50 6 32 C6 18 17 8 30 8 C39 8 46 13 50 20 C54 13 61 8 70 8 C83 8 94 18 94 32 C94 50 80 66 50 88Z\"/></svg>\n <div class=\"a hand\" id=\"hand\"></div></div>\n<div class=\"pill\" id=\"pill\"><span data-slot=\"pill\">좋아요</span> <span id=\"cnt\">1,204</span></div>\n</div>",
   "defaults": {
     "top": "멈추게 하는 {한 장면}",
-    "cap": "촬영만 하면|편집은 끝",
+    "cap": "오늘의 표현|Take it easy",
     "who": "@your.name",
     "pill": "좋아요"
   },
@@ -18,7 +18,7 @@ const scene = {
 export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring,count}=M;
-    const CARDS=[["#FF7A59","#FFB36B","오늘 뭐\n올리지?","@daily.note"],["#3BC9A7","#B6F36A",M.txt("cap","촬영만 하면|편집은 끝").replace("|","\n"),M.txt("who","@your.name")],["#7C6CFF","#FF8AD1","저장각\n꿀팁 3개","@tip.box"]];
+    const CARDS=[["#FF7A59","#FFB36B","오늘 뭐\n올리지?","@daily.note"],["#3BC9A7","#B6F36A",M.txt("cap","오늘의 표현|Take it easy").replace("|","\n"),M.txt("who","@your.name")],["#7C6CFF","#FF8AD1","저장각\n꿀팁 3개","@tip.box"]];
     const feed=$("#feed"); CARDS.forEach((c,i)=>{const d=document.createElement("div"); d.className="a cardv"; d.style.top=(90+i*850)+"px"; d.style.background=`linear-gradient(160deg,${c[0]},${c[1]})`;
       d.innerHTML=`<div class="a cap">${M.esc(c[2]).replace("\n","<br>")}</div><div class="a who">${M.esc(c[3])}</div><div class="a side"><i></i><i></i><i></i></div>`; feed.appendChild(d);});
     const bits=[...Array(10)].map((_,i)=>{const b=document.createElement("div"); b.className="a bit"; b.style.background=i%2?"#FFD84A":"#FF3D6E"; $("#ph").appendChild(b); return b;});

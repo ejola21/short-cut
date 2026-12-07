@@ -59,6 +59,7 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
       items: [{ id: 'sample', sceneId: id, start: 0, end: sec, layer: 'front', params }] },
     sampleAt: (Math.ceil(sec * 30) - 1) / 30,
   }
+  let markup = fontNames(paths(stage[1].trim()))
   let code = fontNames(paths(stage[2]))
     .replace(/window\.DURATION\s*=\s*[\d.]+;\s*/u, '')
     .replace(/window\.READY\s*=\s*false;/gu, 'M.defer();')
@@ -71,6 +72,13 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
     .replace(/document\.getElementById\("([\w-]+)"\)/gu, 'M.$("#$1")')
     .replace(/\bM\.boot\(\);\s*$/u, '')
     .trim()
+  code = code.replace(/(\bM\.txt\(\s*(["'])([\w-]+)\2\s*,\s*)(["'`])(?:\\[\s\S]|(?!\4)[^\\])*\4(?=\s*\))/gu,
+    (call, prefix, _keyQuote, key) => {
+      if (!Object.hasOwn(replacements, key)) return call
+      // HTML slots still need their original defaults to tell when replacement markup is needed.
+      if (!markup.includes(`data-slot="${key}"`) && !markup.includes(`data-slot='${key}'`)) defaults[key] = replacements[key]
+      return prefix + JSON.stringify(replacements[key])
+    })
   // Eight scenes refit after a font promise without signaling READY.
   if (!code.includes('M.defer()')) {
     code = code.replace(/^Promise\.all\([^\n]*document\.fonts[^\n]*\);$/gmu, (line) => `M.wait(${line.slice(0, -1)});`)
@@ -78,7 +86,6 @@ for (const asset of assets.filter(({ cat }) => !group || cat === group)) {
   if (/\bwindow\.|\.\.\/사진\//u.test(code) || !code.includes('M.render=')) {
     throw new Error(`장면 시간이나 사진 경로를 확인해 주세요. ${legacyId}`)
   }
-  let markup = fontNames(paths(stage[1].trim()))
   // Measure these two editable lines against the widest spacing in their original motion.
   if (legacyId === 'M52') markup = markup.replace('data-slot="no"', 'data-slot="no" data-fit-spacing=".3"')
   if (legacyId === 'M66') markup = markup.replace('data-slot="last"', 'data-slot="last" data-fit-spacing="11.04px"')

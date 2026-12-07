@@ -5,7 +5,7 @@ const scene = {
   "markup": "<div id=\"stage\"><div id=\"bg\"></div><div id=\"glow\"></div><div class=\"k\">CODE · 11</div>\n<div class=\"win\" id=\"win\"><div class=\"a bar\"><i style=\"left:34px;background:#FF5F57\"></i><i style=\"left:74px;background:#FEBC2E\"></i><i style=\"left:114px;background:#28C840\"></i><div class=\"a fn\" data-slot=\"file\">plan.json</div></div>\n <div class=\"a ln\" id=\"ln\"></div><pre class=\"a\" id=\"code\"></pre></div>\n<div class=\"run\" id=\"run\">▶ <span data-slot=\"btn\">만들기</span></div><div class=\"pg\" id=\"pg\"><b id=\"pb\"></b></div><div class=\"pct\" id=\"pct\"></div>\n<div class=\"toast\" id=\"toast\"><span data-slot=\"done\">완성.mp4</span> <em>✓</em></div>\n<div class=\"end\" id=\"end\" data-slot=\"last\" data-fit=\"980\">몇 줄이면 <em>한 편</em></div>\n<svg class=\"cur\" id=\"cur\" viewBox=\"0 0 64 90\"><path d=\"M6 4 L6 66 L22 52 L34 82 L46 77 L34 48 L56 48 Z\"/></svg>\n</div>",
   "defaults": {
     "file": "plan.json",
-    "code": "{|  \"video\": \"오늘촬영.mp4\",|  \"look\": \"빠른 오프닝\",|  \"text\": \"편집은 끝\"|}",
+    "code": "{|  \"phrase\": \"Take it easy\",|  \"meaning\": \"부담 갖지 마\",|  \"lesson\": \"오늘의 영어\"|}",
     "btn": "만들기",
     "done": "완성.mp4",
     "last": "몇 줄이면 {한 편}"
@@ -20,7 +20,7 @@ const scene = {
 export function create(root, ctx) {
   return createMotion(root, ctx, scene, (M, stage) => {
     M.slots(); const {prog,out,out5,back,inout,lerp,clamp,$,$$,spring}=M;
-    const SRC=M.txt("code",'{|  "video": "오늘촬영.mp4",|  "look": "빠른 오프닝",|  "text": "편집은 끝"|}').split("|").slice(0,7).join("\n"), LINES=SRC.split("\n").length;
+    const SRC=M.txt("code","{|  \"phrase\": \"Take it easy\",|  \"meaning\": \"부담 갖지 마\",|  \"lesson\": \"오늘의 영어\"|}").split("|").slice(0,7).join("\n"), LINES=SRC.split("\n").length;
     $("#ln").textContent=[...Array(LINES)].map((_,i)=>i+1).join("\n");
     const paint=s=>M.esc(s).replace(/("[^"\n]*")(\s*:)?/g,(m,q,c)=>c?`<span class="ky">${q}</span><span class="p">:</span>`:`<span class="s">${q}</span>`).replace(/([{}\[\],])/g,'<span class="p">$1</span>');
     M.render=t=>{
