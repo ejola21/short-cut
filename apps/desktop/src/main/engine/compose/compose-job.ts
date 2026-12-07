@@ -1,18 +1,22 @@
 import { performance } from 'node:perf_hooks'
 import { join } from 'node:path'
-import type { SceneCatalog } from '@short-cut/schema'
+import type { SceneCatalog, Track } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobHandler } from '../handlers.ts'
 import { isReadableFile } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
+import { projectCameraCrops } from '../render/camera.ts'
 import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
-import { fileArtifact } from '../render/render-job.ts'
+import { fileArtifact, renderMedia } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
 import { scriptBeats } from './beats.ts'
 import { shortlist } from './candidates.ts'
+import { usableTrack } from './layout-audit.ts'
+import { repairLayout } from './repair-layout.ts'
+import type { ComposeLayoutInput } from './layout-audit.ts'
 import { repairCopy, repairReel } from './repair-reel.ts'
 import { checkEvidenceNumbers, normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
@@ -38,7 +42,7 @@ const inputSchema = {
   },
 }
 
-export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean, repair = false) {
+function prepareComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean, repair: boolean) {
   const themed = raw && typeof raw === 'object' && !Array.isArray(raw)
     ? { ...raw, theme: themeForBrief(input.brief) } : raw
   if (input.target === 'reel') {
@@ -56,14 +60,35 @@ export function validateComposition(raw: unknown, catalog: SceneCatalog, input: 
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
     const evidence = checkEvidenceNumbers(plan, catalog, input)
     if (repair) for (const [code, message] of repairCopy(plan, catalog, input)) repairs.set(code, message)
-    const checked = [...evidence, ...checkReelRules(plan, catalog, input)]
-    return { target: 'reel' as const, value: plan, warnings: [...warnings, ...repairs.values()], repairs: [...repairs.keys()], findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
+    return { plan, finish(layoutInput?: ComposeLayoutInput) {
+      const layout = layoutInput && repairLayout(plan, catalog, input, layoutInput)
+      if (layout?.repairs.length) for (const [code, message] of repairCopy(plan, catalog, input)) repairs.set(code, message)
+      const checked = [...evidence, ...checkReelRules(plan, catalog, input)]
+      return { target: 'reel' as const, value: plan, warnings: [...warnings, ...repairs.values(), ...(layout?.warnings ?? [])],
+        repairs: [...repairs.keys(), ...(layout?.repairs ?? [])], layout, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
+    } }
   }
   const { deck, warnings } = validateDeck(themed, catalog)
   if (input.cardSequence && input.cardSequence.join() !== deck.slides.map(({ cardId }) => cardId).join()) {
     throw invalidInput('선택한 카드 순서와 구성이 다릅니다.')
   }
-  return { target: 'cardnews' as const, value: deck, warnings, findings: checkDeckRules(deck, catalog) }
+  return { plan: undefined, finish: () => ({ target: 'cardnews' as const, value: deck, warnings, findings: checkDeckRules(deck, catalog) }) }
+}
+
+export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean,
+  repair = false, layoutInput?: ComposeLayoutInput) {
+  return prepareComposition(raw, catalog, input, hasMask, repair).finish(layoutInput)
+}
+
+export async function validateProjectComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput,
+  hasMask: boolean, repair: boolean, layoutInput: ComposeLayoutInput | undefined, sceneDirectory?: string, signal?: AbortSignal) {
+  const prepared = prepareComposition(raw, catalog, input, hasMask, repair)
+  const plan = prepared.plan
+  const track = usableTrack(layoutInput?.track)
+  if (!plan || !track || !sceneDirectory) return prepared.finish(layoutInput)
+  const output = { ...plan.output, fps: plan.output.fps ?? 30 }
+  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, input.duration, signal)
+  return prepared.finish({ ...layoutInput, crops })
 }
 
 const retryMessages = {
@@ -91,17 +116,21 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       const started = performance.now()
       const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
       const { projectId, id } = ctx.job
+      const media = target === 'reel' ? await renderMedia(paths, projectId) : undefined
       const [script, hasTrack, hasMask, preferences] = await Promise.all([
         readTranscript(paths, projectId),
-        isReadableFile(paths.analysisFile(projectId, 'track.json').file),
-        isReadableFile(paths.analysisFile(projectId, 'mask.mkv').file),
+        media && isReadableFile(media.trackFile.file),
+        media && isReadableFile(media.maskFile),
         settings?.({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined }),
       ])
+      const layoutInput: ComposeLayoutInput | undefined = media
+        ? { transcript: script, track: hasTrack ? await readJson<Track>(media.trackFile) : undefined, hasMask }
+        : undefined
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
       const { look, accent, sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
       const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx,
         cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [],
-        duration: script?.durationSec ?? 0, hasTrack, hasMask }
+        duration: script?.durationSec ?? 0, hasTrack: Boolean(hasTrack), hasMask }
       const available = new Map(config?.providers.map((item) => [item.id, item]))
       const warnings: string[] = []
       const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]
@@ -151,7 +180,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
           let raw: unknown
           try { raw = extractJsonObject(completion.text) } catch { retryErrors.push(retryMessages.json); continue }
           try {
-            validated = validateComposition(raw, catalog, input, hasMask, true)
+            validated = await validateProjectComposition(raw, catalog, input, Boolean(hasMask), true, layoutInput, sceneDirectory, ctx.signal)
             if (validated.target === 'cardnews' && template?.gallery) {
               const { value } = validated
               value.gallery = template.gallery
@@ -176,7 +205,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       if (!validated) {
         const raw = target === 'reel' ? composeReelByRules(input, catalog) :
           composeDeckByRules(input, template ?? parseDeck(await readJson({ file: today, temp: today })))
-        validated = validateComposition(raw, catalog, input, hasMask)
+        validated = await validateProjectComposition(raw, catalog, input, Boolean(hasMask), false, layoutInput, sceneDirectory, ctx.signal)
       }
       ctx.progress('save', 90, '검증을 마친 구성을 저장하고 있어요.')
       await ctx.warn([...new Set([...warnings, ...validated.warnings, ...validated.findings.map(({ message }) => message)])])
@@ -186,6 +215,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         : { deckId: await saveDeck(paths, projectId, validated.value) }
       const file = paths.jobFile(projectId, id, 'compose-log.json')
       await writeJson({ file, temp: `${file}.part` }, {
+        ...(validated.target === 'reel' && validated.layout && { layout: { before: validated.layout.before, after: validated.layout.after } }),
         ...(target === 'reel' && { suggestedSets: shortlist(catalog, scriptBeats(input.lines, input.duration), input).suggestedSets.map(({ id }) => id) }),
         provider: selected?.id ?? 'rules', model, attempts, elapsedMs: Math.round(performance.now() - started), usage, fallback,
       })

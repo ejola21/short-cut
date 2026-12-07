@@ -10,6 +10,7 @@ import { cameraFilter } from './camera.ts'
 import { openingFilters } from './look-opening.ts'
 
 const sampleFps = 5
+export const minBehindVisibility = 0.7
 const fallback = '사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요'
 type FaceFrames = Parameters<typeof faceUnion>[0]
 type Candidate = { position: string; box: LayoutBox }
@@ -75,14 +76,9 @@ export function inkVisibility(rgba: Buffer, mask: Buffer, head?: {
   return ink ? visible / ink : undefined
 }
 
-export async function resolveBehind(
-  plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined, track: Track | undefined,
-  faces: FaceFrames, output: { width: number; height: number; fps: number }, maskFile: string | undefined, crops: CameraCrop[],
-  tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>, layouts: Layouts,
-  headBoxes?: FaceFrames, stills?: Record<string, string[]>,
-) {
+export function behindEntries(plan: Plan, catalog: SceneCatalog) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  const entries = plan.items.flatMap((item, index) => {
+  return plan.items.flatMap((item, index) => {
     const scene = scenes.get(item.sceneId)
     const size = layoutForItem(scene, item)
     if (item.layer !== 'behind' || !scene || !size) return []
@@ -90,6 +86,15 @@ export async function resolveBehind(
       scene.id === 'title.pastel' || scene.id === 'title.article-cut'
     return [{ item, index, size, topOnly: above || size.behindPosition === 'top' }]
   }).sort((a, b) => Number(a.topOnly) - Number(b.topOnly))
+}
+
+export async function resolveBehind(
+  plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined, track: Track | undefined,
+  faces: FaceFrames, output: { width: number; height: number; fps: number }, maskFile: string | undefined, crops: CameraCrop[],
+  tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>, layouts: Layouts,
+  headBoxes?: FaceFrames, stills?: Record<string, string[]>,
+) {
+  const entries = behindEntries(plan, catalog)
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
   if (!entries.length || !maskFile) return { warnings: [], decisions }
 
@@ -141,7 +146,7 @@ export async function resolveBehind(
             })
           reports.push({ position: candidate.position, ratio: minimum ?? null })
           const area = candidate.box.width * candidate.box.height
-          if (minimum !== undefined && minimum >= 0.7 && (!best || area > best.area)) {
+          if (minimum !== undefined && minimum >= minBehindVisibility && (!best || area > best.area)) {
             best = { candidate, ratio: minimum, area }
             if (topOnly) break
           }

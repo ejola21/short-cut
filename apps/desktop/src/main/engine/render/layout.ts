@@ -154,6 +154,7 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
   const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)
   const placed = [...fixedTextSpans(plan, catalog), ...layouts.flatMap((spans) => spans ?? [])]
   const warnings: string[] = []
+  const frontIssues = new Set<string>()
   for (const { item, index, scene, layout } of ordered) {
     const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]
     const spans = ranges.map(({ start, end }) => {
@@ -165,6 +166,7 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
         : layout
       const result = locate(obstacle, occupied, placement, item.params.position)
       if (result.warning) {
+        frontIssues.add(item.id)
         const warning = `얼굴이 커서 ${scene.name} 장면이 얼굴과 겹칠 수 있어요`
         if (!warnings.includes(warning)) warnings.push(warning)
       }
@@ -173,7 +175,7 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
     layouts[index] = spans
     placed.push(...spans)
   }
-  return { layouts, warnings }
+  return { layouts, warnings, frontIssues: [...frontIssues] }
 }
 
 export function layoutForItem(scene: SceneCatalogEntry | undefined, item: PlanItem) {

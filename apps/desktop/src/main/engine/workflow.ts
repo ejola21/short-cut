@@ -61,7 +61,7 @@ export function editTranscript(original: Transcript, edits: { id: string; text: 
   }) }
 }
 
-export function workflowRoute(paths: Paths, getProject: (id: string) => unknown, catalog?: SceneCatalog, settings?: Route): Route {
+export function workflowRoute(paths: Paths, getProject: (id: string) => unknown, catalog?: SceneCatalog, settings?: Route, sceneDirectory?: string): Route {
   return async (request) => {
     const { method, body, url: { pathname } } = request
     if (method === 'GET' && pathname === '/v1/catalog') {
@@ -131,7 +131,7 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       }
       case 'POST decks': return { status: 201, body: { id: await saveDeck(paths, id, body) } }
       case 'POST composition/brief':
-      case 'POST composition/submit': return compositionSubmission(paths, id, catalog, endpoint, body, settings)
+      case 'POST composition/submit': return compositionSubmission(paths, id, catalog, endpoint, body, settings, sceneDirectory)
       case 'GET ui-state': return { status: 200, body: await readJson(paths.project(id).uiState) ?? null }
       case 'PUT ui-state':
         if (!guideSchema(body)) throw invalidInput()
