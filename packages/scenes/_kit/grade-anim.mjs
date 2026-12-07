@@ -6,6 +6,13 @@ export const insetProgress = (t, duration) => easeOutCubic(t / 0.35) * clampUnit
 export const splitProgress = (t, duration, broll) =>
   easeOutCubic(t / (broll ? 0.3 : 0.38)) * clampUnit((duration - t) / (broll ? 0.2 : 0.25))
 
+const gridGap = 33 / 2160
+const gridMargin = 68 / 2160
+export const profileGrid = {
+  gap: gridGap, margin: gridMargin, tileWidth: (1 - 2 * gridMargin - 2 * gridGap) / 3,
+  progress: (t) => easeInOut(t / 0.45),
+}
+
 export const wipeSlope = 0.22
 export function wipeBoundary(progress) {
   return progress < 0.5 ? 1.05 - 0.95 * easeInOut(progress / 0.5)

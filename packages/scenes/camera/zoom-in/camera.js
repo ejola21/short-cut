@@ -1,5 +1,5 @@
-import { easeInOut, motion } from '../../_kit/ease.mjs'
-import { insetProgress, splitProgress } from '../../_kit/grade-anim.mjs'
+import { motion } from '../../_kit/ease.mjs'
+import { insetProgress, profileGrid, splitProgress } from '../../_kit/grade-anim.mjs'
 
 function framedCamera(params, ctx, t) {
   const { duration } = ctx
@@ -9,7 +9,7 @@ function framedCamera(params, ctx, t) {
     return { scale, cx: 0.5, cy: 0.5 + 0.08 * (1 - scale) / scale, fill: 'blur' }
   }
   if (params.motion === 'grid') {
-    return { scale: 1 - 0.5 * easeInOut(t / 0.45), cx: 0.5, cy: 0.5, fill: 'blur' }
+    return { scale: 1 - (1 - profileGrid.tileWidth) * profileGrid.progress(t), cx: 0.5, cy: 0.5, fill: 'blur' }
   }
   const broll = params.motion === 'broll'
   const offset = broll ? 0.72 - (ctx.face(t)?.cy ?? 0.42) : (params.height ?? 0.36) * (params.push ?? 0.72)

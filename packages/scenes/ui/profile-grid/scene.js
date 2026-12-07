@@ -1,5 +1,5 @@
-import { back, easeInOut } from '../../_kit/ease.mjs'
-import { clampUnit } from '../../_kit/grade-anim.mjs'
+import { back } from '../../_kit/ease.mjs'
+import { clampUnit, profileGrid } from '../../_kit/grade-anim.mjs'
 import { box, label, picture, fitLabel, pct, readyImages } from '../../_kit/effect-view.mjs'
 
 export function create(host, ctx) {
@@ -7,9 +7,7 @@ export function create(host, ctx) {
   const background = box({ inset: '0', background: '#fff8ee5e' })
   host.append(background)
   const views = ctx.params.views.split('|')
-  const gap = 33 / 2160
-  const margin = 68 / 2160
-  const w = (1 - 2 * margin - 2 * gap) / 3
+  const { gap, margin, tileWidth: w } = profileGrid
   const h = w * width / height * 16 / 9
   const dy = gap * width / height
   const top = (1 - 3 * h - 2 * dy) / 2
@@ -38,12 +36,12 @@ export function create(host, ctx) {
     host.append(tile)
     return tile
   })
-  const center = box({ borderRadius: `${width * 0.013}px`, boxSizing: 'border-box' })
+  const center = box({ borderRadius: `${width * 0.013}px`, boxShadow: `0 0 0 ${Math.max(2, width * 0.004)}px #d97757` })
   center.append(count(8, 4))
   host.append(center)
   const { x, y } = rect(4)
   return { ready: Promise.all([...ready, readyImages(host)]), seek(t) {
-    const p = easeInOut(t / 0.45)
+    const p = profileGrid.progress(t)
     const left = pct(x * p)
     const right = pct(1 - (1 - x - w) * p)
     const upper = pct(y * p)
@@ -51,7 +49,7 @@ export function create(host, ctx) {
     background.style.clipPath = `polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,${left} ${upper},
       ${left} ${lower},${right} ${lower},${right} ${upper},${left} ${upper})`
     Object.assign(center.style, { left, top: upper, width: pct(1 - (1 - w) * p), height: pct(1 - (1 - h) * p),
-      opacity: String(clampUnit((p - 0.9) / 0.05)), border: `${Math.max(2, width * 0.004)}px solid #d97757` })
+      opacity: String(clampUnit((p - 0.9) / 0.05)) })
     tiles.forEach((tile, index) => {
       const alpha = clampUnit((t - 0.47 - index / 30) / 0.1)
       Object.assign(tile.style, { opacity: String(clampUnit(2 * alpha)), scale: String(0.82 + 0.18 * back(alpha)) })

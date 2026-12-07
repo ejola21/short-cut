@@ -9,6 +9,7 @@ const { collectSoundCues } = require('../src/main/engine/render/sound-effects.ts
 const { buildGradeFilters, splitGrade } = require('../src/main/engine/render/grade.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { nativePaths } = require('../src/main/engine/paths.ts')
+const { writeCameraCommands } = require('../src/main/engine/render/camera.ts')
 
 const root = resolve(__dirname, '../../..')
 const scenes = join(root, 'packages/scenes/dist')
@@ -55,6 +56,26 @@ test('묶음 A의 27개 릴리컷 번호, 적용 옵션, 부속 장면과 효과
   assert.equal(word.params.color, '#123456')
   assert.equal(spot.items.filter(({ layer }) => layer === 'front').length, 2)
   assert.throws(() => validatePlan(plan('camera.shake', {}, 'push', 2.5), catalog, analysis), /빠른 확대/u)
+})
+
+test('프로필 격자 가운데 칸에 원래 영상의 네 가장자리가 들어간다', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-profile-grid-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const catalog = await read()
+  for (const sceneId of ['camera.follow-face', 'camera.punch-in', 'camera.shake', 'camera.zoom-in']) {
+    const atMinimum = validatePlan(plan(sceneId, { scale: 0.25 }), catalog, analysis).plan
+    assert.equal(atMinimum.items[0].params.scale, 0.25, sceneId)
+    const below = validatePlan(plan(sceneId, { scale: 0.249 }), catalog, analysis).plan
+    assert.notEqual(below.items[0].params.scale, 0.249, sceneId)
+  }
+  const checked = validatePlan(plan('ui.profile-grid'), catalog, analysis).plan
+  const grid = await writeCameraCommands(checked, catalog, scenes, undefined,
+    checked.output, 1.5, join(directory, 'camera.cmd'), t.signal)
+  const { w, h, x, y } = grid[15]
+  assert.ok(Math.abs(1080 / w - 0.302) < 0.001, `가로 비율 ${1080 / w}`)
+  assert.ok(Math.abs(1920 / h - 0.302) < 0.001, `세로 비율 ${1920 / h}`)
+  assert.ok(Math.abs((540 - x) / w - 0.5) < 0.001, '가로 가운데')
+  assert.ok(Math.abs((960 - y) / h - 0.5) < 0.001, '세로 가운데')
 })
 
 test('얼굴을 따라 움직이는 원형과 세로 띠 보정은 지정한 화소만 바꾼다', async (t) => {
