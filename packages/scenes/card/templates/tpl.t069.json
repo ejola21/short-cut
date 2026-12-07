@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T069",
+  "group": "돈 관리",
+  "title": "연말정산 확인 목록",
+  "description": "세 가지 주제로 나누고 확인할 일을 목록으로 보여 줘요.",
+  "gallery": {
+    "layout": "checklist",
+    "palette": "W_B",
+    "handle": "@내계정"
+  },
+  "keyword": "연말정산",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "연말정산\n놓치는 항목 체크리스트",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "돈 관리"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "CHAPTER 1  소득공제",
+        "items": [
+          "월세 세액공제",
+          "주택청약 납입",
+          "신용·체크카드 비율"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "CHAPTER 2  세액공제",
+        "items": [
+          "연금저축·IRP",
+          "의료비·교육비",
+          "기부금"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "CHAPTER 3  자료",
+        "items": [
+          "항목별 한도 표",
+          "필요 서류 목록",
+          "계산 예시"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "연말정산",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

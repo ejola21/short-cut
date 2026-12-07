@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T045",
+  "group": "AI 쓰는 법",
+  "title": "챗GPT 아이콘 생성기 대화 도우미",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "neon_dark",
+    "palette": "PP",
+    "handle": "@내계정"
+  },
+  "keyword": "챗봇",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "챗GPT로 만든\n아이콘 생성기 {챗봇}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법",
+        "image": "photos/after"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "그냥 하면 왜 안 될까?",
+        "body": [
+          "아이콘마다 스타일이 달라짐",
+          "선 굵기·여백을 매번 설명해야 함"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "핵심 원리 3가지",
+        "items": [
+          "스타일을 챗봇 지침에 고정",
+          "키워드만 입력하면 생성",
+          "SVG 변환까지 안내"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "선 아이콘",
+        "body": [
+          "2px 검정",
+          "24px 그리드"
+        ],
+        "number": "01",
+        "image": "photos/before"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "채움 아이콘",
+        "body": [
+          "단색",
+          "둥근 모서리"
+        ],
+        "number": "02",
+        "image": "broll/001"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "3D 아이콘",
+        "body": [
+          "파스텔",
+          "그림자"
+        ],
+        "number": "03",
+        "image": "photos/014"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "챗봇",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

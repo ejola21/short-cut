@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T065",
+  "group": "돈 관리",
+  "title": "가계부 서식",
+  "description": "경험담을 먼저 들려주고 끝에서 숫자와 내용을 정리해요.",
+  "gallery": {
+    "layout": "notion_doc",
+    "palette": "MT",
+    "handle": "@내계정"
+  },
+  "keyword": "가계부",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "3분이면 끝나는\n가계부 서식",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "돈 관리"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "가계부 10번 포기한 사람",
+        "body": [
+          "항목이 너무 많았음",
+          "매일 쓰기 부담"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "이 서식은",
+        "body": [
+          "카테고리 5개만",
+          "주 1회 10분"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "정리",
+        "items": [
+          "수입·고정·변동·저축·투자 5칸",
+          "월별 자동 합계",
+          "예산 초과 빨간색",
+          "노션·구글시트 2버전"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "가계부",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

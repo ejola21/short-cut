@@ -117,6 +117,17 @@ export function composeDeckByRules({ lines, brief }: ComposeInput, template: Dec
   }
   return {
     schemaVersion: 1, kind: 'cardnews', title, theme: { preset: brief.look ?? 'clean' }, ...(keyword && { keyword }),
-    slides: template.slides.map(({ id, cardId }) => ({ id, cardId, params: values[cardId] })),
+    ...(template.gallery && { gallery: template.gallery, legacyId: template.legacyId, group: template.group }),
+    slides: template.slides.map(({ id, cardId, params }, index) => {
+      if (!template.gallery) return { id, cardId, params: values[cardId] ?? params }
+      if (cardId === 'card.cover' || cardId === 'card.cta') {
+        return { id, cardId, params: { ...params, ...values[cardId] } }
+      }
+      const pair = pairs[index % pairs.length]
+      if (cardId === 'card.text') {
+        return { id, cardId, params: { ...params, title: mark(pair.english, 140), body: [pair.meaning] } }
+      }
+      return { id, cardId, params: { ...params, ...values[cardId] } }
+    }),
   }
 }

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T042",
+  "group": "AI 쓰는 법",
+  "title": "캐릭터 시트 질문 예시",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "bento",
+    "palette": "LV",
+    "handle": "@내계정"
+  },
+  "keyword": "캐릭터",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "캐릭터 안 바뀌게\n캐릭터 시트 프롬프트",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법",
+        "image": "broll/041"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "그냥 하면 왜 안 될까?",
+        "body": [
+          "장면마다 얼굴이 달라짐",
+          "시트 없이 그리면 매번 새 사람"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "핵심 원리 3가지",
+        "items": [
+          "정면·측면·뒷면을 한 장에",
+          "색은 HEX로 고정",
+          "의상·소품 목록을 문장으로"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "기본 시트",
+        "body": [
+          "3면도 + 표정 4",
+          "흰 배경"
+        ],
+        "number": "01",
+        "image": "broll/058"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "의상 변형",
+        "body": [
+          "계절별 3벌",
+          "같은 얼굴 유지"
+        ],
+        "number": "02",
+        "image": "photos/027"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "장면 적용",
+        "body": [
+          "시트 참조 문장",
+          "포즈만 변경"
+        ],
+        "number": "03",
+        "image": "photos/058"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "캐릭터",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

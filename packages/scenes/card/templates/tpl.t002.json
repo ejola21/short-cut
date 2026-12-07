@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T002",
+  "group": "만들기 서식",
+  "title": "미리캔버스 여러 장 글 서식",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "magazine",
+    "palette": "CR_B",
+    "handle": "@내계정"
+  },
+  "keyword": "템플릿",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "매거진 감성\n캐러셀 템플릿 {11종}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true,
+        "gridImages": [
+          "broll/027",
+          "broll/041",
+          "broll/058",
+          "photos/058"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "인스타에서 밀어준다는 캐러셀, 어떻게 만드는지 모름",
+          "디자인 감각 없음",
+          "미리캔버스는 써봤는데 밋밋함"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "썸네일형",
+        "body": [
+          "잡지 표지 느낌",
+          "세리프 제목 + 괘선"
+        ],
+        "number": "01",
+        "image": "broll/027"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "본문 텍스트박스형",
+        "body": [
+          "긴 글도 읽히는 2단",
+          "포인트색 한 줄"
+        ],
+        "number": "02",
+        "image": "broll/041"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "이미지 배치형",
+        "body": [
+          "사진 3장 그리드",
+          "캡션 자리"
+        ],
+        "number": "03",
+        "image": "broll/058"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "전달받은 링크로 [디자인 시작하기]"
+          },
+          {
+            "number": "2",
+            "text": "이미지·텍스트 교체"
+          },
+          {
+            "number": "3",
+            "text": "PC에서 다운로드"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "템플릿",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

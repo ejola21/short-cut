@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T088",
+  "group": "유형 찾기",
+  "title": "어울리는 색 자가진단",
+  "description": "질문으로 시작해 나에게 맞는 유형을 찾는 방법을 보여 줘요.",
+  "gallery": {
+    "layout": "bento",
+    "palette": "PK",
+    "handle": "@내계정"
+  },
+  "keyword": "컬러",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "퍼스널컬러\n자가진단 링크",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "유형 찾기",
+        "image": "broll/001"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "손목 혈관·흰 종이 테스트",
+        "body": [
+          "파랑이면 쿨, 초록이면 웜",
+          "정확도는 60%"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "이 진단은",
+        "body": [
+          "사진 업로드 없이 질문 10개",
+          "결과 4계절 + 추천 색"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "이런 유형이 나와요",
+        "items": [
+          "봄 웜 — 코랄·아이보리",
+          "여름 쿨 — 라벤더·소프트 핑크",
+          "가을 웜 — 카멜·올리브",
+          "겨울 쿨 — 블랙·버건디"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "컬러",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

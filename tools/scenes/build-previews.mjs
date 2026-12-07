@@ -9,6 +9,7 @@ import { promisify } from 'node:util'
 import { createNativeTools } from '../../apps/desktop/src/main/engine/native-tools.ts'
 import { nativePaths } from '../../apps/desktop/src/main/engine/paths.ts'
 import { startEngine } from '../../apps/desktop/src/main/engine/service.ts'
+import { renderCardPages } from '../../apps/desktop/src/main/engine/render/frame-worker.ts'
 import { groups } from '../motion/copy.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -140,7 +141,17 @@ try {
   if (!presetFolder) {
     const manifestPath = join(dataDirectory, 'webp.json')
     const sheets = groups.map((group, index) => ({ group, file: `motion-${String(index + 1).padStart(2, '0')}.png` }))
-    await writeFile(manifestPath, JSON.stringify({ output, entries: manifest, sheets }))
+    const cardPreviews = (catalog.templates ?? []).map((template) => {
+      const name = template.id + '.png'
+      template.thumbnail = '_previews/' + name
+      return { name, deck: template.deck, index: 0, file: join(dataDirectory, name) }
+    })
+    if (cardPreviews.length) await renderCardPages({ executable: electron, appPath },
+      { jobDir: dataDirectory, signal, trackChild: ctx.trackChild, warn: (warnings) => {
+        if (warnings.length) throw new Error(warnings.join('\n'))
+      } }, cardPreviews)
+    await writeFile(manifestPath, JSON.stringify({ output, entries: manifest, sheets,
+      cardPreviews: cardPreviews.map(({ name, file }) => ({ name, file })) }))
     await promisify(execFile)(electron, [join(import.meta.dirname, 'make-webp.cjs'), manifestPath], {
       signal, timeout: 120_000,
     })

@@ -57,8 +57,9 @@ test('카드뉴스 작업이 다섯 템플릿을 완성하고 저장 덱으로 �
     }
   }
   const deckPath = join(directory, 'projects', project.id, 'decks')
-  assert.equal(catalog.templates.length, 5)
-  for (const template of catalog.templates) {
+  const examples = catalog.templates.filter(({ legacyId }) => !legacyId)
+  assert.equal(examples.length, 5)
+  for (const template of examples) {
     const deck = await load(join(scenes, template.path))
     const outputName = template.id === 'tpl.quiz' ? '퀴즈' : template.id
     const { artifacts } = await finish({ deck, outputName })
@@ -82,7 +83,7 @@ test('카드뉴스 작업이 다섯 템플릿을 완성하고 저장 덱으로 �
   }
   const lastDeck = (await readFile(join(deckPath, 'latest'), 'utf8')).trim()
   assert.equal((await readdir(deckPath)).filter((file) => file.endsWith('.json')).length, 5)
-  const lastOutput = catalog.templates.at(-1).id
+  const lastOutput = examples.at(-1).id
   assert.equal((await start({ deckId: lastDeck, deck: { schemaVersion: 1 }, outputName: lastOutput })).status, 400)
   assert.equal((await start({ deckId: lastDeck, deck: null, outputName: '../invalid' })).status, 400)
   assert.equal((await start({ deckId: '01ARZ3NDEKTSV4RRFFQ69G5FAV', deck: null, outputName: lastOutput })).status, 404)

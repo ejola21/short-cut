@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T033",
+  "group": "정부 지원",
+  "title": "소상공인 지원 총정리",
+  "description": "항목별로 한 장씩 소개하고 끝에서 한눈에 정리해요.",
+  "gallery": {
+    "layout": "black_bold",
+    "palette": "NV_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "소상공인",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "소상공인\n지원 {총정리}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "정부 지원"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "소상공인 정책자금",
+        "body": [
+          "저금리 대출",
+          "소진공"
+        ],
+        "number": "01",
+        "note": "최대 7천만 원"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "고용보험료 지원",
+        "body": [
+          "1인 사업자",
+          "3년"
+        ],
+        "number": "02",
+        "note": "최대 50%"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "폐업 지원",
+        "body": [
+          "점포 철거비",
+          "재취업 교육"
+        ],
+        "number": "03",
+        "note": "최대 400만 원"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "온라인 판로 지원",
+        "body": [
+          "스마트스토어·라이브커머스",
+          "교육 포함"
+        ],
+        "number": "04",
+        "note": "입점비 지원"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.list",
+      "params": {
+        "heading": "한눈에 정리",
+        "items": [
+          "소상공인 정책자금 · 최대 7천만 원",
+          "고용보험료 지원 · 최대 50%",
+          "폐업 지원 · 최대 400만 원",
+          "온라인 판로 지원 · 입점비 지원"
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "소상공인",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron')
+const { app, BrowserWindow, nativeImage } = require('electron')
 const { readFile, writeFile } = require('node:fs/promises')
 const { dirname, join } = require('node:path')
 const { animation } = require('./webp.cjs')
@@ -53,7 +53,12 @@ const manifest = process.argv[2]
 app.setPath('userData', dirname(manifest))
 app.disableHardwareAcceleration()
 app.whenReady().then(async () => {
-    const { output, entries, sheets = [] } = JSON.parse(await readFile(manifest, 'utf8'))
+  const { output, entries, sheets = [], cardPreviews = [] } = JSON.parse(await readFile(manifest, 'utf8'))
+  for (const { name, file } of cardPreviews) {
+    const image = nativeImage.createFromPath(file)
+    if (image.isEmpty()) throw new Error(name)
+    await writeFile(join(output, name), image.resize({ width: 200, quality: 'best' }).toPNG())
+  }
   const window = new BrowserWindow({ show: false,
     webPreferences: { sandbox: true, nodeIntegration: false, contextIsolation: true } })
   try {

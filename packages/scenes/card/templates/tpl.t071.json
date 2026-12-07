@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T071",
+  "group": "돈 관리",
+  "title": "20대 재테크 실수 이야기",
+  "description": "경험담을 먼저 들려주고 끝에서 숫자와 내용을 정리해요.",
+  "gallery": {
+    "layout": "chat_bubble",
+    "palette": "GR",
+    "handle": "@내계정"
+  },
+  "keyword": "재테크",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "20대에 한\n재테크 실수 {5가지}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "돈 관리"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "실수 1~3",
+        "body": [
+          "적금만 5년",
+          "친구 따라 코인",
+          "보험 3개 중복"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "실수 4~5",
+        "body": [
+          "신용카드 리볼빙",
+          "청약 해지"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "정리",
+        "items": [
+          "실수마다 손해 금액",
+          "대신 했어야 할 것",
+          "지금 고치는 법",
+          "체크리스트"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "재테크",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

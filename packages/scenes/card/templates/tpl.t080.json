@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T080",
+  "group": "인스타그램 운영",
+  "title": "쪽지 자동화 준비법",
+  "description": "눈에 띄는 사례를 먼저 보여 주고 방법을 세 가지로 나눠요.",
+  "gallery": {
+    "layout": "phone_mock",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "DM",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "댓글 - DM 자동화\n세팅법",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "인스타그램 운영",
+        "image": "photos/001"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "댓글 9,316개를 손으로?",
+        "body": [
+          "자동 DM 세팅 20분",
+          "키워드 3개 운영"
+        ],
+        "large": true,
+        "image": "photos/001"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "툴 연결",
+        "body": [
+          "인스타 비즈니스 계정",
+          "자동화 앱 권한"
+        ],
+        "number": "01",
+        "image": "photos/001"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "키워드·메시지",
+        "body": [
+          "키워드 2~4글자",
+          "DM 문구 + 링크"
+        ],
+        "number": "02",
+        "image": "photos/001"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "주의",
+        "body": [
+          "답글 자동 + DM",
+          "스팸 방지 규칙"
+        ],
+        "number": "03",
+        "image": "photos/001"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "DM",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

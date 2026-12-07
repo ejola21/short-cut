@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T018",
+  "group": "만들기 서식",
+  "title": "캐릭터 시트 서식",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "bento",
+    "palette": "LV",
+    "handle": "@내계정"
+  },
+  "keyword": "시트",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "캐릭터 시트\n템플릿 (피그마)",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true,
+        "gridImages": [
+          "photos/after",
+          "photos/before",
+          "broll/001",
+          "photos/001"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "AI 캐릭터가 장면마다 바뀜",
+          "의상·소품 기록이 없음",
+          "정면·측면 각도 정리 안 됨"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "기본 정보 칸",
+        "body": [
+          "이름·나이·성격",
+          "색 코드"
+        ],
+        "number": "01",
+        "image": "photos/after"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "3면도",
+        "body": [
+          "정면·측면·뒷면",
+          "표정 4종"
+        ],
+        "number": "02",
+        "image": "photos/before"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "의상·소품",
+        "body": [
+          "기본 의상 + 변형 2",
+          "소품 목록"
+        ],
+        "number": "03",
+        "image": "broll/001"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "복제"
+          },
+          {
+            "number": "2",
+            "text": "AI 이미지 붙여넣기"
+          },
+          {
+            "number": "3",
+            "text": "프롬프트 칸 채우기"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "시트",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

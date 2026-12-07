@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T082",
+  "group": "인스타그램 운영",
+  "title": "쓰레드 글 공식",
+  "description": "한 주제에 딸린 여러 가지 예를 묶어서 차례로 보여 줘요.",
+  "gallery": {
+    "layout": "white_clean",
+    "palette": "W_K",
+    "handle": "@내계정"
+  },
+  "keyword": "쓰레드",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "쓰레드 터지는\n글 공식 {20개}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "인스타그램 운영",
+        "image": "photos/014"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "01  한 줄 훅 5",
+        "items": [
+          "결론 먼저",
+          "숫자",
+          "반전"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "02  리스트형 5",
+        "items": [
+          "3가지",
+          "순서대로",
+          "체크"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "03  경험담 5",
+        "items": [
+          "~했더니",
+          "실패담",
+          "비교"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.list",
+      "params": {
+        "heading": "04  쓰는 법",
+        "items": [
+          "첫 줄 15자",
+          "줄바꿈 많이",
+          "답글로 이어쓰기"
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "쓰레드",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

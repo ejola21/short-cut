@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T025",
+  "group": "만들기 서식",
+  "title": "움직임·효과 꾸밈 예시",
+  "description": "한 주제에 딸린 여러 가지 예를 묶어서 차례로 보여 줘요.",
+  "gallery": {
+    "layout": "neon_dark",
+    "palette": "K_C",
+    "handle": "@내계정"
+  },
+  "keyword": "프리셋",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "영상 느낌 바꾸는\n모션·효과 프리셋 {20개}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "01  자막 모션 5",
+        "items": [
+          "타이핑",
+          "팝",
+          "슬라이드 업"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "02  전환 5",
+        "items": [
+          "줌 컷",
+          "글리치",
+          "페이드 블랙"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "03  색 보정 5",
+        "items": [
+          "필카",
+          "시네마틱",
+          "밝은 브이로그"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.list",
+      "params": {
+        "heading": "04  쓰는 법",
+        "items": [
+          "캡컷·프리미어 가져오기",
+          "클립에 드래그",
+          "강도 50%부터"
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "프리셋",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

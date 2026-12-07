@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T039",
+  "group": "정부 지원",
+  "title": "통신비·생활비 절감 혜택",
+  "description": "항목별로 한 장씩 소개하고 끝에서 한눈에 정리해요.",
+  "gallery": {
+    "layout": "checklist",
+    "palette": "W_B",
+    "handle": "@내계정"
+  },
+  "keyword": "절감",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "매달 새는 돈\n{절감} 혜택 4개",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "정부 지원"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "알뜰폰 요금제",
+        "body": [
+          "번호 유지",
+          "약정 없음"
+        ],
+        "number": "01",
+        "note": "월 3만 원 절감"
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "통신비 감면",
+        "body": [
+          "기초연금·장애인·청소년",
+          "통신사 신청"
+        ],
+        "number": "02",
+        "note": "월 1.1만 원"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "에너지 바우처",
+        "body": [
+          "저소득·취약계층",
+          "읍면동"
+        ],
+        "number": "03",
+        "note": "연 최대 70만 원"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "문화누리카드",
+        "body": [
+          "기초·차상위",
+          "공연·도서"
+        ],
+        "number": "04",
+        "note": "연 14만 원"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.list",
+      "params": {
+        "heading": "한눈에 정리",
+        "items": [
+          "알뜰폰 요금제 · 월 3만 원 절감",
+          "통신비 감면 · 월 1.1만 원",
+          "에너지 바우처 · 연 최대 70만 원",
+          "문화누리카드 · 연 14만 원"
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "절감",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}
