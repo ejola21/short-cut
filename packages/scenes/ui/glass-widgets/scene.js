@@ -65,7 +65,7 @@ export function create(root, ctx) {
   const event = write(calendar, 'event', 22)
   Object.assign(event.style, { marginTop: `${8 * u}px`, padding: `${6 * u}px`, borderRadius: `${9 * u}px`, background: '#a74c57' })
 
-  const quality = glass(.758, .523, 224, 225)
+  const quality = glass(.758, .626, 224, 225)
   const ring = element(quality.node, { boxSizing: 'border-box', width: `${133 * u}px`, height: `${133 * u}px`,
     borderRadius: '50%', margin: '0 auto', display: 'grid', placeItems: 'center' })
   const ringCenter = element(ring, { boxSizing: 'border-box', width: `${111 * u}px`, height: `${111 * u}px`,
