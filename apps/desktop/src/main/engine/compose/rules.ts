@@ -1,4 +1,4 @@
-import type { Deck, Plan, PlanItem, PlanTheme, SceneCatalog, TranscriptSegment } from '@short-cut/schema'
+import type { Deck, Jumpcut, Plan, PlanItem, PlanTheme, SceneCatalog, TranscriptSegment } from '@short-cut/schema'
 import { effectCopyTooLong, effectSlots, handwritingFits, repeatsCaption } from './effect-copy.ts'
 import { beatRanges, displayedNumbers, scriptBeats, scriptNumbers } from './beats.ts'
 import { insertBeats, sceneKey, shortlist } from './candidates.ts'
@@ -9,6 +9,9 @@ import deckSchema from '../../../../../../packages/schema/deck.schema.json' with
 export type Target = 'reel' | 'cardnews'
 export type Brief = { topic?: string; keyword?: string; look?: PlanTheme['preset']; accent?: string; notes?: string }
 const themeSchema = planSchema.properties.theme.properties
+export const jumpcutSchema = planSchema.properties.jumpcut
+const composePlanProperties: Partial<typeof planSchema.properties> = { ...planSchema.properties }
+delete composePlanProperties.jumpcut
 export const briefSchema = { type: 'object', additionalProperties: false, properties: {
   topic: { type: 'string', maxLength: 200 }, keyword: { type: 'string', maxLength: 60 },
   look: { enum: themeSchema.preset.enum }, accent: themeSchema.overrides.properties.accent, notes: { type: 'string', maxLength: 2000 },
@@ -17,7 +20,7 @@ export function themeForBrief({ look = 'clean', accent }: Brief): PlanTheme {
   return { preset: look, ...(accent && { overrides: { accent } }) }
 }
 export type ScriptLine = Pick<TranscriptSegment, 'start' | 'end' | 'language' | 'text'>
-export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean; hasMask?: boolean; hasStills?: boolean; sfx?: boolean; cardSequence?: string[] }
+export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean; hasMask?: boolean; hasStills?: boolean; sfx?: boolean; jumpcut?: Jumpcut; cardSequence?: string[] }
 export type RuleFinding = { code: string; message: string }
 const epsilon = 1e-6
 const intersects = (a: { start: number; end: number }, b: { start: number; end: number }) =>
@@ -120,7 +123,7 @@ export function catalogSummary(catalog: SceneCatalog, target: Target, hasTrack: 
 
 export function composePrompt(catalog: SceneCatalog, input: ComposeInput, retryErrors: string[] = []) {
   const rules = input.target === 'reel' ? reelRules : deckRules
-  const schema = input.target === 'reel' ? planSchema : deckSchema
+  const schema = input.target === 'reel' ? { ...planSchema, properties: composePlanProperties } : deckSchema
   let remaining = 20_000
   let truncated = false
   const lines: string[] = []

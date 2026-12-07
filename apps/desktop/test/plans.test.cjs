@@ -45,7 +45,8 @@ test('릴리컷 세트를 영상 길이에 맞추고 번호의 장면과 함께 
   assert.equal(check('S13').find(({ sceneId }) => sceneId === 'grade.moody').end, 3.5)
   assert.ok(check('S16').some(({ sceneId, presetId, start, end, stills }) =>
     sceneId === 'cta.follow' && presetId === 'card' && start === 8 && end === 10 && stills[0].crop === 'face'))
-  assert.equal(check('S18').some(({ sceneId, presetId }) => sceneId === 'chart.bars' && presetId === 'vs'), true)
+  assert.ok(check('S18').some(({ sceneId, start, end, layer }) =>
+    sceneId === 'full.compare-panels' && start === 5 && end === 8.5 && layer === 'front'))
   const slide = applySet(plan, catalog.sets.find(({ id }) => id === 'S12'), catalog.scenes)
   const shot = slide.items.find(({ sceneId }) => sceneId === 'prop.photo')
   shot.presetId = 'slide-side'

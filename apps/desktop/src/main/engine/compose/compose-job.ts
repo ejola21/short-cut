@@ -1,13 +1,13 @@
 import { performance } from 'node:perf_hooks'
 import { join } from 'node:path'
-import type { SceneCatalog, Track } from '@short-cut/schema'
+import type { CutList, Jumpcut, SceneCatalog, Track } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobHandler } from '../handlers.ts'
 import { isReadableFile } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
-import { projectCameraCrops } from '../render/camera.ts'
+import { jumpcutBoundaries, projectCameraCrops } from '../render/camera.ts'
 import { parseDeck, saveDeck, validateDeck } from '../render/decks.ts'
 import { savePlan } from '../render/plans.ts'
 import { fileArtifact, renderMedia } from '../render/render-job.ts'
@@ -21,7 +21,7 @@ import { repairCopy, repairReel } from './repair-reel.ts'
 import { checkEvidenceNumbers, normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
-import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, themeForBrief } from './rules.ts'
+import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, jumpcutSchema, themeForBrief } from './rules.ts'
 import type { Brief, ComposeInput, Target } from './rules.ts'
 import { composeDeckByRules, composeReelByRules } from './rules-composer.ts'
 
@@ -31,12 +31,13 @@ export type ProviderConfiguration = {
   providers: ComposeProvider[]
   model(id: ProviderId, tier: Tier): string | undefined
 }
-type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier; templateId?: string }
+type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier; templateId?: string; jumpcut?: Jumpcut }
 const inputSchema = {
   type: 'object', additionalProperties: false, required: ['target'],
   properties: {
     target: { enum: ['reel', 'cardnews'] },
     brief: briefSchema,
+    jumpcut: jumpcutSchema,
     templateId: { type: 'string', maxLength: 100 },
     provider: { enum: ['auto', ...providerIds, 'rules'] }, quality: { enum: ['fast', 'best'] },
   },
@@ -87,7 +88,7 @@ export async function validateProjectComposition(raw: unknown, catalog: SceneCat
   const track = usableTrack(layoutInput?.track)
   if (!plan || !track || !sceneDirectory) return prepared.finish(layoutInput)
   const output = { ...plan.output, fps: plan.output.fps ?? 30 }
-  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, input.duration, signal)
+  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, input.duration, signal, layoutInput?.cuts)
   return prepared.finish({ ...layoutInput, crops })
 }
 
@@ -103,6 +104,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
     type: 'compose', lane: 'ai', inputSchema,
     async preflight(raw, project) {
       const input = raw as Input
+      if (input.jumpcut !== undefined && input.target !== 'reel') throw invalidInput('점프컷은 릴스에서 골라 주세요.')
       if (input.templateId && (input.target !== 'cardnews' || !catalog.templates?.some(({ id, deck }) => id === input.templateId && deck))) {
         throw invalidInput('카드뉴스 템플릿을 확인해 주세요.')
       }
@@ -114,7 +116,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
     },
     async run(ctx) {
       const started = performance.now()
-      const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
+      const { target, brief = {}, quality = 'fast', provider = 'auto', templateId, jumpcut } = ctx.input as Input
       const { projectId, id } = ctx.job
       const media = target === 'reel' ? await renderMedia(paths, projectId) : undefined
       const [script, hasTrack, hasMask, preferences] = await Promise.all([
@@ -123,12 +125,13 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         media && isReadableFile(media.maskFile),
         settings?.({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined }),
       ])
-      const layoutInput: ComposeLayoutInput | undefined = media
-        ? { transcript: script, track: hasTrack ? await readJson<Track>(media.trackFile) : undefined, hasMask }
-        : undefined
+      const track = media && hasTrack ? await readJson<Track>(media.trackFile) : undefined
+      const cuts = track && jumpcut && jumpcut !== 'none'
+        ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), track.fps) : undefined
+      const layoutInput: ComposeLayoutInput | undefined = media ? { transcript: script, track, hasMask, cuts } : undefined
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
       const { look, accent, sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
-      const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx,
+      const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx, jumpcut,
         cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [],
         duration: script?.durationSec ?? 0, hasTrack: Boolean(hasTrack), hasMask }
       const available = new Map(config?.providers.map((item) => [item.id, item]))

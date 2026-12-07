@@ -7,6 +7,7 @@ const production = process.env.SHORTCUT_RELEASE_SIGN === '1'
 const updateUrl = feedUrl(process.env.SHORTCUT_UPDATE_URL, production)
 const macIdentity = production && process.platform === 'darwin' ? requireEnv('SHORTCUT_MAC_IDENTITY') : '-'
 const { Arch } = require('electron-builder')
+const trackingModels = ['face.tflite', 'selfie.tflite', 'face_landmarker.task']
 
 module.exports = {
   appId: 'app.shortcut.desktop',
@@ -22,7 +23,7 @@ module.exports = {
   extraResources: [
     { from: '../../native/' + process.platform + '-${arch}', to: 'native/' + process.platform + '-${arch}', filter: ['**/*', '!**/*.bin'] },
     { from: '../../native/vision', to: 'native/vision' },
-    { from: '../../native/models', to: 'native/models', filter: ['face.tflite', 'selfie.tflite'] },
+    { from: '../../native/models', to: 'native/models', filter: trackingModels },
     { from: '../../native/manifest.json', to: 'native/manifest.json' },
     { from: '../../packages/scenes/dist', to: 'scenes' },
     { from: '../../packages/sounds', to: 'sounds', filter: ['*.wav', 'sources.json'] },
@@ -74,9 +75,9 @@ module.exports = {
     const tools = manifest[`${electronPlatformName}-${Arch[arch]}`]
     await Promise.all([
       ...['ffmpeg', 'ffprobe', 'whisper-cli'].map((binary) => verifyHash(join(directory, binary + extension), tools?.[binary]?.sha256)),
-      ...['face.tflite', 'selfie.tflite'].map((model) => verifyHash(join(native, 'models', model), manifest.models?.[model]?.sha256)),
+      ...trackingModels.map((model) => verifyHash(join(native, 'models', model), manifest.models?.[model]?.sha256)),
     ])
-    for (const resource of ['../../native/manifest.json', '../../native/models/face.tflite', '../../native/models/selfie.tflite',
+    for (const resource of ['../../native/manifest.json',
       '../../native/vision/wasm', '../../packages/scenes/dist/_previews/contact.png', '../../packages/sounds/sources.json']) {
       if (!existsSync(join(__dirname, resource))) throw new Error(`설치 묶음에 필요한 자원이 없습니다. ${resource}`)
     }

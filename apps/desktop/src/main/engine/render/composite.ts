@@ -14,6 +14,8 @@ import type { GradeStage } from './grade.ts'
 import { cameraFilter, frameRanges } from './camera.ts'
 import type { CameraCrop } from './layout.ts'
 import { openingFilters } from './look-opening.ts'
+import { panelEnable, stackVideoPanels } from './video-panels.ts'
+import type { VideoPanels } from './video-panels.ts'
 
 type WorkerCommand = Parameters<typeof renderFrames>[0]
 type CompositeOptions = {
@@ -26,6 +28,7 @@ type CompositeOptions = {
   start?: number
   crops: CameraCrop[]
   gradeFilters?: GradeStage[]
+  panels?: VideoPanels
   encoder?: string
   output: string
   poster?: string
@@ -50,6 +53,7 @@ export function compositeGraph(options: CompositeOptions, behind: boolean, head:
   const opening = openingFilters(options.setup.plan.theme, { width, height })
   const normalize = `fps=${fps},scale=${size},setsar=1`
   const { branches: filters, source } = splitGrade(options.gradeFilters ?? [], `[0:v:0]${normalize}`, { width, height })
+  const base = options.panels ? 'null[scFramed]' : `${timeline}[base]`
   if (hasFill) {
     filters.push(`${source},split[scForeground][scBackground]`,
       `[scForeground]format=rgba,${camera}null[scCamera]`)
@@ -58,10 +62,12 @@ export function compositeGraph(options: CompositeOptions, behind: boolean, head:
     const solid = frameRanges(crops, ({ fill }) => fill !== 'blur')
     // The foreground sendcmd runs in its own framesync branch, so colors use their own commands.
     filters.push(`[scBackground]${blur}sendcmd=f=camera-fill.cmd,drawbox@camera-fill=color=black:t=fill:enable='${solid}'[scFill]`,
-      `[scFill][scCamera]overlay=format=auto:shortest=1,${opening}${timeline}[base]`)
+      `[scFill][scCamera]overlay=format=auto:shortest=1,${opening}${base}`)
   } else {
-    filters.push(`${source},${camera}${opening}${timeline}[base]`)
+    filters.push(`${source},${camera}${opening}${base}`)
   }
+  if (options.panels) filters.push(...stackVideoPanels(options.panels, { width, height }), `[scPanelVideo]${timeline}[base]`)
+  const behindEnable = options.panels ? `:enable='not(${panelEnable(options.panels, start / fps)})'` : ''
   if (behind) {
     // 한 RGBA 스트림의 위쪽은 front, 아래쪽은 behind다.
     filters.push(
@@ -78,7 +84,7 @@ export function compositeGraph(options: CompositeOptions, behind: boolean, head:
       '[bAlpha]alphaextract[alpha]',
       '[alpha][outside]blend=all_mode=multiply[visible]',
       '[behind][visible]alphamerge[masked]',
-      '[base][masked]overlay=alpha=straight:format=auto:shortest=1[under]',
+      `[base][masked]overlay=alpha=straight:format=auto:shortest=1${behindEnable}[under]`,
     )
   } else {
     filters.push('[1:v:0]format=rgba[front]')
@@ -88,7 +94,7 @@ export function compositeGraph(options: CompositeOptions, behind: boolean, head:
     '[hAlpha]alphaextract[headAlpha]',
     '[headAlpha][outsideHead]blend=all_mode=multiply[visibleHead]',
     '[head][visibleHead]alphamerge[maskedHead]',
-    '[under][maskedHead]overlay=alpha=straight:format=auto:shortest=1[underHead]',
+    `[under][maskedHead]overlay=alpha=straight:format=auto:shortest=1${behindEnable}[underHead]`,
   )
   const overlay = `[${head ? 'underHead' : behind ? 'under' : 'base'}][front]overlay=alpha=straight:format=auto:shortest=1`
   if (options.poster) {

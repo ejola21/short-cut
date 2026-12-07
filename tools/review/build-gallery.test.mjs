@@ -13,12 +13,12 @@ const page = await readFile(join(folder, pageName), 'utf8')
 test('검토 페이지에 번호별 견본과 검토 칸이 있다', () => {
   const articles = [...page.matchAll(/<article class="item" id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)]
   const expected = [
-    [/^M\d+$/, 100], [/^R\d+$/, 115], [/^S\d+$/, 23], [/^L\d+$/, 10],
+    [/^M\d+$/, 100], [/^R\d+$/, 117], [/^S\d+$/, 23], [/^L\d+$/, 10],
     [/^T\d+$/, 105], [/^음\d+$/, 62], [/^AI\d+$/, 4],
   ]
-  assert.equal(articles.length, 419)
+  assert.equal(articles.length, 421)
   for (const [pattern, count] of expected) assert.equal(articles.filter(([, number]) => pattern.test(number)).length, count)
-  assert.equal(new Set(articles.map(([, number]) => number)).size, 419)
+  assert.equal(new Set(articles.map(([, number]) => number)).size, 421)
   for (const [, number, article] of articles) {
     assert.match(article, /name="drop"/, number)
     assert.match(article, /name="note"/, number)
@@ -32,7 +32,7 @@ test('검토 페이지에 번호별 견본과 검토 칸이 있다', () => {
   }
   assert.match(page, /릴리컷에서 가져온 소리 <small>50<\/small>/)
   assert.match(page, /쇼트컷에서 만든 소리 <small>12<\/small>/)
-  for (const number of ['M-8', 'M-6', 'R35', 'R116', 'R117', 'R118', 'set-copy', 'fonts']) {
+  for (const number of ['M-8', 'M-6', 'R117', 'R118', 'S23', 'set-copy', 'fonts']) {
     assert.ok(page.includes(`id="${number}" data-title=`), number)
   }
   assert.match(page, /link\.download = '검토 결과\.json'/)
@@ -96,7 +96,7 @@ test('분류마다 표시 개수를 맞추고 선택과 숨긴 메모를 보존�
     assert.equal(await hidden.isVisible(), false)
     assert.equal(await hidden.locator('video').evaluate((video) => video.paused), true)
     assert.equal(await hidden.locator('button.play').innerText(), '움직임 보기')
-    assert.equal(await effect.locator('article.item:visible').count(), 115)
+    assert.equal(await effect.locator('article.item:visible').count(), 117)
     const camera = effect.getByRole('button', { name: /^카메라 \d+$/ })
     await camera.click()
     assert.equal(await motion.locator('article.item:visible').count(), 9)

@@ -4,7 +4,7 @@ import { safeArea } from '../../../../../../packages/scenes/_kit/safe-area.mjs'
 import type { cameraCrop } from './camera.ts'
 
 type Range = { start: number; end: number }
-type Rect = { x: number; y: number; width: number; height: number }
+export type Rect = { x: number; y: number; width: number; height: number }
 export type LayoutBox = Rect & { scale: number }
 export type LayoutSpan = Range & { box: LayoutBox }
 export type Layouts = (LayoutSpan[] | undefined)[]
@@ -62,7 +62,7 @@ export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margi
   return enclose(points.map((point) => ({ ...point, width: 0, height: 0 })))!
 }
 
-function enclose(boxes: Rect[]): Rect | undefined {
+export function enclose(boxes: Rect[]): Rect | undefined {
   if (!boxes.length) return undefined
   let x = Infinity, y = Infinity, x2 = -Infinity, y2 = -Infinity
   for (const box of boxes) {

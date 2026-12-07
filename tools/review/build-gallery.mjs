@@ -25,7 +25,7 @@ const thirdReview = join(library, '_시험용/업그레이드 3차')
 const setReview = join(thirdReview, '세트/쇼트컷 세트')
 const defaultClip = join(thirdReview, '세트/비교에 사용한 말하기 영상.mp4')
 export const pageName = '00 먼저 보세요.html'
-export const videoNames = ['모션 그래픽 100.mp4', '화면 효과 115.mp4', '세트 23.mp4', '룩 10 비교.mp4']
+export const videoNames = ['모션 그래픽 100.mp4', '화면 효과 117.mp4', '세트 23.mp4', '룩 10 비교.mp4']
 const groupNames = { 카메라: '카메라', 색감: '색감', 글자: '글자', 그래프: '그래프', UI: '화면 UI', 카드: '소품' }
 const effectSeconds = 2.5
 const output = { width: 1080, height: 1920, fps: 30 }
@@ -85,7 +85,7 @@ function entries(catalog, effectsMap) {
   const ai = aiNames.map((name, i) => ({ number: `AI${pad(i + 1)}`, name, description: aiDescriptions[i],
     group: i < 2 ? '영어·생활' : '자료·성과',
     file: `${pad(i + 1)} ${name}.mp4` }))
-  for (const [list, size] of [[motion, 100], [effects, 115], [sets, 23], [looks, 10], [cards, 105], [sounds, 62], [ai, 4]]) {
+  for (const [list, size] of [[motion, 100], [effects, 117], [sets, 23], [looks, 10], [cards, 105], [sounds, 62], [ai, 4]]) {
     assert.equal(list.length, size)
     assert.equal(new Set(list.map(({ number }) => number)).size, size)
     assert.ok(list.every(({ group }) => group))
@@ -396,6 +396,11 @@ async function buildGallery(destination, input) {
         const duration = sample.source.durationSec
         const plan = { ...sample, output, sfx: false, source: { kind: 'analysis', path: 'cut.mp4', durationSec: duration } }
         await reel(entry, plan, duration, sampleAt, motionProjects.get(duration))
+      } else if (kind === 'set' && entry.id === 'S18') {
+        const duration = 6
+        const plan = applySet({ schemaVersion: 1, kind: 'reel', output, seed: 0, sfx: true, items: [],
+          source: { kind: 'analysis', path: 'cut.mp4', durationSec: duration } }, entry, catalog.scenes)
+        await reel(entry, plan, duration, 4, projects.get(duration))
       } else if (kind === 'set') {
         const video = join(raw, `${entry.number}.mp4`)
         const files = await readdir(setReview)
@@ -540,10 +545,9 @@ function freeCopy(sets) {
 
 function decisions(groups, jump) {
   const deferred = [
-    ['R35', '유리 위젯', '예전 안내 문구가 그림에 붙어 있어요. 문구를 바꿀 수 있게 만들어 넣을까요?'],
-    ['R116', '세 칸 비교', '같은 사람을 세 칸에 넣고 예문을 비교해요. 이 효과가 필요한가요?'],
-    ['R117', '두 사람 대화 자막', '말하는 사람 쪽에 자막을 붙여요. 두 사람이 나온 영상에도 이 자막을 쓸까요?'],
-    ['R118', '두 사람 글꼴 자막', '두 사람의 말에 서로 다른 글꼴을 써요. 대화 영상에 이 모양을 쓸까요?'],
+    ['R117', '두 사람 대화 자막', '말하는 사람 쪽에 자막을 붙이는 효과예요.'],
+    ['R118', '두 사람 글꼴 자막', '두 사람의 말에 서로 다른 글꼴을 쓰는 효과예요.'],
+    ['S23', '두 사람 대화 세트', '두 사람의 대화 자막을 쓰는 세트예요.'],
   ]
   const decision = (number, title, body) => `<article class="decision" id="${number}" data-title="${escapeHtml(title)}">
     <h3>${escapeHtml(title)}</h3>${body}${itemReview(number, title)}</article>`
@@ -556,7 +560,7 @@ function decisions(groups, jump) {
       }).join(' · ')}</p>`)}
     ${decision('set-copy', '세트의 무료 배포 문구를 바꿀까요?', `<p>이 세트의 예시 글에 자료를 준다는 말이 남아 있어요.
       새로 넣을 문구가 있다면 세트 번호와 함께 적어 주세요.</p><ul>${freeCopy(groups.sets)}</ul>`)}
-    <h3>아직 넣지 않은 화면 효과</h3>
+    <h3>아직 넣지 않은 화면 효과와 세트</h3>
     ${deferred.map(([number, name, description]) => decision(number, number + ' ' + name, `<p>${description}</p>`)).join('')}
     ${decision('M-6', '화면 거리를 순간적으로 바꿀까요?', `<p>5초 비교 영상에서 먼저 같은 거리를 보고, 다음에 가까운 화면 두 가지가 번갈아 나오는 모습을 볼 수 있어요.</p>
       <video class="jump" controls preload="none" src="${safePath(mediaPath(jump))}"></video>`)}

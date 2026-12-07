@@ -50,7 +50,7 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       const fps = isVideo ? 15 : plan.output.fps
       const output = { width, height, fps }
       const crops = await writeCameraCommands(plan, dependencies.catalog, dependencies.sceneDirectory,
-        preparation.setup.track, output, preparation.duration, paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal)
+        preparation.setup.track, output, preparation.duration, paths.jobFile(projectId, id, 'camera.cmd'), ctx.signal, preparation.cuts)
       const setup = await prepareVisualLayout(preparation, dependencies, tools, crops, output, ctx)
       const encoder = isVideo ? (await availableH264Encoders(tools, native))[0] : undefined
       const common = { ...preparation, setup, crops, fps, filterFile: paths.jobFile(projectId, id, 'preview.filter') }

@@ -5,6 +5,7 @@ import schema from '../../../../../../packages/schema/plan.schema.json' with { t
 import { invalidInput } from '../errors.ts'
 import { checkGraphicPlan } from './graphic-plan.ts'
 import { layoutForItem } from './layout.ts'
+import { panelScene } from './video-panels.ts'
 
 const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
 const checkPlan = ajv.compile<Plan>(schema)
@@ -132,6 +133,10 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       return false
     }
     item.layer = (item.params.part === 'front' ? undefined : preset?.layer) ?? item.layer ?? scene.layerHint
+    if (scene.id === panelScene) {
+      item.layer = 'front'
+      delete item.behindMask
+    }
     if (layoutForItem(scene, item)?.behindPosition === 'top') {
       if (analysis.mask === false) {
         warn('머리 가림 자료가 없어 글자를 숨겼습니다.')
@@ -203,6 +208,14 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
     const previous = pills[i - 1]
     previous.end = Math.min(previous.end, pills[i].start)
     if (tooShort(previous)) dropped.add(previous)
+  }
+  const panels = plan.items.filter(({ sceneId }) => sceneId === panelScene).sort((a, b) => a.start - b.start)
+  for (let i = 1; i < panels.length; i++) {
+    const previous = panels[i - 1]
+    if (previous.end <= panels[i].start) continue
+    previous.end = panels[i].start
+    if (tooShort(previous)) dropped.add(previous)
+    warnings.push('세 칸 비교 장면이 겹쳐 앞 장면의 길이를 줄였어요.')
   }
   plan.items = plan.items.filter((item) => !dropped.has(item))
   return { plan, warnings }
