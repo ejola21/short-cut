@@ -1,5 +1,4 @@
 import { reelycutCues } from '../../../../../../packages/scenes/_sfx/reelycut-cues.mjs'
-import { transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
 import type { Plan, SceneCatalog, SceneSoundCue, Transcript } from '@short-cut/schema'
 import { openingSound } from './look-opening.ts'
 
@@ -25,7 +24,9 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     const defaultParams = Object.fromEntries(Object.entries(options ?? {}).map(([key, { default: value }]) => [key, value]))
     const params = { ...defaultParams, ...item.params }
     if (reference && !Array.isArray(reference) && reference.reelycut === 'captions') {
-      params.words = transcriptWindow(transcript, item).words
+      params.words = transcript?.segments.flatMap(({ words }) => words)
+        .filter(({ start }) => start >= item.start && start < item.end) ?? []
+      params.start = item.start
       params.emph = Array.isArray(params.emphasis) ? params.emphasis.join('|') : ''
     }
     if (reference && !Array.isArray(reference) && reference.reelycut === 'numbered-list' && Array.isArray(params.items)) {

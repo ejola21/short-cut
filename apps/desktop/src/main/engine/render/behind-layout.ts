@@ -35,6 +35,28 @@ function candidatesFor(face: ReturnType<typeof faceUnion>, preferredHeight: numb
   ].filter(({ box }) => box.width > 0 && box.height > 0)
 }
 
+export function headroomCandidates(face: ReturnType<typeof faceUnion>, preferredHeight: number,
+  occupied: ReturnType<typeof occupiedBoxes>): Candidate[] {
+  const limit = Math.min(safe.y + safe.height, face?.y ?? 0.39)
+  const ceiling = { ...safe, height: Math.max(0, limit - safe.y) }
+  const blocked = occupied.filter((box) => intersectBoxes(box, ceiling)).sort((a, b) => a.y - b.y)
+  const bands: { y: number; height: number }[] = []
+  let start = safe.y
+  for (const box of blocked) {
+    if (box.y > start) bands.push({ y: start, height: box.y - start })
+    start = Math.max(start, box.y + box.height)
+  }
+  if (start < limit) bands.push({ y: start, height: limit - start })
+  const requested = preferredHeight / 1920
+  return bands.sort((a, b) => b.height - a.height).flatMap(({ y, height }) => {
+    const available = Math.min(requested, height)
+    return [1, 0.74, 0.52].map((fraction) => {
+      const fitted = available * fraction
+      return { position: 'top', box: { x: safe.x, y, width: safe.width, height: fitted, scale: fitted / requested } }
+    })
+  })
+}
+
 export function inkVisibility(rgba: Buffer, mask: Buffer, head?: {
   box?: { x: number; y: number; width: number; height: number }; width: number; height: number
 }) {
@@ -59,7 +81,9 @@ export async function resolveBehind(
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.flatMap((item, index) => {
     const scene = scenes.get(item.sceneId)
-    return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout }] : []
+    return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout,
+      headroom: scene.category === 'title' && (item.behindMask === 'head' ||
+        scene.id === 'title.pastel' || scene.id === 'title.article-cut') }] : []
   })
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
   if (!entries.length || !maskFile) return { warnings: [], decisions }
@@ -82,7 +106,7 @@ export async function resolveBehind(
     try {
       const frameCount = Math.floor((await file.stat()).size / bytes)
       const mask = Buffer.alloc(bytes)
-      for (const { item, index, size } of entries) {
+      for (const { item, index, size, headroom } of entries) {
         const face = faceUnion(faces, item, output.fps)
         const first = Math.ceil(item.start * sampleFps - 1e-8)
         const end = Math.min(frameCount, Math.ceil(item.end * sampleFps - 1e-8))
@@ -91,7 +115,8 @@ export async function resolveBehind(
         const reports = []
         let best: { candidate: Candidate; ratio: number; area: number } | undefined
         const occupied = occupiedBoxes(layouts.flatMap((spans) => spans ?? []), item)
-        for (const candidate of candidatesFor(face, size.preferredHeight)) {
+        const candidates = headroom ? headroomCandidates(face, size.preferredHeight, occupied) : candidatesFor(face, size.preferredHeight)
+        for (const candidate of candidates) {
           if (occupied.some((box) => intersectBoxes(box, candidate.box))) continue
           const measure = { ...plan, output: { width, height }, measureInk: true, stills,
             items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
@@ -110,11 +135,16 @@ export async function resolveBehind(
           const area = candidate.box.width * candidate.box.height
           if (minimum !== undefined && minimum >= 0.7 && (!best || area > best.area)) {
             best = { candidate, ratio: minimum, area }
+            if (headroom) break
           }
         }
         if (best) {
           layouts[index] = [{ start: item.start, end: item.end, box: best.candidate.box }]
           decisions.push({ id: item.id, position: best.candidate.position, ratio: best.ratio, candidates: reports })
+        } else if (headroom) {
+          layouts[index] = []
+          warnings.push('머리 위에 글자를 넣을 자리가 없어 이 장면을 건너뛰었어요')
+          decisions.push({ id: item.id, position: 'hidden', ratio: null, candidates: reports })
         } else {
           const { behindMask: _behindMask, ...front } = item
           plan.items[index] = { ...front, layer: 'front' }

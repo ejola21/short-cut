@@ -8,11 +8,14 @@ export function create(root, ctx) {
     const emphasized = timedCaptionEmphasis(ctx.params)
     const chunks = timedCaptionChunks(ctx.transcript?.segments ?? [], ctx.params.maxChars)
     const scaleTo = ctx.params.emphScale ?? 1.55
+    const glyphs = chunks.flatMap(({ words }) => words.map(({ text }) => text)).join(' ')
+    const families = new Set([ctx.theme?.fontDisplay ?? 'Pretendard', 'Pretendard'])
+    const ready = Promise.all([...families].map((family) => document.fonts.load(`900 48px "${family}"`, glyphs)))
     let current
     let layout
     let overlay
     let animated = []
-    return scene((t) => {
+    const captionScene = scene((t) => {
       const next = chunks.find(({ start, end }) => t >= start && t < end)
       if (next !== current || layout !== ctx.layout) {
         current = next
@@ -24,7 +27,7 @@ export function create(root, ctx) {
           const caption = art(root, ctx, { height: 196, y: 0.72, side: 'below' })
           const words = next.words.map(({ text }) => text)
           const captionLine = caption.text(words.join(' '), { x: 0.045, width: 0.91, y: 0.035, height: 0.89,
-            size: 71, weight: 900 })
+            size: 71, weight: 900, fitScale: scaleTo })
           overlay = captionLine
           captionLine.style.textShadow = '0 .065em .22em #000, 0 .10em .25em #000b'
           let index = 0
@@ -50,6 +53,7 @@ export function create(root, ctx) {
         node.style.color = p > 0 ? ctx.params.emphasisColor ?? 'white' : 'white'
       }
     })
+    return { ...captionScene, ready }
   }
   return chunkCaption(root, ctx, true)
 }

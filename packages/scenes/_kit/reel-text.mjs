@@ -51,17 +51,17 @@ export function art(root, ctx, { width = 820, height, center = 0.5, y = 0.68, si
   return {
     stage, w, h, unit,
     text(value, { x = 0, y = 0, width = 1, height = 1, size = 80, color = 'white', family = font,
-      weight = 800, align = 'center', shadow = true, mark = 'var(--sc-accent-on-video)', parent = stage } = {}) {
+      weight = 800, align = 'center', shadow = true, mark = 'var(--sc-accent-on-video)', fitScale = 1, parent = stage } = {}) {
       const node = element(parent, {
         position: 'absolute', left: `${x * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`, height: `${height * 100}%`,
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: align === 'left' ? 'start' : align === 'right' ? 'end' : 'center',
         color, fontFamily: family, fontWeight: weight, lineHeight: '1.09', textAlign: align,
-        textShadow: shadow ? '0 .035em .11em #000b' : 'none', whiteSpace: 'pre',
+        textShadow: shadow ? '0 .035em .11em #000b' : 'none', whiteSpace: 'pre', wordBreak: 'keep-all',
       })
       const source = String(value ?? '')
       const measure = canvasMeasure(canvas, family, weight)
       const plain = plainEmphasis(source)
-      const fitted = fitText(plain, { width: Math.max(1, w * width * 0.975), height: Math.max(1, h * height * 0.93) },
+      const fitted = fitText(plain, { width: Math.max(1, w * width * 0.975 / fitScale), height: Math.max(1, h * height * 0.93 / fitScale) },
         measure, { min: 0.1, max: size * unit, lineHeight: 1.09 })
       node.style.fontSize = `${fitted.size}px`
       const runs = emphasisRuns(source).some(({ accent }) => accent) ? fittedEmphasis(source, fitted.lines) : null

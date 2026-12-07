@@ -100,7 +100,7 @@ app.whenReady().then(async () => {
           maxX = Math.max(maxX, pixel % output.width)
         }
         assert.ok(maxY > minY, `${scene.id} 표본이 비었습니다.`)
-        if (scene.layerHint === 'front' && !/^(?:full|fx\.title-basic|caption\.basic)/u.test(scene.id)) {
+        if (scene.layerHint === 'front' && !/^(?:full|fx\.title-basic|caption\.basic|title\.quote)/u.test(scene.id)) {
           assert.ok(minY >= output.height * 0.08 - 1 && maxY < output.height * 0.8 && maxX < output.width * 0.88,
             `${scene.id} 안전 영역: ${minY}, ${maxY}, ${maxX}`)
         }
@@ -175,7 +175,9 @@ app.whenReady().then(async () => {
       }
     }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
-    const markupScenes = compositor.catalog.scenes.filter(({ id }) => /^(?:caption\.|title\.|fx\.title-basic$|full\.title-card$|(?:card|expr)\.compare$|card\.cover$)/u.test(id))
+    const markupScenes = compositor.catalog.scenes.filter(({ id, textSlots }) =>
+      id.startsWith('title.') ? textSlots.includes('text')
+        : /^(?:caption\.|fx\.title-basic$|full\.title-card$|(?:card|expr)\.compare$|card\.cover$)/u.test(id))
     for (const { id: preset } of compositor.catalog.looks) {
       const results = await compositor.window.webContents.executeJavaScript(`(async ({ scenes, preset, size }) => {
         const { applyTheme } = await import('/scenes/_kit/theme.mjs')
@@ -266,7 +268,7 @@ app.whenReady().then(async () => {
       assert.equal(hashes[0], hashes[2], scene.id)
       assert.equal(hashes[1], hashes[3], scene.id)
       if (['caption.basic', 'caption.pop', 'fx.title-basic'].includes(scene.id)) assert.notEqual(hashes[0], hashes[1], scene.id)
-      if (scene.id.startsWith('title.')) {
+      if (scene.id.startsWith('title.') && scene.textSlots.includes('text')) {
         const longPlan = { ...plan, items: [{ ...item, params: { text: longText } }] }
         assert.deepEqual((await compositor.setup(longPlan, transcript, track)).warnings, [])
         assert.notEqual(await capture(scene, time, true), hashes[0], scene.id)
@@ -331,7 +333,8 @@ app.whenReady().then(async () => {
       }
       if (scene.layout && scene.layerHint === 'front') {
         const box = { x: 0.04, y: 0.08, width: 0.79, height: 0.32, scale: 0.65 }
-        const fixed = { ...plan, layouts: [[{ start: item.start, end: item.end, box }]] }
+        const fixed = { ...plan, ...(scene.id === 'title.quote' && { measureInk: true }),
+          layouts: [[{ start: item.start, end: item.end, box }]] }
         assert.deepEqual((await compositor.setup(fixed, transcript, track)).warnings, [])
         const pixels = await capture(scene, time, false, true)
         let count = 0

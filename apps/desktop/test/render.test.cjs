@@ -7,6 +7,7 @@ const { dirname, join, resolve } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
 const { test } = require('node:test')
 const { startEngine } = require('../src/main/engine/service.ts')
+const { intersectBoxes } = require('../src/main/engine/render/layout.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
 const { enginePaths, nativePaths } = require('../src/main/engine/paths.ts')
 
@@ -61,6 +62,51 @@ async function fixture(t, onLayerFrame, settings) {
   }
   return { directory, tools, nativeCtx, outputDir, call, project, source, mask, plan, job }
 }
+
+test('머리 뒤 글자와 자막·제목을 한 화면에서 각각 읽을 수 있다', { timeout: 90_000 }, async (t) => {
+  const layers = new Map()
+  const f = await fixture(t, (_job, time, layer, pixels) => layers.set(layer, { time, pixels }))
+  if (!f) return
+  const { plan, source, mask, nativeCtx, tools, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=270x480:r=30:d=2',
+    '-c:v', 'mpeg4', source], nativeCtx)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
+    'color=black:s=270x480:r=30:d=2,drawbox=x=105:y=159:w=58:h=113:color=white:t=fill',
+    '-c:v', 'ffv1', '-pix_fmt', 'gray', mask], nativeCtx)
+  const face = { cx: 0.5, cy: 0.45, w: 0.21, h: 0.16, score: 1 }
+  await writeFile(join(dirname(source), 'track.json'), JSON.stringify({ schemaVersion: 1, fps: 30, analysisWidth: 270,
+    frames: Array.from({ length: 60 }, (_, i) => ({ t: i / 30, face })) }))
+  const words = [{ text: '표현을', start: 0.32, end: 0.63, p: 1 }, { text: '연습해요', start: 0.66, end: 1.15, p: 1 }]
+  await writeFile(join(dirname(source), 'transcript.json'), JSON.stringify({ schemaVersion: 1, model: 'medium',
+    language: 'ko', durationSec: 2, segments: [{ id: 'segment', language: 'ko', start: 0.32, end: 1.15,
+      text: '표현을 연습해요', words }] }))
+  const clip = { start: 0, end: 2 }
+  const items = [
+    { ...clip, id: 'back', layer: 'behind', sceneId: 'title.behind', presetId: 'drop', params: {} },
+    { ...clip, id: 'caption', layer: 'front', sceneId: 'caption.pop', presetId: 'timed', params: { emphasis: ['표현을'] } },
+    { ...clip, id: 'front', layer: 'front', sceneId: 'title.pill', params: { text: '오늘의 영어' } },
+  ]
+  const time = 0.7, width = 270, height = 480
+  const result = await job('preview', { width, times: [time], mode: 'stills', plan: { ...plan, sfx: false, items } })
+  const auditFile = resolve(result.artifacts[0].path, '../../../layout.json')
+  const { layouts, behind } = JSON.parse(await readFile(auditFile, 'utf8'))
+  const boxes = layouts.map((spans) => spans.find(({ start, end }) => start <= time && time < end).box)
+  assert.equal(behind[0].position, 'top')
+  assert.ok(behind[0].ratio >= 0.7)
+  assert.ok(boxes[0].scale < 1)
+  assert.ok(boxes[0].y + boxes[0].height <= face.cy - face.h * 1.18 + 1e-9)
+  for (const [i, box] of boxes.entries()) {
+    for (const other of boxes.slice(i + 1)) assert.equal(intersectBoxes(box, other), false)
+    const { pixels } = layers.get(i === 0 ? 'head' : 'front')
+    let ink = 0
+    for (let y = Math.ceil(box.y * height); y < (box.y + box.height) * height; y++) {
+      for (let x = Math.ceil(box.x * width); x < (box.x + box.width) * width; x++) {
+        if (pixels[(y * width + x) * 4 + 3] > 127) ink++
+      }
+    }
+    assert.ok(ink > 20, items[i].id)
+  }
+})
 
 test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출력 형식을 보존한다', { timeout: 80_000 }, async (t) => {
   const f = await fixture(t)
