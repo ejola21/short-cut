@@ -307,3 +307,36 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 ## 남은 질문
 
 - **Q-E4-2 — 인스타 가림 영역:** 공식 좌표를 찾지 못해 설계 비율을 그대로 썼다(E4-S1). 실제 업로드 화면으로 사용자가 한 번 확인한다.
+
+## 개정 2026-12-07 — 릴리컷 효과 옮기기(UP-6)
+
+기준: [효과 대응표](../upgrade-plan-reelycut/effects-map.md) 결정 Q5·Q6·Q10·Q14. E3 개정(AD-39 K5, AD-40 머리 모드, AD-53 정지 화면)과 함께 읽는다.
+
+### AD-46 개정 — 릴리컷 효과음은 권리자 허락 자원으로 넣는다
+- CC0·자체 제작에 더해, 릴리컷 0.2.7 의 효과음 50개(`packages/scenes/_sfx/reelycut/`)를 쓴다(INV-5, 2026-12-07 사용자 확인). 파일별 출처와 SHA-256 은 `_sfx/reelycut/sources.json` 에 있다.
+
+### AD-47 개정 — 매니페스트는 릴리컷 효과음 표를 이름으로 가리킨다 (Q5)
+- 릴리컷 효과를 옮긴 장면은 `sfx: { "reelycut": "<효과 이름>" }` 을 쓴다. 효과 이름은 `_sfx/cues.json` 의 `presets[].effect` 다(예: `comment-box`).
+- 신호 시각·소리·크기는 `_sfx/reelycut-cues.mjs` 가 장면 옵션과 길이로 계산한다. 장면 매니페스트에 시각을 다시 적지 않는다.
+- 기존 고정 목록 `sfx: [{ id, at, when }]` 은 그대로 쓸 수 있다. 둘 다 있으면 고정 목록을 뒤에 더한다.
+- 프리셋이 효과 이름을 바꾸면 `presets[].sfx` 로 덮어쓴다.
+
+### AD-48 개정 — 색 보정은 시간과 영역을 가질 수 있다 (K6)
+- `filters(params)` 는 필터 목록에 더해 `{ fadeIn?, fadeOut?, keys?, region? }` 를 돌려줄 수 있다.
+  - `fadeIn`/`fadeOut`(초): 원본과 보정 결과를 시간에 따라 섞는다(ffmpeg `blend`/`overlay` 알파, sendcmd).
+  - `keys`: 필터 값의 시간 키프레임(예: 채도 0→1). 카메라와 같은 보간기를 쓴다.
+  - `region`: 보정을 적용할 영역. `{ type: "wipe", angle, from, to }`(R10 전후 슬라이더처럼 경계가 지나감) 또는 `{ type: "rect", x, y, w, h }`.
+- LGPL 빌드 필터만 쓴다는 규칙과 빌드 검사는 그대로다. 대응표가 확인한 필터: `rgbashift`, `noise`, `dblur`, `curves`, `vignette`, `lutrgb`, `colorchannelmixer`, `eq`, `hue`, `gblur`, `blend`.
+- 색 보정은 카메라 변환 전에 적용한다는 순서도 그대로다.
+
+### AD-54 — 릴리컷 번호는 `legacyId` 와 `presets[].legacyId` 로 찾는다 (Q6, 새 규칙)
+- **Rule:**
+  - 장면 하나가 릴리컷 효과 하나면 매니페스트 `legacyId: "R05"` 를 쓴다. 여러 효과를 프리셋으로 품으면 `presets: [{ id, legacyId, options, sfx? }]` 를 쓴다.
+  - 찾기: `R05`, `r5`, `R5` 는 효과만 찾는다. `M05` 는 모션만 찾는다. 숫자만(`5`, `05`) 넣으면 모션과 효과를 두 묶음으로 함께 보여 준다.
+  - 빌드는 R01~R119 중 대응표에서 "보류"가 아닌 번호가 모두 정확히 한 번 있는지 검사한다(UP-6-S 완료 기준).
+
+### AD-55 — 이모지는 장면에 든 SVG 로만 그린다 (Q10, 새 규칙)
+- 컬러 이모지 글꼴을 넣지 않는다. 효과가 쓰는 이모지는 `_kit/emoji/<코드포인트>.svg` 로 직접 그리고, 글자 칸의 이모지는 이 목록 안에서만 허용한다. 목록 밖 이모지는 검증 경고로 알린다.
+
+### 고지 (Q14)
+- 고지 화면에 claude-video-effects(MIT, Vibha Ramprakash) 고지를 넣는다. 전문은 릴리컷 `scripts/LICENSE-rx_engine.txt` 에서 가져온다.
