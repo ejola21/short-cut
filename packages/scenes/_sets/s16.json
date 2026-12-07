@@ -15,6 +15,7 @@
       "start": 2,
       "end": 5,
       "params": {
+        "to": "4.9",
         "text": "수강생 만족도"
       }
     },
@@ -23,14 +24,20 @@
       "start": 5,
       "end": 8,
       "params": {
-        "text": "댓글 1,000개 돌파  ·  템플릿 100개 무료  ·  오늘만"
+        "text": "댓글 1,000개 돌파  ·  템플릿 100개 무료  ·  오늘만",
+        "tag": "LIVE"
       }
     },
     {
       "legacyId": "R25",
       "start": 8,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "무료",
+        "name": "내 계정",
+        "handle": "@my.account",
+        "role": "크리에이터"
+      }
     }
   ]
 }

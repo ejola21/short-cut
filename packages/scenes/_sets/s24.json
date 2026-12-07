@@ -8,25 +8,35 @@
       "legacyId": "R28",
       "start": 0,
       "end": 4,
-      "params": {}
+      "params": {
+        "name": "my.account",
+        "label": "저장 수",
+        "sub": "카드뉴스 템플릿"
+      }
     },
     {
       "legacyId": "R45",
       "start": 4,
       "end": 7,
-      "params": {}
+      "params": {
+        "views": "12K|8.1K|31K|5.5K|19K|7.7K|44K|9.2K|105K"
+      }
     },
     {
       "legacyId": "R47",
       "start": 7,
       "end": 9,
-      "params": {}
+      "params": {
+        "text": "1,027"
+      }
     },
     {
       "legacyId": "R68",
       "start": 9,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "무료 배포"
+      }
     }
   ]
 }

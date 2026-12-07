@@ -8,7 +8,9 @@
       "legacyId": "R19",
       "start": 0,
       "end": 2.5,
-      "params": {}
+      "params": {
+        "from": "3"
+      }
     },
     {
       "legacyId": "R97",
@@ -30,7 +32,11 @@
       "legacyId": "R98",
       "start": 8.5,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "327|12.4K|198",
+        "name": "내 계정",
+        "handle": "@my.account · 카드뉴스 템플릿"
+      }
     }
   ]
 }

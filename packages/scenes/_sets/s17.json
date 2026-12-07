@@ -25,14 +25,17 @@
       "start": 6,
       "end": 8,
       "params": {
-        "text": "0원"
+        "text": "0원",
+        "to": "무료"
       }
     },
     {
       "legacyId": "R90",
       "start": 8,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "링크 복사됨"
+      }
     }
   ]
 }

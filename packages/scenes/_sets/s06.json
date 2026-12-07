@@ -8,7 +8,9 @@
       "legacyId": "R52",
       "start": 0,
       "end": 2.5,
-      "params": {}
+      "params": {
+        "text": "무료"
+      }
     },
     {
       "legacyId": "R42",
@@ -20,13 +22,19 @@
       "legacyId": "R43",
       "start": 5,
       "end": 8,
-      "params": {}
+      "params": {
+        "text": "조회수|저장",
+        "to": "197K|12K"
+      }
     },
     {
       "legacyId": "R44",
       "start": 8,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "팔로우 완료|댓글: 폰트|DM이 도착했어요",
+        "title": "메시지"
+      }
     }
   ]
 }

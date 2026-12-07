@@ -8,14 +8,18 @@
       "legacyId": "R79",
       "start": 0,
       "end": 3,
-      "params": {}
+      "params": {
+        "text": "템플릿.zip|폰트.zip|가이드.pdf",
+        "title": "자료"
+      }
     },
     {
       "legacyId": "R80",
       "start": 3,
       "end": 6,
       "params": {
-        "text": "카드뉴스 템플릿.zip"
+        "text": "카드뉴스 템플릿.zip",
+        "sub": "48MB"
       }
     },
     {
@@ -23,14 +27,17 @@
       "start": 6,
       "end": 8,
       "params": {
-        "text": "DM 전송 완료"
+        "text": "DM 전송 완료",
+        "to": "준비 완료"
       }
     },
     {
       "legacyId": "R81",
       "start": 8,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "link.inpock.co.kr/my.account"
+      }
     }
   ]
 }

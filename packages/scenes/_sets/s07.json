@@ -14,19 +14,27 @@
       "legacyId": "R93",
       "start": 1.2,
       "end": 5,
-      "params": {}
+      "params": {
+        "text": "팔로우|댓글 키워드|DM 확인"
+      }
     },
     {
       "legacyId": "R87",
       "start": 5,
       "end": 8.5,
-      "params": {}
+      "params": {
+        "text": "폰트",
+        "reply": "보내드렸어요! 아래 링크 눌러서 받으세요",
+        "link": "📎 카드뉴스_템플릿.zip"
+      }
     },
     {
       "legacyId": "R89",
       "start": 8.5,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "저장됨 · 컬렉션에 추가"
+      }
     }
   ]
 }

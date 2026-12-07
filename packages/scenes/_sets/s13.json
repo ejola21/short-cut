@@ -8,7 +8,12 @@
       "legacyId": "R53",
       "start": 0,
       "end": 3.5,
-      "params": {}
+      "params": {
+        "text": "CARD NEWS",
+        "issue": "ISSUE 01  |  2026",
+        "lines": "댓글 한 줄이면|자료가 와요|DM으로  ·  무료",
+        "right": "템플릿 100개|폰트 30종|무료배포"
+      }
     },
     {
       "legacyId": "R72",
@@ -22,7 +27,9 @@
       "legacyId": "R90",
       "start": 7.5,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "링크 복사됨"
+      }
     }
   ]
 }

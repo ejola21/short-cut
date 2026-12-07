@@ -16,19 +16,25 @@
       "legacyId": "R10",
       "start": 2,
       "end": 5,
-      "params": {}
+      "params": {
+        "grade": "pop"
+      }
     },
     {
       "legacyId": "R100",
       "start": 5,
       "end": 8.5,
-      "params": {}
+      "params": {
+        "text": "유료::29,000|무료::0"
+      }
     },
     {
       "legacyId": "R84",
       "start": 8.5,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "🔥|✅|🎁|💬|👇|⭐"
+      }
     }
   ]
 }

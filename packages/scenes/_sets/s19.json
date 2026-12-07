@@ -8,14 +8,19 @@
       "legacyId": "R21",
       "start": 0,
       "end": 3,
-      "params": {}
+      "params": {
+        "text": "카드뉴스",
+        "issue": "무료배포 특집  ·  2026",
+        "lines": "템플릿 100개|댓글 한 줄이면|DM으로 보내드려요"
+      }
     },
     {
       "legacyId": "R71",
       "start": 3,
       "end": 6,
       "params": {
-        "text": "댓글 한 줄이면 DM으로 갑니다"
+        "text": "댓글 한 줄이면 DM으로 갑니다",
+        "sub": "my.account"
       }
     },
     {
@@ -30,7 +35,10 @@
       "legacyId": "R13",
       "start": 8.5,
       "end": 10,
-      "params": {}
+      "params": {
+        "name": "내 계정",
+        "handle": "@my.account"
+      }
     }
   ]
 }

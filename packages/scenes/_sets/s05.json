@@ -14,7 +14,9 @@
       "legacyId": "R31",
       "start": 4,
       "end": 7,
-      "params": {}
+      "params": {
+        "text": "템플릿 100개|전부 무료"
+      }
     },
     {
       "legacyId": "R41",

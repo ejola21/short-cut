@@ -8,7 +8,9 @@
       "legacyId": "R03",
       "start": 0,
       "end": 2,
-      "params": {}
+      "params": {
+        "text": "추적 중"
+      }
     },
     {
       "legacyId": "R06",
@@ -30,7 +32,10 @@
       "legacyId": "R13",
       "start": 8,
       "end": 10,
-      "params": {}
+      "params": {
+        "name": "내 계정",
+        "handle": "@my.account"
+      }
     }
   ]
 }

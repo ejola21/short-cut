@@ -14,7 +14,10 @@
       "legacyId": "R11",
       "start": 1.5,
       "end": 7,
-      "params": {}
+      "params": {
+        "title": "받는 법",
+        "text": "팔로우|댓글에 '폰트'|DM 확인"
+      }
     },
     {
       "legacyId": "R46",

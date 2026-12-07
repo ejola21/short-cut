@@ -14,19 +14,27 @@
       "legacyId": "R104",
       "start": 2,
       "end": 5,
-      "params": {}
+      "params": {
+        "text": "조회수",
+        "to": "197K",
+        "sub": "급등"
+      }
     },
     {
       "legacyId": "R99",
       "start": 5,
       "end": 8,
-      "params": {}
+      "params": {
+        "text": "댓글 키워드::1,027|DM 직접::214|프로필 링크::88"
+      }
     },
     {
       "legacyId": "R81",
       "start": 8,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "link.inpock.co.kr/my.account"
+      }
     }
   ]
 }

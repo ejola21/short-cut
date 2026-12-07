@@ -14,6 +14,7 @@ function setParams(legacyId, input) {
     const { text, pos, ...rest } = params
     return { ...rest, ...(text && { label: text }), ...(pos && { position: pos }) }
   }
+  if (legacyId === 'R19' && typeof params.from === 'string') params.from = Number(params.from)
   return params
 }
 

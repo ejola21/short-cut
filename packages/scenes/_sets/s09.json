@@ -14,19 +14,27 @@
       "legacyId": "R83",
       "start": 1.2,
       "end": 4.5,
-      "params": {}
+      "params": {
+        "text": "카드뉴스 10장",
+        "images": "assets/b롤"
+      }
     },
     {
       "legacyId": "R77",
       "start": 4.5,
       "end": 7.5,
-      "params": {}
+      "params": {
+        "text": "템플릿|폰트|가이드",
+        "images": "assets/b롤"
+      }
     },
     {
       "legacyId": "R68",
       "start": 7.5,
       "end": 10,
-      "params": {}
+      "params": {
+        "text": "무료 배포"
+      }
     }
   ]
 }
