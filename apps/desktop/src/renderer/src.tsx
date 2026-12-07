@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Deck, Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
-import type { AnalysisSummary, DeckSnapshot, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import type { AnalysisSummary, DeckSnapshot, GraphicSelection, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
 import { SetupPanel, useSetup } from './setup.tsx'
 import { Preferences } from './settings.tsx'
 import { Cardnews } from './cardnews.tsx'
+import { GraphicReel } from './graphic-reel.tsx'
 import { ReelDone, ReelReview } from './reel-review.tsx'
 import { Reels, Progress } from './reels.tsx'
 import { ko } from './strings.ko.ts'
@@ -179,6 +180,26 @@ export function App() {
       setRender(result.job)
     })
   }
+  function previewGraphic(scenes: GraphicSelection[], sfx: boolean) {
+    task(async () => {
+      const record = current.current.project ?? await api.project('reel', ko.graphic)
+      setProject(record)
+      const { planId, plan: graphicPlan } = await api.request<{ planId: string; plan: Plan }>('POST', api.projectPath(record.id) + '/graphic-plan', { scenes, sfx })
+      const guide = { ...current.current.state, planId }
+      const result = await startJob(record.id, guide, 'video', 'preview', { planId, mode: 'video' })
+      setPlan(graphicPlan)
+      setVideo(result.job)
+      await save(record.id, { ...result.guide, step: 3 })
+    })
+  }
+  function publishGraphic() {
+    if (!project || !state.planId) return
+    task(async () => {
+      const result = await startJob(project.id, state, 'render', 'render', { planId: state.planId, outputName: ko.graphic })
+      setRender(result.job)
+      await save(project.id, { ...result.guide, step: 4 })
+    })
+  }
   async function loadDeck(id: string) {
     const snapshot = await api.request<DeckSnapshot>('GET', api.projectPath(id) + '/decks/latest')
     setDeck(snapshot.deck)
@@ -238,8 +259,25 @@ export function App() {
   function resume(record: Project) {
     task(async () => {
       const loaded = await api.request<GuideState | null>('GET', api.projectPath(record.id) + '/ui-state')
+      const savedGraphic = loaded?.kind === 'graphic' && loaded.planId
+        ? await api.request<PlanSnapshot>('GET', api.projectPath(record.id) + '/plans/latest') : undefined
+      setPlan(savedGraphic?.plan)
       setProject(record); setState(loaded ?? newGuide(record.kind)); setView('guide'); setStills(undefined)
       setCards(undefined); setDeck(undefined); setRender(undefined); setVideo(undefined)
+      if (loaded?.kind === 'graphic') {
+        if (loaded.jobs.video) {
+          const job = await api.currentJob(loaded.jobs.video)
+          setVideo(job.status === 'working' ? await api.wait(job.id, display) : job)
+        }
+        if (loaded.jobs.render) {
+          const job = await api.currentJob(loaded.jobs.render)
+          const done = job.status === 'working' ? await api.wait(job.id, display) : job
+          if (done.status === 'completed') {
+            setRender(done)
+            if (loaded.step === 3) await save(record.id, { ...loaded, step: 4 })
+          }
+        }
+      }
       if (loaded?.kind === 'cardnews') {
         if (loaded.deckId) await loadDeck(record.id)
         if (loaded.jobs.cards) {
@@ -295,6 +333,7 @@ export function App() {
       : view === 'home' ? <section><h1>{ko.homeTitle}</h1><p>{ko.productIntro}</p><div className="grid">
         {requireSetup && <button onClick={() => setBrowsing(false)}>{ko.setupTitle}</button>}
         <button className="tile" disabled={!settings || requireSetup} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
+        <button className="tile" disabled={!settings} onClick={() => newProject('graphic')}><strong>{ko.graphic}</strong><small>{ko.graphicHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>
       </div><div className="panel stack"><h2>{ko.recent}</h2>{projects.length ? projects.map((record) =>
         <button className="tile" disabled={busy} key={record.id} onClick={() => resume(record)}>
@@ -315,8 +354,15 @@ export function App() {
             })
           }}/>
         : <p>{ko.loading}</p>
-      : <><StepBar labels={state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
-        {state.kind === 'reel' ? state.step === 6
+      : <><StepBar labels={state.kind === 'graphic' ? ko.graphicSteps : state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
+        {state.kind === 'graphic' ? <GraphicReel step={state.step} catalog={catalog} plan={plan} sfxDefault={settings?.sfx ?? true}
+          busy={busy} progress={progress} preview={video} final={render} onPreview={previewGraphic} onMake={publishGraphic}
+          onAgain={() => newProject('graphic')} onStep={(step) => {
+            const next = { ...state, step }
+            if (project) task(() => save(project.id, next))
+            else setState(next)
+          }}/>
+          : state.kind === 'reel' ? state.step === 6
           ? render ? <ReelDone job={render} again={() => newProject('reel')} cardnews={handoffToCards}/> : <Progress job={progress}/>
           : state.step === 5 && plan && project
             ? <ReelReview plan={plan} analysis={analysis} catalog={catalog} stills={stills} video={video} busy={busy}

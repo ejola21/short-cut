@@ -8,6 +8,7 @@ import { readJson, writeJson } from './files.ts'
 import type { enginePaths } from './paths.ts'
 import { readDeck, saveDeck } from './render/decks.ts'
 import { readPlan, savePlan } from './render/plans.ts'
+import { buildGraphicPlan } from './render/graphic-plan.ts'
 import type { Route } from './transport.ts'
 import { isId, ulidPattern } from './types.ts'
 import { ajv } from './validation.ts'
@@ -16,7 +17,7 @@ type Paths = ReturnType<typeof enginePaths>
 const guideSchema = ajv.compile<GuideState>({
   type: 'object', additionalProperties: false, required: ['kind', 'step', 'choices', 'topic', 'keyword', 'template', 'jobs'],
   properties: {
-    kind: { enum: ['reel', 'cardnews'] }, step: { type: 'integer', minimum: 1, maximum: 6 },
+    kind: { enum: ['reel', 'cardnews', 'graphic'] }, step: { type: 'integer', minimum: 1, maximum: 6 },
     choices: { type: 'object', additionalProperties: false, required: ['cut', 'auto', 'position', 'full'],
       properties: { cut: { type: 'boolean' }, auto: { type: 'boolean' }, full: { type: 'boolean' }, position: { enum: ['auto', 'bottom', 'top'] } } },
     topic: { type: 'string', maxLength: 100 }, keyword: { type: 'string', maxLength: 60 }, template: { type: 'string', maxLength: 100 },
@@ -62,7 +63,7 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       if (!settings) throw notFound()
       return settings(request)
     }
-    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
+    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|graphic-plan|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
     if (!entry) throw notFound()
     const [, id, endpoint] = entry
     if (!isId(id)) throw invalidInput()
@@ -84,6 +85,11 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       case 'GET plans/latest': return { status: 200, body: await readPlan(paths, id) }
       case 'GET decks/latest': return { status: 200, body: await readDeck(paths, id) }
       case 'POST plans': return { status: 201, body: { id: await savePlan(paths, id, body) } }
+      case 'POST graphic-plan': {
+        if (!catalog) throw notFound()
+        const plan = buildGraphicPlan(body, catalog)
+        return { status: 201, body: { planId: await savePlan(paths, id, plan), plan } }
+      }
       case 'POST decks': return { status: 201, body: { id: await saveDeck(paths, id, body) } }
       case 'POST composition/brief':
       case 'POST composition/submit': return compositionSubmission(paths, id, catalog, endpoint, body, settings)

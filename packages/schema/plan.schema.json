@@ -49,21 +49,27 @@
       "additionalProperties": false,
       "required": [
         "kind",
-        "path",
         "durationSec"
       ],
       "properties": {
         "kind": {
-          "const": "analysis"
+          "enum": ["analysis", "graphic"]
         },
         "path": {
           "type": "string"
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
         },
         "durationSec": {
           "type": "number",
           "exclusiveMinimum": 0
         }
-      }
+      },
+      "if": { "properties": { "kind": { "const": "analysis" } } },
+      "then": { "required": ["path"], "properties": { "path": true, "background": false } },
+      "else": { "required": ["background"], "properties": { "background": true, "path": false } }
     },
     "seed": {
       "type": "integer",

@@ -80,7 +80,7 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
     {analysis.reframe && <fieldset className="panel">
       <legend>{ko.reframe}</legend>
       <p>{ko.reframeHint}</p>
-      <label><input type="checkbox" aria-label={ko.reframe} checked={analysis.reframe.reason !== 'disabled'} disabled={busy}
+      <label className="row"><input type="checkbox" aria-label={ko.reframe} checked={analysis.reframe.reason !== 'disabled'} disabled={busy}
         onChange={(event) => onReframe(event.target.checked)}/>{ko.reframeStatus[analysis.reframe.reason]}</label>
     </fieldset>}
     <div className="row">
