@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T003",
+  "group": "만들기 서식",
+  "title": "캔바 릴스 표지 서식",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "photo_full",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "표지",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "릴스 표지 템플릿\n{20장} 드립니다",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "릴스 표지가 피드에서 안 예쁨",
+          "매번 글자 위치 다름",
+          "캔바 무료 템플릿은 다 똑같음"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "한 줄 훅형",
+        "body": [
+          "큰 글자 1줄 + 작은 설명",
+          "검정·흰색 2버전"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "숫자 강조형",
+        "body": [
+          "'3가지' 같은 숫자 크게",
+          "노랑 형광펜"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "사진 꽉 채움형",
+        "body": [
+          "영상 첫 프레임 그대로",
+          "하단 띠 제목"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "캔바 링크 열기"
+          },
+          {
+            "number": "2",
+            "text": "글자 바꾸기"
+          },
+          {
+            "number": "3",
+            "text": "1080x1920 저장"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "표지",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

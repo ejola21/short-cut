@@ -134,7 +134,24 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
           }
           let raw: unknown
           try { raw = extractJsonObject(completion.text) } catch { retryErrors.push(retryMessages.json); continue }
-          try { validated = validateComposition(raw, catalog, input, hasMask) } catch { retryErrors.push(retryMessages.schema) }
+          try {
+            validated = validateComposition(raw, catalog, input, hasMask)
+            if (validated.target === 'cardnews' && template?.gallery) {
+              const { value } = validated
+              value.gallery = template.gallery
+              value.legacyId = template.legacyId
+              value.group = template.group
+              for (const [index, slide] of value.slides.entries()) {
+                const { image, grid, gridImages, number, large } = template.slides[index].params
+                Object.assign(slide.params, Object.fromEntries(Object.entries({ image, grid, gridImages, number, large })
+                  .filter(([, item]) => item !== undefined)))
+              }
+              validated.findings = checkDeckRules(value, catalog)
+            }
+          } catch {
+            validated = undefined
+            retryErrors.push(retryMessages.schema)
+          }
         }
       }
       ctx.signal.throwIfAborted()

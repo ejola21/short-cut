@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T014",
+  "group": "만들기 서식",
+  "title": "식탁에서 쓰는 영어",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "magazine",
+    "palette": "CR_B",
+    "handle": "@내계정"
+  },
+  "keyword": "영어 표현",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "{한식}을 영어로 소개해요",
+        "subtitle": "Would you like to try some?",
+        "tag": "영어 표현 연습",
+        "grid": true,
+        "gridImages": [
+          "photos/014"
+        ],
+        "image": "photos/014"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "뜻부터 알아봐요",
+        "body": [
+          "Would you like to try some?",
+          "음식을 권할 때 쓰는 표현이에요."
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "음식을 권할 때",
+        "body": [
+          "Would you like to try some?",
+          "식탁에 놓인 음식을 하나 골라 보세요."
+        ],
+        "image": "photos/014",
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "상황을 바꿔 연습",
+        "body": [
+          "Would you like to try some?",
+          "음식을 권할 때 쓰는 표현이에요."
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "내가 쓸 문장",
+        "body": [
+          "Would you like to try some?",
+          "식탁에 놓인 음식을 하나 골라 보세요."
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "세 번 연습해요",
+        "items": [
+          {
+            "number": "1",
+            "text": "첫 예문을 천천히 읽어요."
+          },
+          {
+            "number": "2",
+            "text": "소리 내어 따라 해요."
+          },
+          {
+            "number": "3",
+            "text": "내 문장을 댓글로 남겨요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "세 번 연습해요",
+        "items": [
+          {
+            "number": "1",
+            "text": "첫 예문을 천천히 읽어요."
+          },
+          {
+            "number": "2",
+            "text": "소리 내어 따라 해요."
+          },
+          {
+            "number": "3",
+            "text": "내 문장을 댓글로 남겨요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "예문을 저장하고\n다시 써 보세요",
+        "keyword": "영어 표현",
+        "guide": "댓글에 오늘 연습한 한 문장을 남겨 주세요.",
+        "button": "한 문장 남기기"
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T087",
+  "group": "유형 찾기",
+  "title": "직업 적성 테스트",
+  "description": "질문으로 시작해 나에게 맞는 유형을 찾는 방법을 보여 줘요.",
+  "gallery": {
+    "layout": "white_clean",
+    "palette": "W_B",
+    "handle": "@내계정"
+  },
+  "keyword": "적성",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "나한테 맞는 직업\n적성 테스트",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "유형 찾기"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "좋아하는 것 vs 잘하는 것",
+        "body": [
+          "둘이 다를 때 직업 만족도 하락",
+          "두 축으로 분류"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "이 테스트는",
+        "body": [
+          "질문 24개 · 5분",
+          "직업군 8개 추천"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "이런 유형이 나와요",
+        "items": [
+          "분석가 — 데이터·연구",
+          "창작자 — 디자인·콘텐츠",
+          "조율가 — 기획·HR",
+          "실행가 — 영업·운영"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "적성",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

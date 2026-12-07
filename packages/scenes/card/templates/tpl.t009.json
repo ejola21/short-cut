@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T009",
+  "group": "만들기 서식",
+  "title": "질감·텍스처 소스",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "neon_dark",
+    "palette": "PP",
+    "handle": "@내계정"
+  },
+  "keyword": "질감",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "디자인 밀도 올리는\n{질감} 소스 30장",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "플랫한 디자인이 밋밋함",
+          "유료 사이트 구독 부담",
+          "어디에 얹어야 할지 모름"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "종이·크라프트",
+        "body": [
+          "배경에 10% 투명도",
+          "빈티지 느낌"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "필름·그레인",
+        "body": [
+          "사진 위에 오버레이",
+          "노이즈 2단계"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "금속·유리",
+        "body": [
+          "제목 글자에 마스크",
+          "입체 효과"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "PNG 다운로드"
+          },
+          {
+            "number": "2",
+            "text": "레이어 맨 위에 올리기"
+          },
+          {
+            "number": "3",
+            "text": "블렌드 모드 '곱하기'"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "질감",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

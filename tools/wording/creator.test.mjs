@@ -51,10 +51,14 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
   }
   for (const name of await readdir(new URL('card/templates/', scenes))) {
     const path = directory + 'card/templates/' + name
-    const { title, description } = await json(path)
+    const { title, description, group, legacyId } = await json(path)
     assert.ok(title && description, path)
     check(title, path)
     check(description, path)
+    if (legacyId) {
+      assert.ok(group, path)
+      check(group, path)
+    }
   }
 })
 

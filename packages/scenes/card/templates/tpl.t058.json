@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T058",
+  "group": "AI 쓰는 법",
+  "title": "사진을 설명하는 영어",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "before_after",
+    "palette": "W_K",
+    "handle": "@내계정"
+  },
+  "keyword": "영어 표현",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "{해변}의 분위기를 말해요",
+        "subtitle": "It looks peaceful by the sea.",
+        "tag": "영어 표현 연습",
+        "image": "photos/058"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "뜻부터 알아봐요",
+        "body": [
+          "It looks peaceful by the sea.",
+          "고요해 보이는 풍경을 설명해요."
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "연습할 세 가지",
+        "items": [
+          "It looks peaceful by the sea.",
+          "고요해 보이는 풍경을 설명해요.",
+          "사진에서 보이는 색이나 날씨를 덧붙여 보세요."
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "상황을 바꿔 연습",
+        "body": [
+          "It looks peaceful by the sea.",
+          "고요해 보이는 풍경을 설명해요."
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "내가 쓸 문장",
+        "body": [
+          "It looks peaceful by the sea.",
+          "사진에서 보이는 색이나 날씨를 덧붙여 보세요."
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "한 번 더 말해요",
+        "body": [
+          "It looks peaceful by the sea.",
+          "고요해 보이는 풍경을 설명해요."
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "세 번 연습해요",
+        "items": [
+          {
+            "number": "1",
+            "text": "첫 예문을 천천히 읽어요."
+          },
+          {
+            "number": "2",
+            "text": "소리 내어 따라 해요."
+          },
+          {
+            "number": "3",
+            "text": "내 문장을 댓글로 남겨요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "예문을 저장하고\n다시 써 보세요",
+        "keyword": "영어 표현",
+        "guide": "댓글에 오늘 연습한 한 문장을 남겨 주세요.",
+        "button": "한 문장 남기기"
+      }
+    }
+  ]
+}

@@ -6,6 +6,20 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { emphasisRuns } from '../_kit/emphasis.mjs'
 
+test('릴리컷 카드 여덟 종과 일련번호가 있는 예시 100개를 목록에 담는다', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../dist/catalog.json', import.meta.url), 'utf8'))
+  for (const id of ['text', 'steps', 'vs', 'rank', 'before-after', 'quote', 'poll', 'timeline']) {
+    assert.ok(catalog.scenes.some((scene) => scene.id === 'card.' + id), id)
+  }
+  assert.equal(catalog.templates.length, 105)
+  const examples = catalog.templates.filter(({ legacyId }) => legacyId)
+  assert.deepEqual(examples.map(({ legacyId }) => legacyId),
+    Array.from({ length: 100 }, (_, index) => 'T' + String(index + 1).padStart(3, '0')))
+  assert.equal(new Set(examples.map(({ group }) => group)).size, 7)
+  assert.equal(examples.reduce((count, { deck }) => count + deck.slides.length, 0), 720)
+  assert.doesNotMatch(JSON.stringify(examples), /\/Users\/|@cardnews\.lab|reelycut/iu)
+})
+
 test('강조 기호는 묶인 글자만 룩 강조로 보내며 글의 순서를 보존한다', () => {
   assert.deepEqual(emphasisRuns('영어로 {a little} 연습'), [
     { text: '영어로 ', accent: false }, { text: 'a little', accent: true }, { text: ' 연습', accent: false },

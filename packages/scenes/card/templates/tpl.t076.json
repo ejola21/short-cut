@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T076",
+  "group": "인스타그램 운영",
+  "title": "릴스 첫마디 공식 모음",
+  "description": "한 주제에 딸린 여러 가지 예를 묶어서 차례로 보여 줘요.",
+  "gallery": {
+    "layout": "black_bold",
+    "palette": "K_R",
+    "handle": "@내계정"
+  },
+  "keyword": "훅",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "릴스 훅 공식\n{30개} 모음",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "인스타그램 운영"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.list",
+      "params": {
+        "heading": "01  질문형 8",
+        "items": [
+          "이거 아는 사람?",
+          "왜 아무도 안 알려줄까",
+          "나만 몰랐나"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "02  숫자형 8",
+        "items": [
+          "3가지만 기억",
+          "1분 만에",
+          "100명 중 1명"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.list",
+      "params": {
+        "heading": "03  반전형 7",
+        "items": [
+          "~인 줄 알았는데",
+          "결국",
+          "사실은"
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.list",
+      "params": {
+        "heading": "04  쓰는 법",
+        "items": [
+          "첫 1초 자막",
+          "말과 자막 동시",
+          "7자 이하"
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "훅",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

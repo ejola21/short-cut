@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T097",
+  "group": "생활과 공부",
+  "title": "공부 일정표",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "notion_doc",
+    "palette": "W_B",
+    "handle": "@내계정"
+  },
+  "keyword": "플래너",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "상위 1% 공부\n플래너",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "생활과 공부",
+        "grid": true
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "계획만 세우고 안 함",
+          "뭘 했는지 기록 없음",
+          "오답 정리 안 됨"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "일간",
+        "body": [
+          "포모도로 4세트 체크",
+          "과목별 시간"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "주간",
+        "body": [
+          "백지 복습 칸",
+          "틀린 유형"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "월간",
+        "body": [
+          "모의고사 점수 그래프",
+          "회고 한 줄"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "노션 복제 또는 인쇄"
+          },
+          {
+            "number": "2",
+            "text": "전날 밤 계획"
+          },
+          {
+            "number": "3",
+            "text": "자기 전 체크"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "플래너",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

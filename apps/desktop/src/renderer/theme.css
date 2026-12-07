@@ -65,3 +65,9 @@ main:has(.reel-review){max-width:none}
 .reel-contact-targets button{min-height:0;padding:0;border:0;background:transparent;border-radius:0}
 .reel-contact-targets button:hover:not(:disabled){background:#184a9e33}
 .reel-contact-targets button:focus-visible{outline-offset:-3px}
+.template-filters{align-items:end}
+.template-filters label{flex:1 1 12rem}
+.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.65rem;max-height:34rem;overflow:auto;padding:.3rem}
+.template-grid button{display:grid;align-content:start;gap:.35rem;text-align:left}
+.template-grid button[aria-pressed=true] small{color:white}
+.template-grid img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:.3rem}

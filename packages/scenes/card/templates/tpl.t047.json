@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T047",
+  "group": "AI 쓰는 법",
+  "title": "보고서 자동화 질문 예시",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "notion_doc",
+    "palette": "W_B",
+    "handle": "@내계정"
+  },
+  "keyword": "보고서",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "보고서 10분 완성\n자동화 프롬프트",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "그냥 하면 왜 안 될까?",
+        "body": [
+          "매주 같은 보고서를 처음부터",
+          "형식이 매번 달라서 팀장 지적"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "핵심 원리 3가지",
+        "items": [
+          "역할 - 목적 - 형식 순서",
+          "표 구조를 고정",
+          "숫자는 붙여넣기만"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "주간 업무 보고",
+        "body": [
+          "한 일·할 일·이슈",
+          "표 자동"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "회의록",
+        "body": [
+          "녹취 붙여넣기",
+          "결정·액션 분리"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "성과 보고",
+        "body": [
+          "숫자 - 그래프 설명",
+          "한 줄 결론"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "보고서",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

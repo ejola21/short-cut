@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T022",
+  "group": "만들기 서식",
+  "title": "명함·로고 서식",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "magazine",
+    "palette": "GN",
+    "handle": "@내계정"
+  },
+  "keyword": "로고",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "1인 브랜드\n명함·로고 템플릿",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "로고 외주 30만 원",
+          "명함 디자인 막막",
+          "SNS 프로필까지 통일 안 됨"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "워드마크 로고 6종",
+        "body": [
+          "글자만으로 완성",
+          "폰트 조합 포함"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "명함 앞뒤 4종",
+        "body": [
+          "QR 자리",
+          "인쇄 여백 설정"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "프로필·워터마크",
+        "body": [
+          "원형 프로필",
+          "반투명 워터마크"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "이름 입력"
+          },
+          {
+            "number": "2",
+            "text": "색 바꾸기"
+          },
+          {
+            "number": "3",
+            "text": "인쇄용 PDF 저장"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "로고",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

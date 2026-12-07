@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T043",
+  "group": "AI 쓰는 법",
+  "title": "필카 감성 질문 예시",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "photo_full",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "필카",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "AI 티 안 나는\n필카 감성 프롬프트 {4종}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "그냥 하면 왜 안 될까?",
+        "body": [
+          "기본 생성은 너무 매끈함",
+          "필름 노이즈·빛샘을 지정해야 자연스러움"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "핵심 원리 3가지",
+        "items": [
+          "필름 종류를 지정 (Portra 400, Fuji C200)",
+          "노이즈·빛샘·비네팅 수치",
+          "35mm 렌즈, 자연광"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "여름 바다",
+        "body": [
+          "Portra 400",
+          "역광 빛샘"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "카페 창가",
+        "body": [
+          "Fuji C200",
+          "따뜻한 톤"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "밤거리",
+        "body": [
+          "Cinestill 800",
+          "네온 번짐"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "필카",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

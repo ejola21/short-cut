@@ -58,6 +58,17 @@ test('빌드 화면은 릴스 질문, 컷 선택, 편집, 렌더 오류와 재�
   await button('이 영상으로 카드뉴스도 만들기').click()
   await heading('어떤 내용으로 만들까요?')
   assert.equal(await page.getByRole('textbox', { name: '주제', exact: true }).inputValue(), '하루 한 문장')
+  const finder = page.getByRole('searchbox', { name: '예시 찾기' })
+  const groups = page.getByRole('combobox', { name: '예시 분류' })
+  await groups.selectOption('AI 쓰는 법')
+  assert.equal(await button(/^T0/u).count(), 20)
+  for (const query of ['041', 'T041', '41']) {
+    await finder.fill(query)
+    assert.equal(await button(/^T\d/u).count(), 1)
+  }
+  const template = button(/^T041 · 카페에서 쓰는 영어/u)
+  await template.click()
+  assert.equal(await template.getAttribute('aria-pressed'), 'true')
   await button('만들기').click()
   await heading('AI에 대본 글을 보내도 될까요?')
   await button('AI 없이 만들기').click()
@@ -72,6 +83,7 @@ test('빌드 화면은 릴스 질문, 컷 선택, 편집, 렌더 오류와 재�
   assert.equal(jobs.filter(({ type }) => type === 'analyze').length, 2)
   assert.ok(jobs.find(({ type, input }) => type === 'analyze' && input.cut?.enabled === false))
   assert.ok(jobs.filter(({ type }) => type === 'cardnews').every(({ projectId }) => projectId === jobs[0].projectId))
+  assert.equal(jobs.find(({ type, input }) => type === 'compose' && input.target === 'cardnews').input.templateId, 'tpl.t041')
 })
 
 test('설정 화면은 비밀번호 입력을 비우며 화면과 설정 조회에 키를 남기지 않는다', { timeout: 35_000 }, async (t) => {

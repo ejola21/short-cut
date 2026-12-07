@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T015",
+  "group": "만들기 서식",
+  "title": "대표 그림 서식",
+  "description": "표지와 예시 세 장으로 자료를 소개하고 쓰는 법을 덧붙여요.",
+  "gallery": {
+    "layout": "phone_mock",
+    "palette": "K_C",
+    "handle": "@내계정"
+  },
+  "keyword": "썸네일",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "클릭률 올리는\n썸네일 템플릿 {30장}",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "만들기 서식",
+        "grid": true
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "이런 고민 있죠?",
+        "body": [
+          "글자가 작아서 안 읽힘",
+          "얼굴·글자 겹침",
+          "매번 다른 레이아웃"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "얼굴 + 큰 글자",
+        "body": [
+          "왼쪽 얼굴 오른쪽 글자",
+          "외곽선 2중"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "숫자 강조",
+        "body": [
+          "'1억' 같은 숫자 200px",
+          "노랑 박스"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "비교형",
+        "body": [
+          "전 vs 후 2분할",
+          "화살표"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "사용법",
+        "items": [
+          {
+            "number": "1",
+            "text": "PSD·피그마 중 선택"
+          },
+          {
+            "number": "2",
+            "text": "사진 교체"
+          },
+          {
+            "number": "3",
+            "text": "1280x720 저장"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "썸네일",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

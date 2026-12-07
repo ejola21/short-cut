@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T051",
+  "group": "AI 쓰는 법",
+  "title": "AI 화보 질문 예시",
+  "description": "결과물부터 보여 주고 핵심 원리와 예시를 정리해요.",
+  "gallery": {
+    "layout": "photo_full",
+    "palette": "PK",
+    "handle": "@내계정"
+  },
+  "keyword": "화보",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "브랜드 광고처럼\n깔끔한 AI 화보 프롬프트",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "그냥 하면 왜 안 될까?",
+        "body": [
+          "배경이 복잡하면 광고 느낌이 안 남",
+          "조명 지정이 없으면 평면적"
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.list",
+      "params": {
+        "heading": "핵심 원리 3가지",
+        "items": [
+          "배경은 단색 또는 그라데이션",
+          "조명 하나만 (소프트박스·역광)",
+          "렌즈 85mm, 얕은 심도"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "화이트 스튜디오",
+        "body": [
+          "흰 배경",
+          "소프트 조명"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "컬러 배경",
+        "body": [
+          "브랜드 색",
+          "그림자 강조"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.text",
+      "params": {
+        "title": "역광 실루엣",
+        "body": [
+          "골든아워",
+          "머리카락 빛"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "화보",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

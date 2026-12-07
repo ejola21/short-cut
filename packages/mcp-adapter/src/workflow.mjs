@@ -12,6 +12,12 @@ const keyword = z.string().max(60).optional()
 const brief = z.object({ topic, keyword, look: z.enum(['clean', 'bold', 'friendly', 'mono']).optional(),
   notes: z.string().max(2000).optional() }).optional()
 const target = z.enum(['reel', 'cardnews'])
+export const templateNumber = z.string().trim().min(1).max(100)
+export function matchesTemplate(entry, value) {
+  const query = value.toLowerCase()
+  const number = /^t?(\d{1,3})$/u.exec(query)?.[1]?.padStart(3, '0')
+  return entry.id === query || Boolean(number && entry.legacyId === 'T' + number)
+}
 const document = z.record(z.string(), z.unknown())
 const project = (projectId) => `/v1/projects/${projectId}`
 const job = (jobId) => `/v1/jobs/${jobId}`
@@ -132,20 +138,31 @@ export function registerWorkflow(tool, answer) {
     return answer(`완성 파일을 short-cut에서 열었어요. ${result.path}\n앱에서 결과를 확인해 주세요.`, result)
   })
 
-  tool('cardnews_start', '카드 묶음 번호가 있으면 카드뉴스를 만들고, 없으면 주제로 앱에서 장면을 고르기 시작해요.', z.object({
+  tool('cardnews_start', '카드 묶음이나 만들기 예시 번호 또는 새 주제로 카드뉴스를 시작해요.', z.object({
     projectId: id.optional(), deckId: id.optional(), topic, keyword, outputName: filename.optional(),
+    template: templateNumber.optional(),
     provider: z.enum(['auto', 'rules']).default('auto'),
-  }), async ({ projectId, deckId, topic, keyword, outputName, provider }, call) => {
+  }), async ({ projectId, deckId, topic, keyword, outputName, provider, template }, call) => {
+    if (deckId && template) throw new EngineError('카드 묶음 번호와 만들기 예시 번호 중 하나만 골라 주세요.')
     if (deckId && !projectId) throw new EngineError('카드 묶음이 어느 영상이나 주제에 속하는지 번호도 알려 주세요.')
     if (deckId) return started(projectId, await startJob(call, projectId, 'cardnews',
       { deckId, outputName: outputName ?? (topic?.trim().slice(0, 100) || '카드뉴스') }), '카드뉴스를 만들기 시작했어요.')
+    const example = template && (await call('GET', '/v1/catalog')).templates?.find((entry) => matchesTemplate(entry, template))
+    if (template && !example?.deck) throw new EngineError('만들기 예시 번호를 확인해 주세요. scenes_list에서 카드 예시를 찾을 수 있어요.')
+    if (example && !topic?.trim()) {
+      const selected = projectId ?? (await call('POST', '/v1/projects', { kind: 'cardnews', title: example.name.slice(0, 100) })).id
+      const deck = { ...example.deck, ...(keyword?.trim() && { keyword: keyword.trim() }) }
+      const { id: deckId } = await call('POST', project(selected) + '/decks', deck)
+      return answer(`${example.name} 예시를 열었어요. 카드 묶음 번호 ${deckId}로 만들기를 시작할 수 있어요.`,
+        { projectId: selected, deckId, templateId: example.id })
+    }
     const settings = await call('GET', '/v1/settings')
     ensureConsent(settings, provider)
     if (!projectId) {
       if (!topic?.trim()) throw new EngineError('카드뉴스 주제를 보내 주세요.')
       projectId = (await call('POST', '/v1/projects', { kind: 'cardnews', title: topic.trim().slice(0, 100) })).id
     }
-    return started(projectId, await compose(call, projectId, { target: 'cardnews', provider,
+    return started(projectId, await compose(call, projectId, { target: 'cardnews', provider, ...(example && { templateId: example.id }),
       brief: { topic, keyword, look: settings.look } }), '카드뉴스 구성을 시작했어요.')
   })
 }

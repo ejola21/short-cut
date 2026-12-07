@@ -50,6 +50,8 @@ export const ko = {
   textField: (index: number) => `글자 칸 ${index}`,
   play: '재생', captionsPlaceholder: '자막 글자를 고쳐 주세요', noCaptions: '편집할 자막이 없어요.',
   cardTopic: '어떤 내용으로 만들까요?', templates: '만들기 예시', chooseAutomatically: '알아서 고르기', ownTemplate: '직접 고르기',
+  findTemplate: '예시 찾기', templateSearch: '번호나 이름을 입력해 주세요', templateGroup: '예시 분류',
+  allTemplates: '전체 분류', basicTemplates: '기본 예시', noTemplates: '맞는 예시가 없어요. 다른 번호나 이름을 입력해 보세요.',
   useTranscript: '영상의 대본을 바탕으로 만들어요.', cardsOverview: '카드뉴스 한눈에보기', cardEditor: '카드 문구 고치기',
   chooseCard: '고칠 카드', copy: '게시 글 복사', copied: '게시 글을 복사했어요.',
   ai: 'AI', priority: 'AI 연결 순서', result: '결과', transcription: '받아쓰기', about: '정보',

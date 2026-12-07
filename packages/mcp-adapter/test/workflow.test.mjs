@@ -16,6 +16,8 @@ const project = `/v1/projects/${projectId}`
 const job = `/v1/jobs/${jobId}`
 const token = 'fake-engine-for-workflow'
 const paused = new Set()
+const sample = { id: 'tpl.t041', legacyId: 'T041', name: '카페에서 쓰는 영어', group: 'AI 쓰는 법',
+  deck: { schemaVersion: 1, kind: 'cardnews', legacyId: 'T041' } }
 
 async function fakeEngine(t) {
   const folder = await mkdtemp(join(tmpdir(), 'shortcut-mcp-contract-'))
@@ -38,6 +40,8 @@ async function fakeEngine(t) {
     if (url === '/v1/health') return send({ apiVersion: 'v1', engineVersion: '0.1.0', runtime: { models: { whisperMedium: 'ready' } } })
     if (url === '/v1/settings') return send({ consentAt: state.consentAt, model: 'medium', look: 'clean' })
     if (url === '/v1/projects') return send({ id: projectId }, 201)
+    if (url === '/v1/catalog') return send({ scenes: [], templates: [sample] })
+    if (url === project + '/decks') return send({ id: deckId }, 201)
     if (url === '/v1/jobs') return send({ id: jobId }, 202)
     if (url === job) return send({ id: jobId, projectId, type: state.mode, status: state.status,
       input: { compactContact: true }, progress: { percent: 62, message: '만들고 있어요.' } })
@@ -99,6 +103,13 @@ test('MCP 도구 13개가 등록되고 나머지 작업 도구는 엔진 계약�
   assert.equal(calls.at(-1).body.input.target, 'cardnews')
   await call('cardnews_start', { projectId, deckId, outputName: '표현 비교' })
   assert.equal(calls.at(-1).body.type, 'cardnews')
+  const list = await call('scenes_list', { category: 'card', template: '41' })
+  assert.deepEqual(list.structuredContent.templates, [{ id: sample.id, legacyId: sample.legacyId, name: sample.name, group: sample.group }])
+  const example = await call('cardnews_start', { template: 't041' })
+  assert.deepEqual(example.structuredContent, { projectId, deckId, templateId: sample.id })
+  assert.deepEqual(calls.at(-1).body, sample.deck)
+  await call('cardnews_start', { template: '041', topic: '식당에서 쓰는 영어', provider: 'rules', projectId })
+  assert.equal(calls.at(-1).body.input.templateId, sample.id)
 })
 
 test('짧은 도구가 느린 엔진에 2초 전에 응답하고 job_wait가 지정 시간과 다음 행동을 지킨다', async (t) => {

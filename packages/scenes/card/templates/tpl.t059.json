@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "cardnews",
+  "legacyId": "T059",
+  "group": "AI 쓰는 법",
+  "title": "GPTs 대화 도우미 만들기",
+  "description": "눈에 띄는 사례를 먼저 보여 주고 방법을 세 가지로 나눠요.",
+  "gallery": {
+    "layout": "phone_mock",
+    "palette": "K_Y",
+    "handle": "@내계정"
+  },
+  "keyword": "GPTs",
+  "slides": [
+    {
+      "id": "s1",
+      "cardId": "card.cover",
+      "params": {
+        "title": "나만의 GPTs 챗봇\n만드는 법",
+        "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
+        "tag": "AI 쓰는 법"
+      }
+    },
+    {
+      "id": "s2",
+      "cardId": "card.text",
+      "params": {
+        "title": "30분이면 만듭니다",
+        "body": [
+          "코딩 없이 지침만",
+          "친구·팀과 공유 링크"
+        ],
+        "large": true
+      }
+    },
+    {
+      "id": "s3",
+      "cardId": "card.text",
+      "params": {
+        "title": "지침 쓰기",
+        "body": [
+          "역할·말투·금지",
+          "예시 3개"
+        ],
+        "number": "01"
+      }
+    },
+    {
+      "id": "s4",
+      "cardId": "card.text",
+      "params": {
+        "title": "지식 파일 올리기",
+        "body": [
+          "PDF·시트",
+          "내 자료 기반 답변"
+        ],
+        "number": "02"
+      }
+    },
+    {
+      "id": "s5",
+      "cardId": "card.text",
+      "params": {
+        "title": "공유·활용",
+        "body": [
+          "링크 공개",
+          "댓글 자동 답변"
+        ],
+        "number": "03"
+      }
+    },
+    {
+      "id": "s6",
+      "cardId": "card.steps",
+      "params": {
+        "title": "다시 살펴보는 순서",
+        "items": [
+          {
+            "number": "1",
+            "text": "필요한 내용을 하나 골라요."
+          },
+          {
+            "number": "2",
+            "text": "다시 볼 수 있게 저장해요."
+          },
+          {
+            "number": "3",
+            "text": "더 궁금한 점을 적어 봐요."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "cardId": "card.cta",
+      "params": {
+        "headline": "필요할 때 다시 볼 수 있게\n저장해 두세요",
+        "keyword": "GPTs",
+        "guide": "어떤 내용이 더 궁금한지 댓글로 남겨 주세요.",
+        "button": "저장하기"
+      }
+    }
+  ]
+}

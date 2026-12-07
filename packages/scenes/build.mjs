@@ -6,6 +6,7 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkSceneGlyphs, verifyFallbackGlyphs, verifyImportedGlyphs } from '../../tools/fonts/scene-glyphs.mjs'
 import { lookNames } from './_kit/theme.mjs'
+import { layouts as cardLayouts, palettes as cardPalettes } from './_kit/card-gallery.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import { checkMedia } from './check-media.mjs'
 import schema from '../schema/scene.schema.json' with { type: 'json' }
@@ -207,7 +208,13 @@ if (files.length) {
       throw new Error(`카드뉴스 템플릿 형식이나 카드 옵션이 올바르지 않습니다. ${file}`)
     }
     const path = `card/templates/${file}`
-    templates.push({ id: basename(file, '.json'), name: deck.title, description: deck.description, path, deck })
+    const id = basename(file, '.json')
+    if (deck.gallery && (!Object.hasOwn(cardLayouts, deck.gallery.layout) || !Object.hasOwn(cardPalettes, deck.gallery.palette) ||
+        deck.legacyId?.toLowerCase() !== id.slice(4) || !deck.group)) {
+      throw new Error(`카드뉴스 예시의 번호, 분류, 색과 틀을 확인해 주세요. ${file}`)
+    }
+    templates.push({ id, name: deck.title, description: deck.description, path, deck,
+      ...(deck.legacyId && { legacyId: deck.legacyId, group: deck.group }) })
     await writeFile(join(output, path), source)
   }
 }
