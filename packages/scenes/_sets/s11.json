@@ -1,0 +1,46 @@
+{
+  "id": "S11",
+  "name": "자막 중심 기본",
+  "description": "영상 전체에 자막을 깔고 첫 제목, 큰 숫자, 팔로우 카드를 넣어요.",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "legacyId": "R110",
+      "start": 0,
+      "end": 10,
+      "params": {
+        "text": "댓글 한 줄이면|자료는 DM으로|무료로 드려요|팔로우 해주세요",
+        "emph": "댓글|DM|무료|팔로우"
+      }
+    },
+    {
+      "legacyId": "R109",
+      "start": 0,
+      "end": 3.5,
+      "params": {
+        "sub": "완전 무료!?",
+        "text": "댓글 한 줄이면|자료 {무료}"
+      }
+    },
+    {
+      "legacyId": "R66",
+      "start": 6.5,
+      "end": 8.3,
+      "params": {
+        "to": "1,027",
+        "text": "댓글 수",
+        "pos": "top"
+      }
+    },
+    {
+      "legacyId": "R13",
+      "start": 8.3,
+      "end": 10,
+      "params": {
+        "name": "내 계정",
+        "handle": "@my.account",
+        "pos": "top"
+      }
+    }
+  ]
+}

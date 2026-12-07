@@ -117,6 +117,18 @@ export function timedCaptionChunks(segments, maxChars) {
   return chunks.map((chunk, i) => ({ ...chunk, end: Math.min(chunk.end + 0.3, (chunks[i + 1]?.words[0].start ?? Infinity) - 0.02) }))
 }
 
+export function sampleCaptionChunks(text, duration) {
+  const lines = text?.split('|').map((line) => line.trim()).filter(Boolean) ?? []
+  return lines.map((line, index) => {
+    const span = duration / lines.length
+    const start = index * span
+    const end = start + span
+    const words = line.split(/\s+/u)
+    const step = .8 * span / words.length
+    return { start, end, words: words.map((text, i) => ({ text, start: start + i * step, end: start + (i + 1) * step })) }
+  })
+}
+
 export function transcriptWindow(transcript, { start, end }) {
   const clip = (entry) => ({
     ...entry, start: Math.max(start, entry.start) - start, end: Math.min(end, entry.end) - start,

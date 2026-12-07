@@ -14,7 +14,8 @@
   "textSlots": [
     "text",
     "name",
-    "handle"
+    "handle",
+    "role"
   ],
   "options": {
     "type": "object",
@@ -64,6 +65,11 @@
         "type": "number",
         "minimum": 0,
         "maximum": 3600
+      },
+      "role": {
+        "type": "string",
+        "maxLength": 600,
+        "title": "소개"
       }
     },
     "additionalProperties": false

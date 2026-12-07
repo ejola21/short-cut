@@ -157,11 +157,13 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       if (!link.when && link.sceneId === item.sceneId && item.params.part !== undefined) return []
       const scene = scenes.get(link.sceneId)
       if (!scene || scene.kind === 'card') return []
+      const preset = scene.presets?.find(({ id }) => id === link.presetId)
       const start = item.start + (link.start ?? 0)
       const end = Math.min(item.end, item.start + (link.end ?? Infinity))
-      const layer = link.layer ?? scene.layerHint
+      const layer = link.layer ?? preset?.layer ?? scene.layerHint
       if (end - start < minDuration || items.some((other) => other !== item &&
-        other.sceneId === scene.id && other.start === start && other.end === end && other.layer === layer &&
+        other.sceneId === scene.id && (!link.presetId || other.presetId === link.presetId) &&
+        other.start === start && other.end === end && other.layer === layer &&
         Object.entries(link.params ?? {}).every(([key, value]) => other.params[key] === value))) return []
       const properties = scene.options.properties as Record<string, { default?: unknown }> | undefined
       const defaults = Object.fromEntries(Object.entries(properties ?? {})
@@ -172,9 +174,10 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       while (occupied.has(id)) id += `-${itemIndex + 1}`
       occupied.add(id)
       const companion: PlanItem = { id, sceneId: scene.id, start, end, layer,
+        ...(link.presetId && { presetId: link.presetId }),
         ...(layer === 'behind' && link.behindMask && { behindMask: link.behindMask }),
         ...(link.sceneId === item.sceneId && item.stills && { stills: item.stills }),
-        params: { ...defaults, ...link.params, ...inherited, sfx: false } }
+        params: { ...defaults, ...(preset?.options ?? preset?.params), ...link.params, ...inherited, sfx: false } }
       return validateItem(companion) ? [companion] : []
     })
     return [item, ...linked]

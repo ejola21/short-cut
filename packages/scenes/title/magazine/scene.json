@@ -176,5 +176,40 @@
       }
     ]
   },
-  "sampleAt": 1.4
+  "sampleAt": 1.4,
+  "companions": [
+    {
+      "sceneId": "title.magazine",
+      "layer": "front",
+      "params": {
+        "part": "front"
+      },
+      "when": {
+        "part": "back"
+      },
+      "inherit": [
+        "look",
+        "text",
+        "issue",
+        "lines",
+        "right",
+        "color",
+        "sub"
+      ]
+    },
+    {
+      "sceneId": "grade.vivid",
+      "when": {
+        "look": "star",
+        "part": "back"
+      }
+    },
+    {
+      "sceneId": "grade.moody",
+      "when": {
+        "look": "vogue",
+        "part": "back"
+      }
+    }
+  ]
 }

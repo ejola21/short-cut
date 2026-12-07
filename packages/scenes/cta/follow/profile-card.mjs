@@ -4,7 +4,7 @@ import { centered, check, clamp, element, faceBand, faceChip, fade, fittedLabel,
 export function followCard(root, ctx) {
   const plane = frame(root, ctx)
   const { width } = ctx.size
-  const { name, handle, color, at } = ctx.params
+  const { name, handle, color, at, role, pos } = ctx.params
   const av = width * .11
   const h = width * .158
   const estimate = (str, font) => [...str].reduce((n, char) => n + (/[\x00-\x7f]/u.test(char) ? .55 : 1), 0) * font
@@ -16,13 +16,14 @@ export function followCard(root, ctx) {
   const names = element(card, { flex: '1', minWidth: 0 })
   fittedLabel(names, name, width * .046, tw, 1, { fontWeight: 760 })
   fittedLabel(names, handle, width * .032, tw, 1, { color: '#787880', marginTop: '.3em' })
+  if (role) fittedLabel(names, role, width * .025, tw, 1, { color, marginTop: '.18em' })
   const button = element(card, { width: `${width * .26}px`, height: `${h * .56}px`, flex: 'none',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '.25em', borderRadius: '.7em', fontWeight: 750 })
   const state = label(button, '')
   const mark = check(button)
   const pointer = tapPointer(plane, ctx)
-  const band = faceBand(ctx, h)
-  const tapAt = at ?? ctx.duration * .45
+  const band = faceBand(ctx, h, 'bottom', .5, pos === 'top')
+  const tapAt = at ?? ctx.duration * (role ? .6 : .45)
   return seekView(root, (t) => {
     const { y, scale } = band(t)
     const following = t >= tapAt

@@ -10,6 +10,7 @@ import { lookNames, resolveTheme } from './_kit/theme.mjs'
 import { layouts as cardLayouts, palettes as cardPalettes } from './_kit/card-gallery.mjs'
 import { checkFonts } from '../../tools/fonts/fetch.mjs'
 import { checkMedia } from './check-media.mjs'
+import { applySet } from './_sets/apply.mjs'
 import { checkReelyCutSounds } from './_sfx/check.mjs'
 import { reelycutCues, reelycutCueEffects } from './_sfx/reelycut-cues.mjs'
 import ownSounds from '../sounds/sources.json' with { type: 'json' }
@@ -132,15 +133,56 @@ for (const category of await names(root)) {
     scenes.push(await checkScene(root, category, name))
   }
 }
-const reelScenes = new Set(scenes.filter(({ kind }) => kind !== 'card').map(({ id }) => id))
+const reelScenes = new Map(scenes.filter(({ kind }) => kind !== 'card').map((scene) => [scene.id, scene]))
 for (const scene of scenes) {
-  if (scene.companions?.some(({ sceneId }) => !reelScenes.has(sceneId))) {
+  if (scene.companions?.some(({ sceneId, presetId }) => !reelScenes.has(sceneId) ||
+      (presetId && !reelScenes.get(sceneId).presets?.some(({ id }) => id === presetId)))) {
     throw new Error(`함께 사용할 장면을 찾을 수 없습니다. ${scene.id}`)
   }
 }
 const reelNumbers = scenes.flatMap(({ legacyId, presets }) =>
   [legacyId, ...(presets ?? []).map((preset) => preset.legacyId)].filter((id) => id?.startsWith('R')))
 if (new Set(reelNumbers).size !== reelNumbers.length) throw new Error('겹치는 릴리컷 효과 번호가 있습니다.')
+const setDirectory = join(root, '_sets')
+const sets = []
+if (resolve(root) === import.meta.dirname) {
+  const deferred = new Set(['R35', 'R116', 'R117', 'R118'])
+  const expected = Array.from({ length: 119 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`)
+    .filter((id) => !deferred.has(id))
+  const missing = expected.filter((id) => !reelNumbers.includes(id))
+  const unexpected = reelNumbers.filter((id) => !expected.includes(id))
+  if (missing.length || unexpected.length) {
+    throw new Error(`릴리컷 효과 번호를 확인해 주세요. 누락: ${missing.join(', ')}. 추가: ${unexpected.join(', ')}`)
+  }
+  const files = (await readdir(setDirectory)).filter((file) => file.endsWith('.json')).sort()
+  const setNumbers = Array.from({ length: 24 }, (_, i) => i + 1).filter((i) => i !== 23)
+  if (files.join() !== setNumbers.map((i) => `s${String(i).padStart(2, '0')}.json`).join()) {
+    throw new Error('세트 파일 23개의 번호를 확인해 주세요.')
+  }
+  const plan = { schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
+    source: { kind: 'analysis', path: '', durationSec: 10 }, items: [] }
+  const checkPlan = ajv.getSchema('plan.schema.json')
+  for (const [index, file] of files.entries()) {
+    const source = await readFile(join(setDirectory, file), 'utf8')
+    checkSceneGlyphs(stripSupportedEmoji(source), file)
+    const set = JSON.parse(source)
+    if (set.id !== `S${setNumbers[index]}` || typeof set.name !== 'string' || typeof set.description !== 'string' ||
+        set.baseDurationSec !== 10 || !Array.isArray(set.items) || !set.items.length ||
+        set.items.some(({ legacyId, start, end, params }) => !reelNumbers.includes(legacyId) || !Number.isFinite(start) ||
+          !Number.isFinite(end) || start < 0 || end - start < .15 || end > 10 || !params ||
+          typeof params !== 'object' || Array.isArray(params))) {
+      throw new Error(`세트의 번호, 구간, 효과를 확인해 주세요. ${file}`)
+    }
+    const applied = applySet(plan, set, scenes)
+    if (!checkPlan(applied)) throw new Error(`세트 계획 형식이 올바르지 않습니다. ${file}`)
+    for (const item of applied.items) {
+      if (!ajv.compile(reelScenes.get(item.sceneId).options)(item.params)) {
+        throw new Error(`세트에서 쓸 효과 옵션을 확인해 주세요. ${file} ${item.sceneId}`)
+      }
+    }
+    sets.push(set)
+  }
+}
 const grades = scenes.filter(({ kind }) => kind === 'grade')
 if (grades.length) {
   const ffmpeg = process.env.SHORTCUT_FFMPEG ?? resolve(import.meta.dirname, '../../native',
@@ -266,4 +308,4 @@ const looks = Object.entries(lookNames).map(([id, name]) => {
   const { surface, accent, accentOnSurface } = resolveTheme({ preset: id })
   return { id, name, surface, accent, accentOnSurface }
 })
-await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds }, null, 2) + '\n')
+await writeFile(join(output, 'catalog.json'), JSON.stringify({ schemaVersion: 1, looks, scenes, templates, sounds, sets }, null, 2) + '\n')
