@@ -1,6 +1,6 @@
 import { captionAnchor } from '../../_kit/safe-area.mjs'
 
-import { captionEmphasis, makeChunks } from '../../_kit/captions.mjs'
+import { captionEmphasis, captionInk, makeChunks } from '../../_kit/captions.mjs'
 import { themedCaption } from '../../_kit/themed-caption.mjs'
 
 export function create(root, ctx) {
@@ -23,8 +23,9 @@ export function create(root, ctx) {
         displayed = chunk
         caption.replaceChildren(...(chunk?.words.flatMap((text, index) => {
           const word = document.createElement('span')
-          word.textContent = text
-          if (emphasized(text)) word.className = 'emphasis'
+          const inline = chunk.inline[index]
+          const ink = captionInk(word, text, inline)
+          if (inline || emphasized(text)) for (const part of ink) part.className = 'emphasis'
           return index ? [' ', word] : [word]
         }) ?? []))
       }

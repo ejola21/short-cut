@@ -1,6 +1,7 @@
 import { canvasMeasure, fitText } from '../../_kit/text-fit.mjs'
 import { easeOut } from '../../_kit/ease.mjs'
 import { comparisonColors, comparisonIcon } from '../../_kit/compare.mjs'
+import { fittedEmphasis, plainEmphasis } from '../../_kit/emphasis.mjs'
 
 const revealDelay = 0.6
 
@@ -33,17 +34,25 @@ export function create(root, ctx) {
     const variable = correct ? '--sc-font-display' : '--sc-font-body'
     const weight = correct ? 700 : 400
     const message = correct ? ctx.params.correct ?? 'I agree.' : ctx.params.incorrect ?? 'I am agree.'
-    const fitted = fitText(message, { width: Math.max(1, width - 155 * scale), height: 192 * scale },
+    const fitted = fitText(plainEmphasis(message), { width: Math.max(1, width - 155 * scale), height: 192 * scale },
       canvasMeasure(canvas, tokens.getPropertyValue(variable).trim(), weight), { min: scale, max: 80 * scale, lineHeight: 1.15 })
     Object.assign(label.style, {
       font: `${weight} ${fitted.size}px/1.15 var(${variable})`, textAlign: 'center', whiteSpace: 'pre',
     })
     const strikes = []
-    for (const part of fitted.lines) {
+    for (const runs of fittedEmphasis(message, fitted.lines)) {
       const line = document.createElement('div')
       line.style.position = 'relative'
       const words = document.createElement('span')
-      words.textContent = part
+      for (const run of runs) {
+        if (!run.accent) words.append(run.text)
+        else {
+          const mark = document.createElement('span')
+          mark.textContent = run.text
+          mark.style.color = 'var(--sc-accent-on-video)'
+          words.append(mark)
+        }
+      }
       words.style.opacity = correct ? '1' : String(wrongOpacity)
       line.append(words)
       if (!correct) {

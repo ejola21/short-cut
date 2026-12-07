@@ -1,19 +1,18 @@
-import { emphasisRuns } from './emphasis.mjs'
+import { emphasisRuns, plainEmphasis } from './emphasis.mjs'
 
 const clamp = (value) => Math.max(0, Math.min(1, value))
 const korean = '강는달림망법순양정책큰탈픈할곤눈돌랑물분선완줄참켠톤필흔가나다라마바사아자차카타파하'
 const latin = 'ABCDEFGHJKLMNPRSTUVXYZ'
 
-export function titleText(text, ctx) {
-  return ctx.theme?.captionStyle ? emphasisRuns(text).map((run) => run.text).join('') : text
-}
+export { plainEmphasis as titleText }
 
 export function titleLook(element, line, source, ctx, { boxed = false, centered = true } = {}) {
-  if (!ctx.theme?.captionStyle || ctx.params.frameNumberFps) return
-  const { theme } = ctx
+  if (ctx.params.frameNumberFps) return
+  const { theme = {} } = ctx
   const mode = (ctx.start ?? 0) < 3 ? theme.hookTitle : undefined
   const runs = emphasisRuns(source).flatMap(({ text, accent }) =>
     [...text].filter((character) => !/\s/u.test(character)).map(() => accent))
+  if (!runs.includes(true) && !mode && !theme.titleLayout) return
   const rendered = line.textContent.split('\n')
   let index = 0
   const glyphs = []

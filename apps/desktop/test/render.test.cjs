@@ -8,9 +8,9 @@ const { setTimeout: delay } = require('node:timers/promises')
 const { test } = require('node:test')
 const { startEngine } = require('../src/main/engine/service.ts')
 const { createNativeTools } = require('../src/main/engine/native-tools.ts')
-const { nativePaths } = require('../src/main/engine/paths.ts')
+const { enginePaths, nativePaths } = require('../src/main/engine/paths.ts')
 
-async function fixture(t, onLayerFrame) {
+async function fixture(t, onLayerFrame, settings) {
   const root = resolve(__dirname, '../../..')
   const directory = await mkdtemp(join(tmpdir(), 'shortcut-render-'))
   const tools = createNativeTools(nativePaths(directory, root))
@@ -28,7 +28,7 @@ async function fixture(t, onLayerFrame) {
     await rm(directory, { recursive: true, force: true })
   })
   const catalog = JSON.parse(await readFile(join(root, 'packages/scenes/dist/catalog.json'), 'utf8'))
-  engine = await startEngine({ dataDirectory: directory, engineVersion: 'test', resourcesDirectory: root,
+  engine = await startEngine({ dataDirectory: directory, engineVersion: 'test', resourcesDirectory: root, settings,
     rendering: { catalog, outputDir, onLayerFrame, sceneDirectory: join(root, 'packages/scenes/dist'), soundDirectory: join(root, 'packages/sounds'), worker: { executable: require('electron'), appPath: join(__dirname, '..') } } })
   const info = JSON.parse(await readFile(join(directory, 'engine.json'), 'utf8'))
   async function call(path, body) {
@@ -117,7 +117,7 @@ test('합성 렌더에서 사람 뒤 제목만 마스크에 가리고 AAC와 출
 })
 
 test('영상 없이 고른 세 장면을 1080×1920 30 fps로 만들고 같은 시각의 픽셀이 일치한다', { timeout: 120_000 }, async (t) => {
-  const f = await fixture(t)
+  const f = await fixture(t, undefined, () => ({ status: 200, body: { look: 'fast-open', accent: '#F6C177' } }))
   if (!f) return
   const { directory, tools, nativeCtx, call, project, job } = f
   const endpoint = `projects/${project.id}/graphic-plan`
@@ -129,6 +129,7 @@ test('영상 없이 고른 세 장면을 1080×1920 30 fps로 만들고 같은 �
   assert.equal(saved.status, 201, JSON.stringify(saved.data))
   const { planId, plan } = saved.data
   assert.equal(plan.source.kind, 'graphic')
+  assert.deepEqual(plan.theme, { preset: 'fast-open', overrides: { accent: '#F6C177' } })
   assert.deepEqual(plan.items.map(({ sceneId }) => sceneId), ['motion.m03', 'motion.m31', 'motion.m32'])
   assert.equal(plan.items[0].params.h, '합성 영상의 조회수')
   assert.equal(plan.items[1].start, plan.items[0].end)
@@ -143,7 +144,7 @@ test('영상 없이 고른 세 장면을 1080×1920 30 fps로 만들고 같은 �
   const hashes = await frameHashes(first)
   assert.equal(new Set(hashes).size, 3)
   assert.deepEqual(hashes, await frameHashes(second))
-  const result = await job('render', { planId, outputName: '영상 없이 만들기 시험' })
+  const result = await job('render', { plan: { ...plan, sfx: true }, outputName: '영상 없이 만들기 시험' })
   const final = result.artifacts.find(({ kind }) => kind === 'video').path
   assert.ok(final.startsWith(directory))
   const { stdout } = await tools.ffprobe(['-v', 'error', '-show_streams', '-of', 'json', final], nativeCtx)
@@ -151,6 +152,8 @@ test('영상 없이 고른 세 장면을 1080×1920 30 fps로 만들고 같은 �
   assert.deepEqual([video.width, video.height, video.avg_frame_rate, video.codec_name], [1080, 1920, '30/1', 'h264'])
   assert.equal(Number(video.nb_frames), Math.round(plan.source.durationSec * 30))
   assert.equal(audio.codec_name, 'aac')
+  assert.ok((await readFile(resolve(dirname(final), '../sfx-reelycut-whoosh-1.wav'))).length > 44)
+  assert.ok((await readFile(resolve(dirname(final), '../sfx-reelycut-slide.wav'))).length > 44)
 })
 
 test('카메라 확대를 적용한 격자의 간격은 계획 배율과 1% 이내에서 일치한다', { timeout: 80_000 }, async (t) => {
@@ -358,13 +361,22 @@ test('색 보정 세 가지가 지정 구간의 픽셀만 바꾼다', async (t) 
   assert.ok(after.every((value, i) => Math.abs(value - regular[i]) <= 3))
 })
 
-test('움직이는 룩은 LGPL FFmpeg로 도입부만 바꾸고 다음 화면은 원본을 유지한다', { timeout: 75_000 }, async (t) => {
+test('화면 맞추기 결과에 움직이는 룩을 적용해도 도입부가 끝나면 맞춘 화면을 유지한다', { timeout: 75_000 }, async (t) => {
   const f = await fixture(t)
   if (!f) return
-  const { directory, tools, nativeCtx, source, plan, job } = f
+  const { directory, tools, nativeCtx, source, plan, job, project } = f
+  const paths = enginePaths(directory)
+  const jobId = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
+  const reframed = paths.artifact(project.id, jobId, 'reframe.mp4').file
+  await mkdir(dirname(reframed), { recursive: true })
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=360x640:r=30:d=1',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
   await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
     'color=c=0xC7CFDB:s=360x640:r=30:d=1,drawgrid=w=24:h=24:t=1:c=0x192830,drawbox=x=80:y=100:w=100:h=60:c=0x638AAB:t=fill',
-    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+    '-c:v', 'h264_videotoolbox', reframed], nativeCtx)
+  await writeFile(paths.project(project.id).analysisInfo.file, JSON.stringify({
+    schemaVersion: 1, steps: { reframe: { jobId } }, reframe: { applied: true, reason: 'landscape' },
+  }))
   const hashes = new Map()
   let afterOpening
   for (const preset of ['clean', 'fast-open', 'calm-open', 'typewriter']) {
@@ -376,7 +388,10 @@ test('움직이는 룩은 LGPL FFmpeg로 도입부만 바꾸고 다음 화면은
     const decoded = join(directory, `${preset}.rgb`)
     await tools.ffmpeg(['-y', '-v', 'error', '-i', frames[1].path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', decoded], nativeCtx)
     const settled = await readFile(decoded)
-    if (!afterOpening) afterOpening = settled
+    if (!afterOpening) {
+      assert.ok(settled.some((channel) => channel > 180))
+      afterOpening = settled
+    }
     assert.equal(settled.length, afterOpening.length)
     const delta = settled.reduce((sum, byte, index) => sum + Math.abs(byte - afterOpening[index]), 0) / settled.length
     t.diagnostic(`${preset}: 도입부가 끝난 뒤 채널별 평균 차이 ${delta.toFixed(3)}/255`)

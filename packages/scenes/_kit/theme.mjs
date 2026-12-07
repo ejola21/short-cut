@@ -75,8 +75,7 @@ export function resolveTheme(theme) {
   const panel = hex(channels(tokens.surface).map((channel, index) => channel * .94 + accent[index] * .06))
   tokens.accentOnSurface = tokens.captionStyle || theme?.overrides?.accent
     ? readableAccent(tokens.accent, tokens.surface, panel) : tokens.accent
-  tokens.accentOnVideo = tokens.captionStyle || theme?.overrides?.accent
-    ? readableAccent(tokens.accent, tokens.stroke) : tokens.accent
+  tokens.accentOnVideo = readableAccent(tokens.accent, tokens.stroke)
   tokens.textOnAccent = textOnColor(tokens.accent)
   tokens.customAccent = Boolean(theme?.overrides?.accent)
   return tokens

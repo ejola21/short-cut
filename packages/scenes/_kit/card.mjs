@@ -76,7 +76,7 @@ export function createCard(root, draw) {
         let end = i + 1
         while (end < line.length && accents[start + end] === highlight) end++
         const part = document.createElement('span')
-        if (highlight && !color) part.style.color = 'var(--sc-accent-on-surface)'
+        if (highlight) part.style.color = color ? 'var(--sc-accent-on-video)' : 'var(--sc-accent-on-surface)'
         if (opacity !== 1) part.style.opacity = String(opacity)
         if (strike) {
           part.style.textDecoration = 'line-through'

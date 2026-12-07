@@ -175,6 +175,63 @@ app.whenReady().then(async () => {
       }
     }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
+    const markupScenes = compositor.catalog.scenes.filter(({ id }) => /^(?:caption\.|title\.|fx\.title-basic$|full\.title-card$|(?:card|expr)\.compare$|card\.cover$)/u.test(id))
+    for (const { id: preset } of compositor.catalog.looks) {
+      const results = await compositor.window.webContents.executeJavaScript(`(async ({ scenes, preset, size }) => {
+        const { applyTheme } = await import('/scenes/_kit/theme.mjs')
+        const text = '보통 {강조}'
+        const marks = []
+        for (const scene of scenes) {
+          const host = document.createElement('div')
+          host.style.cssText = 'position:absolute;inset:0'
+          const theme = applyTheme(host.style, { preset })
+          const shadow = host.attachShadow({ mode: 'open' })
+          document.body.append(host)
+          const root = document.createElement('div')
+          shadow.append(root)
+          if (scene.css) {
+            const css = document.createElement('link')
+            css.rel = 'stylesheet'
+            css.href = '/scenes/' + scene.directory + '/' + scene.css
+            const loaded = new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject })
+            shadow.prepend(css)
+            await loaded
+          }
+          const words = [{ text: '보통', start: 0, end: .3 }, { text: '{강조}', start: .3, end: 2 }]
+          const { create } = await import('/scenes/' + scene.directory + '/' + scene.module)
+          const effect = create(root, {
+            size, theme, start: 0, duration: 3, hookEnd: 5, random: () => .5, face: () => null,
+            params: { text, title: text, subtitle: '설명', tag: '보기', good: text, bad: '다른 말', note: '설명', correct: text, autoEmphasis: 'none' },
+            transcript: { words, segments: [{ language: 'en', text, start: 0, end: 2, words }] },
+          })
+          await effect.ready
+          effect.seek(1.6)
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+          const visible = []
+          while (walker.nextNode()) {
+            const node = walker.currentNode
+            const style = getComputedStyle(node.parentElement)
+            if (style.visibility === 'hidden' || !node.parentElement.getClientRects().length) continue
+            visible.push({ text: node.data, color: style.color, marked: style.backgroundImage !== 'none' })
+          }
+          const ordinary = visible.find(({ text }) => text.includes('통'))
+          const probe = document.createElement('span')
+          probe.style.color = 'var(--sc-accent-on-video)'
+          root.append(probe)
+          const videoAccent = getComputedStyle(probe).color
+          const highlighted = visible.some(({ text, color, marked }) => /강|조/u.test(text) &&
+            (marked || (ordinary ? color !== ordinary.color : color === videoAccent)))
+          marks.push({ id: scene.id, text: visible.map(({ text }) => text).join(''), highlighted, visible })
+          host.remove()
+        }
+        return marks
+      })(${JSON.stringify({ scenes: markupScenes, preset, size: output })})`)
+      for (const { id, text, highlighted, visible } of results) {
+        assert.doesNotMatch(text, /[{}]/u, `${preset}/${id}`)
+        assert.match(text, /강조/u, `${preset}/${id}`)
+        assert.ok(highlighted, `${preset}/${id} ${JSON.stringify(visible)}`)
+      }
+    }
     for (const scene of overlays) {
       const item = scene.sample?.items[0] ?? { id: 'sample', sceneId: scene.id, start: 0, end: 2, params: {} }
       const plan = { seed: 42, output, items: [item] }

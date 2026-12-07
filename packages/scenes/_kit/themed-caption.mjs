@@ -1,4 +1,4 @@
-import { captionEmphasis, makeChunks } from './captions.mjs'
+import { captionEmphasis, captionInk, makeChunks } from './captions.mjs'
 import { captionAnchor, safeArea } from './safe-area.mjs'
 import { canvasMeasure, fitText } from './text-fit.mjs'
 import { textOnColor } from './theme.mjs'
@@ -36,8 +36,6 @@ export function themedCaption(root, ctx) {
   const bodyWidth = canvasMeasure(canvas, `"${theme.fontBody}", "Pretendard", sans-serif`, theme.fontBodyWeight)
   const accentWidth = canvasMeasure(canvas, `"${theme.fontEmphasis}", "Pretendard", sans-serif`, theme.fontEmphasisWeight)
   const maxEmphasis = theme.captionScale ?? 1
-  const measure = (line, size) => line.split(' ').reduce((width, text, index) => width + (index ? bodyWidth(' ', size) : 0) +
-    (emphasized(text) ? accentWidth(text, size * maxEmphasis) : bodyWidth(text, size)), 0)
   root.append(caption)
   caption.append(plate, words)
   Object.assign(caption.style, {
@@ -72,6 +70,9 @@ export function themedCaption(root, ctx) {
         previousWidth = maxWidth
         previousSize = size
         const content = wordSwap ? chunk.words[active] : chunk.words.join(' ')
+        const marked = new Set(chunk.words.filter((_, index) => chunk.inline[index]))
+        const measure = (line, size) => line.split(' ').reduce((width, text, index) => width + (index ? bodyWidth(' ', size) : 0) +
+          (marked.has(text) || emphasized(text) ? accentWidth(text, size * maxEmphasis) : bodyWidth(text, size)), 0)
         const { size: fitted, lines } = fitText(content, { width: maxWidth * .88, height: baseSize * scale * 2.7 },
           measure, { min: 1, max: size, lineHeight: 1.23 })
         caption.style.fontSize = `${fitted}px`
@@ -83,22 +84,24 @@ export function themedCaption(root, ctx) {
           return line.split(' ').map((text, column) => {
             if (column) words.append(' ')
             const element = document.createElement('span')
-            const highlight = emphasized(text)
-            element.textContent = text
+            const inline = chunk.inline[i]
+            const ink = captionInk(element, text, inline)
+            const highlights = inline || emphasized(text) ? ink : []
             element.style.display = 'inline-block'
-            if (highlight) {
-              element.style.fontFamily = 'var(--sc-font-emphasis)'
-              element.style.fontWeight = 'var(--sc-font-emphasis-weight)'
-              element.style.fontSize = `${maxEmphasis}em`
+            for (const part of highlights) {
+              part.style.display = 'inline-block'
+              part.style.fontFamily = 'var(--sc-font-emphasis)'
+              part.style.fontWeight = 'var(--sc-font-emphasis-weight)'
+              part.style.fontSize = `${maxEmphasis}em`
             }
             words.append(element)
-            return { element, highlight, start: chunk.starts[i++] ?? chunk.end }
+            return { element, highlights, start: chunk.starts[i++] ?? chunk.end }
           })
         })
       }
 
       let right = 0, bottom = 0
-      for (const { element, highlight, start } of elements) {
+      for (const { element, highlights, start } of elements) {
         const visible = reveal ? clamp((t - start + .03) / .09) : 1
         const impact = clamp((t - start + .03) / .25)
         element.style.opacity = String(visible)
@@ -106,18 +109,18 @@ export function themedCaption(root, ctx) {
           right = Math.max(right, element.offsetLeft + element.offsetWidth)
           bottom = Math.max(bottom, element.offsetTop + element.offsetHeight)
         }
-        if (highlight) {
+        for (const part of highlights) {
           const marked = theme.captionEmphasis === 'mark' && impact > 0
-          element.style.background = marked && !ctx.measureInk
+          part.style.background = marked && !ctx.measureInk
             ? `linear-gradient(${mark}, ${mark}) left / ${impact * 100}% 100% no-repeat` : 'none'
-          element.style.borderRadius = '.13em'
-          element.style.color = marked && impact >= .6 ? (explicitAccent ? textOnColor(explicitAccent) : 'var(--sc-text-on-accent)')
+          part.style.borderRadius = '.13em'
+          part.style.color = marked && impact >= .6 ? (explicitAccent ? textOnColor(explicitAccent) : 'var(--sc-text-on-accent)')
             : theme.captionEmphasis === 'mark' || impact === 0 ? 'inherit'
               : explicitAccent ?? (boxed ? 'var(--sc-accent-on-surface)' : 'var(--sc-accent-on-video)')
-          element.style.webkitTextStroke = marked && impact >= .6 ? '0' : 'inherit'
-          element.style.textShadow = marked && impact >= .6 ? 'none' : 'inherit'
+          part.style.webkitTextStroke = marked && impact >= .6 ? '0' : 'inherit'
+          part.style.textShadow = marked && impact >= .6 ? 'none' : 'inherit'
           const emphasisScale = 1 + (maxEmphasis - 1) * impact
-          element.style.transform = `scale(${emphasisScale / maxEmphasis})`
+          part.style.transform = `scale(${emphasisScale / maxEmphasis})`
         }
       }
       if (reveal) {

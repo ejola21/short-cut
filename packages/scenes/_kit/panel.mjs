@@ -1,5 +1,6 @@
 import { safeArea, captionAnchor } from './safe-area.mjs'
 import { canvasMeasure, fitText } from './text-fit.mjs'
+import { fittedEmphasis, plainEmphasis } from './emphasis.mjs'
 
 const unit = (ctx) => ctx.size.width / 1080
 
@@ -39,19 +40,33 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
   place()
   return {
     element,
-    line(text, { size = 74, height: lineHeight = 120, body = false, accent = false, textWidth = available } = {}) {
+    line(text, { size = 74, height: lineHeight = 120, body = false, accent = false, textWidth = available, inlineColor } = {}) {
       const child = document.createElement('div')
       const varName = body ? '--sc-font-body' : '--sc-font-display'
       const font = tokens.getPropertyValue(varName).trim() || 'sans-serif'
       const weight = (body ? ctx.theme?.fontBodyWeight : ctx.theme?.fontDisplayWeight) ?? 700
       const measure = canvasMeasure(canvas, font, weight)
       const bounds = { width: textWidth * 0.97, height: lineHeight * scale }
-      const fitted = fitText(text, bounds, measure, { min: scale, max: size * scale, lineHeight: 1.13 })
+      const plain = plainEmphasis(text)
+      const fitted = fitText(plain, bounds, measure, { min: scale, max: size * scale, lineHeight: 1.13 })
+      const color = boxed ? 'var(--sc-accent-on-surface)' : 'var(--sc-accent-on-video)'
       Object.assign(child.style, {
         fontFamily: `var(${varName})`, fontWeight: String(weight), lineHeight: '1.13', whiteSpace: 'pre-line',
-        fontSize: `${fitted.size}px`, ...(accent ? { color: boxed ? 'var(--sc-accent-on-surface)' : 'var(--sc-accent-on-video)' } : {}),
+        fontSize: `${fitted.size}px`, ...(accent ? { color } : {}),
       })
-      child.textContent = fitted.lines.join('\n')
+      if (plain === text) child.textContent = fitted.lines.join('\n')
+      else for (const [index, runs] of fittedEmphasis(text, fitted.lines).entries()) {
+        if (index) child.append('\n')
+        for (const run of runs) {
+          if (!run.accent) child.append(run.text)
+          else {
+            const span = document.createElement('span')
+            span.textContent = run.text
+            span.style.color = inlineColor ?? color
+            child.append(span)
+          }
+        }
+      }
       element.append(child)
       return child
     },

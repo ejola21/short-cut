@@ -4,7 +4,7 @@ export function create(root, ctx) {
   const title = document.createElement('strong')
   root.append(title)
   const text = ctx.params.text ?? '오늘의 이야기'
-  title.textContent = titleText(text, ctx)
+  title.textContent = titleText(text)
   if (ctx.layout) {
     Object.assign(title.style, { left: '50%', top: '50%', width: '100%' })
   }
