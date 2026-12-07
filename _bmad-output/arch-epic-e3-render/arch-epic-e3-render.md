@@ -403,3 +403,10 @@ flowchart LR
 ### 계획 보강 — `defaultDuration: "end"` (Q15)
 - 매니페스트 `defaultDuration` 은 숫자 또는 `"end"` 다. `"end"` 는 항목 시작부터 말하는 영상 끝까지다. 영상 없이 만들기에서는 3초로 본다.
 - `packages/schema/scene.schema.json` 과 E1 계약 정본·사본을 함께 고친다(바이트 일치 유지).
+
+**형식 확정 (2026-12-07, UP-6-0 작업자 질문에 답함)**
+- AD-53 `stills` 요청: `{ at?: "start" | "end" | <초>, count?, spread?, crop?: "face" }`.
+  - 숫자 `at` 은 그 계획 항목 시작 기준 초다. 항목 범위를 벗어나면 검증기가 거부한다. `start`/`end` 는 항목 경계다.
+  - `spread` 는 `at` 이후 고르게 뽑을 초 범위다.
+  - `count` 가 2 이상이고 `at` 이 없으면 영상 전체에서 고르게 뽑는다.
+  - `crop: "face"` 는 E2 얼굴 상자로 자른다.

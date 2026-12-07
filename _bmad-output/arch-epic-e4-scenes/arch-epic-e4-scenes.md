@@ -340,3 +340,10 @@ export function filters(params) { return [{ name: "colorbalance", args: { rs: 0.
 
 ### 고지 (Q14)
 - 고지 화면에 claude-video-effects(MIT, Vibha Ramprakash) 고지를 넣는다. 전문은 릴리컷 `scripts/LICENSE-rx_engine.txt` 에서 가져온다.
+
+**형식 확정 (2026-12-07, UP-6-0 작업자 질문에 답함)**
+- AD-47: `sfx: { reelycut: "<효과 이름>", fixed?: [{ id, at, when }] }`. 기존 배열 형식 `sfx: [...]` 도 계속 받는다.
+- AD-48: `{ filters, fadeIn?, fadeOut?, keys?: [{ t, filter, values }], region? }`.
+  - `filter` 는 `filters` 의 0부터 시작하는 번호, `values` 는 `{ 속성명: 숫자 }` 다.
+  - `t` 는 항목 시작 기준 초다.
+  - `region` 좌표는 0~1 이다. 닦아내기 진행값도 0~1 이고, `keys` 로 시간에 따라 바꿀 수 있다.
