@@ -5,7 +5,7 @@ const { join } = require('node:path')
 const { test } = require('node:test')
 const { promisify } = require('node:util')
 
-test('모션, 효과 프리셋, 카드뉴스의 편집 글자가 인스타그램 가림 영역을 피한다', { timeout: 300_000 }, async (t) => {
+test('모션, 효과 프리셋, 세트, 카드뉴스의 편집 글자가 인스타그램 가림 영역을 피한다', { timeout: 300_000 }, async (t) => {
   const profile = await mkdtemp(join(tmpdir(), 'shortcut-safe-area-'))
   t.after(() => rm(profile, { recursive: true, force: true }))
   const { stdout } = await promisify(execFile)(require('electron'), [join(__dirname, 'safe-area.cjs'), profile],

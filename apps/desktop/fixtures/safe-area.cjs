@@ -5,6 +5,8 @@ const { join, resolve } = require('node:path')
 const { createHash } = require('node:crypto')
 const { openCompositor } = require('../out/main/compositor.js')
 const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
+const { frameHeads, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+const { applySet } = require('../../../packages/scenes/_sets/apply.mjs')
 
 const [profile, report] = process.argv.slice(2)
 const extraReview = process.env.SHORTCUT_REVIEW_EXTRA
@@ -77,7 +79,7 @@ function inspect(dense) {
           if (y) { top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom) }
         }
         if (right - left < 1 || bottom - top < 1) continue
-        found.push({ slot: slot?.dataset.slot ?? (slot ? 'editable' : ''),
+        found.push({ asset: host.dataset.auditAsset, slot: slot?.dataset.slot ?? (slot ? 'editable' : ''),
           owner: parent.closest('[id]')?.id ?? parent.className.baseVal ?? parent.className,
           text: node.data.trim(), left, top, right, bottom })
       }
@@ -157,17 +159,35 @@ async function audit(size, card, results, extra) {
         return attach.call(this, { ...options, mode: 'open' })
       }
     })()`)
-    async function render(scene, label, plan, variant) {
-      const setup = await browser.setup({ ...plan, output: size })
+    const byId = new Map(browser.catalog.scenes.map((scene) => [scene.id, scene]))
+    async function render(scene, label, plan, variant, setContext) {
+      const setup = await browser.setup({ ...plan, output: size }, setContext?.transcript, setContext?.track)
       assert.deepEqual(setup.warnings, [], label)
-      const active = plan.items.filter((item) => item.sceneId === scene.id)
+      if (setContext) {
+        const assets = { front: [], behind: [], head: [] }
+        for (const item of plan.items) {
+          const member = byId.get(item.sceneId)
+          if (member.kind !== 'overlay') continue
+          const layer = item.layer ?? member.layerHint
+          const isHead = layer === 'behind' && (item.behindMask ?? member.behindMask) === 'head'
+          assets[isHead ? 'head' : layer].push(member.category === 'motion' ? member.legacyId : member.id)
+        }
+        await evaluate(`(assets => {
+          for (const [layer, ids] of Object.entries(assets)) {
+            const hosts = document.querySelectorAll('#' + layer + ' > .item')
+            if (hosts.length !== ids.length) throw new Error(layer + ' ' + ids.join(','))
+            hosts.forEach((host, index) => { host.dataset.auditAsset = ids[index] })
+          }
+        })(${JSON.stringify(assets)})`)
+      }
+      const active = scene ? plan.items.filter((item) => item.sceneId === scene.id) : plan.items
       const start = Math.min(...active.map((item) => item.start))
       const end = Math.max(...active.map((item) => item.end))
-      const motion = scene.category === 'motion'
+      const motion = scene?.category === 'motion'
       const last = Math.max(start, (Math.ceil(end * 30 - 1e-7) - 1) / 30)
-      const times = card ? [0, 0.5] : motion && dense
+      const times = setContext?.times ?? (card ? [0, 0.5] : motion && dense
         ? Array.from({ length: Math.ceil((end - start) * 30) }, (_, index) => start + index / 30)
-        : motion ? [start + (end - start) / 4, (start + end) / 2, last] : [(start + end) / 2, last]
+        : motion ? [start + (end - start) / 4, (start + end) / 2, last] : [(start + end) / 2, last])
       const byOwner = new Map()
       const hashes = []
       const extraTime = extra.get(label + '/' + variant)
@@ -186,7 +206,7 @@ async function audit(size, card, results, extra) {
             : { top: size.height * .08, right: size.width * .88, bottom: size.height * .8 }
           for (const box of boxes) {
             if (box.top >= limits.top - 1 && box.bottom <= limits.bottom + 1 && box.right <= limits.right + 1) continue
-            const key = box.slot + '/' + box.owner + '/' + box.text
+            const key = (box.asset ?? '') + '/' + box.slot + '/' + box.owner + '/' + box.text
             const prior = byOwner.get(key)
             if (prior) {
               prior.top = Math.min(prior.top, box.top)
@@ -205,7 +225,7 @@ async function audit(size, card, results, extra) {
           await writeFile(join(report, label + '-' + suffix + '.png'), image.resize({ width: 216, height: 384 }).toPNG())
         }
       }
-      results.push({ label, variant, violations: [...byOwner.values()], adjustedAt, extraTime, extraHash,
+      results.push({ label, variant, motionId: motion ? scene.legacyId : undefined, violations: [...byOwner.values()], adjustedAt, extraTime, extraHash,
         ...(hashes.length && { hashes }) })
     }
     if (card) {
@@ -225,7 +245,8 @@ async function audit(size, card, results, extra) {
       }
     } else {
       for (const scene of browser.catalog.scenes.filter(({ kind, category }) => category === 'motion' || (!motionOnly && kind !== 'card'))) {
-        const cases = scene.presets?.length ? scene.presets : [undefined]
+        const cases = scene.category === 'motion' ? [undefined, ...(motionOnly ? [] : scene.presets ?? [])]
+          : scene.presets?.length ? scene.presets : [undefined]
         for (const preset of cases) {
           for (const variant of ['default', 'long']) {
             const items = scene.sample.items.map((item) => {
@@ -246,8 +267,43 @@ async function audit(size, card, results, extra) {
               })
               : { plan: sample }
             assert.ok(plan.items.some((item) => item.sceneId === scene.id), scene.id)
-            await render(scene, scene.legacyId?.startsWith('M') ? scene.legacyId : scene.id + (preset ? '/' + preset.id : ''),
+            const label = (scene.category === 'motion' ? scene.legacyId : scene.id) + (preset ? '/' + preset.id : '')
+            await render(scene, label,
               plan, variant)
+          }
+        }
+      }
+      if (!motionOnly) {
+        const { sets, scenes } = browser.catalog
+        assert.equal(sets.length, 23)
+        const fps = 30
+        const durationSec = 10
+        const base = { schemaVersion: 1, kind: 'reel', seed: 42, sfx: false,
+          output: { ...size, fps }, source: { kind: 'analysis', path: 'sample.mp4', durationSec }, items: [] }
+        const track = { schemaVersion: 1, fps, analysisWidth: size.width,
+          frames: Array.from({ length: durationSec * fps }, (_, index) =>
+            ({ t: index / fps, face: { cx: 0.44, cy: 0.44, w: 0.18, h: 0.12, score: 1 } })) }
+        const faces = frameHeads(track, fps, durationSec, size, [])
+        const speech = '오늘 표현을 천천히 소리 내어 연습해요'
+        const transcript = { segments: Array.from({ length: 5 }, (_, index) => {
+          const start = index * 2
+          return { start, end: start + 2, text: speech, language: 'ko',
+            words: speech.split(' ').map((text, word) =>
+              ({ start: start + word / 3, end: start + (word + 1) / 3, text, p: 1 })) }
+        }) }
+        for (const set of sets) {
+          const applied = applySet(base, set, scenes)
+          for (const variant of ['default', 'long']) {
+            const items = variant === 'long' ? applied.items.map((item) =>
+              ({ ...item, params: longFields(byId.get(item.sceneId), item.params) })) : applied.items
+            const { plan } = validatePlan({ ...applied, items }, browser.catalog, {
+              durationSec, track: true, transcript: true, mask: true,
+            })
+            const { layouts } = resolveLayouts(plan, browser.catalog, transcript, faces, fps)
+            const times = [...new Set(plan.items.flatMap(({ start, end }) => [
+              (start + end) / 2, Math.max(start, (Math.ceil(end * fps - 1e-7) - 1) / fps),
+            ]))].sort((a, b) => a - b)
+            await render(undefined, set.id, { ...plan, layouts }, variant, { times, transcript, track })
           }
         }
       }
@@ -271,9 +327,10 @@ app.whenReady().then(async () => {
     await audit({ width: 1080, height: 1350 }, true, results, extra)
   }
   if (report) await writeFile(join(report, 'audit.json'), JSON.stringify(results, null, 2))
-  const failures = results.flatMap(({ label, variant, violations }) =>
-    violations.filter(({ slot, owner, text }) => slot || !decorative[label]?.[owner]?.test(text))
-      .map(({ slot, owner, text, time }) => `${label} ${variant} ${time.toFixed(2)}s ${slot || owner} ${text}`))
+  const failures = results.flatMap(({ label, variant, motionId, violations }) =>
+    violations.filter(({ asset, slot, owner, text }) => slot || !decorative[asset ?? motionId ?? label]?.[owner]?.test(text))
+      .map(({ asset, slot, owner, text, time }) => `${label} ${asset ?? ''} ${variant} ${time.toFixed(2)}s ${slot || owner} ${text}`))
   assert.equal(failures.length, 0, failures.slice(0, 60).join('\n'))
-  console.log(JSON.stringify({ renders: results.length, motion: results.filter(({ label }) => label.startsWith('M')).length }))
+  console.log(JSON.stringify({ renders: results.length, motion: results.filter(({ label }) => /^M\d+$/u.test(label)).length,
+    sets: results.filter(({ label }) => /^S\d+$/u.test(label)).length / 2 }))
 }).then(() => app.exit(0), (error) => { console.error(error); app.exit(1) })
