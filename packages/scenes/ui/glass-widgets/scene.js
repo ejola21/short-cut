@@ -1,5 +1,6 @@
 import { easeOutCubic } from '../../_kit/ease.mjs'
 import { clamp, element, fade, fittedLabel, frame, seekView } from '../../_kit/ui.mjs'
+import { fitClearBox, headPixels, safeBounds } from '../../_kit/clear-box.mjs'
 
 export function create(root, ctx) {
   const plane = frame(root, ctx, true)
@@ -79,17 +80,31 @@ export function create(root, ctx) {
   const pill = glass(.5, .733, 495, 94, 50)
   write(pill, 'pill', 37, '#ffe2bd').style.textAlign = 'center'
   const target = clamp(Number.parseFloat(ctx.params.progressValue) / 100 || 0)
+  const head = headPixels(ctx.headGuards?.[0], ctx.size)
+  const occupied = head ? [head] : []
+  const pad = Math.ceil(9 * u) + 1
+  const bounds = safeBounds(ctx.size)
+  const placements = tiles.map(({ x, y, tileWidth, tileHeight }) => {
+    const box = fitClearBox({ x: x * width - tileWidth / 2 - pad, y: y * height - tileHeight / 2 - pad,
+      width: tileWidth + 2 * pad, height: tileHeight + 2 * pad }, bounds, occupied)
+    if (box) occupied.push(box)
+    return box
+  })
 
   return seekView(root, (t) => {
     const progress = easeOutCubic(t / (ctx.duration * .85))
-    tiles.forEach(({ node, x, y, tileWidth, tileHeight }, index) => {
+    tiles.forEach(({ node, tileWidth, tileHeight }, index) => {
+      const box = placements[index]
+      node.hidden = !box
+      if (!box) return
       const elapsed = t - index * .07
       const pop = easeOutCubic(elapsed / .32)
-      const bob = 6 * u * Math.sin(2 * Math.PI * (t * .55 + index * .17))
+      const bob = 6 * u * box.scale * Math.sin(2 * Math.PI * (t * .55 + index * .17))
       // Pixel-aligned positions keep curved borders identical when revisiting a frame.
-      Object.assign(node.style, { left: `${Math.round(x * width - tileWidth / 2)}px`,
-        top: `${Math.round(y * height + bob - tileHeight / 2)}px`,
-        scale: pop === 1 ? 'none' : String(.60 + .40 * pop), opacity: String(fade(t, ctx.duration) * clamp(elapsed / .08)) })
+      const scale = box.scale * (.60 + .40 * pop)
+      Object.assign(node.style, { left: `${Math.round(box.x + (box.width - tileWidth) / 2)}px`,
+        top: `${Math.round(box.y + (box.height - tileHeight) / 2 + bob)}px`,
+        scale: scale === 1 ? 'none' : String(scale), opacity: String(fade(t, ctx.duration) * clamp(elapsed / .08)) })
     })
     progressBar.style.width = `${target * progress * 100}%`
     musicBar.style.width = `${progress * 85}%`

@@ -65,8 +65,8 @@ async function setup({ plan, catalog, transcript, track }) {
     const needs = scene.presets?.find(({ id }) => id === item.presetId)?.needs ?? scene.needs
     const host = document.createElement('div')
     host.className = 'item'
-    // Motion graphics measure their fixed-size artwork while it is laid out.
-    if (scene.category === 'motion') host.style.visibility = 'hidden'
+    // These scenes measure their artwork during setup.
+    if (scene.category === 'motion' || scene.id === 'full.compare-panels') host.style.visibility = 'hidden'
     else host.hidden = true
     const root = host.attachShadow({ mode: 'closed' })
     const inner = document.createElement('div')
@@ -98,6 +98,7 @@ async function setup({ plan, catalog, transcript, track }) {
         const seed = itemSeed(plan.seed, item.id)
         instance = create(inner, {
           get layout() { return layout },
+          headGuards: plan.headGuards && Object.hasOwn(plan.headGuards, item.id) ? plan.headGuards[item.id] : [],
           measureInk: plan.measureInk,
           occupied(t) {
             const time = item.start + t

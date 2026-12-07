@@ -13,9 +13,9 @@ import { isReadableFile, resultVideoPath } from '../paths.ts'
 import type { enginePaths } from '../paths.ts'
 import { jumpcutBoundaries, writeCameraCommands } from './camera.ts'
 import { resolveBehind } from './behind-layout.ts'
-import { frameHeads, resolveLayouts } from './layout.ts'
+import { faceUnion, frameHeads, resolveLayouts } from './layout.ts'
 import type { RenderLayer } from './frame-protocol.ts'
-import type { CameraCrop } from './layout.ts'
+import type { CameraCrop, Rect } from './layout.ts'
 import { buildGradeFilters } from './grade.ts'
 import { composite } from './composite.ts'
 import { collectSoundCues } from './sound-effects.ts'
@@ -101,8 +101,13 @@ export async function prepareVisualLayout(
 ) {
   const { track, transcript } = preparation.setup
   const plan = { ...preparation.setup.plan, items: [...preparation.setup.plan.items] }
-  if (preparation.panels) await writePanelCommands(plan, track, crops, output, ctx.jobDir, ctx.signal)
   const faces = frameHeads(track, output.fps, preparation.duration, output, crops)
+  const headGuards: Record<string, (Rect | null)[]> = preparation.panels
+    ? await writePanelCommands(plan, track, crops, output, ctx.jobDir, ctx.signal, faces)
+    : Object.create(null)
+  for (const item of plan.items) {
+    if (item.sceneId === 'ui.glass-widgets') headGuards[item.id] = [faceUnion(faces, item, output.fps) ?? null]
+  }
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
   const headBoxes = plan.items.some(({ layer, behindMask }) => layer === 'behind' && behindMask === 'head')
     ? frameHeads(track, output.fps, preparation.duration, output, crops, 0) : undefined
@@ -122,7 +127,7 @@ export async function prepareVisualLayout(
   warnings.push(...behind.warnings)
   await ctx.warn(warnings)
   await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings, behind: behind.decisions }))
-  return { ...preparation.setup, plan: { ...plan, output, layouts, stills: preparation.stills } }
+  return { ...preparation.setup, plan: { ...plan, output, layouts, headGuards, stills: preparation.stills } }
 }
 
 export function outputName(value: unknown, video = false) {
