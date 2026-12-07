@@ -567,6 +567,7 @@ components:
         type: { $ref: "#/components/schemas/JobType" }
         status: { $ref: "#/components/schemas/JobStatus" }
         input: { type: object }
+        fontKey: { type: string, description: 사용자가 넣은 글꼴 파일 해시 묶음(렌더 키) }
         progress:
           type: object
           required: [stage, percent, message]
@@ -649,6 +650,7 @@ components:
             auto: { type: boolean }
             position: { enum: [auto, top, bottom] }
             full: { type: boolean }
+            jumpcut: { enum: [none, light, strong] }
         topic: { type: string, maxLength: 100 }
         keyword: { type: string, maxLength: 60 }
         template: { type: string, maxLength: 100 }
@@ -667,6 +669,7 @@ components:
         sfx: { type: boolean }
         model: { enum: [small, medium] }
         consentAt: { enum: ['accepted', null] }
+        showRelease020: { const: false }
         priority:
           type: array
           minItems: 4
