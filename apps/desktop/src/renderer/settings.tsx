@@ -96,6 +96,7 @@ export function Preferences({ value, catalog, api, busy, openWhatsNew, fonts, se
           <button type="submit" disabled={busy}>{ko.storeKey}</button>
           <button type="button" disabled={busy || !provider?.masked} onClick={() => setKey(id, null, () => setRefresh((current) => current + 1))}>{ko.removeKey}</button>
         </form>}
+        {provider?.unreadable && <p role="status">{ko.keyUnreadable}</p>}
       </li>
     })}</ol>
     <div className="row"><strong>{ko.consent}</strong><span>{value.consentAt ? new Date(value.consentAt).toLocaleString('ko-KR') : ko.noConsent}</span>

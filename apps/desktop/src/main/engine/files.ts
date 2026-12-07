@@ -5,10 +5,11 @@ export interface JsonFile {
   temp: string
 }
 
-export async function writeJson({ file, temp }: JsonFile, value: unknown) {
+export async function writeJson({ file, temp }: JsonFile, value: unknown, signal?: AbortSignal) {
   await rm(temp, { force: true })
   try {
-    await writeFile(temp, JSON.stringify(value), { mode: 0o600, flag: 'wx' })
+    await writeFile(temp, JSON.stringify(value), { mode: 0o600, flag: 'wx', signal })
+    signal?.throwIfAborted()
     await rename(temp, file)
   } catch (error) {
     await rm(temp, { force: true })

@@ -19,7 +19,7 @@ export type DeckSnapshot = { id: string; deck: Deck }
 export type Settings = { outputDir: string; fps: 30 | 60; look: NonNullable<PlanTheme['preset']>; sfx: boolean;
   accent?: string | null; showRelease020?: boolean;
   model: 'medium' | 'small'; consentAt: string | null; priority: string[] }
-export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string }
+export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string; unreadable?: boolean }
 
 export const userFontIds = ['jalnan', 'giants', 'one-mobile-pop'] as const
 export type UserFontId = typeof userFontIds[number]
