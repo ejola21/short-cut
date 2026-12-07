@@ -13,7 +13,7 @@ export function themeForBrief({ look = 'clean', accent }: Brief): PlanTheme {
   return { preset: look, ...(accent && { overrides: { accent } }) }
 }
 export type ScriptLine = Pick<TranscriptSegment, 'start' | 'end' | 'language' | 'text'>
-export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean; sfx?: boolean; cardSequence?: string[] }
+export type ComposeInput = { target: Target; brief: Brief; lines: ScriptLine[]; duration: number; hasTrack: boolean; hasMask?: boolean; hasStills?: boolean; sfx?: boolean; cardSequence?: string[] }
 export type RuleFinding = { code: string; message: string }
 const epsilon = 1e-6
 const intersects = (a: { start: number; end: number }, b: { start: number; end: number }) =>

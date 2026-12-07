@@ -89,7 +89,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
       ])
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
       const { sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
-      const input: ComposeInput = { target, brief, sfx, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+      const input: ComposeInput = { target, brief, sfx, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack, hasMask }
       const available = new Map(config?.providers.map((item) => [item.id, item]))
       const warnings: string[] = []
       const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]

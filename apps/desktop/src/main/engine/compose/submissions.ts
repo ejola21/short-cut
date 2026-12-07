@@ -37,7 +37,7 @@ export async function compositionSubmission(paths: ReturnType<typeof enginePaths
     isReadableFile(paths.analysisFile(id, 'mask.mkv').file),
   ])
   if (target === 'reel' && (!script || !(script.durationSec > 0))) throw invalidInput('먼저 영상의 대본 분석을 끝내 주세요.')
-  const input: ComposeInput = { target, sfx, brief: { look, accent: accent ?? undefined, ...brief }, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack }
+  const input: ComposeInput = { target, sfx, brief: { look, accent: accent ?? undefined, ...brief }, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack, hasMask }
 
   if (!document) {
     const { system, user, truncated } = composePrompt(catalog, input)
