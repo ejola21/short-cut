@@ -55,7 +55,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
     if (modelInstalling?.('small')) runtime.models.whisperSmall = 'installing'
     if (modelInstalling?.('medium')) runtime.models.whisperMedium = 'installing'
     return runtime
-  }, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings), openResult)
+  }, workflowRoute(paths, (id) => store.getProject(id), rendering?.catalog, settings, rendering?.sceneDirectory), openResult)
   const server = await startHttp(token, route)
 
   try {

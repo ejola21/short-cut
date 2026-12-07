@@ -12,8 +12,7 @@ const { validateComposition } = engine('compose/compose-job.ts')
 const { requiredReelScene } = engine('compose/normalize.ts')
 const { beatRanges, overlaps, scriptBeats } = engine('compose/beats.ts')
 const { sceneKey, shortlist } = engine('compose/candidates.ts')
-const { behindPlacementCandidates } = engine('render/behind-layout.ts')
-const { fixedTextSpans, frameHeads, layoutForItem, occupiedBoxes, resolveLayouts } = engine('render/layout.ts')
+const { syntheticComposeLayout } = engine('compose/layout-audit.ts')
 
 const context = () => ({ signal: AbortSignal.timeout(95_000), trackChild: () => () => {} })
 const runtime = makeProviders({}, { get: async () => undefined }, true)
@@ -21,44 +20,7 @@ const ruleOnly = process.argv.includes('--rules-only')
 const trackedVariants = ['calm-open', 'fast-open']
 const of = (values) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0
 
-function layoutWarnings(plan, input) {
-  const fps = plan.output.fps ?? 30
-  const face = { cx: .5, cy: .30 + .27 * 9 / 32, w: .27, h: .27 * 9 / 16 }
-  const track = input.hasTrack ? { fps, frames: Array.from({ length: Math.ceil(input.duration * fps) }, () => ({ face })) } : undefined
-  const head = frameHeads(track, fps, input.duration, plan.output, [])[0]
-  let word = 0
-  const transcript = { ...input, durationSec: input.duration, segments: input.lines.map((line) => {
-    const tokens = line.text.split(/\s+/u)
-    return { ...line, words: tokens.map((text, i) => ({
-      index: word++, text, start: line.start + (line.end - line.start) * i / tokens.length,
-      end: line.start + (line.end - line.start) * (i + 1) / tokens.length,
-    })) }
-  }) }
-  transcript.words = transcript.segments.flatMap(({ words }) => words)
-  const faces = frameHeads(track, fps, input.duration, plan.output, [])
-  const { layouts, warnings } = resolveLayouts(plan, catalog, transcript, faces, fps)
-  if (!head || !track) return warnings.length
-  let behindWarnings = 0
-  for (const item of plan.items) {
-    const scene = catalog.scenes.find(({ id }) => id === item.sceneId)
-    const size = layoutForItem(scene, item)
-    if (item.layer !== 'behind' || !size) continue
-    const topOnly = size.behindPosition === 'top' || (item.behindMask === 'head' && ['title', 'chart'].includes(scene.category)) ||
-      ['title.pastel', 'title.article-cut'].includes(scene.id)
-    const occupied = occupiedBoxes([...fixedTextSpans(plan, catalog), ...layouts.flatMap((spans) => spans ?? [])], item)
-    const forehead = { ...head, y: face.cy - face.h / 2 }
-    // Treat the candidate rectangle as synthetic ink and the fixed head rectangle as its mask.
-    const visible = ({ box }) => {
-      const width = Math.max(0, Math.min(box.x + box.width, head.x + head.width) - Math.max(box.x, head.x))
-      const height = Math.max(0, Math.min(box.y + box.height, head.y + head.height) - Math.max(box.y, head.y))
-      return 1 - width * height / (box.width * box.height)
-    }
-    if (!behindPlacementCandidates(head, forehead, size, topOnly, occupied).some((choice) => visible(choice) >= .7)) behindWarnings++
-  }
-  return warnings.length + behindWarnings
-}
-
-function reelMetrics(plan, input, codes) {
+function reelMetrics(plan, input, codes, layout) {
   const beats = scriptBeats(input.lines, input.duration)
   const selection = shortlist(catalog, beats, input)
   const items = plan.items.filter(({ id, sceneId }) => !id.includes('-companion-') && !sceneId.startsWith('caption.'))
@@ -88,7 +50,7 @@ function reelMetrics(plan, input, codes) {
     motionEligible: featured.some((tag) => beatRanges(beats, tag).some(({ start, end }) => end - start >= 3 &&
       start < input.duration - 3 && end > 2.5 && Math.min(input.duration / 3, input.duration - 5.5) >= 3.3)),
     hasMotion: items.some(({ sceneId }) => sceneId.startsWith('motion.')),
-    layoutWarnings: layoutWarnings(plan, input),
+    layout,
   }
 }
 
@@ -125,9 +87,10 @@ async function evaluate(id, entries, complete) {
           deterministic &&= JSON.stringify(raw) === JSON.stringify(compose())
         }
         phase = 'validation'
-        const { findings, value, repairs } = validateComposition(raw, catalog, input, input.hasTrack, Boolean(complete))
+        const layoutInput = input.target === 'reel' ? syntheticComposeLayout(input) : undefined
+        const { findings, value, repairs, layout } = validateComposition(raw, catalog, input, input.hasTrack, Boolean(complete), layoutInput)
         for (const code of repairs ?? []) repairedByRule[code] = (repairedByRule[code] ?? 0) + 1
-        if (input.target === 'reel') metrics.push({ label, ...reelMetrics(value, input, findings.map(({ code }) => code)) })
+        if (input.target === 'reel') metrics.push({ label, ...reelMetrics(value, input, findings.map(({ code }) => code), layout) })
         valid++
         violations += findings.length
         if (!findings.length) conforms++
@@ -146,7 +109,10 @@ async function evaluate(id, entries, complete) {
   const beatCoverage = metrics.reduce((sum, item) => sum + item.covered, 0) / (metrics.reduce((sum, item) => sum + item.target, 0) || 1)
   const hookQuality = of(metrics.map((item) => item.hookQuality))
   const insertOK = of(metrics.map((item) => item.insertOK))
-  const layout = of(metrics.map((item) => item.layoutWarnings))
+  const layoutByLayer = Object.fromEntries(['before', 'after'].map((stage) => [
+    stage, Object.fromEntries(['front', 'behind'].map((layer) => [layer, metrics.reduce((sum, { layout }) => sum + layout[stage][layer], 0)])),
+  ]))
+  const layout = of(metrics.map(({ layout: { after } }) => after.front + after.behind))
   const eligible = metrics.filter((item) => item.motionEligible)
   const motion = { eligible: eligible.length, withMotion: eligible.filter((item) => item.hasMotion).length,
     missing: eligible.filter((item) => !item.hasMotion).map(({ label }) => label) }
@@ -158,7 +124,7 @@ async function evaluate(id, entries, complete) {
   return { id, total, valid, conforms, violations, averageViolations, newAssetShare, variety, beatCoverage, hookQuality, insertOK,
     captionTextOK: of(metrics.map((item) => item.captionTextOK)), conciseTextOK: of(metrics.map((item) => item.conciseTextOK)),
     effectTextSizeOK: of(metrics.map((item) => item.effectTextSizeOK)),
-    repairedByRule, layoutWarnings: layout, promptChars, motion, deterministic: complete ? undefined : deterministic, gate, failures, failureExamples,
+    repairedByRule, layoutWarnings: layout, layoutByLayer, promptChars, motion, deterministic: complete ? undefined : deterministic, gate, failures, failureExamples,
     byRule, inputTokens, outputTokens, wallMs: Math.round(performance.now() - started) }
 }
 

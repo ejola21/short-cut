@@ -176,3 +176,53 @@ test('짧더라도 자막 두어 단어를 그대로 쓰면 반복으로 보고 
   assert.ok(!repeatsCaption(note.params.text, note, input.lines))
   assert.ok(handwritingFits(note))
 })
+
+test('규칙 기반 구성도 얼굴 앞 자리 부족을 고치며 기존 구성 규칙을 지킨다', () => {
+  const { validateComposition } = require(root + 'compose-job.ts')
+  const { composeReelByRules } = require(root + 'rules-composer.ts')
+  const { syntheticComposeLayout } = require(root + 'layout-audit.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = require('../../../tools/compose/fixtures.json').find(({ id }) => id === 'ko-01')
+  const raw = composeReelByRules(input, catalog)
+  const context = syntheticComposeLayout(input)
+  for (const frame of context.track.frames) {
+    if (frame.t >= 3 && frame.t < 4) frame.face = { ...frame.face, cy: .4, w: .4, h: .225 }
+  }
+  const result = validateComposition(raw, catalog, input, true, false, context)
+  assert.deepEqual(result, validateComposition(raw, catalog, input, true, false, context))
+  assert.deepEqual(result.findings, [])
+  assert.equal(result.layout.before.front, 1)
+  assert.equal(result.layout.after.front, 0)
+  assert.deepEqual(result.repairs, ['front_layout'])
+  assert.ok(result.warnings.some((message) => message.includes('시간을 옮겼어요')))
+  const [id] = result.layout.before.frontIssues
+  const original = raw.items.find((item) => item.id === id)
+  const updated = result.value.items.find((item) => item.id === id)
+  assert.equal(updated.sceneId, original.sceneId)
+  assert.ok(updated.start > original.start)
+})
+
+test('머리 뒤에서 글자 70%를 보여 줄 수 없으면 도입 제목을 앞 층 후보로 바꾼다', () => {
+  const { validateComposition } = require(root + 'compose-job.ts')
+  const { composeReelByRules } = require(root + 'rules-composer.ts')
+  const { syntheticComposeLayout } = require(root + 'layout-audit.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = require('../../../tools/compose/fixtures.json').find(({ id }) => id === 'mixed-06')
+  const raw = composeReelByRules(input, catalog)
+  const hook = raw.items.find((item) => item.sceneId.startsWith('title.') && item.start === 0)
+  Object.assign(hook, { sceneId: 'R49', params: { text: '대본 읽기' } })
+  delete hook.presetId
+  const context = syntheticComposeLayout(input)
+  for (const frame of context.track.frames) frame.face = { ...frame.face, cy: .15 }
+  const result = validateComposition(raw, catalog, input, true, true, context)
+  assert.deepEqual(result.layout.before.behindIssues, [hook.id])
+  assert.equal(result.layout.after.behind, 0)
+  assert.equal(result.layout.after.front, 0)
+  assert.ok(result.repairs.includes('behind_visibility'))
+  assert.ok(result.warnings.some((message) => message.includes('70%')))
+  const replaced = result.value.items.find(({ id }) => id === hook.id)
+  assert.equal(replaced.layer, 'front')
+  assert.equal(replaced.start, hook.start)
+  assert.equal(replaced.end, hook.end)
+  assert.ok(!result.findings.some(({ code }) => code === 'hook'))
+})

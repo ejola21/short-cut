@@ -54,9 +54,9 @@ export function cameraCrop(camera: Keyframe, { width, height }: Plan['output'] |
   }
 }
 
-export async function writeCameraCommands(
+export async function projectCameraCrops(
   plan: Plan, catalog: SceneCatalog, sceneDirectory: string, track: Track | undefined,
-  output: { width: number; height: number; fps: number }, duration: number, file: string, signal: AbortSignal,
+  output: { width: number; height: number; fps: number }, duration: number, signal?: AbortSignal,
 ) {
   const manifests = new Map(catalog.scenes.filter((scene) => scene.kind === 'camera').map((scene) => [scene.id, scene]))
   const items = plan.items.filter((item) => manifests.has(item.sceneId)).sort((a, b) => a.start - b.start)
@@ -65,7 +65,7 @@ export async function writeCameraCommands(
   const scenes = new Map<string, { keyframes: (params: unknown, ctx: unknown) => Keyframe[] }>()
   const animations = []
   for (const item of items) {
-    signal.throwIfAborted()
+    signal?.throwIfAborted()
     const scene = manifests.get(item.sceneId)!
     try {
       if (!scenes.has(scene.id)) scenes.set(scene.id, await import(pathToFileURL(join(sceneDirectory, scene.directory, scene.module)).href))
@@ -86,13 +86,10 @@ export async function writeCameraCommands(
     }
   }
   let index = 0
-  const commands: string[] = []
-  const masks: string[] = []
-  const fills: string[] = []
   const crops: CameraCrop[] = []
   for (let frame = 0; frame < Math.ceil(duration * output.fps); frame++) {
     if ((frame & 255) === 0) {
-      signal.throwIfAborted()
+      signal?.throwIfAborted()
       // 긴 계획을 계산하는 동안 엔진의 API 응답을 양보한다.
       await new Promise<void>((resolve) => setImmediate(resolve))
     }
@@ -104,6 +101,19 @@ export async function writeCameraCommands(
     const crop = cameraCrop(camera, output)
     crops.push({ ...crop, shiftDown: openingShift(opening, output.height, time) })
   }
+  return crops
+}
+
+export async function writeCameraCommands(
+  plan: Plan, catalog: SceneCatalog, sceneDirectory: string, track: Track | undefined,
+  output: { width: number; height: number; fps: number }, duration: number, file: string, signal: AbortSignal,
+) {
+  const crops = await projectCameraCrops(plan, catalog, sceneDirectory, track, output, duration, signal)
+  if (!crops.length) return crops
+  const opening = lookOpening(plan.theme)
+  const commands: string[] = []
+  const masks: string[] = []
+  const fills: string[] = []
   const padding = cameraPadding(crops, output)
   const hasBlur = crops.some(({ blurX }) => blurX)
   const hasFill = crops.some(({ fill }) => fill && fill !== 'none')
