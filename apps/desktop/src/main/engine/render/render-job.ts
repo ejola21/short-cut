@@ -5,6 +5,7 @@ import type { Artifact, Job, SceneCatalog, SceneLayer, Track } from '@short-cut/
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
+import type { AnalysisInfo } from '../analysis/analyze.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobContext, JobHandler, JobOutput } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
@@ -19,6 +20,7 @@ import { composite } from './composite.ts'
 import { collectSoundCues } from './sound-effects.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
+import { checkGraphicPlan, createGraphicBase } from './graphic-plan.ts'
 
 type Paths = ReturnType<typeof enginePaths>
 export type RenderDependencies = {
@@ -30,32 +32,50 @@ export type RenderDependencies = {
   onLayerFrame?: (job: Job, time: number, layer: SceneLayer, rgba: Buffer) => void
 }
 
-export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>) {
-  const cut = paths.analysisFile(projectId, 'cut.mp4').file
-  if (!await isReadableFile(cut)) throw invalidInput('먼저 분석을 끝내 주세요')
+export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>, catalog: SceneCatalog) {
   const raw = typeof input.planId === 'string' ? (await readPlan(paths, projectId, input.planId)).plan : input.plan
-  parsePlan(raw)
+  const plan = parsePlan(raw)
+  checkGraphicPlan(plan, catalog)
+  if (plan.source.kind === 'analysis' && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
+    throw invalidInput('먼저 분석을 끝내 주세요')
+  }
+  return plan
+}
+
+export async function renderMedia(paths: Paths, projectId: string) {
+  const analysis = await readJson<AnalysisInfo>(paths.project(projectId).analysisInfo)
+  const reframe = analysis?.reframe?.applied && analysis.steps.reframe
+  return reframe ? {
+    source: paths.artifact(projectId, reframe.jobId, 'reframe.mp4').file,
+    trackFile: paths.artifact(projectId, reframe.jobId, 'reframe-track.json'),
+    maskFile: paths.jobFile(projectId, reframe.jobId, 'reframe-mask.mkv'),
+  } : {
+    source: paths.analysisFile(projectId, 'cut.mp4').file,
+    trackFile: paths.analysisFile(projectId, 'track.json'),
+    maskFile: paths.analysisFile(projectId, 'mask.mkv').file,
+  }
 }
 
 export async function prepareComposite(
   type: 'render' | 'preview', paths: Paths, tools: NativeTools, dependencies: RenderDependencies, ctx: JobContext<Record<string, unknown>>,
 ) {
-  const { projectId } = ctx.job
-  const source = paths.analysisFile(projectId, 'cut.mp4').file
-  const media = await probeVideo(tools, source, { ...ctx, cwd: ctx.jobDir })
-  const maskFile = paths.analysisFile(projectId, 'mask.mkv').file
-  const [transcript, track, hasMask] = await Promise.all([
-    readTranscript(paths, projectId),
-    readJson<Track>(paths.analysisFile(projectId, 'track.json')),
-    isReadableFile(maskFile),
-  ])
+  const { projectId, id } = ctx.job
+  const native = { ...ctx, cwd: ctx.jobDir }
+  const proposed = await checkRenderSource(paths, projectId, ctx.input, dependencies.catalog)
+  const media = proposed.source.kind === 'graphic' ? undefined : await renderMedia(paths, projectId)
+  const source = media?.source ?? paths.jobFile(projectId, id, 'graphic-base.mp4')
+  const duration = media ? (await probeVideo(tools, source, native)).duration : proposed.source.durationSec
+  const [transcript, track, hasMask] = media ? await Promise.all([
+    readTranscript(paths, projectId), readJson<Track>(media.trackFile), isReadableFile(media.maskFile),
+  ]) : []
   const { plan } = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
-    durationSec: media.duration, transcript: Boolean(transcript), track: Boolean(track), mask: hasMask,
+    durationSec: duration, transcript: Boolean(transcript), track: Boolean(track), mask: Boolean(hasMask),
   })
+  if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
   return {
-    setup: { plan, transcript, track }, source, mask: hasMask ? maskFile : undefined, duration: media.duration,
+    setup: { plan, transcript, track }, source, mask: hasMask ? media?.maskFile : undefined, duration,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal),
-    soundDirectory: dependencies.soundDirectory, cues: collectSoundCues(plan, dependencies.catalog, media.duration),
+    soundDirectory: dependencies.soundDirectory, cues: collectSoundCues(plan, dependencies.catalog, duration),
   }
 }
 
@@ -108,7 +128,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
   return {
     type: 'render', lane: 'render', inputSchema: renderInputSchema,
     async preflight(input, project) {
-      await checkRenderSource(paths, project.id, input)
+      await checkRenderSource(paths, project.id, input, dependencies.catalog)
       outputName(input.outputName, true)
     },
     async run(ctx) {

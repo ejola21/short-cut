@@ -44,13 +44,14 @@ export function createServer(engine) {
     const catalog = await call('GET', '/v1/catalog')
     const scenes = catalog.scenes.filter((scene) => !template && (!category || scene.category === category) &&
       (!use || scene.uses.includes(use) || scene.uses.includes('any')))
-      .map(({ id, name, description, kind, category, uses, presets }) => ({ id, name, description, kind, category, uses,
+      .map(({ id, name, description, kind, category, uses, presets, legacyId }) => ({ id, name, description, kind, category, uses,
+        ...(category === 'motion' && legacyId && { legacyId }),
         ...(presets && { presets: presets.map(({ id, name, params }) => ({ id, name, params })) }) }))
     const templates = (!use && (!category || category === 'card') ? catalog.templates ?? [] : [])
       .filter((entry) => !template || matchesTemplate(entry, template))
       .map(({ id, legacyId, name, group, description }) => ({ id, legacyId, name, group, description }))
     const labels = [
-      ...scenes.map(({ name, description }) => [name, description].filter(Boolean).join(' · ')),
+      ...scenes.map(({ name, description, legacyId }) => [legacyId, name, description].filter(Boolean).join(' · ')),
       ...templates.map(({ legacyId, name, group }) => [legacyId, name, group].filter(Boolean).join(' · ')),
     ]
     return answer(labels.join('\n') || '조건에 맞는 장면이나 예시가 없어요. 다른 종류를 골라 보세요.',

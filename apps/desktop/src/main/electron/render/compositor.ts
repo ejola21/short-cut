@@ -19,6 +19,7 @@ const types: Record<string, string> = {
 }
 export type CompositorPlan = {
   kind?: 'reel' | 'card'
+  source?: { kind: 'analysis' | 'graphic' }
   seed: number
   theme?: PlanTheme
   cardGallery?: CardGallery & { index: number; total: number }
