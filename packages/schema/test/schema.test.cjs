@@ -21,7 +21,7 @@ test('작업 API 요청과 응답 예제가 OpenAPI 스키마를 따른다', () 
   const ajv = new Ajv()
   ajv.addKeyword('components')
   ajv.addFormat('date-time', (value) => /^\d{4}-\d{2}-\d{2}T.*Z$/.test(value) && !Number.isNaN(Date.parse(value)))
-  for (const name of ['Plan', 'Deck']) delete components.schemas[name]
+  for (const name of ['Plan', 'SceneManifest', 'Deck']) delete components.schemas[name]
   ajv.addSchema({ components }, 'urn:short-cut:api')
   const id = '01K8M000000000000000000001'
   const time = '2026-12-06T00:00:00.000Z'
@@ -83,4 +83,18 @@ test('계획 룩은 clean으로 기본 설정되고 등록한 토큰만 덮어�
   assert.ok(validate({ ...plan, theme: { preset: 'friendly', overrides: { accent: '#FF77CC', surfaceOpacity: 0 } } }))
   assert.equal(validate({ ...plan, theme: { preset: 'bold', overrides: { fontBody: 'Verdana' } } }), false)
   assert.equal(validate({ ...plan, theme: { preset: 'bold', overrides: { accent: 'url(http://example.com)' } } }), false)
+})
+
+test('장면 번호는 M01~M100과 R01~R119를 받고 릴리컷 프리셋 옵션을 보존한다', () => {
+  const validate = new Ajv().addSchema(readJson('plan.schema.json'), 'plan.schema.json')
+    .compile(readJson('scene.schema.json'))
+  const base = JSON.parse(readFileSync(join(__dirname, '../../scenes/grade/moody/scene.json')))
+  for (const legacyId of ['R01', 'R119']) assert.ok(validate({ ...base, legacyId }))
+  for (const legacyId of ['R00', 'R120', 'M101', 'r05']) assert.equal(validate({ ...base, legacyId }), false)
+  const presets = [{ id: 'variant', legacyId: 'R119', options: {}, sfx: {
+    reelycut: 'whip-pan', fixed: [{ sound: 'click', at: 'start' }],
+  } }]
+  assert.ok(validate({ ...base, presets }))
+  assert.equal(validate({ ...base, presets: [{ ...presets[0], options: undefined }] }), false)
+  assert.ok(validate({ ...base, presets: [{ id: 'original', name: '기본', params: {} }] }))
 })
