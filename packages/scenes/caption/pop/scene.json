@@ -10,8 +10,7 @@
   ],
   "defaultDuration": 2,
   "needs": [
-    "transcript",
-    "track"
+    "transcript"
   ],
   "layerHint": "front",
   "textSlots": [],

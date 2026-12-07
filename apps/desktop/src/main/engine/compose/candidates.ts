@@ -54,18 +54,20 @@ export function setSkeleton(set: SceneSet, resolved: Candidate[], beats: BeatLin
   const ctaStart = Math.max(2.5, duration - 4)
   const bodyEnd = Math.max(2.5, ctaStart)
   const scale = duration / set.baseDurationSec
+  let previousBody = 2.5
   const items = set.items.flatMap((entry, index) => {
     const candidate = resolved[index]
     const { scene, preset } = candidate
     const isLast = index === set.items.length - 1
     const span = Math.max(.15, (bodyEnd - 2.5) / Math.max(1, set.items.length - 2))
     const match = beats.find((line) => line.beats.some((beat) => candidate.beats.includes(beat)) &&
-      overlaps(line, { start: 2.5, end: ctaStart }))
+      line.start + .3 >= previousBody && overlaps(line, { start: 2.5, end: ctaStart }))
     const start = short ? entry.start * scale : index === 0 ? 0 : isLast ? ctaStart :
-      Math.max(2.5, Math.min(match?.start ?? 2.5 + (index - 1) * span, ctaStart - .15))
+      Math.max(previousBody, Math.min(match?.start ?? 2.5 + (index - 1) * span, ctaStart - .15))
     const end = short ? entry.end * scale : index === 0 ? Math.min(2.5, duration) : isLast ? duration :
       Math.min(ctaStart, start + span, match?.end ?? ctaStart)
     if (end - start < .15) return []
+    if (!short && index > 0 && !isLast) previousBody = end
     const params = { ...entry.params }
     for (const slot of scene.textSlots) {
       const maximum = candidate.maxLen[slot] ?? 20
@@ -98,8 +100,12 @@ export function shortlist(catalog: SceneCatalog, beats: BeatLine[], input: Compo
       (needs.includes('transcript') && !beats.length) ||
       ((draft.when?.stills || needs.includes('stills')) && input.hasStills === false) ||
       (draft.when?.numbers && !numbers.length) ||
+      (draft.ref === 'M29' && !numbers.some(({ token, value }) => token.endsWith('%') && value >= 0 && value <= 100)) ||
       (draft.when?.keywords && !draft.when.keywords.some((word) => wholeScript.includes(word.toLowerCase())))) return
-    if (input.brief.look === 'fast-open' && draft.hookAssist && scene.kind === 'camera') return
+    if (input.brief.look === 'fast-open' && draft.hookAssist && scene.kind === 'camera') {
+      return draft.ref === 'R56' && beats.some(({ beats }) => beats.includes('list'))
+        ? { ...draft, beats: ['list'], hookAssist: false, scene, preset } : undefined
+    }
     if (input.brief.look === 'calm-open' && ['R05', 'R55', 'R108'].includes(draft.ref)) return
     return { ...draft, scene, preset }
   }
@@ -122,11 +128,17 @@ export function shortlist(catalog: SceneCatalog, beats: BeatLine[], input: Compo
   }
   const motionEligible = insertBeats.slice(0, 3).some((beat) =>
     beatRanges(beats, beat).some(({ start, end }) => end - start >= 3))
-  const motion = motionEligible ? stableRotate(available.filter(({ scene, beats: tags }) => scene.category === 'motion' &&
-    tags.some((beat) => beatRanges(beats, beat).some(({ start, end }) => end - start >= 3))), key).slice(0, 4) : []
+  const motionOptions = motionEligible ? stableRotate(available.filter(({ scene, beats: tags }) =>
+    scene.category === 'motion' && tags.some((beat) =>
+      beatRanges(beats, beat).some(({ start, end }) => end - start >= 3))), key) : []
+  const primary = insertBeats.slice(0, 3).flatMap((beat) =>
+    beatRanges(beats, beat).some(({ start, end }) => end - start >= 3)
+      ? motionOptions.find((entry) => entry.beats.includes(beat)) ?? [] : [])
+  const supporting = motionOptions.filter(({ beats }) => beats.some((beat) => beat !== 'emphasis'))
+  const motion = [...new Set([...primary, ...supporting, ...motionOptions])].slice(0, 4)
   const ids = [
     ...(input.brief.keyword && active.has('list') ? ['S3', 'S7', 'S20'] : []),
-    ...(active.has('number') ? ['S8', 'S2', 'S16', ...numberSets] : []),
+    ...(active.has('number') ? ['S8', ...stableRotate([...numberSets], key), 'S2', 'S16'] : []),
     ...(active.has('compare') ? ['S4', 'S10', 'S18'] : []),
     ...(beatRanges(beats, 'list').some(({ lines }) => lines.length >= 3) ? ['S13'] : []),
     ...(input.brief.keyword ? ['S1'] : ['S11', 'S19', 'S21']),
@@ -136,7 +148,8 @@ export function shortlist(catalog: SceneCatalog, beats: BeatLine[], input: Compo
   for (const id of new Set(ids)) {
     const set = sets.find((entry) => entry.id === id)
     if (!set || skipSets.has(id) || (numberSets.has(id) && !numbers.length)) continue
-    const adjusted = { ...set, items: set.items.map((entry) =>
+    const adjusted = { ...set, items: set.items.filter(({ legacyId }) =>
+      !(id === 'S11' && legacyId === 'R66' && !numbers.length)).map((entry) =>
       id === 'S21' && entry.legacyId === 'R95' ? { ...entry, legacyId: 'R13' } : entry) }
     const resolved = adjusted.items.map(({ legacyId: ref }) => {
       const draft = metadata.get(ref)

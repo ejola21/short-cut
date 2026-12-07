@@ -69,7 +69,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
   const hookText = text(beats[0]?.text || topic, 20) || topic
   if (hook) add(hook, hookWindow, putText(hook, hookText))
   else add('title.hook', hookWindow, { text: hookText })
-  const setAssist = set?.items.find(({ candidate: entry, start }) => entry.hookAssist && start <= .5)
+  const setAssist = set?.items.find(({ candidate: entry, start }) => entry.hookAssist && !entry.scene.textSlots.length && start <= .5)
   if (setAssist && max > 4) add(setAssist.candidate, { start: setAssist.start, end: setAssist.end }, setAssist.params)
   const setCta = set?.items.at(-1)?.candidate
   const cta = setCta?.beats.includes('cta') && (!keyword || setCta.rulesFill) && !setCta.when?.numbers
@@ -100,10 +100,14 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     beatRanges(beats, beat).map((range) => ({ ...range, beat })))
   let inserted = false
   for (const { beat, ...range } of content.filter(({ end, start }) => end - start >= 3)) {
-    for (const motion of selection.motion.filter(({ beats }) => beats.includes(beat))) {
+    const numbers = range.lines.flatMap(({ text }) => scriptNumbers(text))
+    const percent = numbers.find(({ token, value }) => token.endsWith('%') && value >= 0 && value <= 100)
+    const motions = selection.motion.filter(({ beats }) => beats.includes(beat))
+    if (percent) motions.sort((a, b) => Number(b.ref === 'M29') - Number(a.ref === 'M29'))
+    for (const motion of motions) {
       const original = motion.scene.defaultDuration
       if (typeof original !== 'number') continue
-      const length = Math.min(original, duration / 3, Math.max(original * .6, range.end - range.start))
+      const length = Math.min(original * (brief.look === 'fast-open' ? .75 : 1), duration / 3, Math.max(original * .6, range.end - range.start))
       if (length + 1e-6 < original * .6) continue
       const fits = (gap: Range) => gap.end - gap.start >= length - 1e-6 && overlaps(gap, range)
       const fallback = openRanges(body, texts).find(fits)
@@ -113,24 +117,24 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
       const preferred = timing.start >= fallback.start && timing.end <= fallback.end && timing.end - timing.start >= length - 1e-6 &&
         overlaps(timing, range) ? timing.start : fallbackStart
       if (localLimit(preferred)) continue
-      const numbers = range.lines.flatMap(({ text }) => scriptNumbers(text))
       if (motion.when?.numbers && !numbers.length) continue
-      if (motion.ref === 'M29' && !numbers.some(({ token, value }) => token.endsWith('%') && value <= 100)) continue
+      if (motion.ref === 'M29' && !percent) continue
       if (motion.ref === 'M78' && numbers.length < 2) continue
+      if ((motion.ref === 'M31' || motion.ref === 'M78') && numbers.some(({ value }) => value < 0)) continue
       const params = { ...putText(motion, topic), ...fillNumbers(motion, numbers) }
       if (motion.ref === 'M35' || motion.ref === 'M84') {
         for (let i = 0; i < (motion.ref === 'M35' ? 3 : 4); i++) params[`s${i + 1}`] = text(range.lines[i]?.text ?? '', 14)
       } else if (motion.ref === 'M20') {
-        params.bw = text(range.lines[0].text.split(/보다|대신|말고|vs/iu)[0], 12)
-        params.aw = text(range.lines[0].text.split(/보다|대신|말고|vs/iu).at(-1) ?? '', 12)
+        params.bw = text(range.lines[0].text.split(/보다|대신|말고|vs\b/iu)[0], 12)
+        params.aw = text(range.lines[0].text.split(/보다|대신|말고|vs\b/iu).at(-1) ?? '', 12)
         params.bd = ''
         params.ad = ''
       } else if (motion.ref === 'M29') {
-        params.p = numbers.find(({ token, value }) => token.endsWith('%') && value <= 100)!.token
+        params.p = percent!.token
         params.cap = text(range.lines[0].text, 16)
         params.l1 = params.l2 = params.l3 = ''
       } else if (motion.ref === 'M31') {
-        const values = numbers.map(({ value }) => String(Math.abs(value)))
+        const values = numbers.map(({ value }) => String(value))
         params.vals = (values.length === 1 ? [values[0], values[0]] : values).join(' ')
         params.goal = values[0]
         params.labs = ''
@@ -173,9 +177,9 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
       if (!list || used(list.scene.id) >= 2) continue
       const entries = range.lines.slice(0, 5).map(({ text: line }) => text(line, 10))
       const keepUntil = Math.min(slot.end, range.end)
-      const params = list.ref === 'R72' ? { heading: '순서대로 해 봐요', items: entries } :
-        { text: entries.join('|'), ...(list.ref === 'R93' && { ticks: range.lines.map((line) => line.start).join('|') }) }
-      add(list, { start, end: keepUntil }, params)
+      const ticks = range.lines.map((line) => line.start).join('|')
+      const params = list.ref === 'R72' ? { heading: '순서대로 해 봐요', items: entries } : { text: entries.join('|') }
+      add(list, { start, end: keepUntil }, { ...params, ticks })
     } else if (used('expr.compare') < 2) {
       const [before, after] = range.lines[0].text.split(/보다|대신|말고|vs\b/iu)
       if (before && after) add('expr.compare', { start, end }, { good: text(after, 40), bad: text(before, 40), note: '' })
@@ -185,8 +189,8 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
   const accents = (selection.groups.get('emphasis') ?? []).filter((entry) => entry.rulesFill && entry.scene.kind === 'overlay')
   const remaining = () => items.filter(visible).length < min
   const cameraScene = byRef('camera.zoom-in') ?? 'camera.zoom-in'
-  function addCameras(step: number, length: number) {
-    const starts = Array.from({ length: Math.max(0, Math.floor((body.end - body.start) / step)) }, (_, i) => body.start + 2 + i * step)
+  function addCameras(step: number, length: number, offset = 2) {
+    const starts = Array.from({ length: Math.max(0, Math.floor((body.end - body.start) / step)) }, (_, i) => body.start + offset + i * step)
     for (const start of starts) {
       if (!remaining()) break
       const range = { start, end: start + length }
@@ -219,8 +223,8 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     if (!add(entry, window, params)) break
     nextAccent++
   }
-  if (remaining()) addCameras(2.9, .8)
-  if (remaining()) addCameras(2.35, .35)
+  if (remaining()) addCameras(brief.look === 'fast-open' ? 2.6 : 2.9, brief.look === 'fast-open' ? .55 : .8)
+  if (remaining()) addCameras(.2, .25, .1)
   return {
     schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
     source: { kind: 'analysis', path: '', durationSec: duration },

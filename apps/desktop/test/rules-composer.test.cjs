@@ -8,8 +8,8 @@ const { checkReelRules, checkDeckRules } = require('../src/main/engine/compose/r
 const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
 const { validateDeck } = require('../src/main/engine/render/decks.ts')
 
-test('고정 대본 20개에서 릴스 계획과 덱이 유효하고 결정적이다', () => {
-  assert.equal(fixtures.length, 20)
+test('고정 대본 32개에서 릴스 계획과 덱이 유효하고 결정적이다', () => {
+  assert.equal(fixtures.length, 32)
   for (const input of fixtures) {
     const raw = composeReelByRules(input, catalog)
     const { plan } = validatePlan(raw, catalog, { durationSec: input.duration, transcript: true, track: true })

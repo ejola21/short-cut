@@ -13,6 +13,8 @@ test('대본 박자는 실제 숫자, 연속 목록과 영어 뜻풀이를 구�
     ['hook'], ['expression'], ['example'], ['number', 'list'], ['number', 'list'], ['compare', 'cta'],
   ])
   assert.deepEqual(scriptNumbers(lines.map(({ text }) => text).join(' ')).map(({ value }) => value), [1200, 20])
+  assert.deepEqual(scriptNumbers('조회수가 1만회였고 저장률은 삼십 퍼센트예요.').map(({ value }) => value), [10000, 30])
+  assert.deepEqual(scriptNumbers('두 명에서 ４명으로 늘고 전환율은 −1%였어요.').map(({ value }) => value), [2, 4, -1])
   assert.equal(scriptNumbers('첫째, 2단계 순서대로 해 볼게요.').length, 0)
 })
 
@@ -63,4 +65,55 @@ test('규칙 구성은 긴 숫자 발화에 새 모션을 배치하며 대본 �
   assert.deepEqual(findings, [])
   assert.ok(value.items.some(({ sceneId }) => sceneId.startsWith('motion.')))
   assert.deepEqual(composeReelByRules(input, catalog), raw)
+})
+
+test('신규 고정 대본의 줄별 박자가 명세와 같다', () => {
+  const { scriptBeats } = require(root + 'beats.ts')
+  const fixtures = require('../../../tools/compose/fixtures.json').filter(({ expect }) => expect?.beats)
+  assert.equal(fixtures.length, 12)
+  for (const { id, lines, duration, expect } of fixtures) {
+    assert.deepEqual(scriptBeats(lines, duration).map(({ beats }) => beats), expect.beats, id)
+  }
+})
+
+test('정리 과정에서 채워진 기본 성과 숫자도 다시 확인한다', () => {
+  const { validateComposition } = require(root + 'compose-job.ts')
+  const { composeReelByRules } = require(root + 'rules-composer.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = require('../../../tools/compose/fixtures.json').find(({ id }) => id === 'feat-num-01')
+  const raw = composeReelByRules(input, catalog)
+  raw.items.push({ id: 'invalid-counter', sceneId: 'R66', start: 15, end: 16, params: { to: '곧 공개' } })
+  const result = validateComposition(raw, catalog, input, true)
+  assert.ok(result.findings.some(({ code }) => code === 'invented_number'))
+  assert.ok(!result.value.items.some(({ id }) => id === 'invalid-counter'))
+})
+
+test('세트가 생기면 대본 시간에 맞추고 가림 자료 없이 뒤쪽 효과 세트를 고르지 않는다', () => {
+  const { shortlist } = require(root + 'candidates.ts')
+  const { scriptBeats } = require(root + 'beats.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const sets = [{ id: 'S1', name: '댓글 유도', baseDurationSec: 10,
+    items: [{ legacyId: 'R03', start: 0, end: 2, params: {} }, { legacyId: 'R13', start: 8, end: 10, params: {} }] }]
+  const input = { target: 'reel', brief: { keyword: '안내' }, lines: [], duration: 12, hasTrack: true }
+  const pick = (catalog, args) => shortlist(catalog, scriptBeats(args.lines, args.duration), args).suggestedSets
+  assert.deepEqual(pick(catalog, input), [])
+  assert.deepEqual(pick({ ...catalog, sets }, { ...input, hasTrack: false }), [])
+  const [short] = pick({ ...catalog, sets }, input)
+  assert.equal(short.items.at(-1).start, 9.6)
+  const [long] = pick({ ...catalog, sets }, { ...input, duration: 20 })
+  assert.equal(long.items.at(-1).start, 16)
+  assert.equal(long.items.at(-1).params.text, '안내')
+})
+
+test('고리 그래프의 비운 숫자 범례가 원래 견본 수치로 돌아가지 않는다', () => {
+  const { normalizeComposition } = require(root + 'normalize.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = require('../../../tools/compose/fixtures.json').find(({ id }) => id === 'feat-num-01')
+  const normalize = (p) => normalizeComposition({ items: [{ sceneId: 'M29', start: 5, end: 10, params: { p, l2: '', l3: '' } }] }, catalog, input)
+  const { value } = normalize('35%')
+  const { p, l2, l3 } = value.items[0].params
+  assert.equal(p, '35%')
+  assert.ok(l2.trim() && l3.trim())
+  assert.doesNotMatch(l2 + l3, /[0-9]/u)
+  assert.equal(normalize('24').findings[0].code, 'invented_number')
 })

@@ -13,7 +13,7 @@ import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
 import { scriptBeats } from './beats.ts'
 import { shortlist } from './candidates.ts'
-import { normalizeComposition } from './normalize.ts'
+import { checkEvidenceNumbers, normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
 import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, themeForBrief } from './rules.ts'
@@ -48,7 +48,7 @@ export function validateComposition(raw: unknown, catalog: SceneCatalog, input: 
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
     const { plan, warnings } = validatePlan(parsed, catalog,
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
-    const checked = checkReelRules(plan, catalog, input)
+    const checked = [...checkEvidenceNumbers(plan, catalog, input), ...checkReelRules(plan, catalog, input)]
     return { target: 'reel' as const, value: plan, warnings, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
   }
   const { deck, warnings } = validateDeck(themed, catalog)
@@ -90,8 +90,10 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         settings?.({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined }),
       ])
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
-      const { sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
-      const input: ComposeInput = { target, brief, sfx, cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack, hasMask }
+      const { look, accent, sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
+      const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx,
+        cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [],
+        duration: script?.durationSec ?? 0, hasTrack, hasMask }
       const available = new Map(config?.providers.map((item) => [item.id, item]))
       const warnings: string[] = []
       const candidates = provider === 'rules' ? [] : provider === 'auto' ? config?.priority ?? [] : [provider]
