@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m29",
+  "legacyId": "M29",
+  "name": "고리 그래프",
+  "description": "둥근 고리에 여러 색이 차오르고 옆에 항목이 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "p",
+    "cap",
+    "l1",
+    "l2",
+    "l3"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "이번 달 기준",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "손님은 어디서 왔을까",
+        "maxLength": 250
+      },
+      "p": {
+        "type": "string",
+        "title": "가운데 퍼센트 숫자(0~100)",
+        "default": "68",
+        "maxLength": 250
+      },
+      "cap": {
+        "type": "string",
+        "title": "숫자 아래 작은 글자",
+        "default": "영상을 보고",
+        "maxLength": 250
+      },
+      "l1": {
+        "type": "string",
+        "title": "범례 1 이름(가운데 숫자의 항목)",
+        "default": "영상",
+        "maxLength": 250
+      },
+      "l2": {
+        "type": "string",
+        "title": "범례 2: 이름과 숫자(띄어 쓰기)",
+        "default": "검색 22",
+        "maxLength": 250
+      },
+      "l3": {
+        "type": "string",
+        "title": "범례 3: 이름과 숫자(띄어 쓰기)",
+        "default": "소개 10",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m29",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "이번 달 기준",
+          "h": "손님은 어디서 왔을까",
+          "p": "68",
+          "cap": "영상을 보고",
+          "l1": "영상",
+          "l2": "검색 22",
+          "l3": "소개 10"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

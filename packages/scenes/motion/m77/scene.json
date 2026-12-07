@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m77",
+  "legacyId": "M77",
+  "name": "반원 눈금판",
+  "description": "반원 눈금판에서 바늘이 숫자를 가리켜요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "to",
+    "max",
+    "unit",
+    "z1",
+    "z2",
+    "z3",
+    "say"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "이번 달 점검",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "손님 만족도",
+        "maxLength": 250
+      },
+      "to": {
+        "type": "string",
+        "title": "바늘이 가리킬 값(숫자)",
+        "default": "82",
+        "maxLength": 250
+      },
+      "max": {
+        "type": "string",
+        "title": "눈금 끝 값(숫자)",
+        "default": "100",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤 단위",
+        "default": "점",
+        "maxLength": 250
+      },
+      "z1": {
+        "type": "string",
+        "title": "구간 이름 1(눈금 앞쪽 3분의 1)",
+        "default": "낮음",
+        "maxLength": 250
+      },
+      "z2": {
+        "type": "string",
+        "title": "구간 이름 2(가운데 3분의 1)",
+        "default": "보통",
+        "maxLength": 250
+      },
+      "z3": {
+        "type": "string",
+        "title": "구간 이름 3(끝 쪽 3분의 1)",
+        "default": "좋음",
+        "maxLength": 250
+      },
+      "say": {
+        "type": "string",
+        "title": "한 줄 평가({강조})",
+        "default": "지난달보다 {12점} 올랐어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m77",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "이번 달 점검",
+          "h": "손님 만족도",
+          "to": "82",
+          "max": "100",
+          "unit": "점",
+          "z1": "낮음",
+          "z2": "보통",
+          "z3": "좋음",
+          "say": "지난달보다 {12점} 올랐어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m80",
+  "legacyId": "M80",
+  "name": "핵심 숫자 셋",
+  "description": "큰 숫자 세 개가 차례로 올라가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "c1",
+    "c2",
+    "c3",
+    "note"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "이번 달 한눈에",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "핵심 숫자 세 가지",
+        "maxLength": 250
+      },
+      "c1": {
+        "type": "string",
+        "title": "카드 1: 이름 숫자단위(띄어 쓰기)",
+        "default": "새로 온 손님 128명",
+        "maxLength": 250
+      },
+      "c2": {
+        "type": "string",
+        "title": "카드 2: 이름 숫자단위",
+        "default": "다시 온 손님 46%",
+        "maxLength": 250
+      },
+      "c3": {
+        "type": "string",
+        "title": "카드 3: 이름 숫자단위",
+        "default": "받은 후기 312개",
+        "maxLength": 250
+      },
+      "note": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "지난달보다 {모두} 올랐어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m80",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "이번 달 한눈에",
+          "h": "핵심 숫자 세 가지",
+          "c1": "새로 온 손님 128명",
+          "c2": "다시 온 손님 46%",
+          "c3": "받은 후기 312개",
+          "note": "지난달보다 {모두} 올랐어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m30",
+  "legacyId": "M30",
+  "name": "가로 막대 순위",
+  "description": "가로 막대가 길어지며 항목별 순위를 보여 줘요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "unit",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "이번 달 판매",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "가장 많이 팔린 메뉴",
+        "maxLength": 250
+      },
+      "b1": {
+        "type": "string",
+        "title": "막대 1: 이름과 숫자(띄어 쓰기)",
+        "default": "아메리카노 310",
+        "maxLength": 250
+      },
+      "b2": {
+        "type": "string",
+        "title": "막대 2: 이름과 숫자",
+        "default": "케이크 150",
+        "maxLength": 250
+      },
+      "b3": {
+        "type": "string",
+        "title": "막대 3: 이름과 숫자",
+        "default": "라떼 480",
+        "maxLength": 250
+      },
+      "b4": {
+        "type": "string",
+        "title": "막대 4: 이름과 숫자",
+        "default": "샌드위치 260",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤 단위",
+        "default": "개",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "1등 이름표",
+        "default": "이번 달 1등",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m30",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "이번 달 판매",
+          "h": "가장 많이 팔린 메뉴",
+          "b1": "아메리카노 310",
+          "b2": "케이크 150",
+          "b3": "라떼 480",
+          "b4": "샌드위치 260",
+          "unit": "개",
+          "tag": "이번 달 1등"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

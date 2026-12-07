@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m32",
+  "legacyId": "M32",
+  "name": "전후 숫자 카드",
+  "description": "바뀌기 전과 후의 숫자 두 개를 나란히 보여 줘요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "h",
+    "la",
+    "a",
+    "lb",
+    "b",
+    "unit",
+    "gap",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "팔로워가 이렇게 늘었어요",
+        "maxLength": 250
+      },
+      "la": {
+        "type": "string",
+        "title": "앞 카드 이름표(전)",
+        "default": "석 달 전",
+        "maxLength": 250
+      },
+      "a": {
+        "type": "string",
+        "title": "앞 카드 숫자",
+        "default": "1200",
+        "maxLength": 250
+      },
+      "lb": {
+        "type": "string",
+        "title": "뒤 카드 이름표(후)",
+        "default": "지금",
+        "maxLength": 250
+      },
+      "b": {
+        "type": "string",
+        "title": "뒤 카드 숫자",
+        "default": "2880",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤 단위",
+        "default": "명",
+        "maxLength": 250
+      },
+      "gap": {
+        "type": "string",
+        "title": "가운데 늘어난 폭(비우면 두 숫자로 계산)",
+        "default": "2.4배",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "매일 {한 편씩} 올렸더니",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m32",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "h": "팔로워가 이렇게 늘었어요",
+          "la": "석 달 전",
+          "a": "1200",
+          "lb": "지금",
+          "b": "2880",
+          "unit": "명",
+          "gap": "2.4배",
+          "last": "매일 {한 편씩} 올렸더니"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

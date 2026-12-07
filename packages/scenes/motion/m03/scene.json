@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m03",
+  "legacyId": "M03",
+  "name": "조회수 막대 그래프",
+  "description": "막대가 자라면서 조회수가 올라가고 가장 높은 막대에 글이 붙어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "to",
+    "unit",
+    "chip",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "WEEKLY · 예시 화면",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "이번 주 조회수",
+        "maxLength": 250
+      },
+      "to": {
+        "type": "string",
+        "title": "올라가는 숫자",
+        "default": "128400",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "단위",
+        "default": "회",
+        "maxLength": 250
+      },
+      "chip": {
+        "type": "string",
+        "title": "강조 알약",
+        "default": "지난주보다 ▲ 38%",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "가장 높은 막대의 이름표",
+        "default": "일요일이 최고",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m03",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "WEEKLY · 예시 화면",
+          "h": "이번 주 조회수",
+          "to": "128400",
+          "unit": "회",
+          "chip": "지난주보다 ▲ 38%",
+          "tag": "일요일이 최고"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m79",
+  "legacyId": "M79",
+  "name": "열 명 중 몇 명",
+  "description": "사람 표시 열 개 중 일부가 색으로 채워져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "n",
+    "pre",
+    "unit",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "손님 설문",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "다시 오겠다고 답한 손님",
+        "maxLength": 250
+      },
+      "n": {
+        "type": "string",
+        "title": "색칠할 사람 수(1~10)",
+        "default": "7",
+        "maxLength": 250
+      },
+      "pre": {
+        "type": "string",
+        "title": "큰 문구 앞부분",
+        "default": "10명 중",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤 단위",
+        "default": "명",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "한 번 온 손님이 {또} 와요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m79",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "손님 설문",
+          "h": "다시 오겠다고 답한 손님",
+          "n": "7",
+          "pre": "10명 중",
+          "unit": "명",
+          "sub": "한 번 온 손님이 {또} 와요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

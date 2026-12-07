@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m31",
+  "legacyId": "M31",
+  "name": "목표를 넘는 선 그래프",
+  "description": "숫자를 잇는 선이 위로 올라가 목표선을 지나가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "vals",
+    "labs",
+    "goal",
+    "gl",
+    "unit",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "월별 팔로워",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "여섯 달의 기록",
+        "maxLength": 250
+      },
+      "vals": {
+        "type": "string",
+        "title": "달마다의 숫자(띄어 써서 3~12개)",
+        "default": "120 150 140 210 330 420",
+        "maxLength": 250
+      },
+      "labs": {
+        "type": "string",
+        "title": "아래 이름표(숫자와 같은 개수, 띄어 쓰기)",
+        "default": "1월 2월 3월 4월 5월 6월",
+        "maxLength": 250
+      },
+      "goal": {
+        "type": "string",
+        "title": "목표 숫자",
+        "default": "300",
+        "maxLength": 250
+      },
+      "gl": {
+        "type": "string",
+        "title": "목표선 이름",
+        "default": "목표",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤 단위",
+        "default": "명",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "목표를 넘는 순간 뜨는 이름표",
+        "default": "목표 달성",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.2
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m31",
+        "start": 0,
+        "end": 6.2,
+        "layer": "front",
+        "params": {
+          "k": "월별 팔로워",
+          "h": "여섯 달의 기록",
+          "vals": "120 150 140 210 330 420",
+          "labs": "1월 2월 3월 4월 5월 6월",
+          "goal": "300",
+          "gl": "목표",
+          "unit": "명",
+          "tag": "목표 달성"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.166666666666667
+}

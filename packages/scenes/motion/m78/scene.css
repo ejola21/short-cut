@@ -1,0 +1,23 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1000px 900px at 88% 8%,#E4FAF0,#C6F0DF 70%)}
+.k{left:90px;top:236px;font:700 34px "Galmuri11";color:#3F8A70}
+.h{left:90px;top:290px;font-weight:900;font-size:92px;line-height:1.1;letter-spacing:-.045em;color:#0E3B2E;white-space:nowrap}
+.lg{top:440px;height:52px;font-weight:800;font-size:42px;line-height:52px;color:#0E3B2E;white-space:nowrap}
+.lg i{display:inline-block;width:38px;height:38px;border-radius:10px;margin-right:14px;vertical-align:-5px}
+.gl{left:90px;width:900px;height:0;border-top:3px dashed rgba(14,59,46,.14)}
+#base{left:70px;top:1530px;width:940px;height:6px;border-radius:3px;background:#0E3B2E;transform-origin:0 50%}
+.grp{top:830px;width:190px;height:700px}
+.bar{bottom:0;width:88px;border-radius:16px 16px 0 0;overflow:hidden}
+.ba{left:0;background:#8DCCB3}.bb{left:102px;background:#0E3B2E}
+.gain{left:0;right:0;top:0;background:#FF5A3C}
+.v{width:104px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.va{left:-8px;font-weight:800;font-size:36px;color:#4E9079}.vb{left:94px;font-weight:900;font-size:46px;color:#0E3B2E}
+.nm{left:-22px;width:234px;top:726px;text-align:center;font-weight:800;font-size:48px;line-height:1.1;letter-spacing:-.03em;color:#0E3B2E;white-space:nowrap}
+#tag{top:556px;height:176px;padding:0 38px;border-radius:34px;background:#FF5A3C;color:#fff;text-align:center;white-space:nowrap;box-shadow:0 18px 40px rgba(255,90,60,.3)}
+#tag b{display:block;font-weight:900;font-size:86px;line-height:1;letter-spacing:-.03em;margin-top:22px;font-variant-numeric:tabular-nums}
+#tag s{display:block;text-decoration:none;font-weight:800;font-size:40px;line-height:1;margin-top:10px;opacity:.95}
+#tail{width:30px;height:30px;background:#FF5A3C;border-radius:5px;top:156px;transform:rotate(45deg)}
+#lead{width:0;border-left:5px dashed #FF5A3C;margin-left:-2px}

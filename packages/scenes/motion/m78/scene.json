@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m78",
+  "legacyId": "M78",
+  "name": "두 색 막대 비교",
+  "description": "두 색 막대가 자라며 두 숫자의 차이를 보여 줘요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "차트",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "la",
+    "lb",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "unit",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "지난달과 견주기",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "무엇이 더 팔렸을까",
+        "maxLength": 250
+      },
+      "la": {
+        "type": "string",
+        "title": "흐린 막대 이름",
+        "default": "지난달",
+        "maxLength": 250
+      },
+      "lb": {
+        "type": "string",
+        "title": "진한 막대 이름",
+        "default": "이번 달",
+        "maxLength": 250
+      },
+      "p1": {
+        "type": "string",
+        "title": "첫째 쌍: 이름 지난값 이번값(띄어 쓰기)",
+        "default": "커피 120 150",
+        "maxLength": 250
+      },
+      "p2": {
+        "type": "string",
+        "title": "둘째 쌍: 이름 지난값 이번값",
+        "default": "빵 90 170",
+        "maxLength": 250
+      },
+      "p3": {
+        "type": "string",
+        "title": "셋째 쌍: 이름 지난값 이번값",
+        "default": "쿠키 70 85",
+        "maxLength": 250
+      },
+      "p4": {
+        "type": "string",
+        "title": "넷째 쌍: 이름 지난값 이번값",
+        "default": "음료 140 160",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "증가 폭 뒤 단위",
+        "default": "개",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "증가 폭 아래 작은 줄",
+        "default": "가장 많이 늘었어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m78",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "지난달과 견주기",
+          "h": "무엇이 더 팔렸을까",
+          "la": "지난달",
+          "lb": "이번 달",
+          "p1": "커피 120 150",
+          "p2": "빵 90 170",
+          "p3": "쿠키 70 85",
+          "p4": "음료 140 160",
+          "unit": "개",
+          "tag": "가장 많이 늘었어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

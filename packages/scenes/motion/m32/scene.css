@@ -1,0 +1,18 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#FFD60A}#dots{inset:-80px;background-image:radial-gradient(rgba(20,20,20,.09) 5px,transparent 6px);background-size:44px 44px}
+.h{left:90px;top:236px;font-weight:900;font-size:84px;letter-spacing:-.04em;color:#141414;white-space:nowrap}
+.card{border-radius:52px}
+#ca{left:90px;top:450px;width:740px;height:340px;background:#FFFBEA;transform-origin:30% 50%}
+#cb{left:90px;top:1010px;width:900px;height:460px;background:#141414;transform-origin:50% 50%;box-shadow:0 30px 60px rgba(90,70,0,.28)}
+.lb{left:44px;top:40px;height:66px;padding:0 26px;border-radius:33px;font-weight:800;font-size:38px;line-height:66px;white-space:nowrap}
+#ca .lb{background:#141414;color:#FFFBEA}#cb .lb{background:#FFD60A;color:#141414;top:48px;left:50px}
+.n{white-space:nowrap;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#na{left:44px;top:122px;height:190px;line-height:190px;font-size:150px;color:#A79A66}#nb{left:50px;top:140px;height:290px;line-height:290px;font-size:240px;color:#FFD60A;transform-origin:0 60%}
+#rope{top:790px;width:10px;margin-left:-5px;background:repeating-linear-gradient(#141414 0 16px,transparent 16px 30px)}
+#arr{top:835px;width:130px;height:130px;border-radius:50%;background:#141414}#arr svg{position:absolute;left:0;top:0;width:130px;height:130px}#arr path{fill:none;stroke:#FFD60A;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+#chip{top:835px;height:130px;padding:0 46px;border-radius:65px;background:#FF3B1F;color:#fff;font-weight:900;font-size:84px;line-height:130px;letter-spacing:-.03em;white-space:nowrap;transform-origin:20% 60%}
+.ray{width:10px;height:44px;margin:-22px 0 0 -5px;border-radius:5px;background:#141414}
+.last{left:90px;top:1540px;font-weight:800;font-size:62px;letter-spacing:-.03em;color:#141414;white-space:nowrap}.last em{font-style:normal;background:#141414;color:#FFD60A;padding:0 14px;border-radius:14px}

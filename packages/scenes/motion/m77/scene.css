@@ -1,0 +1,18 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(900px 700px at 50% 4%,#27323A,#12171B 72%)}
+.k{top:246px;font:700 34px "Galmuri11";color:#8593A0}
+.h{top:300px;font-weight:900;font-size:90px;line-height:1.1;letter-spacing:-.04em;color:#F3F5F6;white-space:nowrap}
+#panel{left:50px;top:480px;width:980px;height:1150px;border-radius:64px;background:#1D252B;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),0 50px 90px rgba(0,0,0,.35)}
+#g{left:0;top:0;width:1080px;height:1920px;overflow:visible}
+#g path{fill:none;stroke-linecap:butt}
+.tk{stroke:#5B6873;stroke-width:5;stroke-linecap:round}
+.end{width:200px;margin-left:-100px;text-align:center;font:700 34px "Galmuri11";color:#7D8B97}
+#num{top:1086px;font-weight:900;font-size:210px;line-height:1;letter-spacing:-.05em;white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:50% 60%}
+#num .unit{font-size:.36em;letter-spacing:0;margin-left:10px;color:#8593A0}
+.chip{top:1352px;width:270px;height:96px;border-radius:48px;border:3px solid #3A464F;color:#8593A0;font-weight:800;font-size:46px;line-height:90px;text-align:center;white-space:nowrap}
+.chip i{display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:14px;vertical-align:5px}
+.say{top:1496px;font-weight:600;font-size:52px;line-height:1.2;letter-spacing:-.03em;color:#C5CDD4;white-space:nowrap}
+.say em{font-style:normal;font-weight:900;color:var(--zc)}
