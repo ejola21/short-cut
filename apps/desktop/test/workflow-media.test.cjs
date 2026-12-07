@@ -94,3 +94,47 @@ test('설정 응답과 파일에는 키가 들어가지 않고 공급자 응답�
   assert.equal((await call('PUT', '/v1/secrets/openai-api', { key: null })).body.saved, false)
   assert.equal(await credentials.get('openai-api'), undefined)
 })
+
+test('보관함이 늦게 열리면 2초 안에 안전하게 응답하고 늦은 키는 저장하지 않는다', async (t) => {
+  const { readFile } = require('node:fs/promises')
+  const { setTimeout: delay } = require('node:timers/promises')
+  const { createDesktopSettings } = require('../src/main/engine/settings-ui.ts')
+  const { composeCredentials } = require('../src/main/engine/compose/credentials.ts')
+  const root = await mkdtemp(join(tmpdir(), 'shortcut-key-timeout-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const paths = enginePaths(root)
+  let locked = false
+  const finished = Promise.withResolvers()
+  const cipher = {
+    usable: () => true,
+    encrypt: async (key) => {
+      if (locked) await finished.promise
+      return Buffer.from(key).map((byte) => byte ^ 42)
+    },
+    decrypt: async (bytes) => Buffer.from(bytes).map((byte) => byte ^ 42).toString(),
+  }
+  const credentials = composeCredentials(paths.composeCredentials, cipher)
+  const settings = await createDesktopSettings(paths, root, credentials, false)
+  const call = (method, path, body) => invokeEngineRoute(settings.route, method, path, body)
+  const route = '/v1/secrets/anthropic-api'
+  await credentials.set('anthropic-api', 'demo-first-example-1234')
+  locked = true
+  const ran = performance.now()
+  const started = call('PUT', route, { key: 'demo-replacement-example-5678' })
+  const keepAlive = delay(2_000, undefined, { signal: t.signal }).catch(() => undefined)
+  try {
+    assert.equal((await call('GET', '/v1/settings')).status, 200)
+    const rejected = await started
+    assert.equal(rejected.status, 503)
+    assert.equal(rejected.body.error.code, 'storage_unavailable')
+    assert.ok(performance.now() - ran < 2_000)
+  } finally { finished.resolve(); await keepAlive }
+  assert.equal(await credentials.masked('anthropic-api'), 'demo…1234')
+  locked = false
+  assert.deepEqual((await call('PUT', route, { key: 'demo-retry-example-9876' })).body, { saved: true })
+  const state = (await call('GET', '/v1/providers')).body.find(({ id }) => id === 'anthropic-api')
+  assert.deepEqual(state, { id: 'anthropic-api', status: 'ready', masked: 'demo…9876' })
+  assert.doesNotMatch(await readFile(paths.composeCredentials.file, 'utf8'), /demo-retry-example-9876/u)
+  assert.deepEqual((await call('PUT', route, { key: null })).body, { saved: false })
+  assert.equal(await credentials.get('anthropic-api'), undefined)
+})

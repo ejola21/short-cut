@@ -18,7 +18,7 @@ export interface ComposeProvider {
   detect(signal?: AbortSignal, trackChild?: ProviderContext['trackChild']): Promise<{ available: boolean; reason?: string; version?: string }>
   complete(request: ProviderRequest, context: ProviderContext): Promise<Completion>
 }
-export type Credentials = { get(provider: ApiProviderId): Promise<string | undefined> }
+export type Credentials = { get(provider: ApiProviderId): Promise<string | undefined>; has?(provider: ApiProviderId): Promise<boolean> }
 type Model = (id: ProviderId, tier: Tier) => string | undefined
 const limit = 1024 * 1024
 export const providerTokenLimit = 8_000
@@ -211,7 +211,8 @@ export function apiProvider(id: ApiProviderId, model: Model, credentials: Creden
     id,
     async detect(signal) {
       signal?.throwIfAborted()
-      return await credentials.get(id) ? { available: true } : { available: false, reason: 'API 키를 등록해 주세요.' }
+      return await (credentials.has?.(id) ?? credentials.get(id))
+        ? { available: true } : { available: false, reason: 'API 키를 등록해 주세요.' }
     },
     async complete(request, context) {
       const key = await credentials.get(id)

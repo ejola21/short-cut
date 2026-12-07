@@ -89,10 +89,10 @@ async function startEngineHost(): Promise<void> {
     .then((data) => JSON.parse(data)).catch(() => undefined)
   const paths = enginePaths(dataDirectory)
   const credentials = composeCredentials(paths.composeCredentials, {
-    usable: () => safeStorage.isEncryptionAvailable() &&
+    usable: async () => await safeStorage.isAsyncEncryptionAvailable() &&
       (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
-    encrypt: (key) => safeStorage.encryptString(key),
-    decrypt: (encrypted) => safeStorage.decryptString(encrypted),
+    encrypt: (key) => safeStorage.encryptStringAsync(key),
+    decrypt: async (encrypted) => (await safeStorage.decryptStringAsync(encrypted)).result,
   })
   uiSettings = await createDesktopSettings(paths, join(app.getPath('videos'), 'short-cut'), credentials,
     !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__, app.getVersion() === '0.2.0'

@@ -99,6 +99,7 @@ export const ko = {
   reportSaved: '문제 보고 파일을 저장했어요. 필요한 곳에 직접 보내 주세요.', reportFailed: '파일을 열거나 저장하지 못했어요. 다른 폴더에서 다시 시도해 주세요.', logs: '앱 기록 폴더 열기',
   // wording-allow: AI 서비스에서 발급하는 이름이라 API 키를 그대로 쓴다.
   key: 'API 키', storeKey: '키 저장', removeKey: '키 지우기', keyPlaceholder: '새 키 입력',
+  keyUnreadable: '저장된 키를 읽지 못했어요. 키를 다시 넣어 주세요.',
   priorityUp: '먼저 쓰기', priorityDown: '나중에 쓰기', consent: 'AI 사용 동의', noConsent: '아직 동의하지 않았어요.',
   revoke: '동의 철회', allow: '동의하고 계속', local: 'AI 없이 만들기',
   consentTitle: 'AI에 대본 글을 보내도 될까요?',

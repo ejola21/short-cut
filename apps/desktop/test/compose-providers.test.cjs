@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const { createServer } = require('node:http')
+const { createCipheriv, createDecipheriv, randomBytes } = require('node:crypto')
 const { mkdtemp, readFile, rm, writeFile } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
@@ -98,4 +99,46 @@ test('키 파일에는 암호문만 쓰고 출시 게이트는 양쪽 확인과 
   assert.equal(canReleaseCli(false, anthropic + '\n' + openai), false)
   assert.equal(canReleaseCli(true, anthropic), false)
   assert.equal(canReleaseCli(true, anthropic + '\n' + openai), true)
+})
+
+test('키가 없는 연결은 운영체제 보관함을 열지 않는다', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-empty-keys-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const file = join(directory, 'keys.json')
+  let calls = 0
+  const keys = composeCredentials({ file, temp: file + '.tmp' }, {
+    usable: () => { calls++; throw new Error('locked') },
+    encrypt: () => assert.fail('no key to encrypt'), decrypt: () => assert.fail('no key to decrypt'),
+  })
+  assert.equal(await keys.masked('anthropic-api'), undefined)
+  assert.equal(await keys.masked('openai-api'), undefined)
+  assert.equal(calls, 0)
+})
+
+test('이전 서명의 암호문, 복호화 예외와 키체인 거부는 해당 연결의 키만 지운다', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-rejected-keys-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const file = join(directory, 'keys.json')
+  const oldKey = randomBytes(32), newKey = randomBytes(32), nonce = randomBytes(12)
+  const encrypt = createCipheriv('aes-256-gcm', oldKey, nonce)
+  const ciphertext = Buffer.concat([encrypt.update('demo-legacy-test-only'), encrypt.final()])
+  const tag = encrypt.getAuthTag()
+  for (const cause of ['different-key', 'decrypt-failure', 'access-denied']) {
+    await writeFile(file, JSON.stringify({ 'anthropic-api': ciphertext.toString('base64'), 'openai-api': 'other-ciphertext' }))
+    const keys = composeCredentials({ file, temp: file + '.tmp' }, {
+      usable: async () => cause !== 'access-denied',
+      encrypt: () => assert.fail('read should not encrypt'),
+      decrypt: async (bytes) => {
+        if (cause === 'decrypt-failure') throw new Error('test vault error')
+        const decrypt = createDecipheriv('aes-256-gcm', newKey, nonce)
+        decrypt.setAuthTag(tag)
+        return Buffer.concat([decrypt.update(bytes), decrypt.final()]).toString()
+      },
+    })
+    assert.equal(await keys.has('anthropic-api'), true)
+    assert.deepEqual(await keys.keyStatus('anthropic-api'), { masked: '…', unreadable: false })
+    assert.equal(await keys.get('anthropic-api'), undefined)
+    assert.deepEqual(await keys.keyStatus('anthropic-api'), { masked: undefined, unreadable: true })
+    assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), { 'openai-api': 'other-ciphertext' })
+  }
 })

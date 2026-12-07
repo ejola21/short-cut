@@ -50,10 +50,7 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
     if (!detecting && Date.now() - checked > 10_000) {
       detecting = Promise.all(config.providers.map(async (provider): Promise<ProviderStatus> => {
         const id = provider.id
-        if (id === 'anthropic-api' || id === 'openai-api') {
-          const masked = await credentials.masked(id)
-          return { id, status: masked ? 'ready' : 'key', masked }
-        }
+        if (id === 'anthropic-api' || id === 'openai-api') return { id, status: 'key' }
         if (!cliAllowed) return { id, status: 'disabled' }
         const status = await provider.detect().catch(() => ({ available: false, version: undefined }))
         return { id, status: status.available ? 'ready' : status.version ? 'login' : 'missing' }
@@ -80,7 +77,12 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
     }
     if (method === 'GET' && url.pathname === '/v1/providers') {
       refresh()
-      return { status: 200, body: providers }
+      return { status: 200, body: await Promise.all(providers.map(async (provider): Promise<ProviderStatus> => {
+        const { id } = provider
+        if (id !== 'anthropic-api' && id !== 'openai-api') return provider
+        const { masked, unreadable } = await credentials.keyStatus(id)
+        return { id, status: masked ? 'ready' : 'key', masked, ...(unreadable && { unreadable }) }
+      })) }
     }
     const id = url.pathname.split('/').at(-1)
     if (method === 'PUT' && (id === 'anthropic-api' || id === 'openai-api')) {
@@ -88,11 +90,6 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
       try { await credentials.set(id, body.key?.trim() || undefined) } catch {
         throw new ApiError(503, 'storage_unavailable', '키를 저장할 수 없습니다.')
       }
-      checked = 0
-      const masked = await credentials.masked(id)
-      providers = providers.map((item) => item.id === id ? { id, status: masked ? 'ready' : 'key', masked } : item)
-      if (detecting) void detecting.finally(() => { checked = 0; refresh() })
-      else refresh()
       return { status: 200, body: { saved: Boolean(body.key?.trim()) } }
     }
     throw notFound()

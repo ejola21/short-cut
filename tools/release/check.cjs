@@ -25,14 +25,25 @@ async function install(dmg, work) {
   return installed
 }
 
-async function cleanRun(installed, work, url, unicode = false, checkUse) {
+async function launchInstalled(installed, work, url, unicode) {
   const home = join(work, unicode ? '한글 사용자' : 'ascii-user')
   const profile = join(home, 'Library', 'Application Support', 'short-cut')
   await mkdir(profile, { recursive: true })
-  const app = await _electron.launch({ executablePath: join(installed, 'Contents/MacOS/short-cut'),
+  return _electron.launch({ executablePath: join(installed, 'Contents/MacOS/short-cut'),
     args: ['--user-data-dir=' + profile, '--model-mirror=' + url], env: {
       ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, 'config'), XDG_CACHE_HOME: join(home, 'cache'),
     }, timeout: 45_000 })
+}
+
+// Send a keyboard action once the control is visible and enabled.
+async function activate(locator) {
+  const enabled = locator.and(locator.page().locator(':not(:disabled):not([aria-disabled="true"])'))
+  await enabled.waitFor({ state: 'visible' })
+  await enabled.press('Enter')
+}
+
+async function cleanRun(installed, work, url, unicode = false, checkUse) {
+  const app = await launchInstalled(installed, work, url, unicode)
   const page = await app.firstWindow()
   page.setDefaultTimeout(180_000)
   const call = (method, path, body) => page.evaluate(({ method, path, body }) => window.shortcut.api.request(method, path, body), { method, path, body })
@@ -87,4 +98,4 @@ async function main() {
   } finally { await new Promise((done) => server.close(done)) }
 }
 if (require.main === module) main().catch((error) => { console.error(error.name, error.message); process.exitCode = 1 })
-module.exports = { install, cleanRun, root }
+module.exports = { install, cleanRun, launchInstalled, activate, root }
