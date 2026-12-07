@@ -3,8 +3,10 @@ import { placeByFace } from '../../_kit/face-anchor.mjs'
 import { safeArea } from '../../_kit/safe-area.mjs'
 import { card } from '../../_kit/ui.mjs'
 import { appendEmojiText } from '../../_kit/emoji/index.mjs'
+import { tasks } from './tasks.mjs'
 
 export function create(host, ctx) {
+  if (ctx.params.look === 'tasks') return tasks(host, ctx)
   const list = card()
   const items = ctx.params.text.split('|').filter(Boolean).slice(0, 5)
   const width = 0.5

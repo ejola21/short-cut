@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.dm",
+  "name": "DM 창",
+  "description": "키워드가 전송되면 답장이 입력되고 자료 링크가 와요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "cta"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "front",
+  "legacyId": "R87",
+  "stills": [
+    {
+      "at": "start",
+      "crop": "face"
+    }
+  ],
+  "sfx": {
+    "reelycut": "dm-chat"
+  },
+  "textSlots": [
+    "text",
+    "reply",
+    "link",
+    "name"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 80,
+        "default": "연습",
+        "title": "화면 글자"
+      },
+      "reply": {
+        "type": "string",
+        "maxLength": 240,
+        "default": "보내 드렸어요! 여기에서 영어 표현을 연습해 보세요.",
+        "title": "답장"
+      },
+      "link": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "📎 영어표현_연습자료.zip",
+        "title": "자료 링크"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "@내계정",
+        "title": "이름"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.dm",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "연습",
+          "reply": "보내 드렸어요! 여기에서 영어 표현을 연습해 보세요.",
+          "link": "📎 영어표현_연습자료.zip",
+          "name": "@내계정"
+        }
+      }
+    ]
+  },
+  "sampleAt": 2.4
+}

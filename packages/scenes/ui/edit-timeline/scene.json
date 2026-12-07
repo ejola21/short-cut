@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.edit-timeline",
+  "name": "편집 타임라인",
+  "description": "붉은 방 위 편집 막대 사이로 재생선이 움직여요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "legacyId": "R36",
+  "companions": [
+    {
+      "sceneId": "ui.edit-timeline",
+      "params": {
+        "part": "front"
+      },
+      "layer": "front"
+    }
+  ],
+  "textSlots": [
+    "text",
+    "sub",
+    "tc",
+    "song"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "영상 편집",
+        "title": "화면 글자"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "편집하는 중",
+        "title": "보조 글자"
+      },
+      "tc": {
+        "type": "string",
+        "maxLength": 24,
+        "default": "REC",
+        "title": "녹화 표시"
+      },
+      "song": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "",
+        "title": "소리 이름"
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7,
+        "default": "#ff342c",
+        "pattern": "^#[A-Fa-f0-9]{6}$"
+      },
+      "part": {
+        "type": "string",
+        "enum": [
+          "back",
+          "front"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.edit-timeline",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "영상 편집",
+          "sub": "편집하는 중",
+          "tc": "REC",
+          "song": "",
+          "color": "#ff342c"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

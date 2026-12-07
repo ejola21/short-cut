@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.tier-list",
+  "name": "순위 표",
+  "description": "색이 다른 순위 표가 나타나고 가장 높은 칸에 첫 항목이 날아와요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "behindMask": "head",
+  "legacyId": "R29",
+  "textSlots": [
+    "title",
+    "item",
+    "others"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "영어 표현 연습법",
+        "title": "제목"
+      },
+      "item": {
+        "type": "string",
+        "maxLength": 80,
+        "default": "따라 말하기",
+        "title": "첫 번째 항목"
+      },
+      "others": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "예문 쓰기|듣고 읽기|단어 외우기|그냥 보기",
+        "title": "나머지 항목"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.tier-list",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "title": "영어 표현 연습법",
+          "item": "따라 말하기",
+          "others": "예문 쓰기|듣고 읽기|단어 외우기|그냥 보기"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

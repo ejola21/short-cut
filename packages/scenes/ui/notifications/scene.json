@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.notifications",
+  "name": "메시지와 알림",
+  "description": "새 메시지나 확인 알림이 화면 위쪽에 하나씩 쌓여요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "presets": [
+    {
+      "id": "imessage",
+      "name": "메시지 알림",
+      "legacyId": "R44",
+      "options": {
+        "look": "imessage"
+      },
+      "sfx": {
+        "reelycut": "messages"
+      }
+    },
+    {
+      "id": "toast",
+      "name": "짧은 알림",
+      "legacyId": "R92",
+      "options": {
+        "look": "toast",
+        "text": "✅ 팔로우 완료|💬 댓글 남김|📩 DM 도착"
+      },
+      "sfx": {
+        "reelycut": "toast"
+      }
+    }
+  ],
+  "textSlots": [
+    "text",
+    "title"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "look": {
+        "type": "string",
+        "enum": [
+          "imessage",
+          "toast"
+        ],
+        "default": "imessage"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "팔로우 완료|댓글: 연습|DM이 도착했어요",
+        "title": "화면 글자"
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "메시지",
+        "title": "제목"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.notifications",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "look": "imessage",
+          "text": "팔로우 완료|댓글: 연습|DM이 도착했어요",
+          "title": "메시지"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8,
+  "sfx": {
+    "reelycut": "messages"
+  }
+}
