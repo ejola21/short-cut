@@ -4,6 +4,62 @@ const { createHash } = require('node:crypto')
 const { resolve } = require('node:path')
 const { openCompositor } = require('../out/main/compositor.js')
 
+async function checkCoverInk(directory, params) {
+  const { create } = await import('/scenes/' + directory + '/scene.js')
+  const root = document.createElement('div')
+  const cover = create(root, { params })
+  await cover.ready
+  cover.seek(0.5)
+  const [moving, fixed] = [...root.querySelectorAll('canvas')].map((canvas) => canvas.getContext('2d'))
+  const pixels = (ink, x, y, w, h) => ink.getImageData(x, y, w, h).data
+  const hasInk = (data) => data.some((byte, index) => index % 4 === 3 && byte !== 0)
+  const rgb = (hex) => hex.match(/[a-f0-9]{2}/gi).map((pair) => Number.parseInt(pair, 16))
+  const matches = (data, index, color) => color.every((channel, offset) => Math.abs(channel - data[index + offset]) <= 3) &&
+    data[index + 3] > 225
+  const hasColor = (data, color) => {
+    for (let i = 0; i < data.length; i += 4) if (matches(data, i, color)) return true
+    return false
+  }
+  const luminance = (color) => color.map((n) => n / 255).reduce((sum, n, i) =>
+    sum + [0.2126, 0.7152, 0.0722][i] * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4), 0)
+  const contrast = (first, second) => {
+    const [a, b] = [luminance(first), luminance(second)].sort((a, b) => b - a)
+    return (a + 0.05) / (b + 0.05)
+  }
+
+  const panel = params.panel ? [235, 233, 228] : rgb(params.background)
+  const y = !params.panel ? 600 : params.titleFont === 'nanum-pen' ? 900 : 940
+  const badge = pixels(moving, 120, y + 50, 650, 62)
+  const title = pixels(moving, 120, y + 138, 770, 260)
+  const sub = pixels(moving, 120, y + 398, 770, 95)
+  const footer = pixels(fixed, 110, 1486, 830, 50)
+  const badgeInk = rgb(params.badgeColor)
+  const badgeFill = rgb(params.badgeBackground)
+  const accent = rgb(params.highlightColor)
+  const text = rgb(params.panel ? '#191919' : '#FFFFFF')
+  const subInk = rgb(params.panel ? '#555555' : '#BEBEBE')
+  const white = rgb('#FFFFFF')
+  const black = rgb('#000000')
+  // Light gold uses a dark outline on the panel. Look for dark edge pixels next to its gold fill.
+  const outlined = contrast(accent, panel) < 3
+  let edge = false
+  for (let i = 0; outlined && i < title.length; i += 4) {
+    if (matches(title, i, accent) && [-8, -4, 4, 8, -3080, 3080].some((offset) => matches(title, i + offset, text))) {
+      edge = true
+      break
+    }
+  }
+  return {
+    safe: [moving, fixed].every((ink) => !hasInk(pixels(ink, 940, 0, 140, 1920)) &&
+      !hasInk(pixels(ink, 0, 0, 1080, 154)) && !hasInk(pixels(ink, 0, 1536, 1080, 384))),
+    badge: hasColor(badge, badgeInk) && hasColor(badge, badgeFill) && contrast(badgeInk, badgeFill) >= 4.5,
+    title: hasColor(title, text) && contrast(text, panel) >= 3,
+    highlight: hasColor(title, accent) && (!outlined || (edge && contrast(accent, text) >= 3)),
+    sub: hasColor(sub, subInk) && contrast(subInk, panel) >= 4.5,
+    footer: hasColor(footer, white) && hasColor(footer, black) && contrast(white, black) >= 4.5,
+  }
+}
+
 app.disableHardwareAcceleration()
 app.commandLine.appendSwitch('force-device-scale-factor', '1')
 app.setPath('userData', process.argv[2])
@@ -122,6 +178,29 @@ app.whenReady().then(async () => {
     for (const scene of overlays) {
       const item = scene.sample?.items[0] ?? { id: 'sample', sceneId: scene.id, start: 0, end: 2, params: {} }
       const plan = { seed: 42, output, items: [item] }
+      if (scene.id === 'full.broll-cover') {
+        const finished = new Set()
+        for (const { id, params } of scene.presets) {
+          const preset = { ...plan, items: [{ ...item, params }] }
+          assert.deepEqual((await compositor.setup(preset, transcript, track)).warnings, [], id)
+          const hashes = []
+          for (const time of [0.15, 0.5, 0.15, 0.5, item.end - 1 / 30]) {
+            hashes.push(await capture(scene, time, hashes.length === 1))
+          }
+          const [early, final, repeated, settled, last] = hashes
+          assert.notEqual(early, final, id)
+          assert.equal(early, repeated, id)
+          assert.equal(final, settled, id)
+          assert.equal(final, last, id)
+          const ink = await compositor.window.webContents.executeJavaScript(
+            `(${checkCoverInk})(${JSON.stringify(scene.directory)}, ${JSON.stringify(params)})`)
+          for (const [check, pass] of Object.entries(ink)) assert.ok(pass, `${id} ${check}`)
+          finished.add(final)
+          console.log(`${scene.id}/${id}: ${early} ${final}`)
+        }
+        assert.equal(finished.size, 6)
+        continue
+      }
       const time = scene.sampleAt ?? 0.7
       const alternate = scene.id === 'fx.title-basic' ? 0.2 : Math.min(item.end - 0.02, time + 0.4)
       assert.deepEqual((await compositor.setup(plan, transcript, track)).warnings, [])

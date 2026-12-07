@@ -36,10 +36,11 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
     for (const name of await readdir(new URL(category + '/', scenes), { withFileTypes: true })) {
       if (!name.isDirectory() || name.name === 'templates') continue
       const path = directory + category + '/' + name.name + '/scene.json'
-      const { name: title, description } = await json(path)
+      const { name: title, description, presets } = await json(path)
       assert.ok(title && description, path)
       check(title, path)
       check(description, path)
+      for (const preset of presets ?? []) check(preset.name, path)
     }
   }
   for (const name of await readdir(new URL('card/templates/', scenes))) {
