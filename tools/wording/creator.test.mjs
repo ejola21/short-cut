@@ -60,6 +60,10 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
       check(group, path)
     }
   }
+  const gallery = directory + '_kit/card-gallery.mjs'
+  for (const [literal] of (await read(gallery)).matchAll(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/gsu)) {
+    check(literal, gallery)
+  }
 })
 
 test('외부 확장에서 사용자에게 표시하는 안내와 오류에 개발 용어가 없다', async () => {

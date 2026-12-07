@@ -78,7 +78,7 @@ const luminance = (color) => channels(color).reduce((result, channel, i) => {
   const c = channel / 255
   return result + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 }, 0)
-export function contrast(a, b) {
+function contrast(a, b) {
   const samples = [luminance(a), luminance(b)]
   return (Math.max(...samples) + 0.05) / (Math.min(...samples) + 0.05)
 }
@@ -128,26 +128,35 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
     [token('surface', '#FFFFFF'), token('text', '#111111'), token('accent', '#146044'), token('text', '#111111'), token('surface', '#FFFFFF')]
   const screen = place(root, 0, 0, 1080, 1350, { background: bg, overflow: 'hidden' })
   const scratch = document.createElement('canvas').getContext('2d')
+  const warnings = []
   const dark = luminance(bg) < 0.35
   const isDarkPanel = panel === 'scrim' || panel === 'neon'
   const actualBase = panel === 'card' ? surface : panel === 'note' ? (dark ? surface : '#FFF0A8')
     : panel === 'lined' && !dark ? '#FFFDF5' : bg
   const bodyInk = isDarkPanel ? '#FFFFFF' : readable(ink, actualBase)
   const muted = isDarkPanel ? '#EEEEEE' : readable(sub, actualBase)
-  const highlight = isDarkPanel ? '#FFFFFF' : readable(accent, actualBase)
+  const highlight = readable(accent, isDarkPanel ? '#454545' : actualBase)
   const titleFont = layout.title ?? 'display'
   const bodyFont = layout.body ?? 'body'
+  const images = new Map()
+  const imageKeys = [params.image, params.imageBefore, params.imageAfter, ...(params.gridImages ?? [])]
   const ready = Promise.all([
     ...Object.values(fonts).map(([family, weight]) => document.fonts.load(`${weight} 50px ${family}`, '한글 Aa “')),
-    ...[params.image, params.imageBefore, params.imageAfter, ...(params.gridImages ?? [])].map(asset).filter(Boolean).map((path) => {
+    ...imageKeys.filter((key) => asset(key)).map((key) => {
       const image = new Image()
-      image.src = path
+      image.alt = ''
+      Object.assign(image.style, { display: 'block', width: '100%', height: '100%', objectFit: 'cover' })
+      image.src = asset(key)
+      if (!images.has(key)) images.set(key, [])
+      images.get(key).push(image)
       return image.decode()
     }),
   ])
 
   function seek() {
+    warnings.length = 0
     screen.replaceChildren()
+    const imagePositions = new Map()
     let layer = screen
     let used = 0
     const box = (left, y, w, h, fill, radius = 0, style) => {
@@ -157,12 +166,17 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
     const ellipse = (left, y, size, fill, style) => box(left, y, size, size, fill, size, style)
     const line = (left, y, w, h = 3, fill = accent) => box(left, y, w, h, fill)
     function photo(left, y, w, h, key, radius = 24, offset = 0) {
-      const url = asset(key)
+      const position = imagePositions.get(key) ?? 0
+      const image = images.get(key)?.[position]
+      if (image) {
+        imagePositions.set(key, position + 1)
+        box(left, y, w, h, bg, radius, { overflow: 'hidden' }).append(image)
+        return
+      }
       const index = (config.index ?? 0) + offset
       const from = mix(accent, '#000000', 0.35)
       const to = mix(accent, dark ? bg : '#FFFFFF', 0.55)
-      const background = url ? `center / cover url("${url}")` :
-        `radial-gradient(ellipse at ${20 + index % 3 * 4}% 30%, ${rgba(accent, 0.45)}, transparent 48%), radial-gradient(ellipse at 75% 25%, #FFFFFF40, transparent 46%), linear-gradient(${from}, ${to})`
+      const background = `radial-gradient(ellipse at ${20 + index % 3 * 4}% 30%, ${rgba(accent, 0.45)}, transparent 48%), radial-gradient(ellipse at 75% 25%, #FFFFFF40, transparent 46%), linear-gradient(${from}, ${to})`
       box(left, y, w, h, background, radius)
     }
     function text(value, left, y, w, limit, options = {}) {
@@ -175,7 +189,13 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
       const { fontBoundingBoxAscent, fontBoundingBoxDescent } = scratch.measureText(plain)
       const lh = Math.max(requestedHeight, (fontBoundingBoxAscent + fontBoundingBoxDescent + 3) / 100)
       const measure = canvasMeasure(scratch, family, weight)
-      const result = fitText(plain, { width: w * 0.945 - 4, height: limit }, measure, { min: 1, max: size, lineHeight: lh })
+      const bounds = { width: w * 0.945 - 4, height: limit }
+      const fitOptions = { min: Math.min(18, size), max: size, lineHeight: lh }
+      let result = fitText(plain, bounds, measure, fitOptions)
+      if (!result.fits) {
+        warnings.push('긴 글자가 상자에 맞도록 최소 크기보다 작게 줄였어요.')
+        result = fitText(plain, bounds, measure, { ...fitOptions, min: 1 })
+      }
       const h = result.lines.length * result.size * lh
       const element = box(left, y, w, h, background, 0, {
         color, textAlign: align, font: `${weight} ${result.size}px/${lh} ${family}`, whiteSpace: 'pre', overflow: 'hidden',
@@ -231,8 +251,8 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
     function background() {
       switch (panel) {
         case 'scrim':
-          if (params.image) photo(0, 0, 1080, 1350, params.image, 0)
-          box(0, 0, 1080, 1350, 'linear-gradient(#0007, transparent 24%, transparent 30%, #000A 45%, #000E 94%, #111)')
+          photo(0, 0, 1080, 1350, params.image, 0)
+          box(0, 0, 1080, 1350, 'linear-gradient(#000A 0% 10%, transparent 24% 30%, #000A 45%, #000E 94%, #111)')
           break
         case 'neon':
           box(0, 0, 1080, 1350, `linear-gradient(#0002, #0002), radial-gradient(circle at 13% 10%, ${rgba(accent, 0.28)}, transparent 42%), radial-gradient(circle at 90% 92%, ${rgba(accent, 0.22)}, transparent 39%), linear-gradient(${mix(bg, accent, 0.25)}, ${mix(bg, '#000000', 0.4)})`)
@@ -405,10 +425,13 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
       text('VS', 448, 630, 184, 112, { size: 76, font: 'display', color: onColor(a), align: 'center' })
     }
     function rank() {
-      if (params.image) photo(x, top, width, 560, params.image, 28)
-      const rankY = params.image ? top + 360 : top + 70
-      text(params.rank, x + 16, rankY, 480, 245, { size: 220, font: 'display', color: highlight, stroke: Boolean(params.image) })
-      text('위', x + 505, rankY + 120, 95, 80, { size: 48, font: titleFont })
+      photo(x, top, width, 560, params.image, 28)
+      const rankY = top + 360
+      const [family, weight] = fonts.display
+      const numberWidth = canvasMeasure(scratch, family, weight)(String(params.rank), 198)
+      text(params.rank, x + 16, rankY, 480, 245, { size: 198, font: 'display', color: readable(accent, '#111111'), stroke: true })
+      text('위', x + Math.min(505, numberWidth + 44), rankY + 124, 95, 80,
+        { size: 48, font: titleFont, color: '#FFFFFF', stroke: true })
       let y = title(params.title, rankY + 265, 84, 115) + 20
       for (const value of params.body ?? []) {
         const indent = marker(x, y)
@@ -495,5 +518,5 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
     }
   }
 
-  return { ready, seek }
+  return { ready, seek, warnings }
 }

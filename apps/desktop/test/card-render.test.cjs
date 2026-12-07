@@ -23,11 +23,14 @@ test('열일곱 종의 카드가 같은 입력에서 같은 1080×1350 PNG를 �
     slides: group.map(({ id }, index) => ({ id: String(index), cardId: id, params: {} })),
   }, catalog).deck)
   decks.push(catalog.templates.find(({ legacyId }) => legacyId === 'T001').deck)
+  const photoCovers = ['T014', 'T027', 'T041', 'T058', 'T092'].map((number) =>
+    catalog.templates.find(({ legacyId }) => legacyId === number).deck)
   const executable = require('electron')
   const outputs = []
   for (let pass = 0; pass < 2; pass++) {
     const pages = decks.flatMap((deck, group) => deck.slides.map((_, index) =>
       ({ deck, index, file: join(jobDir, `${group}-${index}-${pass}.png`) })))
+    for (const deck of photoCovers) pages.push({ deck, index: 0, file: join(jobDir, `${deck.legacyId}-${pass}.png`) })
     await renderCardPages({ executable, appPath: resolve(__dirname, '..') },
       { jobDir, signal: t.signal, trackChild: () => () => {}, warn: (warnings) => assert.deepEqual(warnings, []) }, pages)
     const paths = pages.map(({ file }) => file)

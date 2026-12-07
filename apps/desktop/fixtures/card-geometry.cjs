@@ -66,5 +66,15 @@ app.whenReady().then(async () => {
         }
       }
     }
+    const warnings = await compositor.window.webContents.executeJavaScript(`(async () => {
+      const { create } = await import('/scenes/card/text/scene.js')
+      const root = document.createElement('section')
+      document.body.append(root)
+      const scene = create(root, { params: { title: '가'.repeat(360), body: ['예문을 써 봐요.'] } })
+      await scene.ready
+      scene.seek(0)
+      return scene.warnings
+    })()`)
+    assert.equal(warnings.length, 1)
   } finally { compositor.close() }
 }).then(() => app.exit(0), (error) => { console.error(error); app.exit(1) })
