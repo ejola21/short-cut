@@ -1,5 +1,6 @@
 import { appendEmojiText } from './emoji/index.mjs'
 import { easeInOut } from './ease.mjs'
+import { headBox } from './face-anchor.mjs'
 import { safeArea } from './safe-area.mjs'
 
 export function card() {
@@ -61,13 +62,16 @@ export function frame(root, ctx, safe = false) {
 }
 
 export function label(parent, text, style = {}) {
-  return element(parent, { minWidth: '0', overflowWrap: 'anywhere', whiteSpace: 'pre-line', ...style }, text)
+  return element(parent, { minWidth: '0', wordBreak: 'keep-all', overflowWrap: 'normal', whiteSpace: 'pre-line', ...style }, text)
 }
 
 export function fittedLabel(parent, text, size, width, lines = 2, style = {}) {
-  const chars = Math.max(...text.split(/\r?\n/u).map((line) => [...line].reduce((length, char) =>
-    length + (/[^\x00-\x7f]/u.test(char) ? 1 : 0.58), 0)))
-  return label(parent, text, { fontSize: `${Math.min(size, width / Math.max(1, chars / lines))}px`,
+  const units = (part) => [...part].reduce((length, char) => length + (/[^\x00-\x7f]/u.test(char) ? 1 : .75), 0)
+  const longestWord = Math.max(1, ...text.split(/\s+/u).map(units))
+  const paragraphs = text.split(/\r?\n/u)
+  const longestLine = Math.max(...paragraphs.map(units))
+  const availableLines = Math.max(1, Math.floor(lines / paragraphs.length))
+  return label(parent, text, { fontSize: `${Math.min(size, width / Math.max(longestWord, longestLine / availableLines))}px`,
     maxWidth: `${width}px`, ...style })
 }
 
@@ -113,23 +117,48 @@ export function faceSide(ctx, width, margin = 0.12) {
 }
 
 // Hold the chosen band even when the speaker moves between frames.
-export function faceBand(ctx, height, prefer = 'bottom', minScale = 0.5) {
+export function faceBand(ctx, height, prefer = 'bottom', minScale = 0.5, fixed = false) {
   const h = ctx.size.height
   const safeTop = h * safeArea.top
   const safeBottom = h * (1 - safeArea.bottom)
   const limits = (t) => {
     const face = facePixels(ctx, t)
-    return { top: clamp(face.y - 1.1 * face.w, safeTop, safeBottom),
+    const head = fixed ? headBox(ctx.face(t)) : undefined
+    const upper = head ? Math.min(face.y - 1.1 * face.w, h * head.y) : face.y - 1.1 * face.w
+    return { top: clamp(upper, safeTop, safeBottom),
       bottom: clamp(face.y + 0.88 * face.w, safeTop, safeBottom) }
   }
   const first = limits(0)
   const room = { top: first.top - safeTop, bottom: safeBottom - first.bottom }
   let band = ctx.params.pos || prefer
   const largest = room.top >= room.bottom ? 'top' : 'bottom'
-  if (band === 'auto' || room[band] < height * minScale) band = largest
+  if (band === 'auto' || (!fixed && room[band] < height * minScale)) band = largest
   return (t) => {
     if (band === 'center') return { y: h / 2, scale: 1 }
-    const edge = limits(t)[band]
+    const current = limits(t)
+    const edge = current[band]
+    const reserved = ctx.occupied?.(t) ?? []
+    if (reserved.length || fixed) {
+      const intervals = (zone) => reserved.reduce((remaining, box) => {
+        const lo = box.y * h - h * .01
+        const hi = (box.y + box.height) * h + h * .01
+        return remaining.flatMap(([from, to]) => {
+          if (to <= lo || from >= hi) return [[from, to]]
+          return [[from, Math.min(to, lo)], [Math.max(from, hi), to]].filter(([a, b]) => b > a)
+        })
+      }, zone === 'top' ? [[safeTop, current.top]] : [[current.bottom, safeBottom]])
+      const find = (zone) => intervals(zone).sort(([a, b], [c, d]) => (d - c) - (b - a))[0]
+      const first = find(band)
+      const next = !fixed && find(band === 'top' ? 'bottom' : 'top')
+      const chosen = first && (!next || first[1] - first[0] >= height * minScale || first[1] - first[0] >= next[1] - next[0])
+        ? first : next
+      if (!chosen) return { y: safeTop, scale: 0 }
+      const [lo, hi] = chosen
+      const s = clamp((hi - lo) * .94 / height)
+      const half = height * s / 2
+      const above = hi <= current.top
+      return { y: above ? Math.max(lo + half, hi - half - h * .012) : Math.min(hi - half, lo + half + h * .012), scale: s }
+    }
     const available = band === 'top' ? edge - safeTop : safeBottom - edge
     const scale = clamp(available * 0.94 / height, Math.min(minScale, (safeBottom - safeTop) / height), 1)
     const half = height * scale / 2

@@ -1,12 +1,13 @@
 import { back } from '../../_kit/ease.mjs'
-import { centered, clamp, facePixels, fade, fittedLabel, frame, label, parts, seekView, softCard } from '../../_kit/ui.mjs'
+import { centered, clamp, faceBand, facePixels, fade, fittedLabel, frame, label, parts, seekView, softCard } from '../../_kit/ui.mjs'
 
 export function create(root, ctx) {
   const plane = frame(root, ctx)
-  const { width, height } = ctx.size
+  const { width } = ctx.size
   const size = width * ctx.params.size
   const words = parts(ctx.params.text)
   const outer = words.length <= 5 ? words.length : Math.ceil(words.length / 2 + 0.5)
+  const headroom = faceBand(ctx, size * 1.8, 'top', 0, true)
   const tiles = words.map((word, i) => {
     const tile = softCard(plane, { width: `${size}px`, height: `${size * 1.25}px`, textAlign: 'center',
       background: '#18181ce8', border: '1px solid #fff4', padding: '.25em', color: 'white' })
@@ -19,12 +20,14 @@ export function create(root, ctx) {
   })
   return seekView(root, (t) => {
     const face = facePixels(ctx, t)
+    const band = headroom(t)
     tiles.forEach(({ tile, angle, radius }, i) => {
       const age = t - i * 0.035
       const enter = back(age / 0.3)
       const x = clamp(width * 0.3 + face.x * 0.4 + radius * Math.cos(angle), width * 0.23, width * 0.77)
-      const y = Math.max(height * .08 + size * .78, face.y + face.w * 0.1 - radius * Math.sin(angle) * 1.05)
-      centered(tile, x, y + (1 - enter) * width * .037, 0.5 + 0.5 * enter, (angle - Math.PI / 2) * 54 / Math.PI, fade(age, ctx.duration - i * 0.035))
+      const y = band.y + (0.66 - Math.sin(angle)) * size * .45 * band.scale
+      centered(tile, x, y + (1 - enter) * width * .037 * band.scale, band.scale * (0.5 + 0.5 * enter),
+        (angle - Math.PI / 2) * 54 / Math.PI, fade(age, ctx.duration - i * 0.035))
     })
   })
 }

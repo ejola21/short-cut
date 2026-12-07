@@ -1,5 +1,5 @@
 import { easeOutCubic } from '../../_kit/ease.mjs'
-import { centered, clamp, element, facePixels, fade, fittedLabel, frame, label, parts, seekView, softCard } from '../../_kit/ui.mjs'
+import { centered, clamp, element, faceBand, facePixels, fade, fittedLabel, frame, label, parts, seekView, softCard } from '../../_kit/ui.mjs'
 
 export function create(root, ctx) {
   const plane = frame(root, ctx, true)
@@ -21,14 +21,17 @@ export function create(root, ctx) {
     return card
   })
   const gap = toast ? Math.min(.5, ctx.duration * .6 / messages.length) : .7
+  const rowHeight = width * (toast ? .078 : .122)
+  const stackHeight = Math.max(1, rowHeight * messages.length * 1.12)
+  const room = faceBand(ctx, stackHeight, 'top')
   return seekView(root, (t) => {
     const face = facePixels(ctx, t)
     const top = toast ? height * .08 : clamp(face.y - face.w * 1.2 - width * .13 * messages.length, height * .08, height * .38)
+    const spot = ctx.occupied?.(t)?.length ? room(t) : { y: top + stackHeight / 2, scale: 1 }
     messages.forEach((node, i) => {
       const k = easeOutCubic((t - (toast ? .1 : .2) - gap * i) / .3)
-      const h = width * (toast ? .078 : .122)
-      centered(node, width / 2, top + i * h * (toast ? .8 : 1.09) + h / 2 - (1 - k) * h,
-        1, 0, k * fade(t, ctx.duration))
+      const offset = i * rowHeight * (toast ? .8 : 1.09) + rowHeight / 2 - (1 - k) * rowHeight - stackHeight / 2
+      centered(node, width / 2, spot.y + offset * spot.scale, spot.scale, 0, k * fade(t, ctx.duration))
     })
   })
 }

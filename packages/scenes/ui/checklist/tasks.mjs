@@ -1,5 +1,7 @@
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
 import { centered, check, element, faceBand, fade, fittedLabel, frame, label, parts, seekView, softCard } from '../../_kit/ui.mjs'
+import { appendEmojiText } from '../../_kit/emoji/index.mjs'
+import { canvasMeasure, fitText } from '../../_kit/text-fit.mjs'
 
 export function tasks(root, ctx) {
   const plane = frame(root, ctx)
@@ -23,14 +25,18 @@ export function tasks(root, ctx) {
       border: '.1em solid #fff3', display: 'grid', placeItems: 'center' })
     const mark = check(spin, 'white')
     const task = fittedLabel(row, text, width * .037, w * .58, 2, { flex: 1 })
-    const detail = fittedLabel(row, meta, width * .026, w * .25, 2, { color: '#aaaab0', fontFamily: 'monospace', textAlign: 'right' })
-    return { spin, mark, task, detail }
+    const detail = element(row, { width: `${w * .25}px`, height: `${rowHeight}px`, flex: 'none' }, undefined, 'canvas')
+    detail.width = Math.ceil(w * .25)
+    detail.height = Math.ceil(rowHeight)
+    const content = element(row, { display: 'none' })
+    appendEmojiText(content, meta)
+    return { spin, mark, task, detail, content }
   })
   const band = faceBand(ctx, h)
   const per = Math.max(.4, ctx.duration - .55) / Math.max(1, rows.length)
   return seekView(root, (t) => {
     let done = 0
-    rows.forEach(({ spin, mark, task, detail }, i) => {
+    rows.forEach(({ spin, mark, task, detail, content }, i) => {
       const elapsed = t - (.3 + per * i)
       const on = elapsed >= per
       const active = elapsed >= 0 && !on
@@ -42,7 +48,19 @@ export function tasks(root, ctx) {
       spin.style.transform = 'translateZ(0)'
       mark.style.display = on ? 'block' : 'none'
       task.style.opacity = elapsed < 0 ? '.45' : '1'
-      detail.style.color = on ? '#34c759' : '#aaaab0'
+      const g = detail.getContext('2d')
+      g.clearRect(0, 0, detail.width, detail.height)
+      const icons = [...content.querySelectorAll('img')]
+      const padding = icons.length * width * .026
+      const layout = fitText(content.textContent, { width: Math.max(1, detail.width - padding), height: detail.height * .9 },
+        canvasMeasure(g, 'Pretendard', 600), { min: .1, max: width * .026 })
+      g.font = `600 ${layout.size}px Pretendard`
+      g.textAlign = 'right'
+      g.textBaseline = 'middle'
+      g.fillStyle = on ? '#34c759' : '#aaaab0'
+      layout.lines.forEach((line, index) => g.fillText(line, detail.width, detail.height / 2 +
+        (index - (layout.lines.length - 1) / 2) * layout.size * 1.2))
+      icons.forEach((icon, index) => g.drawImage(icon, index * layout.size, (detail.height - layout.size) / 2, layout.size, layout.size))
     })
     count.textContent = `${done}/${rows.length}`
     const { y, scale } = band(t)

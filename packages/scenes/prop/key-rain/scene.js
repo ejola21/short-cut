@@ -9,7 +9,7 @@ export function create(root, ctx) {
     const cap = fittedLabel(plane, words[i % words.length], size * .36, size * 1.3, 1, {
       padding: '0 .25em .2em', minWidth: `${size}px`, height: `${size}px`, boxSizing: 'border-box',
       display: 'grid', placeItems: 'center', borderRadius: '.5em', background: '#f6f6f8', color: '#19191e',
-      fontFamily: 'monospace', boxShadow: 'inset 0 -.27em #bebec6, 0 .2em .45em #0006',
+      fontFamily: 'Pretendard', fontVariantNumeric: 'tabular-nums', boxShadow: 'inset 0 -.27em #bebec6, 0 .2em .45em #0006',
     })
     return { cap, x: .04 + .92 * ctx.random(i), drift: .45 + .4 * ctx.random(i + 30),
       start: ctx.random(i + 100) * Math.max(.1, ctx.duration - .8), angle: 50 * ctx.random(i + 200) - 25,

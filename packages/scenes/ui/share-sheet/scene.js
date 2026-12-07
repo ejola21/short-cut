@@ -1,5 +1,5 @@
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
-import { centered, check, clamp, element, facePixels, fade, fittedLabel, frame, label, parts, pill, seekView } from '../../_kit/ui.mjs'
+import { centered, check, clamp, element, faceBand, facePixels, fade, fittedLabel, frame, label, parts, pill, seekView } from '../../_kit/ui.mjs'
 import { safeArea } from '../../_kit/safe-area.mjs'
 
 export function create(root, ctx) {
@@ -36,13 +36,17 @@ export function create(root, ctx) {
   check(toast)
   fittedLabel(toast, ctx.params.text, width * .045, size * .83, 2)
   const at = ctx.duration * .55
+  const room = faceBand(ctx, h + width * .075, above ? 'top' : 'bottom')
   return seekView(root, (t) => {
     const k = easeOutCubic(t / .4)
-    const y = bottom + h / 2 - h * k
-    centered(sheet, width / 2, y, 1, 0, fade(t, ctx.duration, .001))
+    const dock = ctx.occupied?.(t)?.length ? room(t) : { y: bottom - h / 2, scale: 1 }
+    const edge = dock.y + h * dock.scale / 2
+    const y = edge + h * dock.scale * (.5 - k)
+    viewport.style.bottom = `${height - edge}px`
+    centered(sheet, width / 2, y, dock.scale, 0, fade(t, ctx.duration, .001))
     const pressed = t < at ? 0 : 22 / 255 * (1 - clamp((t - at) / .4))
     actions[0].style.background = `color-mix(in srgb, black ${pressed * 100}%, white)`
     const q = back((t - at - .15) / .3)
-    centered(toast, width / 2, y - h * .5 + v * 5, .7 + .3 * q, 0, clamp(q * 2) * fade(t, ctx.duration))
+    centered(toast, width / 2, y + (-h * .5 + v * 5) * dock.scale, dock.scale * (.7 + .3 * q), 0, clamp(q * 2) * fade(t, ctx.duration))
   })
 }

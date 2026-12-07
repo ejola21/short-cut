@@ -25,13 +25,15 @@ export function create(root, ctx) {
   const lead = fittedLabel(plane, item, rowHeight * .36, rowHeight * 2.35, 2, { width: `${rowHeight * 2.6}px`, height: `${rowHeight * .8}px`,
     display: 'grid', placeItems: 'center', background: '#d97757', color: '#fff', borderRadius: '.36em', textAlign: 'center', boxShadow: '0 .1em .4em #0005' })
   const band = faceBand(ctx, h)
+  const headroom = faceBand(ctx, width * .19, 'top', 0, true)
   return seekView(root, (t) => {
     const face = facePixels(ctx, t)
     const { y, scale } = band(t)
     const k = back(t / .35)
     const cy = clamp(y + (1 - k) * height * .15, height * .08 + h * scale / 2, height * .8 - h * scale / 2)
     centered(board, width / 2, cy, scale, 0, fade(t, ctx.duration, .12))
-    centered(titleNode, width / 2, Math.max(height * .135, face.y - face.w * 1.65), .9 + .1 * easeOutCubic(t / .3),
+    const head = headroom(t)
+    centered(titleNode, width / 2, head.y, head.scale * (.9 + .1 * easeOutCubic(t / .3)),
       0, fade(t, ctx.duration, .15))
     const q = back((t - .45) / .4)
     const x0 = width * .74

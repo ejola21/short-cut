@@ -1,7 +1,7 @@
 import { back } from '../../_kit/ease.mjs'
 import { placeByFace } from '../../_kit/face-anchor.mjs'
 import { safeArea } from '../../_kit/safe-area.mjs'
-import { card } from '../../_kit/ui.mjs'
+import { card, faceBand } from '../../_kit/ui.mjs'
 import { appendEmojiText } from '../../_kit/emoji/index.mjs'
 import { tasks } from './tasks.mjs'
 
@@ -18,10 +18,12 @@ export function create(host, ctx) {
   const fontSize = ctx.size.width * 0.026
   Object.assign(list.style, { position: 'absolute', left: `${position.x * 100}%`, top: `${top * 100}%`,
     width: `${width * 100}%`, padding: '1.1em 1.2em', borderRadius: '1.3em',
-    font: `650 ${fontSize}px Pretendard`, overflowWrap: 'anywhere' })
+    font: `650 ${fontSize}px Pretendard`, wordBreak: 'keep-all' })
   const header = document.createElement('header')
   const title = document.createElement('strong')
   appendEmojiText(title, ctx.params.title)
+  const titleLength = Math.max(1, ...ctx.params.title.split(/\s+/u).map((word) => [...word].length))
+  if (titleLength > 12) title.style.fontSize = `${Math.min(fontSize, ctx.size.width * .31 / titleLength)}px`
   title.style.color = '#965b12'
   const count = document.createElement('span')
   count.style.color = '#595959'
@@ -37,6 +39,8 @@ export function create(host, ctx) {
     check.append(mark)
     const label = document.createElement('span')
     appendEmojiText(label, text)
+    const longest = Math.max(1, ...text.split(/\s+/u).map((word) => [...word].length))
+    if (longest > 13) label.style.fontSize = `${Math.min(fontSize, ctx.size.width * .35 / longest)}px`
     Object.assign(check.style, { border: '.09em solid #8d8d8d', borderRadius: '.22em', boxSizing: 'border-box',
       display: 'grid', placeItems: 'center', height: '1em', width: '1em', color: 'white' })
     Object.assign(row.style, { display: 'grid', gridTemplateColumns: '1em 1fr', alignItems: 'center',
@@ -46,8 +50,12 @@ export function create(host, ctx) {
     return { check, label, mark }
   })
   host.append(list)
+  const band = faceBand(ctx, height * ctx.size.height, 'top', 0, true)
   return { ready: Promise.all([...list.querySelectorAll('img')].map((img) => img.decode())), seek(t) {
-    list.style.scale = String(0.8 + 0.2 * back(t / 0.3))
+    const reserved = ctx.occupied?.(t)?.length
+    const spot = reserved ? band(t) : undefined
+    list.style.top = spot ? `${(spot.y / ctx.size.height - height / 2) * 100}%` : `${top * 100}%`
+    list.style.scale = String((spot?.scale ?? 1) * (0.8 + 0.2 * back(t / 0.3)))
     list.style.opacity = String(Math.min(1, t / 0.12, (ctx.duration - t) / 0.2))
     let done = 0
     for (const [index, { check, label, mark }] of rows.entries()) {

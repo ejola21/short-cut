@@ -85,6 +85,14 @@ async function setup({ plan, catalog, transcript, track }) {
         instance = create(inner, {
           get layout() { return layout },
           measureInk: plan.measureInk,
+          occupied(t) {
+            const time = item.start + t
+            return plan.items.flatMap((other, i) => {
+              if (other.id === item.id || !manifests.get(other.sceneId)?.textSlots.length) return []
+              const active = plan.layouts?.[i]?.find(({ start, end }) => start <= time && time < end)
+              return active ? [active.box] : []
+            })
+          },
           params: item.params,
           theme,
           start: item.start,

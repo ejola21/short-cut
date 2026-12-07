@@ -1,16 +1,16 @@
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
-import { centered, clamp, element, faceChip, facePixels, fade, fittedLabel, frame, label, seekView } from '../../_kit/ui.mjs'
+import { centered, clamp, element, faceBand, faceChip, facePixels, fade, fittedLabel, frame, label, seekView } from '../../_kit/ui.mjs'
 import { appendEmojiText } from '../../_kit/emoji/index.mjs'
-import { safeArea } from '../../_kit/safe-area.mjs'
 
 export function commentSheet(root, ctx) {
   const plane = frame(root, ctx)
-  const { width, height } = ctx.size
+  const { width } = ctx.size
   const { text, handle, reply, chip, size } = ctx.params
   const word = [...text]
   const u = width / 1080 * size
   const sw = 740 * u
   const sh = 450 * u
+  const headroom = faceBand(ctx, sh * 1.08, 'top', 0, true)
   const panel = element(plane, { width: `${sw}px`, height: `${sh}px`, borderRadius: `${30 * u}px`,
     color: '#f5f5f5', background: '#262628f8', boxShadow: '0 .3em .7em #0007', overflow: 'hidden' })
   function at(parent, x, y, style = {}, value) {
@@ -80,10 +80,9 @@ export function commentSheet(root, ctx) {
     response.style.translate = `0 ${16 * u * (1 - replyIn)}px`
     resource.style.scale = String(.6 + .4 * chipIn)
     resource.style.opacity = String(clamp(chipIn * 2))
-    const lower = face.y - face.w * .35
-    const scale = Math.min(.76 * width / sw, Math.max(.7, (lower - height * .08) / sh))
-    const y = Math.max(height * safeArea.top + sh * scale / 2 + width * .009,
-      lower - sh * scale / 2 + 3 * u * Math.sin(t * 3.2))
-    centered(panel, width * .25 + face.x * .5, y, scale * (.85 + .15 * back(t / .3)), -1.2, fade(t, ctx.duration))
+    const { y, scale } = headroom(t)
+    const fittedScale = Math.min(.76 * width / sw, scale)
+    const x = clamp(width * .25 + face.x * .5, width * .12 + sw * fittedScale / 2, width * .88 - sw * fittedScale / 2)
+    centered(panel, x, y, fittedScale * (.85 + .15 * back(t / .3)), -1.2, fade(t, ctx.duration))
   })
 }
