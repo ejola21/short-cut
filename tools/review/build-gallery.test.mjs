@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import test from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { fontNotes, pageName, videoNames } from './build-gallery.mjs'
 
 const folder = resolve(process.env.SHORTCUT_REVIEW_OUTPUT ?? join(homedir(), 'Movies/short-cut/업그레이드 검토'))
@@ -51,5 +53,88 @@ test('페이지 안의 링크와 그림·영상·소리 파일을 모두 열 수
       const info = await stat(file)
       assert.ok(info.isFile() && info.size > 0, path)
     }
+  }
+})
+
+test('분류마다 표시 개수를 맞추고 선택과 숨긴 메모를 보존한다', async () => {
+  const requireApp = createRequire(new URL('../../apps/desktop/package.json', import.meta.url))
+  const { chromium } = requireApp('playwright')
+  const browser = await chromium.launch()
+  try {
+    const tab = await browser.newPage()
+    const url = pathToFileURL(join(folder, pageName)).href
+    await tab.goto(url)
+    const sections = tab.locator('section[data-gallery]')
+    assert.equal(await sections.count(), 7)
+    for (const section of await sections.all()) {
+      const buttons = section.locator('[data-filter]')
+      assert.ok(await buttons.count() > 1)
+      assert.match(await buttons.first().innerText(), /^전체 \d+$/)
+      assert.equal(await buttons.first().getAttribute('aria-pressed'), 'true')
+      for (const button of await buttons.all()) {
+        const expected = Number((await button.innerText()).match(/\d+$/)?.[0])
+        await button.click()
+        assert.equal(await section.locator('article.item:visible').count(), expected)
+        assert.equal(await button.getAttribute('aria-pressed'), 'true')
+        assert.equal(await section.locator('[data-filter][aria-pressed=true]').count(), 1)
+      }
+      await buttons.first().click()
+    }
+    const motion = tab.locator('#motion')
+    const effect = tab.locator('#effects')
+    const hidden = motion.locator('#M01')
+    await hidden.locator('[name=drop]').check()
+    await hidden.locator('[name=note]').fill('숨겨도 남는 메모')
+    await hidden.locator('button.play').click()
+    await tab.waitForFunction(() => document.querySelector('#M01 video').currentTime > 0)
+    const charts = motion.getByRole('button', { name: '차트 9', exact: true })
+    await charts.click()
+    assert.deepEqual(await charts.evaluate((button) => {
+      const style = getComputedStyle(button)
+      return [style.backgroundColor, style.color]
+    }), ['rgb(197, 255, 56)', 'rgb(0, 0, 0)'])
+    assert.equal(await hidden.isVisible(), false)
+    assert.equal(await hidden.locator('video').evaluate((video) => video.paused), true)
+    assert.equal(await hidden.locator('button.play').innerText(), '움직임 보기')
+    assert.equal(await effect.locator('article.item:visible').count(), 115)
+    const camera = effect.getByRole('button', { name: /^카메라 \d+$/ })
+    await camera.click()
+    assert.equal(await motion.locator('article.item:visible').count(), 9)
+    await tab.locator('nav a[href="#motion"]').click()
+    assert.equal(new URL(tab.url()).hash, '#motion')
+    assert.equal(await motion.locator('article.item:visible').count(), 9)
+    await tab.reload()
+    assert.equal(await motion.locator('article.item:visible').count(), 9)
+    assert.equal(await camera.getAttribute('aria-pressed'), 'true')
+    assert.equal(await hidden.locator('[name=drop]').isChecked(), true)
+    assert.equal(await hidden.locator('[name=note]').inputValue(), '숨겨도 남는 메모')
+    const downloading = tab.waitForEvent('download')
+    await tab.locator('#save').click()
+    const download = await downloading
+    assert.equal(download.suggestedFilename().normalize('NFC'), '검토 결과.json')
+    const exported = JSON.parse(await readFile(await download.path(), 'utf8'))
+    assert.ok(exported['검토 결과'].some((item) => item['번호'] === 'M01' &&
+      item['빼기'] && item['메모'] === '숨겨도 남는 메모'))
+    await motion.getByRole('button', { name: '전체 100', exact: true }).click()
+    assert.equal(await hidden.isVisible(), true)
+    assert.equal(await motion.locator('article.item:visible').count(), 100)
+    assert.equal(await effect.locator('#R95').isVisible(), false)
+    await tab.locator('#decisions a[href="#R95"]').click()
+    assert.equal(await effect.locator('#R95').isVisible(), true)
+    await camera.click()
+    await tab.reload()
+    assert.equal(await camera.getAttribute('aria-pressed'), 'true')
+
+    const withoutStorage = await browser.newPage()
+    await withoutStorage.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('disabled') } })
+    })
+    await withoutStorage.goto(url)
+    await withoutStorage.getByRole('button', { name: '차트 9', exact: true }).click()
+    assert.equal(await withoutStorage.locator('#motion article.item:visible').count(), 9)
+    await withoutStorage.reload()
+    assert.equal(await withoutStorage.locator('#motion article.item:visible').count(), 100)
+  } finally {
+    await browser.close()
   }
 })

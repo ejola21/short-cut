@@ -48,7 +48,13 @@ const numeric = (a, b) => a.number.localeCompare(b.number, 'ko', { numeric: true
 const pad = (value, length = 2) => String(value).padStart(length, '0')
 const safePath = (path) => path.split('/').map(encodeURIComponent).join('/')
 const assetFolder = '미리보기'
+const jump = '가까운 화면 비교.mp4'
 const mediaPath = (file) => `${assetFolder}/${file}`
+const setGroups = {
+  '댓글·자료 안내': ['S1', 'S3', 'S5', 'S7', 'S9', 'S14', 'S15', 'S20'],
+  '증거·비교': ['S2', 'S4', 'S8', 'S10', 'S12', 'S16', 'S17', 'S18', 'S24'],
+  '연출·강조': ['S6', 'S11', 'S13', 'S19', 'S21', 'S22'],
+}
 
 function entries(catalog, effectsMap) {
   const definitions = new Map([...effectsMap.matchAll(/^\| (R\d+) \| (.*?) \| (.*?) \|.*? \| (카메라|색감|글자|그래프|UI|카드) \| [상중하] \|/gm)]
@@ -67,21 +73,70 @@ function entries(catalog, effectsMap) {
       scene, preset: item === scene ? undefined : item })
     }
   }
-  const sets = catalog.sets.map((set) => ({ ...set, number: set.id }))
+  const sets = catalog.sets.map((set) => ({
+    ...set, number: set.id, group: Object.keys(setGroups).find((group) => setGroups[group].includes(set.id)),
+  }))
   let nativeTemplate = 100
   const cards = catalog.templates.map((template) => ({ ...template,
     number: template.legacyId ?? `T${++nativeTemplate}`, group: template.group ?? '쇼트컷 기본' }))
-  const looks = catalog.looks.map((look, i) => ({ ...look, number: `L${pad(i + 1)}`, description: lookDescriptions[i] }))
+  const looks = catalog.looks.map((look, i) => ({ ...look, number: `L${pad(i + 1)}`, description: lookDescriptions[i],
+    group: i < 4 ? '기본 룩' : i < 7 ? '색감' : '시작 효과' }))
   const sounds = catalog.sounds.map((sound, i) => ({ ...sound, name: sound.label, number: `음${pad(i + 1)}` }))
   const ai = aiNames.map((name, i) => ({ number: `AI${pad(i + 1)}`, name, description: aiDescriptions[i],
+    group: i < 2 ? '영어·생활' : '자료·성과',
     file: `${pad(i + 1)} ${name}.mp4` }))
   for (const [list, size] of [[motion, 100], [effects, 115], [sets, 23], [looks, 10], [cards, 105], [sounds, 62], [ai, 4]]) {
     assert.equal(list.length, size)
     assert.equal(new Set(list.map(({ number }) => number)).size, size)
+    assert.ok(list.every(({ group }) => group))
     list.sort(numeric)
   }
   effects.sort((a, b) => Object.values(groupNames).indexOf(a.group) - Object.values(groupNames).indexOf(b.group))
-  return { motion, effects, sets, looks, cards, sounds, ai }
+  for (const entry of [...motion, ...effects, ...sets, ...looks, ...ai]) {
+    entry.still = `${entry.number}.jpg`
+    entry.loop = `${entry.number}.mp4`
+  }
+  for (const entry of cards) {
+    entry.pages = entry.deck.slides.map((_, index) => `${entry.number}-${pad(index + 1)}.jpg`)
+    entry.still = entry.pages[0]
+  }
+  for (const entry of ai) entry.video = `${entry.number} ${entry.name}.mp4`
+  const groups = { motion, effects, sets, looks, cards, sounds, ai }
+  describeSounds(catalog, groups)
+  return groups
+}
+
+async function galleryEntries(catalog = undefined) {
+  return entries(catalog ?? await readJson(join(sceneDirectory, 'catalog.json')),
+    await readFile(join(root, '_bmad-output/upgrade-plan-reelycut/effects-map.md'), 'utf8'))
+}
+
+async function writeGalleryPage(destination, groups) {
+  const stage = await mkdtemp(join(destination, '.gallery-'))
+  try {
+    const page = join(stage, pageName)
+    await writeFile(page, galleryPage(groups, jump))
+    await rename(page, join(destination, pageName))
+  } finally {
+    await rm(stage, { recursive: true, force: true })
+  }
+}
+
+async function rebuildHtml(destination) {
+  const groups = await galleryEntries()
+  const folder = join(destination, assetFolder)
+  const files = new Set([jump])
+  for (const entry of Object.values(groups).flat()) {
+    for (const file of [entry.still, entry.loop, entry.video, entry.audio, ...(entry.pages ?? [])]) {
+      if (file) files.add(file)
+    }
+  }
+  const required = [...videoNames.map((file) => join(destination, file)), ...[...files].map((file) => join(folder, file))]
+  const availability = await Promise.all(required.map((file) => isReadableFile(file)))
+  const missing = required.filter((_, index) => !availability[index])
+  if (missing.length) throw new Error(`기존 검토 자료를 확인해 주세요. 찾을 수 없는 파일: ${missing[0]} (${missing.length}개)`)
+  await writeGalleryPage(destination, groups)
+  console.log(join(destination, pageName))
 }
 
 function effectPlan({ scene, preset }, duration) {
@@ -209,7 +264,7 @@ async function buildGallery(destination, input) {
   try {
     await Promise.all([raw, labeled, banners, previews].map((folder) => mkdir(folder, { recursive: true })))
     const catalog = await readJson(join(sceneDirectory, 'catalog.json'))
-    const groups = entries(catalog, await readFile(join(root, '_bmad-output/upgrade-plan-reelycut/effects-map.md'), 'utf8'))
+    const groups = await galleryEntries(catalog)
     const { motion, effects, sets, looks, cards, sounds, ai } = groups
     const worker = { executable: requireApp('electron'), appPath }
     if (!await isReadableFile(join(appPath, 'out/main/index.js'))) throw new Error('먼저 pnpm --filter @short-cut/desktop build를 실행해 주세요.')
@@ -275,13 +330,11 @@ async function buildGallery(destination, input) {
       }
     }
     async function still(entry, video, time) {
-      entry.still = `${entry.number}.jpg`
       await ffmpeg(['-ss', String(time), '-i', video, '-frames:v', '1', '-vf', 'scale=360:-2',
         '-update', '1', join(previews, entry.still)])
       assert.ok(await isReadableFile(join(previews, entry.still)), entry.number)
     }
     async function loop(entry, video, duration) {
-      entry.loop = `${entry.number}.mp4`
       await ffmpeg(['-i', video, '-an', '-t', String(duration), '-vf', 'fps=15,scale=360:-2',
         ...encode(encoder, '700k'), join(previews, entry.loop)])
     }
@@ -310,8 +363,6 @@ async function buildGallery(destination, input) {
     const cardDirectory = join(stage, 'cards')
     await mkdir(cardDirectory)
     for (const entry of cards) {
-      entry.pages = entry.deck.slides.map((_, index) => `${entry.number}-${pad(index + 1)}.jpg`)
-      entry.still = entry.pages[0]
       deckPages.push(...entry.pages.map((name, index) => ({ deck: entry.deck, index,
         file: join(cardDirectory, name.replace('.jpg', '.png')), name, entry })))
     }
@@ -369,7 +420,6 @@ async function buildGallery(destination, input) {
       const inputFile = join(raw, `${entry.number}.mp4`)
       await cp(join(thirdReview, 'AI 구성', entry.file), inputFile)
       await still(entry, inputFile, 1.2)
-      entry.video = `${entry.number} ${entry.name}.mp4`
       await cp(inputFile, join(previews, entry.video))
       await loop(entry, inputFile, 5)
     }
@@ -377,7 +427,6 @@ async function buildGallery(destination, input) {
     const jumpB = { number: 'M-6B' }
     await label(jumpA, normalized, 2.5)
     await label(jumpB, normalized, 2.5, "zoompan=z='if(lt(mod(on,30),15),1.15,1.22)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=540x960:fps=30")
-    const jump = '가까운 화면 비교.mp4'
     async function concat(items, file) {
       const manifest = join(stage, 'concat.txt')
       await writeFile(manifest, items.map(({ number }) => `file '${shorts.get(number)}'`).join('\n') + '\n')
@@ -396,30 +445,7 @@ async function buildGallery(destination, input) {
       assert.deepEqual(video, { codec_name: 'h264', width: 1080, height: 1920, r_frame_rate: '30/1' })
       stats.push({ name: videoNames[index], bytes: Number(format.size), seconds: Number(format.duration) })
     }
-    const references = [...effects, ...motion].map((entry) => ({ entry,
-      plan: effectPlan(entry, Math.max(entry.scene.sample.source.durationSec, 2)) }))
-    references.push(...catalog.scenes.filter(({ category, sample, legacyId, presets }) => sample && category !== 'motion'
-      && !legacyId && !presets?.some((preset) => preset.legacyId)).map((scene) => ({
-      entry: scene, plan: effectPlan({ scene }, scene.sample.source.durationSec),
-    })))
-    references.push(...sets.map((entry) => ({ entry, plan: applySet({ sfx: true,
-      source: { durationSec: entry.baseDurationSec }, items: [] }, entry, catalog.scenes) })))
-    references.push(...looks.map((entry) => ({ entry, plan: { sfx: true, items: [], theme: { preset: entry.id } } })))
-    const usage = new Map()
-    for (const { entry, plan } of references) {
-      const duration = plan.source?.durationSec ?? 6
-      for (const { sound } of collectSoundCues({ ...plan, sfx: true }, catalog, duration, captionSample(duration))) {
-        if (!usage.has(sound)) usage.set(sound, new Set())
-        usage.get(sound).add(entry.number ? `${entry.number} ${entry.name}` : entry.name)
-      }
-    }
     await Promise.all(sounds.map(async (entry) => {
-      const uses = [...(usage.get(entry.id) ?? [])]
-      const motionCount = uses.filter((use) => /^M\d+ /u.test(use)).length
-      const namedUses = uses.filter((use) => !/^M\d+ /u.test(use))
-      if (motionCount) namedUses.unshift(`모션 그래픽 ${motionCount}편의 시작`)
-      entry.description = namedUses.length ? namedUses.join(' · ') : '장면에 원하는 소리로 직접 넣을 수 있어요.'
-      entry.audio = `${entry.number}.wav`
       const sourceDirectory = entry.group === 'reelycut' ? join(sceneDirectory, '_sfx/reelycut') : soundDirectory
       await cp(join(sourceDirectory, entry.id + '.wav'), join(previews, entry.audio))
     }))
@@ -428,11 +454,38 @@ async function buildGallery(destination, input) {
     await mkdir(destination, { recursive: true })
     await cp(previews, join(destination, assetFolder), { recursive: true })
     for (const [index, name] of videoNames.entries()) await cp(join(stage, `video-${index}.mp4`), join(destination, name))
-    await writeFile(join(destination, pageName + '.part'), galleryPage(groups, jump))
-    await rename(join(destination, pageName + '.part'), join(destination, pageName))
+    await writeGalleryPage(destination, groups)
     console.log(JSON.stringify({ destination, seconds: (performance.now() - started) / 1000, videos: stats }, null, 2))
   } finally {
     await rm(stage, { recursive: true, force: true })
+  }
+}
+
+function describeSounds(catalog, { effects, motion, sets, looks, sounds }) {
+  const references = [...effects, ...motion].map((entry) => ({ entry,
+    plan: effectPlan(entry, Math.max(entry.scene.sample.source.durationSec, 2)) }))
+  references.push(...catalog.scenes.filter(({ category, sample, legacyId, presets }) => sample && category !== 'motion'
+    && !legacyId && !presets?.some((preset) => preset.legacyId)).map((scene) => ({
+    entry: scene, plan: effectPlan({ scene }, scene.sample.source.durationSec),
+  })))
+  references.push(...sets.map((entry) => ({ entry, plan: applySet({ sfx: true,
+    source: { durationSec: entry.baseDurationSec }, items: [] }, entry, catalog.scenes) })))
+  references.push(...looks.map((entry) => ({ entry, plan: { sfx: true, items: [], theme: { preset: entry.id } } })))
+  const usage = new Map()
+  for (const { entry, plan } of references) {
+    const duration = plan.source?.durationSec ?? 6
+    for (const { sound } of collectSoundCues({ ...plan, sfx: true }, catalog, duration, captionSample(duration))) {
+      if (!usage.has(sound)) usage.set(sound, new Set())
+      usage.get(sound).add(entry.number ? `${entry.number} ${entry.name}` : entry.name)
+    }
+  }
+  for (const entry of sounds) {
+    const uses = [...(usage.get(entry.id) ?? [])]
+    const motionCount = uses.filter((use) => /^M\d+ /u.test(use)).length
+    const namedUses = uses.filter((use) => !/^M\d+ /u.test(use))
+    if (motionCount) namedUses.unshift(`모션 그래픽 ${motionCount}편의 시작`)
+    entry.description = namedUses.length ? namedUses.join(' · ') : '장면에 원하는 소리로 직접 넣을 수 있어요.'
+    entry.audio = `${entry.number}.wav`
   }
 }
 
@@ -514,20 +567,24 @@ function decisions(groups, jump) {
 
 export function galleryPage(groups, jump) {
   const sections = [
-    ['motion', '모션 그래픽', true, 0], ['effects', '화면 효과', true, 1], ['sets', '세트', false, 2],
-    ['looks', '룩', false, 3], ['cards', '카드뉴스 템플릿', true], ['sounds', '효과음', true], ['ai', 'AI 자동 구성 견본', false],
+    ['motion', '모션 그래픽', 0], ['effects', '화면 효과', 1], ['sets', '세트', 2],
+    ['looks', '룩', 3], ['cards', '카드뉴스 템플릿'], ['sounds', '효과음'], ['ai', 'AI 자동 구성 견본'],
   ]
   const label = (key, title) => `${title} ${groups[key].length}`
-  const section = ([key, title, grouped, videoIndex]) => {
+  const section = ([key, title, videoIndex]) => {
     const list = groups[key]
     const subgroups = Map.groupBy(list, ({ group }) => key === 'sounds'
       ? group === 'reelycut' ? '릴리컷에서 가져온 소리' : '쇼트컷에서 만든 소리'
       : group)
     const grid = (items) => `<div class="grid${key === 'sounds' ? ' listening' : ''}">${items.map(itemCard).join('')}</div>`
-    return `<section id="${key}"><h2>${label(key, title)}</h2>
+    return `<section id="${key}" data-gallery><h2>${label(key, title)}</h2>
       ${videoIndex === undefined ? '' : `<p><a class="full" href="${safePath(videoNames[videoIndex])}">영상으로 이어 보기</a></p>`}
-      ${key === 'effects' ? `<p class="groups">${[...subgroups.keys()].map((name, i) => anchor('effects-' + i, name)).join(' · ')}</p>` : ''}
-      ${grouped ? [...subgroups].map(([name, items], i) => `<h3 id="${key}-${i}">${escapeHtml(name)} <small>${items.length}</small></h3>${grid(items)}`).join('') : grid(list)}</section>`
+      <div class="groups" role="group" aria-label="${title} 분류">
+        <button type="button" data-filter="" aria-pressed="true">전체 ${list.length}</button>
+        ${[...subgroups].map(([name, items]) => `<button type="button" data-filter="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)} ${items.length}</button>`).join('')}
+      </div>
+      ${[...subgroups].map(([name, items], i) => `<div data-group="${escapeHtml(name)}">
+        <h3 id="${key}-${i}">${escapeHtml(name)} <small>${items.length}</small></h3>${grid(items)}</div>`).join('')}</section>`
   }
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -543,6 +600,8 @@ a{color:var(--link);text-underline-offset:3px}nav a,.full,button{border-radius:7
 .toolbar{position:sticky;top:0;z-index:2;background:#fbfaf7f5;border-bottom:1px solid var(--line)}
 .toolbar-inner{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding-block:9px}
 button{cursor:pointer;font:inherit;font-weight:650;border:1px solid var(--link);background:var(--link);color:white;padding:6px 10px}
+.groups button{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.groups button[aria-pressed="true"]{background:#c5ff38;color:#000;border-color:#c5ff38}
 .toolbar span{color:var(--muted);font-size:14px}section,article,[id]{scroll-margin-top:100px}section{margin-bottom:48px}
 #decisions{margin-top:28px}h2{font-size:28px;letter-spacing:-.03em;margin-bottom:12px}
 h3{font-size:20px;margin:18px 0 10px}h3 small{font-size:14px;color:var(--muted)}
@@ -573,10 +632,10 @@ audio{width:100%;height:40px;margin-top:6px}summary{cursor:pointer;color:var(--l
 const status = document.getElementById('status')
 const storageKey = 'short-cut-upgrade-review-v1'
 let notes = {}
-function storageAvailable() {
-  try { return localStorage.getItem(storageKey) } catch { return null }
+function readStorage(key) {
+  try { return localStorage.getItem(key) } catch { return null }
 }
-try { notes = JSON.parse(storageAvailable()) ?? {} } catch { /* Start with a blank review. */ }
+try { notes = JSON.parse(readStorage(storageKey)) ?? {} } catch { /* Start with a blank review. */ }
 for (const item of document.querySelectorAll('[data-title]')) {
   const drop = item.querySelector('[name=drop]')
   const note = item.querySelector('[name=note]')
@@ -604,12 +663,12 @@ for (const button of document.querySelectorAll('.play')) {
     poster.hidden = false
     button.textContent = '움직임 보기'
     button.setAttribute('aria-pressed', 'false')
-    if (playing === stop) playing = undefined
+    if (playing?.stop === stop) playing = undefined
   }
   button.addEventListener('click', async () => {
-    if (playing === stop) return stop()
-    playing?.()
-    playing = stop
+    if (playing?.stop === stop) return stop()
+    playing?.stop()
+    playing = { video, stop }
     video.src ||= video.dataset.loop
     poster.hidden = true
     video.hidden = false
@@ -618,6 +677,41 @@ for (const button of document.querySelectorAll('.play')) {
     try { await video.play() } catch { stop() }
   })
 }
+for (const section of document.querySelectorAll('[data-gallery]')) {
+  const buttons = [...section.querySelectorAll('[data-filter]')]
+  const groups = section.querySelectorAll('[data-group]')
+  const key = 'short-cut-upgrade-filter-v1:' + section.id
+  function select(category) {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === category))
+    for (const group of groups) {
+      const hide = category !== '' && group.dataset.group !== category
+      if (hide && !group.hidden) {
+        if (playing && group.contains(playing.video)) playing.stop()
+        for (const media of group.querySelectorAll('audio, video')) if (!media.paused) media.pause()
+      }
+      group.hidden = hide
+    }
+  }
+  const saved = readStorage(key)
+  select(buttons.find((button) => button.dataset.filter === saved)?.dataset.filter ?? '')
+  for (const button of buttons) button.addEventListener('click', () => {
+    const category = button.dataset.filter
+    select(category)
+    try { localStorage.setItem(key, category) } catch { /* Filtering still works for this visit. */ }
+  })
+}
+function revealLinkedItem(hash) {
+  const group = document.getElementById(hash.slice(1))?.closest('[data-group]')
+  if (!group?.hidden) return
+  const section = group.closest('[data-gallery]')
+  const button = [...section.querySelectorAll('[data-filter]')].find((item) => item.dataset.filter === group.dataset.group)
+  button?.click()
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]')
+  if (link) revealLinkedItem(link.hash)
+})
+window.addEventListener('hashchange', () => revealLinkedItem(location.hash))
 document.getElementById('save').addEventListener('click', () => {
   const result = Object.entries(notes).filter(([, note]) => note['빼기'] || note['메모'].trim())
     .map(([number, note]) => ({ '번호': number, ...note }))
@@ -637,6 +731,10 @@ document.getElementById('save').addEventListener('click', () => {
 // pnpm --filter @short-cut/scenes build, pnpm --filter @short-cut/desktop build 실행.
 // macOS LGPL FFmpeg, 오프라인 추적 자료, Python Pillow가 필요하다.
 // node --experimental-strip-types tools/review/build-gallery.mjs [저장 폴더] [말하기 시험 영상]
+// 기존 영상·그림으로 페이지 갱신: node --experimental-strip-types tools/review/build-gallery.mjs --html-only [저장 폴더]
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await buildGallery(resolve(process.argv[2] ?? join(library, '업그레이드 검토')), resolve(process.argv[3] ?? defaultClip))
+  const [mode, folder] = process.argv.slice(2)
+  const destination = join(library, '업그레이드 검토')
+  if (mode === '--html-only') await rebuildHtml(resolve(folder ?? destination))
+  else await buildGallery(resolve(mode ?? destination), resolve(folder ?? defaultClip))
 }
