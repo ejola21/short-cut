@@ -1,5 +1,5 @@
 import { easeOutCubic } from '../../_kit/ease.mjs'
-import { centered, clamp, element, fade, fittedLabel, frame, seekView } from '../../_kit/ui.mjs'
+import { clamp, element, fade, fittedLabel, frame, seekView } from '../../_kit/ui.mjs'
 
 export function create(root, ctx) {
   const plane = frame(root, ctx, true)
@@ -7,11 +7,14 @@ export function create(root, ctx) {
   const u = width / 1080
   const tiles = []
   const glass = (x, y, w, h, radius = 38) => {
-    const node = element(plane, { boxSizing: 'border-box', width: `${w * u}px`, height: `${h * u}px`,
-      padding: `${20 * u}px`, borderRadius: `${radius * u}px`, overflow: 'hidden', color: '#fff',
-      border: `${2 * u}px solid #ffffff70`, boxShadow: 'inset 0 1px 0 #fff9,0 .2em .5em #0005',
+    const tileWidth = Math.round(w * u)
+    const tileHeight = Math.round(h * u)
+    const corner = Math.floor(Math.min(radius * u, tileHeight / 2))
+    const node = element(plane, { position: 'absolute', boxSizing: 'border-box', width: `${tileWidth}px`, height: `${tileHeight}px`,
+      padding: `${20 * u}px`, borderRadius: `${corner}px`, overflow: 'hidden', color: '#fff',
+      border: `${Math.max(1, Math.round(2 * u))}px solid #ffffff70`, boxShadow: 'inset 0 1px 0 #fff9,0 .2em .5em #0005',
       background: 'linear-gradient(135deg,#fff5,#fff1 42%,#fff2),linear-gradient(160deg,#283749ab,#182031c9)' })
-    tiles.push({ node, x, y })
+    tiles.push({ node, x, y, tileWidth, tileHeight })
     return { node, w, h }
   }
   const write = ({ node, w }, key, size, color = '#fff', weight = '700') =>
@@ -79,11 +82,14 @@ export function create(root, ctx) {
 
   return seekView(root, (t) => {
     const progress = easeOutCubic(t / (ctx.duration * .85))
-    tiles.forEach(({ node, x, y }, index) => {
+    tiles.forEach(({ node, x, y, tileWidth, tileHeight }, index) => {
       const elapsed = t - index * .07
       const pop = easeOutCubic(elapsed / .32)
       const bob = 6 * u * Math.sin(2 * Math.PI * (t * .55 + index * .17))
-      centered(node, x * width, y * height + bob, .60 + .40 * pop, 0, fade(t, ctx.duration) * clamp(elapsed / .08))
+      // Pixel-aligned positions keep curved borders identical when revisiting a frame.
+      Object.assign(node.style, { left: `${Math.round(x * width - tileWidth / 2)}px`,
+        top: `${Math.round(y * height + bob - tileHeight / 2)}px`,
+        scale: pop === 1 ? 'none' : String(.60 + .40 * pop), opacity: String(fade(t, ctx.duration) * clamp(elapsed / .08)) })
     })
     progressBar.style.width = `${target * progress * 100}%`
     musicBar.style.width = `${progress * 85}%`
