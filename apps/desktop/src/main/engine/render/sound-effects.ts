@@ -16,7 +16,8 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     }
     const scene = scenes.get(item.sceneId)
     const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
-    return (scene?.sfx ?? []).filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)
+    const cues = scene?.sfx ?? (plan.source.kind === 'graphic' ? [{ at: 'start' as const, sound: 'whoosh-soft', gain: 0.6 }] : [])
+    return cues.filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)
       .map(({ at, sound, gain = 1 }) =>
       ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain }))
       .filter(({ time, gain }) => time <= item.end && time < duration && gain > 0)

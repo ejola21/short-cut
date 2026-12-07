@@ -44,6 +44,7 @@ async function fakeEngine(t) {
     if (url === job + '/result') return send({ artifacts: [{ kind: 'image', path: sheet }, { kind: 'image', path: sheet + '.extra' }] })
     if (url === job + '/open') return send({ path: join(folder, 'result.mp4') })
     if (url === project + '/composition/brief') return send({ text: '공용 구성 요청서', duration: 20 })
+    if (url === project + '/graphic-plan') return send({ planId, plan: { source: { kind: 'graphic' } } }, 201)
     if (url === project + '/composition/submit') {
       if (!body.document.schemaVersion) return send({ error: { message: '필수 키를 확인하고 다시 제출해 주세요.' } }, 400)
       return send({ ...(body.target === 'reel' ? { planId } : { deckId }), warnings: ['장면 시간 경고'] }, 201)
@@ -59,11 +60,11 @@ async function fakeEngine(t) {
   return { client, state, calls, sheet, picture, source: join(folder, 'source.mov') }
 }
 
-test('MCP 도구 13개가 등록되고 나머지 작업 도구는 엔진 계약대로 요청한다', async (t) => {
+test('MCP 도구가 등록되고 나머지 작업 도구는 엔진 계약대로 요청한다', async (t) => {
   const { client, state, calls, sheet, picture, source } = await fakeEngine(t)
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(({ name }) => name).sort(), ['cardnews_start', 'compose_auto', 'compose_brief', 'deck_submit',
-    'job_wait', 'plan_submit', 'preview_result', 'preview_start', 'reel_start', 'render_start', 'result_open', 'scenes_list', 'shortcut_status'])
+  assert.deepEqual(tools.map(({ name }) => name).sort(), ['cardnews_start', 'compose_auto', 'compose_brief', 'deck_submit', 'graphic_reel_new',
+    'job_wait', 'plan_submit', 'preview_result', 'preview_start', 'reel_reframe', 'reel_start', 'render_start', 'result_open', 'scenes_list', 'shortcut_status'])
   async function call(name, args) {
     const start = performance.now()
     const result = await client.callTool({ name, arguments: args })
@@ -74,6 +75,11 @@ test('MCP 도구 13개가 등록되고 나머지 작업 도구는 엔진 계약�
   }
   assert.deepEqual((await call('reel_start', { sourcePath: source, cut: false })).structuredContent, { projectId, jobId })
   assert.deepEqual(calls.find(({ url }) => url === '/v1/jobs').body.input, { model: 'medium', cut: { enabled: false } })
+  await call('reel_reframe', { projectId, enabled: false })
+  assert.deepEqual(calls.at(-1).body.input, { steps: ['reframe'], reframe: false })
+  const graphic = await call('graphic_reel_new', { assets: 'M03,m31 M32', texts: [{ h: '조회수' }, null, {}], sfx: false })
+  assert.deepEqual(graphic.structuredContent, { projectId, planId, plan: { source: { kind: 'graphic' } } })
+  assert.deepEqual(calls.at(-1).body, { scenes: [{ id: 'M3', texts: { h: '조회수' } }, { id: 'M31' }, { id: 'M32', texts: {} }], sfx: false })
   assert.equal((await call('job_wait', { jobId })).structuredContent.status, 'completed')
   assert.equal((await call('compose_brief', { projectId })).structuredContent.text, '공용 구성 요청서')
   assert.equal((await call('plan_submit', { projectId, plan: { schemaVersion: 1 } })).structuredContent.planId, planId)

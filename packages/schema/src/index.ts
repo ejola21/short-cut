@@ -207,7 +207,8 @@ export interface Plan {
   schemaVersion: 1
   kind: 'reel'
   output: { width: number; height: number; fps: 30 | 60 }
-  source: { kind: 'analysis'; path: string; durationSec: number }
+  source: { kind: 'analysis'; path: string; durationSec: number } |
+    { kind: 'graphic'; background: string; durationSec: number }
   seed: number
   theme?: PlanTheme
   sfx?: boolean

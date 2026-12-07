@@ -35,7 +35,7 @@ test('직접 고르기는 분석과 컷 다시 만들기 뒤 계획을 저장하
   assert.equal(state.step, 5)
   const sequence = calls.filter(({ method, path }) => method === 'POST' && path === '/v1/jobs').map(({ body }) => body)
   assert.deepEqual(sequence.map(({ type }) => type), ['analyze', 'analyze', 'preview'])
-  assert.deepEqual(sequence[1].input, { cut: { enabled: false }, steps: ['plan_cuts', 'apply_cuts', 'track'] })
+  assert.deepEqual(sequence[1].input, { cut: { enabled: false }, steps: ['plan_cuts', 'apply_cuts', 'track', 'reframe'] })
   assert.equal(calls.find(({ path }) => path.endsWith('/plans')).body.items[0].params.position, 'bottom')
   assert.ok(updates.at(-1).jobs.stills)
 })

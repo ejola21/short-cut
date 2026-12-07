@@ -6,6 +6,7 @@ import { smoothedFace } from '/scene-face.mjs'
 
 const containers = { front: document.querySelector('#front'), behind: document.querySelector('#behind') }
 let instances = []
+let graphic = false
 const tag = document.querySelector('#tag')
 const tagContext = tag.getContext('2d', { alpha: false })
 
@@ -30,6 +31,7 @@ async function setup({ plan, catalog, transcript, track }) {
     previous.host.remove()
   }
   instances = []
+  graphic = plan.source?.kind === 'graphic'
   for (const container of Object.values(containers)) container.hidden = false
   const theme = applyTheme(document.documentElement.style, plan.theme)
   applySafeArea(document.documentElement.style)
@@ -125,6 +127,15 @@ async function setup({ plan, catalog, transcript, track }) {
   return { warnings: warningByIndex.filter(Boolean), hasBehind: instances.some(({ host }) => host.parentNode === containers.behind) }
 }
 
+// ReelyCut slides the artwork in from below and takes it out through the top.
+function graphicOffset(time, duration) {
+  const transition = 0.22
+  if (time < transition) return 100 * (1 - time / transition) ** 3
+  if (time < duration - transition) return 0
+  const p = (time - (duration - transition)) / transition
+  return -100 * p * p * (3 - 2 * p)
+}
+
 function seek({ time, layer, frame, height }) {
   const warnings = []
   for (const [name, container] of Object.entries(containers)) container.hidden = name !== layer
@@ -135,7 +146,9 @@ function seek({ time, layer, frame, height }) {
     if (!active) continue
     if (span) setLayout(span.box)
     try {
-      instance.seek(time - item.start)
+      const local = time - item.start
+      if (graphic) host.style.transform = `translateY(${graphicOffset(local, item.end - item.start)}%)`
+      instance.seek(local)
       if (instance.warnings) warnings.push(...instance.warnings)
     } catch {
       throw sceneError('scene_error', `장면 ${item.sceneId}의 ${time}초 화면을 그리지 못했습니다.`)

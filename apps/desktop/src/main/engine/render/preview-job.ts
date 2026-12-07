@@ -9,7 +9,7 @@ import type { enginePaths } from '../paths.ts'
 import { writeCameraCommands } from './camera.ts'
 import { composite } from './composite.ts'
 import { previewInputSchema } from './plans.ts'
-import { checkRenderSource, fileArtifact, prepareComposite, prepareVisualLayout } from './render-job.ts'
+import { checkRenderSource, fileArtifact, prepareComposite, prepareVisualLayout, renderMedia } from './render-job.ts'
 import type { RenderDependencies } from './render-job.ts'
 
 function checkTimes(times: number[], duration: number) {
@@ -22,13 +22,12 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
   return {
     type: 'preview', lane: 'render', inputSchema: previewInputSchema,
     async preflight(input, project) {
-      await checkRenderSource(paths, project.id, input)
+      const plan = await checkRenderSource(paths, project.id, input, dependencies.catalog)
       if (Array.isArray(input.times)) {
-        const source = paths.analysisFile(project.id, 'cut.mp4').file
-        const { duration } = await probeVideo(tools, source, {
+        const duration = plan.source.kind === 'graphic' ? plan.source.durationSec : (await probeVideo(tools, (await renderMedia(paths, project.id)).source, {
           cwd: paths.project(project.id).analysis, signal: AbortSignal.timeout(1_000), trackChild: () => () => {},
           log: { info: () => {}, error: () => {} },
-        })
+        })).duration
         checkTimes(input.times, duration)
       }
     },

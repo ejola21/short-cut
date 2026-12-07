@@ -17,6 +17,59 @@ async function setup(t, error = false) {
     heading: (name) => page.getByRole('heading', { name, exact: true }).waitFor() }
 }
 
+test('영상 없이 만들기에서 번호로 순서를 고르고 글자를 바꾼 뒤 미리보기와 완성 파일을 본다', { timeout: 40_000 }, async (t) => {
+  const { page, button, heading } = await setup(t)
+  await button(/^영상 없이 만들기/u).click()
+  await heading('영상 없이 만들기')
+  const search = page.getByRole('searchbox', { name: '모션 그래픽 검색' })
+  for (const id of ['M32', 'M03', 'M31']) {
+    await search.fill(id)
+    await button(new RegExp(`^${id} · `, 'u')).click()
+  }
+  await page.getByRole('listitem').filter({ hasText: 'M03' }).getByRole('button', { name: '앞으로 옮기기' }).click()
+  await button('다음').click()
+  await heading('장면에 넣을 글자를 고쳐 주세요.')
+  const title = page.getByRole('group', { name: /^1번째 장면 · M03/u }).getByRole('textbox', { name: '제목', exact: true })
+  await title.fill('한 주간 조회수')
+  await page.getByRole('checkbox', { name: '효과음 사용' }).uncheck()
+  await button('빠른 미리보기').click()
+  await heading('이렇게 보일 거예요')
+  await page.getByLabel('빠른 미리보기').waitFor()
+  await button('이대로 만들기').click()
+  await heading('완성했어요')
+  const { jobs, plan } = await page.evaluate(async () => ({
+    jobs: (await window.shortcut.api.request('GET', '/v1/jobs')).body,
+    plan: (await window.shortcut.api.request('GET', '/v1/projects/test/plans/latest')).body.plan,
+  }))
+  assert.deepEqual(jobs.map(({ type }) => type), ['preview', 'render'])
+  assert.deepEqual(plan.items.map(({ sceneId }) => sceneId), ['motion.m03', 'motion.m32', 'motion.m31'])
+  assert.equal(plan.items[0].params.h, '한 주간 조회수')
+  assert.equal(plan.sfx, false)
+  await button('처음으로').click()
+  await button(/^시험 영상/u).click()
+  await heading('완성했어요')
+})
+
+test('릴스 확인 화면에서 화면 맞추기를 끄고 켜면 미리보기에 반영한다', { timeout: 40_000 }, async (t) => {
+  const { page, button, heading } = await setup(t)
+  await button(/^릴스 만들기/u).click()
+  await button('영상 고르기').click()
+  await heading('어떤 릴스를 만들까요?')
+  await button('직접 고를게요').click()
+  await button('다음').click()
+  await button('만들기').click()
+  await heading('이렇게 보일 거예요')
+  const toggle = page.getByRole('checkbox', { name: '화면 맞추기' })
+  await toggle.click()
+  await page.getByText('화면 맞추기를 껐어요.').waitFor()
+  assert.equal(await toggle.isChecked(), false)
+  await toggle.click()
+  await page.getByText('가로 영상을 세로 화면에 맞췄어요.').waitFor()
+  assert.equal(await toggle.isChecked(), true)
+  const jobs = await page.evaluate(async () => (await window.shortcut.api.request('GET', '/v1/jobs')).body)
+  assert.deepEqual(jobs.filter(({ input }) => input.steps?.[0] === 'reframe').map(({ input }) => input.reframe), [false, true])
+})
+
 test('빌드 화면은 릴스 질문, 컷 선택, 편집, 렌더 오류와 재시도, 카드뉴스 이어 만들기를 처리한다', { timeout: 50_000 }, async (t) => {
   const { page, button, heading } = await setup(t, true)
   await button(/^릴스 만들기/u).click()

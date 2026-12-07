@@ -2,6 +2,7 @@ import Ajv from 'ajv'
 import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import schema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 import { invalidInput } from '../errors.ts'
+import { checkGraphicPlan } from './graphic-plan.ts'
 
 const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
 const checkPlan = ajv.compile<Plan>(schema)
@@ -59,6 +60,7 @@ export function normalizeOptions(item: { params: Record<string, unknown> }, scen
 
 export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: PlanAnalysis) {
   const plan = parsePlan(raw)
+  checkGraphicPlan(plan, catalog)
   const warnings: string[] = []
   const scenes = new Map(catalog.scenes.map((entry) => [entry.id, entry]))
   const soundIds = catalog.sounds?.map(({ id }) => id)

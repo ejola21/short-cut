@@ -8,6 +8,7 @@ type Props = {
   plan: Plan; analysis: AnalysisSummary; catalog: SceneCatalog; stills?: Job; video?: Job; busy: boolean; showScenes: boolean;
   onPreview: () => void; onRefreshStills: () => void; onPublish: () => void; onPlan: (plan: Plan) => void;
   onCaptions: (segments: { id: string; text: string }[]) => void; onCuts: (restored: Set<number>) => void;
+  onReframe: (enabled: boolean) => void;
 }
 const imageUrl = (path: string) => `sc-assets://bundle/${path}`
 export function LookPicker({ catalog, current, select }: { catalog: SceneCatalog; current?: string;
@@ -16,7 +17,7 @@ export function LookPicker({ catalog, current, select }: { catalog: SceneCatalog
     aria-pressed={current === id} onClick={() => select(id)}>
     <span className="swatch" style={surface && id !== 'mono' ? { background: surface, color: accentOnSurface } : undefined} aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
 }
-export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onRefreshStills, onPublish, onPlan, onCaptions, onCuts }: Props) {
+export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onRefreshStills, onPublish, onPlan, onCaptions, onCuts, onReframe }: Props) {
   const [panel, setPanel] = useState<'captions' | 'scenes' | 'cuts' | 'looks' | null>(showScenes ? 'scenes' : null)
   const [selected, setSelected] = useState<string>()
   const [adding, setAdding] = useState(false)
@@ -76,6 +77,12 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
     </div>}
     {fast && <video key={fast.path} className="media" ref={player} aria-label={ko.quick} controls preload="metadata"
       onLoadedMetadata={(event) => seekSelected(event.currentTarget)} src={window.shortcut.media.url(fast.path)}/>}
+    {analysis.reframe && <fieldset className="panel">
+      <legend>{ko.reframe}</legend>
+      <p>{ko.reframeHint}</p>
+      <label className="row"><input type="checkbox" aria-label={ko.reframe} checked={analysis.reframe.reason !== 'disabled'} disabled={busy}
+        onChange={(event) => onReframe(event.target.checked)}/>{ko.reframeStatus[analysis.reframe.reason]}</label>
+    </fieldset>}
     <div className="row">
       {contact && !hasTimes && <button disabled={busy} onClick={onRefreshStills}>{ko.refreshContact}</button>}
       {!fast && <button disabled={busy} onClick={onPreview}>{ko.quick}</button>}

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
-import type { Artifact, CutList, Project, Transcript } from '@short-cut/schema'
+import type { Artifact, CutList, Project, Track, Transcript } from '@short-cut/schema'
 import { ApiError, invalidInput } from '../errors.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobContext, JobHandler } from '../handlers.ts'
@@ -15,6 +15,8 @@ import { analysisParams, cutParamSchema } from './cut-params.ts'
 import { applyCuts, remapTranscript } from './cut-video.ts'
 import { liftCaptionEdits } from './transcript-edits.ts'
 import { trackVideo } from './track-video.ts'
+import { reframeVideo } from './reframe.ts'
+import type { ReframeDecision } from './reframe.ts'
 import type { OpenTrackingWindow } from './track-video.ts'
 import { transcribeAudio } from './transcribe.ts'
 import { fullCutList, planCutResult, validPartition, wholeSourceMessage } from './plan-cuts.ts'
@@ -24,7 +26,7 @@ import { ajv } from '../validation.ts'
 
 const validateCutList = ajv.compile<CutList>(cutlistSchema)
 
-const order = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts', 'track'] as const
+const order = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts', 'track', 'reframe'] as const
 type Step = typeof order[number]
 type AnalyzeInput = {
   steps?: Step[]
@@ -32,10 +34,12 @@ type AnalyzeInput = {
   cut?: { enabled?: boolean; params?: Partial<CutParams> }
   cutListOverride?: CutList | null
   discardEditedTranscript?: boolean
+  reframe?: boolean
 }
-type AnalysisInfo = {
+export type AnalysisInfo = {
   schemaVersion: 1
   steps: Partial<Record<Step, { jobId: string; finishedAt: string; inputsHash: string }>>
+  reframe?: ReframeDecision
 }
 
 const inputSchema = {
@@ -49,14 +53,13 @@ const inputSchema = {
     },
     cutListOverride: { type: ['object', 'null'] },
     discardEditedTranscript: { type: 'boolean' },
+    reframe: { type: 'boolean' },
   },
 }
 
-const implemented = ['audio', 'silences', 'transcribe', 'plan_cuts', 'apply_cuts', 'track'] as const
-type Available = typeof implemented[number]
-const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json', apply_cuts: 'cut.mp4', track: 'track.json' }
-const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1, apply_cuts: 20, track: 24 }
-const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.', track: '얼굴과 사람 영역을 추적하는 중입니다.' }
+const files = { audio: 'audio.wav', silences: 'silences.json', transcribe: 'transcript.source.json', plan_cuts: 'cutlist.json', apply_cuts: 'cut.mp4', track: 'track.json', reframe: 'reframe.mp4' }
+const weights = { audio: 5, silences: 5, transcribe: 45, plan_cuts: 1, apply_cuts: 20, track: 24, reframe: 15 }
+const messages = { audio: '오디오를 추출하는 중입니다.', silences: '무음 구간을 찾는 중입니다.', transcribe: '음성을 받아쓰는 중입니다.', plan_cuts: '자를 구간을 고르는 중입니다.', apply_cuts: '컷편집 영상을 만드는 중입니다.', track: '얼굴과 사람 영역을 추적하는 중입니다.', reframe: '얼굴 크기를 살펴 세로 화면을 맞추는 중이에요.' }
 
 async function hashInputs(file: string, signal: AbortSignal, options?: unknown) {
   const hash = createHash('sha256')
@@ -81,9 +84,9 @@ async function promote(outputs: { source: string; target: { file: string; temp: 
 
 export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (model: WhisperModel) => string, openTrackingWindow?: OpenTrackingWindow): JobHandler<AnalyzeInput> {
   const { paths } = store
-  const available = implemented.filter((step) => step !== 'track' || openTrackingWindow)
-  function steps(input: AnalyzeInput): Available[] {
-    return available.filter((step) => !input.steps || input.steps.includes(step))
+  function steps(input: AnalyzeInput): Step[] {
+    return order.filter((step) => input.steps ? input.steps.includes(step) :
+      Boolean(openTrackingWindow) || (step !== 'track' && step !== 'reframe'))
   }
 
   function sourceFile(project: Project) {
@@ -95,8 +98,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
     lane: 'analysis',
     inputSchema,
     async preflight(input, project) {
-      const unavailable = input.steps?.find((step) => !available.some((supported) => supported === step))
-      if (unavailable) throw invalidInput(`${unavailable} 단계를 아직 실행할 수 없습니다.`)
+      if (!openTrackingWindow && input.steps?.includes('track')) throw invalidInput('track 단계를 아직 실행할 수 없습니다.')
       if (!isAsciiPath(paths.project(project.id).directory)) {
         throw invalidInput('분석을 실행하려면 ASCII 작업 경로를 사용해 주세요.')
       }
@@ -146,6 +148,11 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           !await isReadableFile(paths.analysisFile(project.id, files.apply_cuts).file)) {
         throw invalidInput('track 단계에 필요한 컷편집 영상을 먼저 만들어 주세요.')
       }
+      if (selected.includes('reframe') && !selected.includes('track') &&
+          (selected.includes('apply_cuts') || !await isReadableFile(paths.analysisFile(project.id, files.track).file) ||
+            !await isReadableFile(paths.analysisFile(project.id, files.apply_cuts).file))) {
+        throw invalidInput('화면을 맞추려면 먼저 영상 분석을 끝내 주세요.')
+      }
     },
 
     async run(ctx: JobContext<AnalyzeInput>) {
@@ -176,7 +183,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
         ctx.progress(step, done / total * 100, messages[step])
         const name = files[step]
         const staged = paths.jobFile(projectId, jobId, name)
-        const outputs = [{ source: staged, target: paths.analysisFile(projectId, name) }]
+        const outputs = step === 'reframe' ? [] : [{ source: staged, target: paths.analysisFile(projectId, name) }]
         const stage = (file: string) => {
           const source = paths.jobFile(projectId, jobId, file)
           outputs.push({ source, target: paths.analysisFile(projectId, file) })
@@ -251,7 +258,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           if (override || settings?.enabled === false) {
             await writeFile(stage(files.plan_cuts), JSON.stringify(cutlist))
           }
-        } else {
+        } else if (step === 'track') {
           if (!openTrackingWindow) throw invalidInput('track 단계를 아직 실행할 수 없습니다.')
           const cut = paths.analysisFile(projectId, files.apply_cuts).file
           const maskName = 'mask.mkv'
@@ -263,6 +270,18 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           ctx.log.info(`tracker_inferred_frames_${stats.inferredFrames}_output_frames_${stats.frames}`)
           timings.track_inference = stats.inferenceMs / 1000
           timings.track_transfer = (stats.copyMs + stats.messageMs) / 1000
+        } else {
+          const cut = paths.analysisFile(projectId, files.apply_cuts).file
+          const trackFile = paths.analysisFile(projectId, files.track).file
+          const track: Track = JSON.parse(await readFile(trackFile, 'utf8'))
+          const mask = paths.analysisFile(projectId, 'mask.mkv').file
+          const video = paths.artifact(projectId, jobId, name).file
+          await mkdir(paths.job(projectId, jobId).artifacts, { recursive: true })
+          inputsHash = createHash('sha256').update(JSON.stringify([metadata.steps.track, ctx.input.reframe])).digest('hex')
+          metadata.reframe = await reframeVideo(tools, cut, track, await isReadableFile(mask) ? mask : undefined,
+            { video, track: paths.artifact(projectId, jobId, 'reframe-track.json').file, mask: paths.jobFile(projectId, jobId, 'reframe-mask.mkv') },
+            ctx.input.reframe !== false, nativeCtx)
+          if (metadata.reframe.applied) artifacts.set(name, { kind: 'video', path: video, label: '화면 맞추기 영상', bytes: (await stat(video)).size })
         }
         await promote(outputs, ctx.signal)
         if (step === 'transcribe' && ctx.input.discardEditedTranscript) {
@@ -276,6 +295,7 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
         }
         if (metadata.steps[step]?.inputsHash !== inputsHash) {
           for (const next of order.slice(order.indexOf(step) + 1)) delete metadata.steps[next]
+          if (step !== 'reframe') delete metadata.reframe
         }
         metadata.steps[step] = { jobId, finishedAt: new Date().toISOString(), inputsHash }
         await writeJson(project.analysisInfo, metadata)
