@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.price-slash",
+  "name": "가격 취소",
+  "description": "가격에 빨간 줄이 그어지고 새 문구가 쾅 찍혀요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "to"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "29,000원"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "무료"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFD60A"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "price-slash"
+  },
+  "layout": {
+    "preferredHeight": 370,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R73",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.price-slash",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "29,000원",
+          "to": "무료",
+          "color": "#FFD60A"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

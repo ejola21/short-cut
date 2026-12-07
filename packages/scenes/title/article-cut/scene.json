@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "title.article-cut",
+  "name": "기사 매치컷",
+  "description": "기사 지면이 빠르게 바뀌며 머리 뒤의 핵심어를 보여 줘요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "영어"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FF3040"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "match-cut"
+  },
+  "layout": {
+    "preferredHeight": 400,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "behindMask": "person",
+  "legacyId": "R39",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.article-cut",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "영어",
+          "color": "#FF3040"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

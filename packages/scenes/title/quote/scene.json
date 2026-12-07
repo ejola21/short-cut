@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "title.quote",
+  "name": "인용문",
+  "description": "화면이 살짝 어두워지며 큰 따옴표와 출처가 나타나요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "하루에 한 문장씩|소리 내어 말해요"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "@내계정"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFD60A"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "quote-card"
+  },
+  "layout": {
+    "preferredHeight": 440,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R71",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.quote",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "하루에 한 문장씩|소리 내어 말해요",
+          "sub": "@내계정",
+          "color": "#FFD60A"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

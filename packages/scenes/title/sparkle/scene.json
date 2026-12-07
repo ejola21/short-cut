@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "title.sparkle",
+  "name": "반짝 라벨",
+  "description": "머리 위 글자 둘레에 반짝이는 빛이 퍼져요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "2026"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFFFFF"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "sparkle-label"
+  },
+  "layout": {
+    "preferredHeight": 240,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "legacyId": "R119",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.sparkle",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "2026",
+          "color": "#FFFFFF"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

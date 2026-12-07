@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "title.handwrite",
+  "name": "크레용 손글씨",
+  "description": "머리 뒤로 빨간 손글씨와 밑줄이 그어져요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "연습"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#C82838"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "crayon-write"
+  },
+  "layout": {
+    "preferredHeight": 410,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "behindMask": "head",
+  "legacyId": "R50",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.handwrite",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "연습",
+          "color": "#C82838"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

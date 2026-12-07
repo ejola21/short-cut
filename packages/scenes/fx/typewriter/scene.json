@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.typewriter",
+  "name": "타자 자막",
+  "description": "자막이 한 글자씩 써지고 커서가 깜빡여요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "오늘의 표현을|소리 내어 말해 보세요"
+      },
+      "speed": {
+        "type": "integer",
+        "default": 14,
+        "minimum": 1,
+        "maximum": 100
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFFFFF"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "typewriter"
+  },
+  "layout": {
+    "preferredHeight": 220,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R63",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.typewriter",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "오늘의 표현을|소리 내어 말해 보세요",
+          "speed": 14,
+          "color": "#FFFFFF"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

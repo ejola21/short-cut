@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "title.magazine",
+  "name": "잡지 표지",
+  "description": "머리 뒤에 잡지 제목, 앞에 표지 문구와 바코드를 띄워요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text",
+    "issue",
+    "lines",
+    "right",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "영어 표현"
+      },
+      "issue": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "영어 특집 · 2026"
+      },
+      "lines": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "하루 한 문장|쉽게 따라 말해요|오늘의 영어 표현"
+      },
+      "right": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "오늘의 회화|매일 한 문장"
+      },
+      "look": {
+        "enum": [
+          "star",
+          "vogue",
+          "editorial"
+        ],
+        "default": "star"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#E82434"
+      },
+      "part": {
+        "enum": [
+          "back",
+          "front"
+        ],
+        "default": "back"
+      },
+      "sub": {
+        "type": "string",
+        "default": "",
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "cover-star"
+  },
+  "layout": {
+    "preferredHeight": 275,
+    "minScale": 0.34,
+    "fitPreferredBand": true,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "behindMask": "head",
+  "presets": [
+    {
+      "id": "star",
+      "name": "잡지 표지",
+      "legacyId": "R21",
+      "options": {
+        "look": "star"
+      },
+      "sfx": {
+        "reelycut": "cover-star"
+      }
+    },
+    {
+      "id": "vogue",
+      "name": "매거진 표지",
+      "legacyId": "R53",
+      "options": {
+        "look": "vogue",
+        "text": "ENGLISH",
+        "issue": "12월호 · 2026",
+        "lines": "영어를 말하는 습관|자주 쓰는 표현|한 문장부터",
+        "right": "하루 5분|실전 회화|표현 모음",
+        "color": "#F7C92E",
+        "sub": "이번 주의 표현"
+      },
+      "sfx": {
+        "reelycut": "cover-star"
+      }
+    },
+    {
+      "id": "editorial",
+      "name": "따뜻한 잡지 표지",
+      "params": {
+        "look": "editorial",
+        "color": "#1A1416",
+        "sub": "매일 영어"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.magazine",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "영어 표현",
+          "issue": "영어 특집 · 2026",
+          "lines": "하루 한 문장|쉽게 따라 말해요|오늘의 영어 표현",
+          "right": "오늘의 회화|매일 한 문장",
+          "look": "star",
+          "color": "#E82434",
+          "part": "back",
+          "sub": ""
+        }
+      },
+      {
+        "id": "front",
+        "sceneId": "title.magazine",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "영어 표현",
+          "issue": "영어 특집 · 2026",
+          "lines": "하루 한 문장|쉽게 따라 말해요|오늘의 영어 표현",
+          "right": "오늘의 회화|매일 한 문장",
+          "look": "star",
+          "color": "#E82434",
+          "part": "front",
+          "sub": ""
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

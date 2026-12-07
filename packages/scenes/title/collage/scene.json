@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "title.collage",
+  "name": "빨간 콜라주",
+  "description": "머리 뒤 큰 빨간 글자에 짧은 문구와 녹화 표시를 더해요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text",
+    "lines",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "매일"
+      },
+      "lines": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "한 문장 읽고|소리 내어|따라 말해요"
+      },
+      "tag": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "REC · 영어 연습"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#EE2222"
+      },
+      "part": {
+        "enum": [
+          "back",
+          "front"
+        ],
+        "default": "back"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "red-collage"
+  },
+  "layout": {
+    "preferredHeight": 390,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "behindMask": "head",
+  "legacyId": "R23",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.collage",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "매일",
+          "lines": "한 문장 읽고|소리 내어|따라 말해요",
+          "tag": "REC · 영어 연습",
+          "color": "#EE2222",
+          "part": "back"
+        }
+      },
+      {
+        "id": "front",
+        "sceneId": "title.collage",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "매일",
+          "lines": "한 문장 읽고|소리 내어|따라 말해요",
+          "tag": "REC · 영어 연습",
+          "color": "#EE2222",
+          "part": "front"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

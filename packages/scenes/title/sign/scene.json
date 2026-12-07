@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "title.sign",
+  "name": "LED 간판",
+  "description": "머리 뒤 전광판에 글자가 써지거나 네온처럼 켜져요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "cta"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "오늘의 영어|한 문장 연습"
+      },
+      "look": {
+        "enum": [
+          "led",
+          "neon"
+        ],
+        "default": "led"
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFB030"
+      },
+      "speed": {
+        "type": "integer",
+        "default": 14,
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "led-sign"
+  },
+  "layout": {
+    "preferredHeight": 360,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "behindMask": "head",
+  "presets": [
+    {
+      "id": "led",
+      "name": "LED 간판",
+      "legacyId": "R41",
+      "options": {
+        "look": "led"
+      },
+      "sfx": {
+        "reelycut": "led-sign"
+      }
+    },
+    {
+      "id": "neon",
+      "name": "네온 사인",
+      "legacyId": "R68",
+      "options": {
+        "look": "neon",
+        "text": "오늘의 영어",
+        "color": "#FF50B4"
+      },
+      "sfx": {
+        "reelycut": "neon-sign"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.sign",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "text": "오늘의 영어|한 문장 연습",
+          "look": "led",
+          "color": "#FFB030",
+          "speed": 14
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "title.bubble",
+  "name": "말풍선",
+  "description": "얼굴 옆에 짧은 말풍선이 톡 튀어나와요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "같이 말해요!"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "speech-bubble"
+  },
+  "layout": {
+    "preferredHeight": 240,
+    "minScale": 0.45,
+    "bandOrder": [
+      "top",
+      "bottom"
+    ]
+  },
+  "legacyId": "R67",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.bubble",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "같이 말해요!"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}

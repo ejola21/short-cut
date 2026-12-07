@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "title.word-pop",
+  "name": "단어 팝",
+  "description": "흰색과 노란색 단어가 번갈아 튀어나와 쌓여요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 3,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 600,
+        "default": "듣기|따라 말하기|복습"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.45
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#FFD60A"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "word-pop"
+  },
+  "layout": {
+    "preferredHeight": 450,
+    "minScale": 0.45,
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "legacyId": "R64",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.word-pop",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "듣기|따라 말하기|복습",
+          "color": "#FFD60A"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.4
+}
