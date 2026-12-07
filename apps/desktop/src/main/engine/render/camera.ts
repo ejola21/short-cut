@@ -58,13 +58,15 @@ export function jumpcutBoundaries(cutlist: CutList | undefined, sourceFps: numbe
   const boundaries: number[] = []
   let elapsed = 0
   let previousEnd = 0
+  let previousSourceEnd = 0
   for (const { start, end } of cutlist?.keeps ?? []) {
     elapsed += end - start
     // Match applyCuts: each segment ends on a rounded cumulative frame.
     const segmentEnd = Math.round(elapsed * sourceFps)
     if (segmentEnd <= previousEnd) continue
-    if (previousEnd > 0) boundaries.push(previousEnd / sourceFps)
+    if (previousEnd > 0 && start > previousSourceEnd + 1e-8) boundaries.push(previousEnd / sourceFps)
     previousEnd = segmentEnd
+    previousSourceEnd = end
   }
   return boundaries
 }

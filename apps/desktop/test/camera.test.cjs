@@ -1,4 +1,7 @@
 const assert = require('node:assert/strict')
+const { mkdtemp, rm, writeFile } = require('node:fs/promises')
+const { tmpdir } = require('node:os')
+const { join } = require('node:path')
 const { test } = require('node:test')
 const { cameraCrop, interpolateCamera, jumpcutBoundaries, projectCameraCrops } = require('../src/main/engine/render/camera.ts')
 
@@ -26,4 +29,20 @@ test('점프컷은 실제 컷 프레임에서 바로 바뀌고 중간에 확대�
   assert.equal(crops[30].w, Math.round(1080 / 1.15))
   assert.deepEqual(crops[30], crops[59])
   assert.deepEqual(crops[60], crops[29])
+  assert.deepEqual(jumpcutBoundaries({ keeps: [{ start: 0, end: 1 }, { start: 1, end: 2 }] }, 30), [])
+})
+
+test('명시한 카메라 장면은 구간 동안 점프컷보다 우선한다', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-jumpcut-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await writeFile(join(directory, 'camera.mjs'),
+    'export const keyframes = () => [{ t: 0, scale: 1.35, cx: 0.5, cy: 0.5, rotate: 0 }]')
+  const catalog = { scenes: [{ id: 'camera.test', kind: 'camera', directory: '.', module: 'camera.mjs' }] }
+  const plan = { jumpcut: 'strong', items: [{ sceneId: 'camera.test', start: 1.2, end: 1.8, params: {} }] }
+  const output = { width: 1080, height: 1920, fps: 30 }
+  const crops = await projectCameraCrops(plan, catalog, directory, undefined, output, 3, t.signal, [1, 2])
+  assert.equal(crops[35].w, Math.round(1080 / 1.22))
+  assert.equal(crops[36].w, Math.round(1080 / 1.35))
+  assert.equal(crops[53].w, crops[36].w)
+  assert.equal(crops[54].w, crops[35].w)
 })
