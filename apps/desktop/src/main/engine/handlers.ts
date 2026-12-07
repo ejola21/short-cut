@@ -28,6 +28,7 @@ export interface JobOutput {
   deckId?: string
   completionMessage?: string
   timings?: Record<string, number>
+  fontKey?: string
 }
 
 

@@ -16,6 +16,7 @@ import { parsePlan } from './render/validate-plan.ts'
 import type { Route } from './transport.ts'
 import { isId, ulidPattern } from './types.ts'
 import { ajv } from './validation.ts'
+import planSchema from '../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 
 type Paths = ReturnType<typeof enginePaths>
 const guideSchema = ajv.compile<GuideState>({
@@ -23,7 +24,8 @@ const guideSchema = ajv.compile<GuideState>({
   properties: {
     kind: { enum: ['reel', 'cardnews', 'graphic'] }, step: { type: 'integer', minimum: 1, maximum: 6 },
     choices: { type: 'object', additionalProperties: false, required: ['cut', 'auto', 'position', 'full'],
-      properties: { cut: { type: 'boolean' }, auto: { type: 'boolean' }, full: { type: 'boolean' }, position: { enum: ['auto', 'bottom', 'top'] } } },
+      properties: { cut: { type: 'boolean' }, auto: { type: 'boolean' }, full: { type: 'boolean' },
+        position: { enum: ['auto', 'bottom', 'top'] }, jumpcut: planSchema.properties.jumpcut } },
     topic: { type: 'string', maxLength: 100 }, keyword: { type: 'string', maxLength: 60 }, template: { type: 'string', maxLength: 100 },
     jobs: { type: 'object', additionalProperties: false, properties: Object.fromEntries(
       ['analysis', 'recut', 'reframe', 'compose', 'stills', 'video', 'render', 'cards'].map((key) => [key, { type: 'string', pattern: ulidPattern }])) },

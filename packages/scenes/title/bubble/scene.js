@@ -1,5 +1,6 @@
 import { back } from '../../_kit/ease.mjs'
 import { art, element, fade, ink, scene } from '../../_kit/reel-text.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   const left = (ctx.face(0)?.cx ?? 0.5) >= 0.5
@@ -10,7 +11,7 @@ export function create(root, ctx) {
     clipPath: left ? 'polygon(0 0,100% 0,100% 100%)' : 'polygon(0 0,100% 0,0 100%)', background: 'white' })
   tail.setAttribute('aria-hidden', 'true')
   bubble.text(ctx.params.text, { x: 0.13, width: 0.74, y: 0.15, height: 0.55, size: (ctx.params.size ?? 0.05) * 1080,
-    color: ink, shadow: false })
+    color: ink, shadow: false, family: originalFont(ctx, 'title.bubble', 'text') })
   return scene((t) => {
     const progress = back(t / 0.3)
     bubble.stage.style.transform = `rotate(${(left ? -4 : 4) * (1 - progress)}deg) scale(${0.6 + 0.4 * progress})`

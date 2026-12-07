@@ -17,6 +17,23 @@ async function setup(t, error = false) {
     heading: (name) => page.getByRole('heading', { name, exact: true }).waitFor() }
 }
 
+test('업데이트 안내는 정보의 새로워진 점을 열고 닫은 뒤 다시 표시하지 않는다', { timeout: 30_000 }, async (t) => {
+  const { page, button, heading } = await setup(t)
+  const notice = page.getByText('쇼트컷 0.2로 바뀌었어요.', { exact: false })
+  await notice.waitFor()
+  await page.getByRole('link', { name: '새로워진 점 보기' }).click()
+  await heading('새로워진 점')
+  await heading('쇼트컷 0.2.0')
+  await page.getByText(/모션 그래픽 100편.*카드뉴스 예시 105종.*점프컷/u).waitFor()
+  await button('이전').click()
+  await notice.waitFor()
+  await button('닫기').click()
+  await notice.waitFor({ state: 'hidden' })
+  await page.reload()
+  await button(/^릴스 만들기/u).waitFor()
+  assert.equal(await notice.count(), 0)
+})
+
 test('영상 없이 만들기에서 번호로 순서를 고르고 글자를 바꾼 뒤 미리보기와 완성 파일을 본다', { timeout: 40_000 }, async (t) => {
   const { page, button, heading } = await setup(t)
   await button(/^영상 없이 만들기/u).click()
@@ -48,6 +65,29 @@ test('영상 없이 만들기에서 번호로 순서를 고르고 글자를 바�
   await button('처음으로').click()
   await button(/^시험 영상/u).click()
   await heading('완성했어요')
+})
+
+test('확인 화면으로 돌아오면 글꼴을 넣거나 뺀 뒤 새 미리보기를 만든다', { timeout: 35_000 }, async (t) => {
+  const { page, button, heading } = await setup(t)
+  await button(/^릴스 만들기/u).click()
+  await button('영상 고르기').click()
+  await button('직접 고를게요').click()
+  await button('다음').click()
+  await button('만들기').click()
+  await heading('이렇게 보일 거예요')
+  const giants = page.getByRole('row', { name: /^Giants/u })
+  const previews = () => page.evaluate(async () => (await window.shortcut.api.request('GET', '/v1/jobs')).body
+    .filter(({ type }) => type === 'preview').map(({ fontKey }) => fontKey))
+  assert.deepEqual(await previews(), [''])
+  for (const [label, key] of [['파일 넣기', 'giants:' + 'a'.repeat(64)], ['빼기', '']]) {
+    await button('설정').click()
+    await giants.getByRole('button', { name: label, exact: true }).click()
+    await giants.getByText('예시 글꼴.otf').waitFor({ state: label === '파일 넣기' ? 'visible' : 'hidden' })
+    await button('이전').click()
+    await page.waitForFunction(async (fontKey) => (await window.shortcut.api.request('GET', '/v1/jobs')).body
+      .filter(({ type }) => type === 'preview').at(-1).fontKey === fontKey, key)
+  }
+  assert.deepEqual(await previews(), ['', 'giants:' + 'a'.repeat(64), ''])
 })
 
 test('릴스 확인 화면에서 화면 맞추기를 끄고 켜면 미리보기에 반영한다', { timeout: 40_000 }, async (t) => {

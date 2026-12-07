@@ -34,7 +34,13 @@ export function Reels({ state, onChange, selectVideo, onNext, onMake, progress, 
     return <section><h1>{ko.methods}</h1>{ko.questions.map(({ name, labels }, question) => <fieldset className="panel" key={name}>
       <legend>{name}</legend><div className="row">{labels.map((label, option) => <button key={label} type="button"
         aria-pressed={chosen[question] === option} onClick={() => select(question, option)}>{label}{option === 0 && <span> · {ko.recommended}</span>}</button>)}</div>
-    </fieldset>)}<div className="row"><button className="primary" disabled={busy} onClick={onNext}>{ko.next}</button></div></section>
+    </fieldset>)}<fieldset className="panel" aria-describedby="jumpcut-explanation">
+      <legend>{ko.jumpcut.question}</legend>
+      <p id="jumpcut-explanation">{ko.jumpcut.help}</p>
+      <div className="row">{(['none', 'light', 'strong'] as const).map((jumpcut) =>
+        <button key={jumpcut} type="button" aria-pressed={(state.choices.jumpcut ?? 'none') === jumpcut}
+          onClick={() => onChange({ ...state, choices: { ...state.choices, jumpcut } })}>{ko.jumpcut.choices[jumpcut]}</button>)}</div>
+    </fieldset><div className="row"><button className="primary" disabled={busy} onClick={onNext}>{ko.next}</button></div></section>
   }
   if (state.step === 3) return <section><h1>{ko.material}</h1><div className="panel stack">
     <label>{ko.keywordQuestion}<input value={state.keyword} maxLength={60} onChange={(event) => onChange({ ...state, keyword: event.target.value })}/></label>

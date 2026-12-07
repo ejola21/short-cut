@@ -23,6 +23,9 @@ import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
 import { checkGraphicPlan, createGraphicBase } from './graphic-plan.ts'
 import { prepareStills } from './stills.ts'
+import type { Plan } from '@short-cut/schema'
+import type { RenderFonts } from './user-fonts.ts'
+import { markDuotoneTitles } from './user-fonts.ts'
 import { withLookOpening } from './look-opening.ts'
 import { prepareVideoPanels, writePanelCommands } from './video-panels.ts'
 import type { OpenEyeWindow } from './eye-stills.ts'
@@ -36,6 +39,7 @@ export type RenderDependencies = {
   soundDirectory: string
   openEyeWindow?: OpenEyeWindow
   onLayerFrame?: (job: Job, time: number, layer: RenderLayer, rgba: Buffer) => void
+  readFonts?: (plan: Plan) => Promise<{ fonts: RenderFonts; key: string }>
 }
 
 export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>, catalog: SceneCatalog) {
@@ -111,8 +115,10 @@ export async function prepareVisualLayout(
   const { layouts, warnings } = resolveLayouts(plan, dependencies.catalog, transcript, faces, output.fps)
   const headBoxes = plan.items.some(({ layer, behindMask }) => layer === 'behind' && behindMask === 'head')
     ? frameHeads(track, output.fps, preparation.duration, output, crops, 0) : undefined
-  const behind = await resolveBehind(plan, dependencies.catalog, transcript, track, faces, output, preparation.mask,
-    crops, tools, dependencies.worker, ctx, layouts, headBoxes, preparation.stills)
+  const renderPlan = markDuotoneTitles(plan)
+  const localFonts = await dependencies.readFonts?.(renderPlan)
+  const behind = await resolveBehind(renderPlan, dependencies.catalog, transcript, track, faces, output, preparation.mask,
+    crops, tools, dependencies.worker, ctx, layouts, headBoxes, preparation.stills, localFonts?.fonts)
   if (headBoxes) {
     const commands = headBoxes.map((box, index) => {
       const x = box ? Math.round(box.x * output.width) : -2
@@ -127,7 +133,8 @@ export async function prepareVisualLayout(
   warnings.push(...behind.warnings)
   await ctx.warn(warnings)
   await writeFile(join(ctx.jobDir, 'layout.json'), JSON.stringify({ layouts, warnings, behind: behind.decisions }))
-  return { ...preparation.setup, plan: { ...plan, output, layouts, headGuards, stills: preparation.stills } }
+  return { ...preparation.setup, fontKey: localFonts?.key,
+    plan: { ...renderPlan, output, layouts, headGuards, stills: preparation.stills, userFonts: localFonts?.fonts } }
 }
 
 export function outputName(value: unknown, video = false) {
@@ -210,7 +217,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
         fileArtifact(final, 'video', '완성 영상'), fileArtifact(poster, 'image', '표지'), fileArtifact(plan.file, 'json', '사용한 계획'),
       ])
       timings.finalize = (performance.now() - phase) / 1000
-      return { artifacts, timings, exportPath } satisfies JobOutput
+      return { artifacts, timings, exportPath, fontKey: setup.fontKey } satisfies JobOutput
     },
   }
 }

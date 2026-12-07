@@ -7,6 +7,7 @@ import type { BehindMask, CardGallery, PlanTheme, SceneCatalog, SceneLayer, Trac
 import { ApiError } from '../../engine/errors.ts'
 import type { RenderLayer } from '../../engine/render/frame-protocol.ts'
 import type { Layouts, Rect } from '../../engine/render/layout.ts'
+import type { RenderFonts } from '../../engine/render/user-fonts.ts'
 import { compositorAssetsPath } from '../../engine/paths.ts'
 import page from './compositor-page.mjs?asset'
 import faceModule from '../../../shared/scene-face.mjs?asset'
@@ -27,6 +28,7 @@ export type CompositorPlan = {
   layouts?: Layouts
   headGuards?: Record<string, (Rect | null)[]>
   measureInk?: boolean
+  userFonts?: RenderFonts
   stills?: Record<string, string[]>
   output: { width: number; height: number }
   items: { id: string; sceneId: string; start: number; end: number; layer?: SceneLayer; behindMask?: BehindMask; params: Record<string, unknown> }[]

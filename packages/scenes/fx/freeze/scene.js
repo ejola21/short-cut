@@ -79,7 +79,8 @@ function freezeTitle(host, ctx) {
     host.append(title)
     return { ready: Promise.all([readyImages(host),
       fitLabel(title, text, width * (ctx.layout?.width ?? available) * 0.94, height * (ctx.layout?.height ?? 0.15) * 0.85,
-        'Black Han Sans', width * 0.13, 400)]), seek(t) {
+        ctx.userFontFamilies?.giants ?? 'Black Han Sans', width * 0.13, 400, 1.1,
+        ctx.userFontFamilies?.giants ? 'Black Han Sans' : undefined)]), seek(t) {
       title.style.scale = String(0.8 + 0.2 * back(t / 0.3))
       title.style.opacity = String(ramp(t, ctx.duration, 0.15, 0.2))
     } }

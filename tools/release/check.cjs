@@ -13,6 +13,7 @@ const exec = promisify(execFile)
 const root = resolve(__dirname, '../..')
 const load = createRequire(join(root, 'apps/desktop/package.json'))
 const { _electron } = load('playwright')
+const { version } = load('./package.json')
 
 async function install(dmg, work) {
   const mount = join(work, 'mount'), installed = join(work, 'installed', 'short-cut.app')
@@ -73,7 +74,7 @@ async function cleanRun(installed, work, url, unicode = false, checkUse) {
 }
 
 async function main() {
-  const dmg = resolve(process.argv[2] ?? join(root, 'release/short-cut-0.1.0-arm64.dmg'))
+  const dmg = resolve(process.argv[2] ?? join(root, `release/short-cut-${version}-arm64.dmg`))
   const models = process.argv[3]
   assert.ok(models, '모델 파일이 들어 있는 로컬 미러 폴더를 지정해 주세요.')
   const base = await mkdtemp(join(tmpdir(), 'shortcut-e8-first-'))

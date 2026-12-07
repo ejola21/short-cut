@@ -7,7 +7,7 @@ const deck = require('../../packages/scenes/card/templates/tpl.today-expression.
 const id = '01' + 'A'.repeat(24)
 const project = { id, kind: 'reel', title: '시험 영상', createdAt: '2026-12-07', updatedAt: '2026-12-07' }
 const settings = { outputDir: '/tmp', fps: 30, sfx: true, model: 'medium', look: 'clean', consentAt: null,
-  priority: ['claude-cli', 'codex-cli', 'anthropic-api', 'openai-api'] }
+  priority: ['claude-cli', 'codex-cli', 'anthropic-api', 'openai-api'], showRelease020: true }
 const transcript = { durationSec: 12, segments: [{ id: 's1', start: 1, end: 3, text: '한 문장을 연습해요.' }] }
 const cuts = { schemaVersion: 1, sourceDurationSec: 13, keeps: [{ start: 0, end: 4 }, { start: 5, end: 13 }],
   cuts: [{ start: 4, end: 5, reason: 'silence', detail: '쉼' }], outputDurationSec: 12, params: {} }
@@ -15,12 +15,22 @@ let state = null, plan, added = false, failOnce = process.argv.includes('--fake-
 let currentDeck = deck
 let reframe = { applied: true, reason: 'landscape' }
 const jobs = []
+let fonts = { files: {}, key: '' }
 const artifact = (kind, path) => ({ kind, path, bytes: 4, label: '시험 결과' })
 const result = (body, status = 200) => ({ status, body })
 const fail = (code, status = 400) => result({ error: { code } }, status)
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'sc-media', privileges: { standard: true, secure: true, stream: true } }])
-ipcMain.handle('shortcut:desktop', (_event, request) => request === 'video' ? '/tmp/시험 영상.mov' : true)
+ipcMain.handle('shortcut:desktop', (_event, request, value) => {
+  if (request === 'video') return '/tmp/시험 영상.mov'
+  if (request === 'list-fonts') return fonts
+  if (request === 'install-font' || request === 'remove-font') {
+    fonts = request === 'install-font' ? { files: { [value]: '예시 글꼴.otf' }, key: value + ':' + 'a'.repeat(64) }
+      : { files: {}, key: '' }
+    return { state: fonts }
+  }
+  return true
+})
 ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
   const pathOnly = path.split('?')[0]
   if (pathOnly === '/v1/projects' && globalThis.nextUiError) {
@@ -38,7 +48,8 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
   }
   if (path === '/v1/catalog') return result(catalog)
   if (path === '/v1/providers') return result(settings.priority.map((id) => ({ id, status: 'ready' })))
-  if (path === '/v1/health') return result({ engineVersion: '0.0.0', runtime: { models: { whisperMedium: 'ready', whisperSmall: 'ready' } } })
+  if (path === '/v1/health') return result({ engineVersion: require('../../apps/desktop/package.json').version,
+    runtime: { models: { whisperMedium: 'ready', whisperSmall: 'ready' } } })
   if (path.startsWith('/v1/secrets/')) return result({ saved: true })
   if (path.endsWith('/ui-state')) {
     if (method === 'PUT') state = input
@@ -67,6 +78,7 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
       if (job.input.target === 'cardnews') job.deckId = 'saved-deck'
       else job.planId = 'saved-plan'
     } else if (job.type === 'preview') {
+      job.fontKey = fonts.key
       const legacy = globalThis.nextLegacyContact
       if (job.input.mode === 'stills') globalThis.nextLegacyContact = false
       job.artifacts = job.input.mode === 'stills' ? [

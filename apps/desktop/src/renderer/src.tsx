@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Deck, Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
-import type { AnalysisSummary, DeckSnapshot, GraphicSelection, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
+import type { AnalysisSummary, DeckSnapshot, GraphicSelection, GuideState, PlanSnapshot, Settings, UserFontState } from '../shared/workflow.ts'
 import { SetupPanel, useSetup } from './setup.tsx'
 import { Preferences } from './settings.tsx'
 import { Cardnews } from './cardnews.tsx'
@@ -29,8 +29,10 @@ export function App() {
   const [loadingAgain, setLoadingAgain] = useState(0)
   const backView = useRef<'home' | 'guide'>('home')
   const [view, setView] = useState<'home' | 'settings' | 'guide'>('home')
+  const [openWhatsNew, setOpenWhatsNew] = useState(false)
   const [projects, setProjects] = useState<Project[]>([])
   const [settings, setSettings] = useState<Settings>()
+  const [fonts, setFonts] = useState<UserFontState>({ files: {}, key: '' })
   const [catalog, setCatalog] = useState(emptyCatalog)
   const [project, setProject] = useState<Project>()
   const [state, setState] = useState(newGuide('reel'))
@@ -61,9 +63,10 @@ export function App() {
     let live = true
     const load = async () => {
       try {
-        const [list, prefs, scenes, jobs] = await Promise.all([
+        const [list, prefs, scenes, jobs, localFonts] = await Promise.all([
           api.request<Project[]>('GET', '/v1/projects'), api.request<Settings>('GET', '/v1/settings'),
           api.request<SceneCatalog>('GET', '/v1/catalog'), api.request<Job[]>('GET', '/v1/jobs?status=completed'),
+          window.shortcut.desktop.userFonts().catch(() => null),
         ])
         if (live) {
           const covers: Record<string, string> = {}
@@ -72,6 +75,7 @@ export function App() {
             if (image && !covers[job.projectId]) covers[job.projectId] = image.path
           }
           setError(undefined); setPosters(covers); setProjects(list.slice(0, 12)); setSettings(prefs); setCatalog(scenes)
+          if (localFonts) setFonts(localFonts)
         }
       } catch (cause) {
         if (live) { retry.current = () => { void load() }; setError(cause instanceof RequestError ? cause.code : 'internal') }
@@ -157,6 +161,7 @@ export function App() {
   async function refreshReel(record: Project, guide: GuideState, revised?: Plan) {
     const next = { ...guide, jobs: { ...guide.jobs, video: undefined, stills: undefined } }
     setVideo(undefined)
+    setStills(undefined)
     if (revised) {
       next.planId = (await api.request<{ id: string }>('POST', api.projectPath(record.id) + '/plans', revised)).id
     }
@@ -310,6 +315,12 @@ export function App() {
     })
   }
   useEffect(() => {
+    if (view === 'guide' && state.kind === 'reel' && state.step === 5 && project && state.planId &&
+        stills?.status === 'completed' && !busy && !error && (stills.fontKey ?? '') !== fonts.key) {
+      task(() => refreshReel(project, state))
+    }
+  }, [view, state, project, stills, busy, error, fonts.key])
+  useEffect(() => {
     if (view === 'guide' && state.kind === 'cardnews' && state.step === 2 && project && settings && !busy && !error && !consent) {
       makeCards(project, state, settings, settings.consentAt ? 'auto' : 'rules')
       return
@@ -323,14 +334,24 @@ export function App() {
     <header><nav><button className="brand" aria-label={ko.home} disabled={busy} onClick={() => { setView('home'); setError(undefined) }}>{ko.app}</button>
       <button disabled={busy} onClick={() => {
         if (view === 'settings') setView(backView.current)
-        else { backView.current = view; setView('settings') }
+        else { backView.current = view; setOpenWhatsNew(false); setView('settings') }
       }}>{view === 'settings' ? ko.back : ko.settings}</button></nav></header>
     <main>{message && <div className="error row" role="alert"><span>{message}</span><button onClick={() => retry.current()}>{ko.retry}</button>
       {error === 'runtime_missing' && <button onClick={() => { backView.current = view === 'guide' ? 'guide' : 'home'; setView('settings') }}>{ko.settings}</button>}</div>}
       {view === 'home' && requireSetup && (!browsing || setup.phase === 'path')
       ? <SetupPanel api={api} status={setup} change={(next) => { if (setup.phase === 'path' && next.phase !== 'path') setLoadingAgain((value) => value + 1); setSetup(next) }}
         browse={() => setBrowsing(true)}/>
-      : view === 'home' ? <section><h1>{ko.homeTitle}</h1><p>{ko.productIntro}</p><div className="grid">
+      : view === 'home' ? <section>
+        {settings?.showRelease020 && <aside className="release-banner row">
+          <p>{ko.releaseBanner} <a href="#whats-new" onClick={(event) => {
+            event.preventDefault()
+            backView.current = 'home'; setOpenWhatsNew(true); setView('settings')
+          }}>{ko.releaseLink}</a></p>
+          <button disabled={busy} onClick={() => task(async () => {
+            setSettings(await api.request('PUT', '/v1/settings', { showRelease020: false }))
+          })}>{ko.close}</button>
+        </aside>}
+        <h1>{ko.homeTitle}</h1><p>{ko.productIntro}</p><div className="grid">
         {requireSetup && <button onClick={() => setBrowsing(false)}>{ko.setupTitle}</button>}
         <button className="tile" disabled={!settings || requireSetup} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('graphic')}><strong>{ko.graphic}</strong><small>{ko.graphicHint}</small></button>
@@ -340,7 +361,7 @@ export function App() {
           {posters[record.id] && <img className="recent-cover" alt="" src={window.shortcut.media.url(posters[record.id])}/>}
           {record.title}<small>{new Date(record.updatedAt).toLocaleDateString('ko-KR')}</small></button>) : <p>{ko.noRecent}</p>}</div></section>
       : view === 'settings' ? settings
-        ? <Preferences value={settings} catalog={catalog} api={api} busy={busy}
+        ? <Preferences value={settings} catalog={catalog} api={api} busy={busy} openWhatsNew={openWhatsNew} fonts={fonts} setFonts={setFonts}
           change={(patch) => task(async () => {
             setSettings(await api.request('PUT', '/v1/settings', patch))
             if (patch.model) { setBrowsing(false); setView('home') }

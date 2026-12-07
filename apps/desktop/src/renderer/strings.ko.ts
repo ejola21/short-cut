@@ -4,6 +4,24 @@ export const ko = {
   setReplaceHint: '세트를 고르면 지금 넣은 효과가 세트의 효과로 바뀌어요.',
   noSets: '찾는 세트가 없어요.',
   productIntro: '릴리컷을 더 쉽고 좋게 업그레이드한 쇼트컷이에요.',
+  releaseBanner: '쇼트컷 0.2로 바뀌었어요. 릴리컷 화면 효과와 모션 그래픽, 세트, 점프컷이 들어왔어요.',
+  releaseLink: '새로워진 점 보기', whatsNew: '새로워진 점',
+  productVersion: (version: string) => `쇼트컷 ${version}`,
+  releaseFeatures: (motion: number, effects: number, sets: number, looks: number, templates: number, sounds: number) =>
+    `모션 그래픽 ${motion}편 · 화면 효과 ${effects}종 · 세트 ${sets}종 · 분위기 ${looks}종 · 카드뉴스 예시 ${templates}종 · 효과음 ${sounds}개 · 화면 맞추기 · 영상 없이 만들기 · 점프컷`,
+  fonts: {
+    title: '글꼴', columns: ['릴리컷 글꼴', '지금 대신 쓰는 글꼴', '내 글꼴 파일'],
+    rows: {
+      jalnan: ['잘난체', '검은고딕, 굵은 프리텐다드'],
+      giants: ['Giants', '굵은 프리텐다드, 검은고딕'],
+      'one-mobile-pop': ['ONE Mobile POP', '쓰는 곳 없음'],
+    },
+    note: '글꼴 파일을 넣으면 이 컴퓨터에서만 원래 글꼴로 그려요. 쓸 권리가 있는 파일만 넣어 주세요.',
+    install: '파일 넣기', remove: '빼기', fileType: '글꼴 파일', userAdded: '사용자가 넣은 글꼴',
+    invalid: '읽을 수 있는 글꼴 파일이 아니에요. 다른 .ttf 또는 .otf 파일을 골라 주세요.',
+    storage: '글꼴을 저장하거나 뺄 수 없었어요. 잠시 뒤 다시 해 주세요.',
+    missing: (glyphs: string, remaining: number) => `이 글꼴에는 장면에서 쓰는 글자 ${glyphs}${remaining > 0 ? ` 외 ${remaining}개` : ''}가 없어요. 해당 글자가 들어 있는 파일을 골라 주세요.`,
+  },
   frameRate: (count: number) => `초당 ${count}장`,
   updateCheck: '업데이트 확인', updateInstall: '다시 시작해 업데이트', updateLabel: '앱 업데이트',
   updateStates: { disabled: '지금은 새 버전을 받을 수 없어요.', idle: '업데이트를 확인할 수 있어요.', checking: '새 버전을 확인하는 중이에요.',
@@ -33,6 +51,11 @@ export const ko = {
   videoTitle: '릴스로 만들 영상을 끌어다 놓거나 골라 주세요',
   selectVideo: '영상 고르기', dragHint: '여기에 영상 파일을 놓으세요.', busyVideo: '영상을 가져오는 중이에요.',
   methods: '어떤 릴스를 만들까요?', recommended: '추천',
+  jumpcut: {
+    question: '컷 사이마다 화면 거리를 바꿀까요?',
+    help: '잘린 곳마다 가까이·보통을 번갈아 보여 줘서 끊긴 느낌을 줄여요(점프컷).',
+    choices: { none: '바꾸지 않기', light: '가볍게', strong: '또렷하게' },
+  },
   questions: [
     { name: '말 없는 부분과 더듬은 부분을 잘라낼까요?', labels: ['잘라내기', '그대로 두기'] },
     { name: '화면 효과는 어떻게 고를까요?', labels: ['알아서 골라 주세요', '직접 고를게요'] },
@@ -72,7 +95,7 @@ export const ko = {
   accentColor: '포인트색', resetAccent: '분위기 기본색으로',
   model: '받아쓰기 방식', models: { medium: '더 정확하게', small: '더 빠르게' },
   version: '앱 버전', notices: '쇼트컷에 들어 있는 글꼴, 효과음, 사진의 출처를 볼 수 있어요.',
-  noticesTitle: '사용한 글꼴·소리·사진 안내', openNotices: '출처 보기', report: '문제 보고 파일 만들기',
+  noticesTitle: '사용한 글꼴·소리·사진 안내', openNotices: '글꼴과 소리 출처 보기', report: '문제 보고 파일 만들기',
   reportSaved: '문제 보고 파일을 저장했어요. 필요한 곳에 직접 보내 주세요.', reportFailed: '파일을 열거나 저장하지 못했어요. 다른 폴더에서 다시 시도해 주세요.', logs: '앱 기록 폴더 열기',
   // wording-allow: AI 서비스에서 발급하는 이름이라 API 키를 그대로 쓴다.
   key: 'API 키', storeKey: '키 저장', removeKey: '키 지우기', keyPlaceholder: '새 키 입력',

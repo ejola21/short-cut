@@ -3,7 +3,7 @@ import type { ShortcutBridge } from '../shared/api.ts'
 import type { AnalysisSummary, GuideState, PlanSnapshot, Settings } from '../shared/workflow.ts'
 
 export const newGuide = (kind: GuideState['kind']): GuideState => ({
-  kind, step: 1, choices: { cut: true, auto: true, position: 'auto', full: true }, topic: '', keyword: '', template: '', jobs: {},
+  kind, step: 1, choices: { cut: true, auto: true, position: 'auto', full: true, jumpcut: 'none' }, topic: '', keyword: '', template: '', jobs: {},
 })
 export class RequestError extends Error {
   code: string
@@ -52,6 +52,7 @@ export function manualPlan(analysis: AnalysisSummary, settings: Settings): Plan 
 export function applyChoices(plan: Plan, guide: GuideState, settings: Settings, catalog: SceneCatalog): Plan {
   const kinds = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   return { ...plan, output: { ...plan.output, fps: settings.fps }, theme: settingsTheme(settings), sfx: settings.sfx,
+    jumpcut: guide.choices.jumpcut ?? 'none',
     items: plan.items.filter((item) => guide.choices.full || !/^(?:full|motion)\./u.test(item.sceneId)).map((item): PlanItem => {
       if (guide.choices.position === 'auto' || !kinds.get(item.sceneId)?.layout) return item
       return { ...item, params: { ...item.params, position: guide.choices.position } }
@@ -79,6 +80,7 @@ export async function createReelPreview(api: WorkflowApi, id: string, initial: G
     let plan: Plan
     if (state.choices.auto) {
       const composition = await run('compose', 'compose', { target: 'reel', provider: provider ?? 'auto',
+        ...(state.choices.jumpcut && state.choices.jumpcut !== 'none' && { jumpcut: state.choices.jumpcut }),
         brief: { topic: state.topic || undefined, keyword: state.keyword || undefined, look: settings.look } })
       if (!composition.planId) throw new RequestError('not_found')
       plan = (await api.request<PlanSnapshot>('GET', endpoint + '/plans/latest')).plan

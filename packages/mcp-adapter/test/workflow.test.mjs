@@ -91,6 +91,8 @@ test('MCP 도구가 등록되고 나머지 작업 도구는 엔진 계약대로 
   assert.equal((await call('job_wait', { jobId })).structuredContent.status, 'completed')
   assert.equal((await call('compose_brief', { projectId })).structuredContent.text, '공용 구성 요청서')
   assert.equal((await call('plan_submit', { projectId, plan: { schemaVersion: 1 } })).structuredContent.planId, planId)
+  await call('plan_submit', { projectId, plan: { schemaVersion: 1 }, jumpcut: 'light' })
+  assert.equal(calls.at(-1).body.jumpcut, 'light')
   assert.deepEqual((await call('sets_list', { query: 's01' })).structuredContent.sets, [sets[0]])
   assert.deepEqual((await call('sets_list', {})).structuredContent.sets, sets)
   assert.equal((await call('set_apply', { projectId, setId: 'S11', planId })).structuredContent.planId, planId)
@@ -100,6 +102,8 @@ test('MCP 도구가 등록되고 나머지 작업 도구는 엔진 계약대로 
   assert.equal(rejected.isError, true)
   assert.match(rejected.content[0].text, /필수 키/u)
   assert.equal((await call('compose_auto', { projectId })).structuredContent.jobId, jobId)
+  await call('compose_auto', { projectId, jumpcut: 'strong' })
+  assert.equal(calls.at(-1).body.input.jumpcut, 'strong')
   state.consentAt = null
   const noConsent = await client.callTool({ name: 'compose_auto', arguments: { projectId } })
   assert.equal(noConsent.isError, true)

@@ -21,6 +21,14 @@ main{max-width:1000px;margin:auto;padding:2.4rem 1.4rem 4rem}
 section,.stack{display:grid;gap:1.1rem}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:.9rem;padding:1.3rem}
 .row{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.release-banner{background:var(--tint);border:1px solid var(--line);border-radius:.9rem;padding:.8rem 1rem}
+.release-banner p{flex:1 1 22rem}
+.release-banner a{color:var(--accent);font-weight:700}
+.font-table{overflow:auto}
+.font-table table{width:100%;border-collapse:collapse;text-align:left}
+.font-table th,.font-table td{border-bottom:1px solid var(--line);padding:.55rem .7rem;vertical-align:middle}
+.font-table td:last-child{width:42%}
+.font-table td p{margin-bottom:.35rem}
 .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
 .tile{text-align:left;padding:1.4rem;display:grid;gap:.35rem}
 .tile strong{font-size:1.45rem}

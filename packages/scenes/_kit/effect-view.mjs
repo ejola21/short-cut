@@ -28,8 +28,8 @@ export function label(text, style = {}) {
   return node
 }
 
-export async function fitLabel(node, text, width, height, font, max, weight = 700, lineHeight = 1.1) {
-  const family = `"${font}"`
+export async function fitLabel(node, text, width, height, font, max, weight = 700, lineHeight = 1.1, fallback) {
+  const family = `"${font}"${fallback ? `, "${fallback}", Pretendard` : ''}`
   await document.fonts.load(`${weight} 32px ${family}`, text)
   const context = document.createElement('canvas').getContext('2d')
   const { size } = fitText(text, { width: width * 0.98, height }, canvasMeasure(context, family, weight),

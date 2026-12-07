@@ -54,6 +54,7 @@ export interface Job extends JobStart {
   error?: ErrorBody['error']
   question?: { prompt: string; schema: Record<string, unknown> }
   timings?: Record<string, number>
+  fontKey?: string
   warnings?: string[]
   artifacts?: Artifact[]
   exportPath?: string
@@ -215,6 +216,7 @@ export interface SceneCatalog {
   templates?: CardTemplate[]
   compose?: ComposeCandidate[]
   sets?: SceneSet[]
+  releaseCounts?: { motion: number; effects: number; sets: number; looks: number; templates: number; sounds: number }
 }
 
 export interface SceneSet {

@@ -1,5 +1,6 @@
 import { easeOutCubic } from '../../_kit/ease.mjs'
 import { art, clamp, cream, drawing, element, fade, hand, lines, mono, scene, serif, svg, yellow } from '../../_kit/reel-text.mjs'
+import { originalFont } from '../../_kit/user-fonts.mjs'
 
 export function create(root, ctx) {
   const { text, issue, lines: copy, right, sub, look = 'star', color } = ctx.params
@@ -10,7 +11,8 @@ export function create(root, ctx) {
   if (ctx.params.part !== 'front') {
     const cover = art(root, ctx, { height: 455, y: 0.198 })
     const masthead = cover.text(String(text ?? '').toUpperCase(), { y: 0.06, height: classic ? 0.73 : 0.87,
-      size: 401, color: color ?? '#E82434', family: classic ? serif : undefined, weight: classic ? 900 : 800, shadow: false })
+      size: 401, color: color ?? '#E82434', family: originalFont(ctx, 'title.magazine', 'text', classic ? serif : undefined),
+      weight: classic ? 900 : 800, shadow: false })
     const subtitle = sub && classic ? cover.text(sub, { y: 0.8, height: 0.16, size: 36, color: editorial ? '#1A1416' : 'white' }) : null
     return scene((t) => {
       const progress = easeOutCubic(t / 0.35)

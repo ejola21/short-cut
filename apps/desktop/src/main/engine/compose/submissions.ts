@@ -1,4 +1,5 @@
-import type { SceneCatalog, Track } from '@short-cut/schema'
+import type { Jumpcut, SceneCatalog, Track } from '@short-cut/schema'
+import planSchema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 import type { Settings } from '../../../shared/workflow.ts'
 import { ApiError, invalidInput, notFound } from '../errors.ts'
 import { isReadableFile } from '../paths.ts'
@@ -14,13 +15,14 @@ import { validateProjectComposition } from './compose-job.ts'
 import { briefSchema, composePrompt } from './rules.ts'
 import type { Brief, ComposeInput, Target } from './rules.ts'
 
-type Submission = { target: Target; brief?: Brief; document?: Record<string, unknown> }
+type Submission = { target: Target; brief?: Brief; document?: Record<string, unknown>; jumpcut?: Jumpcut }
 const validSubmission = ajv.compile<Submission>({
   type: 'object', additionalProperties: false, required: ['target'],
   properties: {
     target: { enum: ['reel', 'cardnews'] },
     brief: briefSchema,
     document: { type: 'object' },
+    jumpcut: planSchema.properties.jumpcut,
   },
 })
 
@@ -28,9 +30,10 @@ export async function compositionSubmission(paths: ReturnType<typeof enginePaths
   catalog: SceneCatalog | undefined, endpoint: string, body: unknown, settings?: Route, sceneDirectory?: string) {
   if (!catalog) throw notFound()
   if (!validSubmission(body)) throw invalidInput('구성 종류와 주제, 키워드, JSON 입력을 확인해 주세요.')
-  const { target, brief = {}, document } = body
+  const { target, brief = {}, document, jumpcut } = body
   const submitting = endpoint === 'composition/submit'
   if (submitting !== Boolean(document)) throw invalidInput('제출할 JSON 객체를 확인해 주세요.')
+  if (jumpcut !== undefined && (target !== 'reel' || !submitting)) throw invalidInput('점프컷은 릴스 구성을 보낼 때 골라 주세요.')
   const prefs = settings && (await settings({ method: 'GET', url: new URL('http://127.0.0.1/v1/settings'), body: undefined })).body
   const { look, accent, sfx } = (prefs ?? {}) as Partial<Settings>
   const media = target === 'reel' ? await renderMedia(paths, id) : undefined
@@ -40,7 +43,10 @@ export async function compositionSubmission(paths: ReturnType<typeof enginePaths
     media && isReadableFile(media.maskFile),
   ])
   if (target === 'reel' && (!script || !(script.durationSec > 0))) throw invalidInput('먼저 영상의 대본 분석을 끝내 주세요.')
-  const input: ComposeInput = { target, sfx, brief: { look, accent: accent ?? undefined, ...brief }, lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack: Boolean(hasTrack), hasMask }
+  const input: ComposeInput & { jumpcut?: Jumpcut } = {
+    target, sfx, jumpcut, brief: { look, accent: accent ?? undefined, ...brief },
+    lines: script?.segments ?? [], duration: script?.durationSec ?? 0, hasTrack: Boolean(hasTrack), hasMask,
+  }
 
   if (!document) {
     const { system, user, truncated } = composePrompt(catalog, input)
@@ -49,7 +55,7 @@ export async function compositionSubmission(paths: ReturnType<typeof enginePaths
   let checked
   try {
     const track = media && hasTrack ? await readJson<Track>(media.trackFile) : undefined
-    checked = await validateProjectComposition(document, catalog, input, Boolean(hasMask), true,
+    checked = await validateProjectComposition(target === 'reel' ? { ...document, jumpcut } : document, catalog, input, Boolean(hasMask), true,
       target === 'reel' ? { transcript: script, track, hasMask } : undefined, sceneDirectory)
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 400) throw error

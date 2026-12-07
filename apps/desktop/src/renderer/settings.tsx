@@ -1,20 +1,46 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Health, SceneCatalog } from '@short-cut/schema'
-import type { ProviderStatus, Settings, UpdateStatus } from '../shared/workflow.ts'
+import { userFontIds } from '../shared/workflow.ts'
+import type { ProviderStatus, Settings, UpdateStatus, UserFontId, UserFontState } from '../shared/workflow.ts'
 import { LookPicker } from './reel-review.tsx'
 import { ko } from './strings.ko.ts'
 import type { WorkflowApi } from './workflow.ts'
+import desktop from '../../package.json'
 
 type Props = {
   value: Settings; catalog: SceneCatalog; api: WorkflowApi; busy: boolean;
+  openWhatsNew: boolean;
+  fonts: UserFontState;
+  setFonts: (state: UserFontState) => void;
   change: (patch: Omit<Partial<Settings>, 'consentAt'> & { consentAt?: 'accepted' | null }) => void;
   setKey: (id: string, key: string | null, changed: () => void) => void;
 }
-export function Preferences({ value, catalog, api, busy, change, setKey }: Props) {
+export function Preferences({ value, catalog, api, busy, openWhatsNew, fonts, setFonts, change, setKey }: Props) {
   const [providers, setProviders] = useState<ProviderStatus[]>([])
   const [health, setHealth] = useState<Health>()
   const [diagnostics, setDiagnostics] = useState('')
+  useEffect(() => {
+    if (openWhatsNew) document.getElementById('whats-new')?.focus()
+  }, [openWhatsNew])
+  const counts = catalog.releaseCounts
+  const [fontBusy, setFontBusy] = useState(false)
+  const [fontMessage, setFontMessage] = useState('')
+  async function changeFont(action: 'install' | 'remove', id: UserFontId) {
+    setFontBusy(true)
+    setFontMessage('')
+    try {
+      const result = await window.shortcut.desktop.changeFont(action, id)
+      if (!result) return
+      setFonts(result.state)
+      if (result.error === 'missing' && result.missing) {
+        setFontMessage(ko.fonts.missing(result.missing.slice(0, 16).join('·'), result.missing.length - 16))
+      } else if (result.error) {
+        setFontMessage(result.error === 'invalid' ? ko.fonts.invalid : ko.fonts.storage)
+      }
+    } catch { setFontMessage(ko.fonts.storage) }
+    finally { setFontBusy(false) }
+  }
   async function openDiagnostic(action: 'notices' | 'report') {
     const result = await window.shortcut.desktop.act(action).catch(() => false)
     setDiagnostics(result === false ? ko.reportFailed : result && action === 'report' ? ko.reportSaved : '')
@@ -95,7 +121,27 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     </select></label>
     {health && health.runtime.models[value.model === 'medium' ? 'whisperMedium' : 'whisperSmall'] !== 'ready' && <p>{ko.errors.runtime_missing}</p>}
   </section>
-  <section className="panel"><h2>{ko.about}</h2><p>{ko.productIntro}</p><p>{ko.version} {health?.engineVersion}</p><p>{ko.notices}</p>
+  <section className="panel" aria-labelledby="font-settings"><h2 id="font-settings">{ko.fonts.title}</h2>
+    <div className="font-table"><table>
+      <thead><tr>{ko.fonts.columns.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{userFontIds.map((id) => {
+        const [name, fallback] = ko.fonts.rows[id]
+        return <tr key={id}><th scope="row" id={`font-${id}`}>{name}</th><td>{fallback}</td><td>
+          {fonts.files[id] && <p className="path">{fonts.files[id]}</p>}
+          <div className="row"><button disabled={busy || fontBusy} aria-describedby={`font-${id}`}
+            onClick={() => void changeFont('install', id)}>{ko.fonts.install}</button>
+          {fonts.files[id] && <button disabled={busy || fontBusy} aria-describedby={`font-${id}`}
+            onClick={() => void changeFont('remove', id)}>{ko.fonts.remove}</button>}</div>
+        </td></tr>
+      })}</tbody>
+    </table></div>
+    <p>{ko.fonts.note}</p>
+    {fontMessage && <p className="error" role="alert">{fontMessage}</p>}
+  </section>
+  <section className="panel" aria-label={ko.about}><h2>{ko.about}</h2>
+    <div><h3>{ko.productVersion(health?.engineVersion ?? desktop.version)}</h3><p>{ko.productIntro}</p></div>
+    <div><h3 id="whats-new" tabIndex={-1}>{ko.whatsNew}</h3>
+      {counts && <p>{ko.releaseFeatures(counts.motion, counts.effects, counts.sets, counts.looks, counts.templates, counts.sounds)}</p>}</div>
     <div className="row">
       <button onClick={() => void openDiagnostic('notices')}>{ko.openNotices}</button>
       <button onClick={() => void openDiagnostic('report')}>{ko.report}</button>

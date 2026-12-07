@@ -80,7 +80,7 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
         ctx.progress('finalize', 95, '미리보기 영상을 보관하는 중입니다.')
         const video = await fileArtifact(path, 'video', '미리보기 영상')
         timings.finalize = (performance.now() - phase) / 1000
-        return { artifacts: [video], timings }
+        return { artifacts: [video], timings, fontKey: setup.fontKey }
       }
 
       const explicit = ctx.input.times as number[] | undefined
@@ -111,7 +111,7 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       })))
       artifacts.push(await fileArtifact(contact, 'image', '한눈에보기'))
       timings.finalize = (performance.now() - phase) / 1000
-      return { artifacts, timings }
+      return { artifacts, timings, fontKey: setup.fontKey }
     },
   }
 }

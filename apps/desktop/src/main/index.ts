@@ -1,7 +1,8 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
 import { openRenderedResult } from './electron/open-result.ts'
+import { checkFont } from './electron/check-font.ts'
 import { connectUpdates } from './electron/update.ts'
 import { createEyeWindow, createTrackingWindow } from './electron/tracker.ts'
 import { startEngine } from './engine/service.ts'
@@ -9,12 +10,14 @@ import type { SceneCatalog } from '@short-cut/schema'
 import { compositorAssetsPath, devResourcesPath, enginePaths, nativePaths, soundAssetsPath } from './engine/paths.ts'
 import { composeCredentials } from './engine/compose/credentials.ts'
 import { createDesktopSettings } from './engine/settings-ui.ts'
+import { createUserFonts } from './engine/render/user-fonts.ts'
 import { bundledAssets, projectMedia } from './electron/media.ts'
 import { isId } from './engine/types.ts'
 import { dirname, extname } from 'node:path'
 import { ApiError } from './engine/errors.ts'
 import { errorResponse, invokeEngineRoute } from './engine/transport.ts'
 import { desktopChannel, requestChannel, updateChannel } from '../shared/api.ts'
+import { userFontIds } from '../shared/workflow.ts'
 import { problemReport } from './engine/install/problem-report.ts'
 import { createSetup, emptySetup } from './engine/install/setup.ts'
 import { selectStorage, writeTest } from './engine/install/storage.ts'
@@ -35,6 +38,7 @@ let setup: ReturnType<typeof createSetup> | undefined
 let storage: string | undefined
 let waitingForPath = false
 let uiSettings: Awaited<ReturnType<typeof createDesktopSettings>> | undefined
+let userFonts: Awaited<ReturnType<typeof createUserFonts>> | undefined
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'sc-media', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
@@ -91,8 +95,11 @@ async function startEngineHost(): Promise<void> {
     decrypt: (encrypted) => safeStorage.decryptString(encrypted),
   })
   uiSettings = await createDesktopSettings(paths, join(app.getPath('videos'), 'short-cut'), credentials,
-    !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__)
+    !app.isPackaged || __SHORTCUT_CLI_RELEASE_APPROVED__, app.getVersion() === '0.2.0'
+      ? await readdir(paths.projects).then(() => true, () => false)
+      : undefined)
   const settings = uiSettings
+  userFonts = await createUserFonts(dataDirectory, catalog, checkFont)
   protocol.handle('sc-media', projectMedia(paths.projects))
   protocol.handle('sc-assets', bundledAssets(compositorAssetsPath(resourcesDirectory, app.isPackaged)))
   const nativeEnvironment = app.isPackaged ? {} : process.env
@@ -113,6 +120,7 @@ async function startEngineHost(): Promise<void> {
       soundDirectory: soundAssetsPath(resourcesDirectory, app.isPackaged),
       openEyeWindow: createEyeWindow(resourcesDirectory),
       worker: { executable: process.execPath, appPath: app.isPackaged ? undefined : app.getAppPath() },
+      readFonts: userFonts.snapshot,
     },
   })
   try {
@@ -154,13 +162,39 @@ if (process.argv.includes('--shortcut-render-worker')) {
         : { properties: ['openDirectory', 'createDirectory'] })
       return result.filePaths[0] ?? null
     }
+    if (action === 'list-fonts') return userFonts?.state() ?? null
+    if (action === 'install-font' || action === 'remove-font') {
+      const id = userFontIds.find((id) => id === value)
+      if (!id || !userFonts) return null
+      if (action === 'remove-font') return userFonts.remove(id)
+      const files = await dialog.showOpenDialog(window, { properties: ['openFile'],
+        filters: [{ name: ko.fonts.fileType, extensions: ['ttf', 'otf'] }] })
+      return files.filePaths[0] ? userFonts.install(id, files.filePaths[0]) : null
+    }
     if (action === 'logs') return shell.openPath(enginePaths(storage ?? app.getPath('userData')).logs)
     if (action === 'notices') {
       const notices = new BrowserWindow({ parent: window, title: ko.noticesTitle, width: 700, height: 640,
         webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
       notices.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
       notices.webContents.on('will-navigate', (event) => event.preventDefault())
-      return notices.loadFile(join(app.getAppPath(), 'out', 'notices.html')).then(() => true, () => { notices.close(); return false })
+      try {
+        await notices.loadFile(join(app.getAppPath(), 'out', 'notices.html'))
+        const names = Object.values(userFonts?.state().files ?? {})
+        if (names.length) await notices.webContents.executeJavaScript(`(() => {
+          const section = document.createElement('section');
+          const heading = document.createElement('h2');
+          heading.textContent = ${JSON.stringify(ko.fonts.userAdded)};
+          const list = document.createElement('ul');
+          for (const name of ${JSON.stringify(names)}) {
+            const item = document.createElement('li');
+            item.textContent = name;
+            list.append(item);
+          }
+          section.append(heading, list);
+          document.querySelector('h1').after(section);
+        })()`)
+        return true
+      } catch { notices.close(); return false }
     }
     if (action === 'report') {
       const result = await dialog.showSaveDialog(window, { title: ko.report, defaultPath: 'short-cut-report.zip',

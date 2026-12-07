@@ -2,6 +2,7 @@ import { open, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Plan, SceneCatalog, SceneCatalogEntry, Track, Transcript } from '@short-cut/schema'
 import type { JobContext } from '../handlers.ts'
+import type { RenderFonts } from './user-fonts.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { faceUnion, fixedTextSpans, freeBands, intersectBoxes, layoutForItem, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
 import type { CameraCrop, LayoutBox, Layouts } from './layout.ts'
@@ -92,7 +93,7 @@ export async function resolveBehind(
   plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined, track: Track | undefined,
   faces: FaceFrames, output: { width: number; height: number; fps: number }, maskFile: string | undefined, crops: CameraCrop[],
   tools: NativeTools, worker: Parameters<typeof renderFrames>[0], ctx: JobContext<Record<string, unknown>>, layouts: Layouts,
-  headBoxes?: FaceFrames, stills?: Record<string, string[]>,
+  headBoxes?: FaceFrames, stills?: Record<string, string[]>, userFonts?: RenderFonts,
 ) {
   const entries = behindEntries(plan, catalog)
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
@@ -131,7 +132,7 @@ export async function resolveBehind(
         const occupied = occupiedBoxes([...fixed, ...layouts.flatMap((spans) => spans ?? [])], item)
         const candidates = behindPlacementCandidates(face, faceUnion(forehead, item, output.fps), size, topOnly, occupied)
         for (const candidate of candidates) {
-          const measure = { ...plan, output: { width, height }, measureInk: true, stills,
+          const measure = { ...plan, output: { width, height }, measureInk: true, stills, userFonts,
             items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
           let minimum: number | undefined
           if (frameCount) await renderFrames(worker, ctx, { plan: measure, transcript, track }, { fps: sampleFps, count, start },

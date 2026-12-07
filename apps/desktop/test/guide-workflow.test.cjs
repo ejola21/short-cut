@@ -25,9 +25,9 @@ function fake() {
 test('직접 고르기는 분석과 컷 다시 만들기 뒤 계획을 저장하고 정지 미리보기를 만든다', async () => {
   const { api, calls } = fake()
   const guide = newGuide('reel')
-  assert.deepEqual(guide.choices, { cut: true, auto: true, position: 'auto', full: true })
+  assert.deepEqual(guide.choices, { cut: true, auto: true, position: 'auto', full: true, jumpcut: 'none' })
   guide.step = 4
-  guide.choices = { cut: false, auto: false, position: 'bottom', full: false }
+  guide.choices = { cut: false, auto: false, position: 'bottom', full: false, jumpcut: 'strong' }
   const updates = []
   const begin = await api.start('project', 'analyze', { model: prefs.model })
   guide.jobs.analysis = begin.id
@@ -37,6 +37,7 @@ test('직접 고르기는 분석과 컷 다시 만들기 뒤 계획을 저장하
   assert.deepEqual(sequence.map(({ type }) => type), ['analyze', 'analyze', 'preview'])
   assert.deepEqual(sequence[1].input, { cut: { enabled: false }, steps: ['plan_cuts', 'apply_cuts', 'track', 'reframe'] })
   assert.equal(calls.find(({ path }) => path.endsWith('/plans')).body.items[0].params.position, 'bottom')
+  assert.equal(calls.find(({ path }) => path.endsWith('/plans')).body.jumpcut, 'strong')
   assert.ok(updates.at(-1).jobs.stills)
 })
 

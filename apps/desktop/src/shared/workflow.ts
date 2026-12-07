@@ -1,10 +1,10 @@
-import type { CutList, Deck, Job, Plan, PlanTheme, Transcript } from '@short-cut/schema'
+import type { CutList, Deck, Job, Jumpcut, Plan, PlanTheme, Transcript } from '@short-cut/schema'
 import type { ReframeDecision } from '../main/engine/analysis/reframe.ts'
 
 export type GuideState = {
   kind: 'reel' | 'cardnews' | 'graphic'
   step: number
-  choices: { cut: boolean; auto: boolean; position: 'auto' | 'bottom' | 'top'; full: boolean }
+  choices: { cut: boolean; auto: boolean; position: 'auto' | 'bottom' | 'top'; full: boolean; jumpcut?: Jumpcut }
   topic: string
   keyword: string
   template: string
@@ -17,9 +17,14 @@ export type PlanSnapshot = { id: string; plan: Plan }
 export type GraphicSelection = { id: string; texts?: Record<string, string> }
 export type DeckSnapshot = { id: string; deck: Deck }
 export type Settings = { outputDir: string; fps: 30 | 60; look: NonNullable<PlanTheme['preset']>; sfx: boolean;
-  accent?: string | null;
+  accent?: string | null; showRelease020?: boolean;
   model: 'medium' | 'small'; consentAt: string | null; priority: string[] }
 export type ProviderStatus = { id: string; status: 'ready' | 'missing' | 'login' | 'key' | 'disabled' | 'checking'; masked?: string }
+
+export const userFontIds = ['jalnan', 'giants', 'one-mobile-pop'] as const
+export type UserFontId = typeof userFontIds[number]
+export type UserFontState = { files: Partial<Record<UserFontId, string>>; key: string }
+export type UserFontChange = { state: UserFontState; error?: 'invalid' | 'missing' | 'storage'; missing?: string[] }
 
 export type SetupStatus = {
   phase: 'path' | 'missing' | 'downloading' | 'paused' | 'checking' | 'ready' | 'failed'

@@ -207,6 +207,7 @@ export class RunningJob {
           ...(outcome.output.exportPath && { exportPath: outcome.output.exportPath }),
           ...(outcome.output.planId && { planId: outcome.output.planId }),
           ...(outcome.output.deckId && { deckId: outcome.output.deckId }),
+          ...(outcome.output.fontKey !== undefined && { fontKey: outcome.output.fontKey }),
           progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ??
             (state.warnings?.length ? `작업을 완료했습니다. 경고 ${state.warnings.length}건을 확인해 주세요.` : '작업을 완료했습니다.') },
         }))
