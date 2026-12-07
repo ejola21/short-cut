@@ -11,6 +11,7 @@
   "defaultDuration": "end",
   "needs": [],
   "layerHint": "front",
+  "fixedTextBand": { "bottomParam": "height" },
   "textSlots": [
     "text",
     "hl"

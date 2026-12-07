@@ -23,7 +23,7 @@ export function readyImages(host) {
 }
 
 export function label(text, style = {}) {
-  const node = box({ overflowWrap: 'anywhere', whiteSpace: 'pre-line', ...style })
+  const node = box({ wordBreak: 'keep-all', overflowWrap: 'normal', whiteSpace: 'pre-line', ...style })
   appendEmojiText(node, text)
   return node
 }
@@ -32,8 +32,8 @@ export async function fitLabel(node, text, width, height, font, max, weight = 70
   const family = `"${font}"`
   await document.fonts.load(`${weight} 32px ${family}`, text)
   const context = document.createElement('canvas').getContext('2d')
-  const { size } = fitText(text, { width, height }, canvasMeasure(context, family, weight),
-    { min: 8, max, lineHeight })
+  const { size } = fitText(text, { width: width * 0.98, height }, canvasMeasure(context, family, weight),
+    { min: 0.1, max, lineHeight })
   node.style.font = `${weight} ${size}px/${lineHeight} ${family}`
 }
 

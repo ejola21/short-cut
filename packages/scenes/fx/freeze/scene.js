@@ -36,7 +36,7 @@ export function create(host, ctx) {
   appendEmojiText(label, ctx.params.text)
   Object.assign(label.style, { position: 'absolute', left: '52%', width: '35%', top: `${labelY / 19.2}%`,
     color: '#ffd85b', font: `400 ${ctx.size.width * 0.105}px "Nanum Pen"`, rotate: '-6deg',
-    textAlign: 'center', textShadow: '0 .04em .12em #000', overflowWrap: 'anywhere' })
+    textAlign: 'center', textShadow: '0 .04em .12em #000', wordBreak: 'keep-all', whiteSpace: 'pre-line' })
   const badge = document.createElement('div')
   Object.assign(badge.style, { position: 'absolute', left: '6%', top: '8%', width: '10%', aspectRatio: '1',
     borderRadius: '15%', background: '#0009', display: 'grid', placeItems: 'center' })
@@ -45,7 +45,14 @@ export function create(host, ctx) {
     translate: '-95% 0' })
   badge.append(bars)
   host.append(svg, label, badge)
-  const loaded = Promise.all([ready, document.fonts.load('400 32px "Nanum Pen"', label.textContent),
+  const preferredSize = ctx.size.width * 0.105
+  const loaded = Promise.all([ready,
+    fitLabel(label, ctx.params.text, ctx.size.width * 0.35, ctx.size.height * 0.12, 'Nanum Pen', preferredSize, 400)
+      .then(() => {
+        if (!/\s/u.test(ctx.params.text) && Number.parseFloat(label.style.fontSize) >= preferredSize - 0.1) {
+          label.style.lineHeight = 'normal'
+        }
+      }),
     ...[...label.querySelectorAll('img')].map((img) => img.decode())])
   return { ready: loaded, seek(t) {
     const scale = 1 + 0.06 * easeOutCubic(t / ctx.duration)

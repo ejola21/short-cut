@@ -13,7 +13,8 @@ export function create(host, ctx) {
   panel.append(picture(sources[pick % sources.length], { position: 'absolute', bottom: '0', height: `${height * 0.5}px`,
     objectPosition: 'center 35%' }))
   const tag = box({ left: '63%', width: '44%', minHeight: '6%', translate: '-50% -50%', rotate: '8deg',
-    padding: '1em 1em 1em 2.4em', boxSizing: 'border-box', color: '#101012', background: 'white',
+    padding: `${width * 0.027}px ${width * 0.03}px ${width * 0.027}px ${width * 0.10}px`,
+    boxSizing: 'border-box', color: '#101012', background: 'white',
     clipPath: 'polygon(0 50%,11% 0,100% 0,100% 100%,11% 100%)' })
   const title = label(text, { position: 'static', textAlign: 'center' })
   tag.append(box({ left: '6.5%', top: '44%', width: '4%', aspectRatio: '1', borderRadius: '50%', background: '#c8c8cd' }), title)

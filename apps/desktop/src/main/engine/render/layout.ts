@@ -32,6 +32,16 @@ export function occupiedBoxes(placed: LayoutSpan[], range: Range) {
   }))
 }
 
+export function fixedTextSpans(plan: Plan, catalog: SceneCatalog): LayoutSpan[] {
+  const bands = new Map(catalog.scenes.map((scene) => [scene.id, scene.fixedTextBand]))
+  return plan.items.flatMap(({ sceneId, params, start, end }) => {
+    const band = bands.get(sceneId)
+    const limit = band && params[band.bottomParam]
+    if (typeof limit !== 'number' || limit <= safe.y) return []
+    return [{ start, end, box: { ...safe, height: Math.min(safe.y + safe.height, limit) - safe.y, scale: 1 } }]
+  })
+}
+
 export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
   const { width, height } = size
   const horizontal = face.w * (0.5 + 0.20 + margin)
@@ -75,7 +85,7 @@ export function faceUnion(faces: (Rect | undefined)[], range: Range, fps: number
   return enclose(faces.slice(first, last).filter((face): face is Rect => !!face))
 }
 
-function freeBands(start: number, end: number, obstacles: Rect[]) {
+export function freeBands(start: number, end: number, obstacles: Rect[]) {
   if (end <= start) return [{ start, end: start }]
   let cursor = start
   const bands: Range[] = []
@@ -133,7 +143,7 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
   const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
     ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
   const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)
-  const placed = layouts.flatMap((spans) => spans ?? [])
+  const placed = [...fixedTextSpans(plan, catalog), ...layouts.flatMap((spans) => spans ?? [])]
   const warnings: string[] = []
   for (const { item, index, scene, layout } of ordered) {
     const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]

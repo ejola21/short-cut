@@ -4,6 +4,7 @@ import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut
 import schema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 import { invalidInput } from '../errors.ts'
 import { checkGraphicPlan } from './graphic-plan.ts'
+import { layoutForItem } from './layout.ts'
 
 const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
 const checkPlan = ajv.compile<Plan>(schema)
@@ -127,6 +128,14 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       return false
     }
     item.layer ??= scene.layerHint
+    if (layoutForItem(scene, item)?.behindPosition === 'top') {
+      if (analysis.mask === false) {
+        warn('머리 가림 자료가 없어 글자를 숨겼습니다.')
+        return false
+      }
+      item.layer = 'behind'
+      item.behindMask = 'head'
+    }
     if (item.layer === 'behind' && scene.behindMask) item.behindMask ??= scene.behindMask
     if (item.layer === 'behind' && analysis.mask === false) {
       item.layer = 'front'

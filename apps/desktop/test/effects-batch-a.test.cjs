@@ -54,6 +54,8 @@ test('묶음 A의 27개 릴리컷 번호, 적용 옵션, 부속 장면과 효과
   assert.equal(word.behindMask, 'head')
   assert.equal(word.params.text, '영어 표현')
   assert.equal(word.params.color, '#123456')
+  const { plan: withoutMask } = validatePlan(plan('fx.spotlight', {}, 'sparkle'), catalog, { ...analysis, mask: false })
+  assert.ok(withoutMask.items.every(({ params }) => params.part !== 'word'), '머리 가림 자료가 없으면 글자를 앞에 그리지 않는다')
   assert.equal(spot.items.filter(({ layer }) => layer === 'front').length, 2)
   assert.throws(() => validatePlan(plan('camera.shake', {}, 'push', 2.5), catalog, analysis), /빠른 확대/u)
 })

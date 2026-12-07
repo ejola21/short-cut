@@ -9,8 +9,7 @@ export function create(host, ctx) {
   const { width, height } = ctx.size
   const { text, hl = '', color = '#34c759', height: fraction = 0.36 } = ctx.params
   const panel = box({ top: '0', width: '100%', height: pct(fraction), overflow: 'hidden', background: '#f4f2ec' })
-  const title = label('', { left: '12%', top: pct(safeArea.top / fraction), width: '76%', color: '#141416',
-    overflowWrap: 'anywhere' })
+  const title = label('', { left: '12%', top: pct(safeArea.top / fraction), width: '76%', color: '#141416' })
   const lines = text.split(/[|\n]/u)
   const markers = []
   const rows = lines.map((line) => {
@@ -37,7 +36,7 @@ export function create(host, ctx) {
   panel.append(title)
   host.append(panel)
   return { ready: Promise.all([readyImages(host), fitLabel(title, lines.map(plainEmphasis).join('\n'), width * 0.76,
-    height * (fraction - safeArea.top - 0.02), 'Pretendard', width * 0.135, 900, 1.04)]), seek(t) {
+    height * (fraction - safeArea.top - 0.02), 'Pretendard', width * 0.135, 900, 1.22)]), seek(t) {
     const k = splitProgress(t, ctx.duration, false)
     panel.style.clipPath = `inset(0 0 ${pct(1 - k)} 0)`
     rows.forEach((row, index) => {

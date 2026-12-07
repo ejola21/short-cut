@@ -193,7 +193,8 @@ export interface SceneCatalogEntry {
   module: string
   css?: string
   sfx?: SceneSfx
-  layout?: { preferredHeight: number; minScale: number; bandOrder?: ['top', 'bottom'] | ['bottom', 'top']; when?: Record<string, string> }
+  layout?: { preferredHeight: number; minScale: number; behindPosition?: 'top'; bandOrder?: ['top', 'bottom'] | ['bottom', 'top']; when?: Record<string, string> }
+  fixedTextBand?: { bottomParam: string }
   filterNames?: string[]
   size?: [1080, 1350]
   summaryKey?: string
