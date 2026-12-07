@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.film",
+  "name": "필름 그레인",
+  "description": "따뜻한 색과 잔알갱이로 오래된 필름처럼 보여요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "장면 01  ·  24fps",
+        "maxLength": 100
+      },
+      "bars": {
+        "type": "number",
+        "default": 0.08,
+        "minimum": 0,
+        "maximum": 0.18
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R58",
+  "filterNames": [
+    "colorchannelmixer",
+    "noise",
+    "vignette"
+  ],
+  "companions": [
+    {
+      "sceneId": "fx.film-frame",
+      "inherit": [
+        "text",
+        "bars"
+      ]
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.film",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "장면 01  ·  24fps",
+          "bars": 0.08
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}
