@@ -1,16 +1,21 @@
 import { back, easeOutCubic } from '../../_kit/ease.mjs'
-import { emojiUrl } from '../../_kit/emoji/index.mjs'
 import { countUp, numberValue } from '../../_kit/numbers.mjs'
-import { art, clamp, element, fade, ink, scene } from '../../_kit/reel-text.mjs'
+import { art, clamp, fade, ink, scene, svg } from '../../_kit/reel-text.mjs'
+
+const starShape = 'm32 3 9 18 20 3-15 14 4 21-18-10-18 10 4-21L3 24l20-3Z'
 
 export function create(root, ctx) {
   const rating = art(root, ctx, { height: 325 })
   Object.assign(rating.stage.style, { background: '#FFFFFFF2', borderRadius: '6%' })
   const icons = Array.from({ length: 5 }, (_, i) => {
-    const base = { position: 'absolute', left: `${12 + i * 15.2}%`, width: '14%', height: '33%', top: '8%',
-      mask: `url("${emojiUrl('⭐')}") center / contain no-repeat` }
-    element(rating.stage, { ...base, background: '#E2E2E7' })
-    return element(rating.stage, { ...base, background: ctx.params.color ?? '#FFC400' })
+    const style = `position:absolute;left:${12 + i * 15.2}%;width:14%;height:33%;top:8%`
+    const layer = (fill) => {
+      const icon = svg(rating.stage, 'svg', { viewBox: '0 0 64 64', style, 'aria-hidden': 'true' })
+      svg(icon, 'path', { d: starShape, fill })
+      return icon
+    }
+    layer('#E2E2E7')
+    return layer(ctx.params.color ?? '#FFC400')
   })
   const { text, to = '4.9' } = ctx.params
   const ratingValue = rating.text(to, { y: 0.42, height: 0.34, size: 92, color: ink, shadow: false })
