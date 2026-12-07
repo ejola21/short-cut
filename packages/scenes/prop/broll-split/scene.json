@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.broll-split",
+  "name": "사진과 영상 나누기",
+  "description": "위쪽에는 사진과 스티커, 아래쪽에는 말하는 영상이 보여요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "stills"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "오늘의 표현",
+        "maxLength": 80
+      },
+      "images": {
+        "type": "string",
+        "default": "_media/broll",
+        "maxLength": 1024
+      },
+      "pick": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 99,
+        "default": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R30",
+  "stills": [
+    {
+      "count": 5
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "motion": "broll"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.broll-split",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "오늘의 표현",
+          "images": "_media/broll",
+          "pick": 0
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

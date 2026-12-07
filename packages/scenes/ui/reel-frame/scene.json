@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.reel-frame",
+  "name": "릴스 카드",
+  "description": "말하는 영상이 작아지고 흐린 배경 위에 카드가 나타나요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "@내계정",
+        "maxLength": 80
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R16",
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "motion": "reel"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.reel-frame",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "@내계정"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.profile-grid",
+  "name": "프로필 격자 속으로",
+  "description": "말하는 영상이 가운데에 들어가고 양옆으로 릴스가 차례로 나타나요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "stills"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "views"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "views": {
+        "type": "string",
+        "default": "12K|8.1K|31K|5.5K|19K|7.7K|44K|9.2K|105K",
+        "maxLength": 150
+      },
+      "images": {
+        "type": "string",
+        "default": "",
+        "maxLength": 1024
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R45",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "motion": "grid"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.profile-grid",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "views": "12K|8.1K|31K|5.5K|19K|7.7K|44K|9.2K|105K",
+          "images": ""
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}
