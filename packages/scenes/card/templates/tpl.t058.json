@@ -54,7 +54,8 @@
           "It looks peaceful by the sea.",
           "고요해 보이는 풍경을 설명해요."
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/before"
       }
     },
     {
@@ -66,7 +67,8 @@
           "It looks peaceful by the sea.",
           "사진에서 보이는 색이나 날씨를 덧붙여 보세요."
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/after"
       }
     },
     {
@@ -78,7 +80,8 @@
           "It looks peaceful by the sea.",
           "고요해 보이는 풍경을 설명해요."
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/073"
       }
     },
     {

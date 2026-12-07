@@ -18,7 +18,8 @@
       "params": {
         "title": "AI 티 안 나는\n필카 감성 프롬프트 {4종}",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
-        "tag": "AI 쓰는 법"
+        "tag": "AI 쓰는 법",
+        "image": "photos/001"
       }
     },
     {
@@ -53,7 +54,8 @@
           "Portra 400",
           "역광 빛샘"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/014"
       }
     },
     {
@@ -65,7 +67,8 @@
           "Fuji C200",
           "따뜻한 톤"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/041"
       }
     },
     {
@@ -77,7 +80,8 @@
           "Cinestill 800",
           "네온 번짐"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/073"
       }
     },
     {

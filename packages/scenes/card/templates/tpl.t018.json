@@ -19,7 +19,13 @@
         "title": "캐릭터 시트\n템플릿 (피그마)",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
         "tag": "만들기 서식",
-        "grid": true
+        "grid": true,
+        "gridImages": [
+          "photos/after",
+          "photos/before",
+          "broll/001",
+          "photos/001"
+        ]
       }
     },
     {
@@ -43,7 +49,8 @@
           "이름·나이·성격",
           "색 코드"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/after"
       }
     },
     {
@@ -55,7 +62,8 @@
           "정면·측면·뒷면",
           "표정 4종"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/before"
       }
     },
     {
@@ -67,7 +75,8 @@
           "기본 의상 + 변형 2",
           "소품 목록"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "broll/001"
       }
     },
     {

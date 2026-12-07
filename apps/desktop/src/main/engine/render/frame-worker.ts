@@ -151,9 +151,11 @@ export async function renderCardPages(command: Command, ctx: Context,
     for (const [frame, { deck, index, file }] of pages.entries()) {
       const slide = deck.slides[index]
       if (!slide) throw invalidInput('그릴 카드 번호를 확인해 주세요.')
+      const { image: coverImage } = deck.slides[0].params
       const setup: FrameSetup = { plan: {
         kind: 'card', seed: 0, theme: deck.theme, output: { width: 1080, height: 1350 },
-        ...(deck.gallery && { cardGallery: { ...deck.gallery, index, total: deck.slides.length } }),
+        ...(deck.gallery && { cardGallery: { ...deck.gallery, index, total: deck.slides.length,
+          coverImage: typeof coverImage === 'string' ? coverImage : undefined } }),
         items: [{ id: slide.id, sceneId: slide.cardId, layer: 'front', start: 0, end: 1, params: slide.params }],
       } }
       const loaded = await send({ type: 'setup', data: setup }, 0, 35_000)

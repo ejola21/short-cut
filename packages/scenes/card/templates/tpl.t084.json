@@ -19,7 +19,13 @@
         "title": "협찬 받는\n제안서 양식",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
         "tag": "인스타그램 운영",
-        "grid": true
+        "grid": true,
+        "gridImages": [
+          "photos/027",
+          "photos/041",
+          "photos/058",
+          "photos/073"
+        ]
       }
     },
     {
@@ -43,7 +49,8 @@
           "계정 지표 캡처",
           "타깃·톤"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/027"
       }
     },
     {
@@ -55,7 +62,8 @@
           "콘텐츠 형식·일정",
           "단가표"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/041"
       }
     },
     {
@@ -67,7 +75,8 @@
           "이전 협업 결과",
           "연락처"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/058"
       }
     },
     {

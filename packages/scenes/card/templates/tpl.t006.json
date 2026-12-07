@@ -19,7 +19,13 @@
         "title": "직장인 엑셀 서식\n{25종} 무료",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
         "tag": "만들기 서식",
-        "grid": true
+        "grid": true,
+        "gridImages": [
+          "photos/073",
+          "photos/after",
+          "photos/before",
+          "broll/001"
+        ]
       }
     },
     {
@@ -43,7 +49,8 @@
           "입력만 하면 그래프 자동",
           "인쇄 설정 완료"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/073"
       }
     },
     {
@@ -55,7 +62,8 @@
           "입출고 자동 계산",
           "부족 재고 빨간색"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/after"
       }
     },
     {
@@ -67,7 +75,8 @@
           "잔여 연차 자동",
           "팀원별 한눈에"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/before"
       }
     },
     {

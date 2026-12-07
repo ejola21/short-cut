@@ -22,7 +22,7 @@ export type CompositorPlan = {
   source?: { kind: 'analysis' | 'graphic' }
   seed: number
   theme?: PlanTheme
-  cardGallery?: CardGallery & { index: number; total: number }
+  cardGallery?: CardGallery & { index: number; total: number; coverImage?: string }
   layouts?: Layouts
   measureInk?: boolean
   output: { width: number; height: number }

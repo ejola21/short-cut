@@ -98,6 +98,21 @@ function asset(key) {
   return `/scenes/_media/${key}.jpg`
 }
 
+const photoFocus = {
+  'photos/001': [0.52, 0.43], 'photos/014': [0.53, 0.54], 'photos/027': [0.46, 0.40],
+  'photos/041': [0.52, 0.56], 'photos/058': [0.53, 0.48], 'photos/073': [0.54, 0.59],
+  'photos/after': [0.53, 0.62], 'photos/before': [0.53, 0.62], 'broll/001': [0.47, 0.67],
+  'broll/014': [0.52, 0.31], 'broll/027': [0.45, 0.34], 'broll/041': [0.48, 0.33],
+  'broll/058': [0.52, 0.47],
+}
+
+function cropPosition(image, width, height, [x, y]) {
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight)
+  const position = (size, frame, focus) => size > frame
+    ? Math.max(0, Math.min(100, 100 * (size * focus - frame / 2) / (size - frame))) : 50
+  return `${position(image.naturalWidth * scale, width, x)}% ${position(image.naturalHeight * scale, height, y)}%`
+}
+
 function place(parent, x, y, width, height, style = {}) {
   const node = document.createElement('div')
   Object.assign(node.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px', ...style })
@@ -139,7 +154,9 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
   const titleFont = layout.title ?? 'display'
   const bodyFont = layout.body ?? 'body'
   const images = new Map()
-  const imageKeys = [params.image, params.imageBefore, params.imageAfter, ...(params.gridImages ?? [])]
+  const backgroundImage = panel === 'scrim' ? (params.image ?? config.coverImage) : undefined
+  const imageKeys = [backgroundImage ?? params.image, params.imageBefore, params.imageAfter,
+    ...(panel === 'scrim' ? [] : params.gridImages ?? [])]
   const ready = Promise.all([
     ...Object.values(fonts).map(([family, weight]) => document.fonts.load(`${weight} 50px ${family}`, '한글 Aa “')),
     ...imageKeys.filter((key) => asset(key)).map((key) => {
@@ -165,19 +182,16 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
     }
     const ellipse = (left, y, size, fill, style) => box(left, y, size, size, fill, size, style)
     const line = (left, y, w, h = 3, fill = accent) => box(left, y, w, h, fill)
-    function photo(left, y, w, h, key, radius = 24, offset = 0) {
+    function photo(left, y, w, h, key, radius = 24) {
       const position = imagePositions.get(key) ?? 0
       const image = images.get(key)?.[position]
       if (image) {
         imagePositions.set(key, position + 1)
+        image.style.objectPosition = cropPosition(image, w, h, photoFocus[key])
         box(left, y, w, h, bg, radius, { overflow: 'hidden' }).append(image)
         return
       }
-      const index = (config.index ?? 0) + offset
-      const from = mix(accent, '#000000', 0.35)
-      const to = mix(accent, dark ? bg : '#FFFFFF', 0.55)
-      const background = `radial-gradient(ellipse at ${20 + index % 3 * 4}% 30%, ${rgba(accent, 0.45)}, transparent 48%), radial-gradient(ellipse at 75% 25%, #FFFFFF40, transparent 46%), linear-gradient(${from}, ${to})`
-      box(left, y, w, h, background, radius)
+      box(left, y, w, h, surface, radius)
     }
     function text(value, left, y, w, limit, options = {}) {
       if (value === '' || value == null) return y
@@ -251,11 +265,11 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
     function background() {
       switch (panel) {
         case 'scrim':
-          photo(0, 0, 1080, 1350, params.image, 0)
+          if (backgroundImage) photo(0, 0, 1080, 1350, backgroundImage, 0)
           box(0, 0, 1080, 1350, 'linear-gradient(#000A 0% 10%, transparent 24% 30%, #000A 45%, #000E 94%, #111)')
           break
         case 'neon':
-          box(0, 0, 1080, 1350, `linear-gradient(#0002, #0002), radial-gradient(circle at 13% 10%, ${rgba(accent, 0.28)}, transparent 42%), radial-gradient(circle at 90% 92%, ${rgba(accent, 0.22)}, transparent 39%), linear-gradient(${mix(bg, accent, 0.25)}, ${mix(bg, '#000000', 0.4)})`)
+          box(0, 0, 1080, 1350, `linear-gradient(${mix(bg, accent, 0.25)}, ${mix(bg, '#000000', 0.4)})`)
           break
         case 'card': box(56, 190, 968, 990, surface, 48); break
         case 'doc':
@@ -328,7 +342,7 @@ export function createGalleryCard(root, { params, cardGallery }, kind) {
         size = 96
         if (panel === 'grid' || params.grid || gridImages?.length) {
           const w = (width - 16) / 2
-          for (let i = 0; i < 4; i++) photo(x + i % 2 * (w + 16), top + Math.floor(i / 2) * 290, w, 274, gridImages?.[i], 24, i)
+          for (let i = 0; i < 4; i++) photo(x + i % 2 * (w + 16), top + Math.floor(i / 2) * 290, w, 274, gridImages?.[i])
           y = top + 600
         } else if (panel === 'phone') {
           box(256, top - 34, 568, 468, dark ? '#2A2A2A' : ink, 56)

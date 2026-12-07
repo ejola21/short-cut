@@ -18,7 +18,8 @@
       "params": {
         "title": "나한테 맞는 직업\n적성 테스트",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
-        "tag": "유형 찾기"
+        "tag": "유형 찾기",
+        "image": "photos/before"
       }
     },
     {

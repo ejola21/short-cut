@@ -19,7 +19,13 @@
         "title": "상위 1% 공부\n플래너",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
         "tag": "생활과 공부",
-        "grid": true
+        "grid": true,
+        "gridImages": [
+          "photos/073",
+          "photos/after",
+          "photos/before",
+          "broll/001"
+        ]
       }
     },
     {
@@ -43,7 +49,8 @@
           "포모도로 4세트 체크",
           "과목별 시간"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/073"
       }
     },
     {
@@ -55,7 +62,8 @@
           "백지 복습 칸",
           "틀린 유형"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/after"
       }
     },
     {
@@ -67,7 +75,8 @@
           "모의고사 점수 그래프",
           "회고 한 줄"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/before"
       }
     },
     {

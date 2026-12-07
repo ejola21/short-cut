@@ -54,7 +54,8 @@
           "I'd like it to go, please.",
           "음료나 빵을 포장하고 싶을 때 써요."
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/001"
       }
     },
     {
@@ -66,7 +67,8 @@
           "I'd like it to go, please.",
           "사고 싶은 메뉴를 하나 골라 보세요."
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/014"
       }
     },
     {
@@ -78,7 +80,8 @@
           "I'd like it to go, please.",
           "음료나 빵을 포장하고 싶을 때 써요."
         ],
-        "number": "03"
+        "number": "03",
+        "image": "broll/027"
       }
     },
     {

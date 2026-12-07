@@ -18,7 +18,8 @@
       "params": {
         "title": "{무엇을 올리는지} 한 줄로 말해요",
         "subtitle": "I share short English lessons.",
-        "tag": "영어 표현 연습"
+        "tag": "영어 표현 연습",
+        "image": "broll/058"
       }
     },
     {
@@ -30,7 +31,8 @@
           "I share short English lessons.",
           "계정에서 나누는 내용을 소개해요."
         ],
-        "large": true
+        "large": true,
+        "image": "broll/058"
       }
     },
     {
@@ -42,7 +44,8 @@
           "I share short English lessons.",
           "어떤 사람에게 도움이 될지도 말해 보세요."
         ],
-        "number": "01"
+        "number": "01",
+        "image": "broll/058"
       }
     },
     {
@@ -54,7 +57,8 @@
           "I share short English lessons.",
           "계정에서 나누는 내용을 소개해요."
         ],
-        "number": "02"
+        "number": "02",
+        "image": "broll/058"
       }
     },
     {
@@ -66,7 +70,8 @@
           "I share short English lessons.",
           "어떤 사람에게 도움이 될지도 말해 보세요."
         ],
-        "number": "03"
+        "number": "03",
+        "image": "broll/058"
       }
     },
     {

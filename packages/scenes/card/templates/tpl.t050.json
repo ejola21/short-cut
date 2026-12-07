@@ -18,7 +18,8 @@
       "params": {
         "title": "{한 문장}으로 이야기를 열어요",
         "subtitle": "Have you heard this expression before?",
-        "tag": "영어 표현 연습"
+        "tag": "영어 표현 연습",
+        "image": "photos/before"
       }
     },
     {
@@ -30,7 +31,8 @@
           "Have you heard this expression before?",
           "처음 들어 본 표현인지 물을 때 써요."
         ],
-        "large": true
+        "large": true,
+        "image": "photos/before"
       }
     },
     {
@@ -42,7 +44,8 @@
           "Have you heard this expression before?",
           "이 표현을 어디서 들었는지 덧붙여 보세요."
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/before"
       }
     },
     {
@@ -54,7 +57,8 @@
           "Have you heard this expression before?",
           "처음 들어 본 표현인지 물을 때 써요."
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/before"
       }
     },
     {
@@ -66,7 +70,8 @@
           "Have you heard this expression before?",
           "이 표현을 어디서 들었는지 덧붙여 보세요."
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/before"
       }
     },
     {

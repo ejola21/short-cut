@@ -19,7 +19,13 @@
         "title": "유튜브 썸네일\nPSD {12종}",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
         "tag": "만들기 서식",
-        "grid": true
+        "grid": true,
+        "gridImages": [
+          "photos/after",
+          "photos/before",
+          "broll/001",
+          "broll/014"
+        ]
       }
     },
     {
@@ -43,7 +49,8 @@
           "얼굴 크게 + 한 단어",
           "빨강 화살표"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/after"
       }
     },
     {
@@ -55,7 +62,8 @@
           "제목 2줄 + 숫자",
           "흰 박스"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/before"
       }
     },
     {
@@ -67,7 +75,8 @@
           "좌우 2분할",
           "VS 표시"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "broll/001"
       }
     },
     {

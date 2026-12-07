@@ -21,9 +21,11 @@
         "tag": "영어 표현 연습",
         "grid": true,
         "gridImages": [
-          "photos/014"
-        ],
-        "image": "photos/014"
+          "photos/014",
+          "photos/041",
+          "broll/014",
+          "broll/027"
+        ]
       }
     },
     {
@@ -59,7 +61,8 @@
           "Would you like to try some?",
           "음식을 권할 때 쓰는 표현이에요."
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/041"
       }
     },
     {
@@ -71,7 +74,8 @@
           "Would you like to try some?",
           "식탁에 놓인 음식을 하나 골라 보세요."
         ],
-        "number": "03"
+        "number": "03",
+        "image": "broll/014"
       }
     },
     {

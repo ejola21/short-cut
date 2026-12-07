@@ -18,7 +18,8 @@
       "params": {
         "title": "{어떤 일을 하는지} 말해요",
         "subtitle": "I work on this after hours.",
-        "tag": "영어 표현 연습"
+        "tag": "영어 표현 연습",
+        "image": "broll/041"
       }
     },
     {
@@ -29,7 +30,8 @@
         "body": [
           "I work on this after hours.",
           "정규 근무 시간 뒤에 하는 일을 말해요."
-        ]
+        ],
+        "image": "broll/041"
       }
     },
     {
@@ -40,7 +42,8 @@
         "body": [
           "I work on this after hours.",
           "무슨 일을 하는지 한 문장 덧붙여 보세요."
-        ]
+        ],
+        "image": "broll/041"
       }
     },
     {

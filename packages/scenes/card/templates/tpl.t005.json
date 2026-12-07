@@ -19,7 +19,13 @@
         "title": "발표 망치지 않는\nPPT 템플릿 {15종}",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
         "tag": "만들기 서식",
-        "grid": true
+        "grid": true,
+        "gridImages": [
+          "photos/014",
+          "photos/027",
+          "photos/041",
+          "photos/058"
+        ]
       }
     },
     {
@@ -43,7 +49,8 @@
           "큰 제목 + 작은 부제",
           "목차 자동 번호"
         ],
-        "number": "01"
+        "number": "01",
+        "image": "photos/014"
       }
     },
     {
@@ -55,7 +62,8 @@
           "2단·3단·사진+글",
           "도표 자리 포함"
         ],
-        "number": "02"
+        "number": "02",
+        "image": "photos/027"
       }
     },
     {
@@ -67,7 +75,8 @@
           "색 자동 통일",
           "숫자만 입력"
         ],
-        "number": "03"
+        "number": "03",
+        "image": "photos/041"
       }
     },
     {

@@ -5,6 +5,35 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { emphasisRuns } from '../_kit/emphasis.mjs'
+import { layouts } from '../_kit/card-gallery.mjs'
+
+test('갤러리 사진 칸을 채우고 연속된 두 번호에는 같은 사진을 쓰지 않는다', async () => {
+  const { templates } = JSON.parse(await readFile(new URL('../dist/catalog.json', import.meta.url), 'utf8'))
+  const media = JSON.parse(await readFile(new URL('../_media/sources.json', import.meta.url), 'utf8'))
+  const available = new Set(media.map(({ path }) => path.replace(/\.jpg$/u, '')))
+  const used = new Set()
+  let previous = new Set()
+  for (const { legacyId, deck } of templates.filter(({ legacyId }) => legacyId)) {
+    const layout = layouts[deck.gallery.layout]
+    const cover = deck.slides[0].params
+    if (layout.panel === 'scrim') assert.ok(cover.image, legacyId)
+    else if (layout.panel === 'grid' || cover.grid || cover.gridImages) assert.equal(cover.gridImages?.length, 4, legacyId)
+    else if (layout.photo) assert.ok(cover.image, legacyId)
+    if (layout.panel === 'phone') {
+      for (const { params } of deck.slides.filter(({ cardId }) => cardId === 'card.text')) {
+        assert.ok(params.image, legacyId)
+      }
+    }
+    const images = new Set(deck.slides.flatMap(({ params }) => [params.image, ...(params.gridImages ?? [])].filter(Boolean)))
+    for (const image of images) {
+      assert.ok(available.has(image), `${legacyId} ${image}`)
+      assert.ok(!previous.has(image), `${legacyId} ${image}`)
+      used.add(image)
+    }
+    previous = images
+  }
+  assert.deepEqual(used, available)
+})
 
 test('릴리컷 카드 여덟 종과 일련번호가 있는 예시 100개를 목록에 담는다', async () => {
   const catalog = JSON.parse(await readFile(new URL('../dist/catalog.json', import.meta.url), 'utf8'))

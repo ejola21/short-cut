@@ -18,7 +18,13 @@
       "params": {
         "title": "선 굵기 맞춘\n아이콘 팩 {200개}",
         "subtitle": "한 장씩 넘기며 어떤 내용이 있는지 살펴보세요.",
-        "tag": "만들기 서식"
+        "tag": "만들기 서식",
+        "gridImages": [
+          "photos/before",
+          "broll/001",
+          "broll/014",
+          "broll/027"
+        ]
       }
     },
     {
