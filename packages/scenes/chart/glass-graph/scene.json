@@ -83,7 +83,8 @@
   },
   "layout": {
     "preferredHeight": 500,
-    "minScale": 0.45,
+    "frontPreferredHeight": 225,
+    "minScale": 0.4,
     "bandOrder": [
       "bottom",
       "top"
@@ -118,6 +119,8 @@
       "id": "bento",
       "name": "유리 대시보드",
       "legacyId": "R54",
+      "layerHint": "behind",
+      "behindMask": "head",
       "options": {
         "look": "bento",
         "text": "저장 수",

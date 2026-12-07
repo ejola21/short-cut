@@ -51,7 +51,8 @@ app.whenReady().then(async () => {
       const items = scene.sample.items.filter((item) => item.sceneId === scene.id).filter((item) =>
         scene.id !== 'chart.glass-graph' || id === 'R54' || item.params.part !== 'front').map((item) => ({
         ...item, ...(preset && { params: { ...preset.options, ...(item.params.part && { part: item.params.part }) } }),
-        ...(preset?.behindMask && { behindMask: preset.behindMask }),
+        ...(item.params.part !== 'front' && preset?.layerHint && { layer: preset.layerHint }),
+        ...(item.params.part !== 'front' && preset?.behindMask && { behindMask: preset.behindMask }),
       }))
       const plan = { ...scene.sample, items, output: { width, height }, measureInk: true }
       const at = scene.sampleAt

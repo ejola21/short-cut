@@ -142,7 +142,11 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
       const range = { start, end }
       const obstacle = faceUnion(faces, range, fps)
       const occupied = occupiedBoxes(placed, range)
-      const result = locate(obstacle, occupied, scene!.layout!, item.params.position)
+      const size = scene!.layout!
+      const placement = item.params.part === 'front' && size.frontPreferredHeight
+        ? { ...size, preferredHeight: size.frontPreferredHeight, fitPreferredBand: true }
+        : size
+      const result = locate(obstacle, occupied, placement, item.params.position)
       if (result.warning) {
         const warning = `얼굴이 커서 ${scene!.name} 장면이 얼굴과 겹칠 수 있어요`
         if (!warnings.includes(warning)) warnings.push(warning)

@@ -82,8 +82,8 @@ export async function resolveBehind(
   const entries = plan.items.flatMap((item, index) => {
     const scene = scenes.get(item.sceneId)
     return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout,
-      headroom: scene.category === 'title' && (item.behindMask === 'head' ||
-        scene.id === 'title.pastel' || scene.id === 'title.article-cut') }] : []
+      headroom: item.behindMask === 'head' && (scene.category === 'title' || scene.category === 'chart') ||
+        scene.id === 'title.pastel' || scene.id === 'title.article-cut' }] : []
   })
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
   if (!entries.length || !maskFile) return { warnings: [], decisions }

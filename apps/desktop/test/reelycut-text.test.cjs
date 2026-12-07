@@ -74,6 +74,16 @@ test('잡지 표지 문구를 줄여 얼굴 아래에 두고 위쪽 제목 자�
   assert.ok(box.y + box.height <= 0.8)
   assert.ok(box.scale < 1 && box.scale >= cover.layout.minScale)
   assert.deepEqual(warnings, [])
+  const graph = catalog.scenes.find(({ id }) => id === 'chart.glass-graph')
+  const bento = graph.presets.find(({ id }) => id === 'bento')
+  const [back, tiles] = graph.sample.items
+  const placed = replaceScene({ ...graph.sample, items: [] }, graph, undefined, bento.options, undefined, bento.id)
+  assert.equal(placed.items[0].layer, 'behind')
+  assert.equal(placed.items[0].behindMask, 'head')
+  const dashboard = { ...graph.sample, items: [{ ...back, layer: 'behind' }, tiles] }
+  const graphBox = resolveLayouts(dashboard, catalog, undefined, faces, 30).layouts[1][0].box
+  assert.ok(graphBox.y > face.y + face.height)
+  assert.ok(graphBox.y + graphBox.height <= 0.8)
 })
 
 test('긴 한글 한 줄과 두 줄은 화면에 맞춰 줄이면서 어절을 보존한다', () => {

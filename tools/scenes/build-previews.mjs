@@ -100,6 +100,7 @@ try {
     const sample = scene.sample
     const items = preset ? sample.items.map((item) => item.sceneId === scene.id
       ? { ...item, ...(preset.options?.speed === 'fast' && { end: Math.min(item.end, item.start + 1.5) }),
+        ...(preset.layerHint && item.params.part !== 'front' && { layer: preset.layerHint, behindMask: preset.behindMask }),
         params: { ...(preset.options ?? preset.params), ...(item.params.part && { part: item.params.part }) },
         presetId: preset.id } : item) : sample.items
     return renderJob(project.id, 'preview',

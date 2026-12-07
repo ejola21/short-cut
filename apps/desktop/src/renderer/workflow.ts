@@ -169,7 +169,7 @@ export function replaceScene(plan: Plan, scene: SceneCatalogEntry, id?: string, 
     ? Math.min(plan.source.durationSec, start + 3) : plan.source.durationSec)
     : original?.end ?? placement?.end ?? Math.min(plan.source.durationSec, start + (defaultDuration ?? 2.5))
   const item = { id: original?.id ?? crypto.randomUUID(), sceneId: scene.id, start,
-    end: fast ? Math.min(end, start + 1.5) : end, layer: scene.layerHint,
+    end: fast ? Math.min(end, start + 1.5) : end, layer: selectedPreset?.layerHint ?? scene.layerHint,
     ...(presetId && { presetId }), ...(fast && { speed: fast }),
     ...(behindMask && { behindMask }), ...(scene.stills && { stills: scene.stills }),
     params: { ...params, ...structuredClone(preset) } }
