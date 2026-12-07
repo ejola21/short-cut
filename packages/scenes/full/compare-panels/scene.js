@@ -3,6 +3,7 @@ import { centered, element, fittedLabel, frame, seekView } from '../../_kit/ui.m
 
 export function create(root, ctx) {
   const plane = frame(root, ctx)
+  const safeText = frame(root, ctx, true)
   const { width, height } = ctx.size
   const band = height / 3
   const { text, ticks, topLabel, middleLabel, bottomLabel } = ctx.params
@@ -15,12 +16,13 @@ export function create(root, ctx) {
     const top = index * band
     if (index) element(plane, { position: 'absolute', top: `${top - height * .002}px`, left: '0', right: '0',
       height: `${height * .004}px`, background: '#ffffffe6' })
-    const caption = element(plane, { textAlign: 'center', width: `${width * .60}px`, color: '#fff' })
+    const caption = element(safeText, { textAlign: 'center', width: `${width * .60}px`, color: '#fff' })
     const lines = examples.map((group) => fittedLabel(caption, (group[index] ?? '').replaceAll('\\n', '\n'), width * .058, width * .60, 2,
       { margin: 'auto', fontWeight: '800', textShadow: '0 .05em .16em #000,0 0 .25em #000b' }))
     const title = fittedLabel(caption, value, width * .055, width * .60, 1, { margin: '.12em auto 0', color: colors[index],
       fontFamily: '"Noto Serif KR", serif', fontStyle: 'italic', fontWeight: '900', textShadow: '0 .05em .16em #000,0 0 .25em #000b' })
-    return { caption, lines, title, y: top + band * .68 }
+    // Keep the lowest row's text above the controls covering the bottom fifth of a reel.
+    return { caption, lines, title, y: top + band * (index === 2 ? .25 : .68) }
   })
   return seekView(root, (time) => {
     const active = Math.max(0, times.findLastIndex((start) => time >= start))
