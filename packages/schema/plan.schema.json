@@ -82,7 +82,7 @@
       "default": { "preset": "clean" },
       "additionalProperties": false,
       "properties": {
-        "preset": { "enum": ["clean", "bold", "friendly", "mono"], "default": "clean" },
+        "preset": { "enum": ["clean", "bold", "friendly", "mono", "plain-mono", "warm", "navy", "fast-open", "calm-open", "typewriter"], "default": "clean" },
         "overrides": {
           "type": "object",
           "additionalProperties": false,

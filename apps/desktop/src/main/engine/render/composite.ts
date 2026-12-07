@@ -9,6 +9,7 @@ import type { TimedSoundCue } from './sound-effects.ts'
 import { renderFrames } from './frame-worker.ts'
 import type { CapturedFrame } from './frame-worker.ts'
 import type { FrameSetup } from './frame-protocol.ts'
+import { openingFilters } from './look-opening.ts'
 
 type WorkerCommand = Parameters<typeof renderFrames>[0]
 type CompositeOptions = {
@@ -27,6 +28,7 @@ type CompositeOptions = {
   duration?: number
   cues?: TimedSoundCue[]
   soundDirectory?: string
+  importedSoundDirectory?: string
 }
 
 const seconds = (value: number) => value.toFixed(9)
@@ -42,7 +44,8 @@ function graph(options: CompositeOptions, behind: boolean) {
       : ''
     // 업스트림 타임스탬프를 유지하는 동안 카메라 명령을 적용한다.
     const grade = cameraTarget === 'video' && options.gradeFilters?.length ? options.gradeFilters.join(',') + ',' : ''
-    return `${input}fps=${fps},scale=${size},setsar=1,${grade}${camera}${options.camera ? `scale=${size},setsar=1,` : ''}` +
+    const opening = openingFilters(options.setup.plan.theme, { width, height }, cameraTarget === 'mask')
+    return `${input}fps=${fps},scale=${size},setsar=1,${grade}${camera}${options.camera ? `scale=${size},setsar=1,` : ''}${opening}` +
       `tpad=stop_mode=clone:stop=1,trim=start_frame=${start}:end_frame=${start + options.count},setpts=PTS-STARTPTS${out}`
   }
 
@@ -95,7 +98,8 @@ export async function composite(
         const bus = buildEffectBus(cues, behind ? 3 : 2)
         for (const sound of bus.inputs) {
           const work = soundWavePath(ctx.jobDir, `sfx-${sound}`)
-          await copyFile(soundWavePath(options.soundDirectory!, sound), work)
+          const directory = sound.startsWith('reelycut-') ? options.importedSoundDirectory : options.soundDirectory
+          await copyFile(soundWavePath(directory!, sound), work)
           soundInputs.push('-i', work)
         }
         const probe = await tools.ffprobe(['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=index',

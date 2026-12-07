@@ -81,6 +81,12 @@ export function Preferences({ value, catalog, api, busy, change, setKey }: Props
     <fieldset><legend>{ko.fps}</legend><div className="row">{([30, 60] as const).map((fps) =>
       <button key={fps} disabled={busy} aria-pressed={value.fps === fps} onClick={() => change({ fps })}>{ko.frameRate(fps)}</button>)}</div></fieldset>
     <fieldset><legend>{ko.look}</legend><LookPicker catalog={catalog} current={value.look} select={(look) => { if (!busy) change({ look }) }}/></fieldset>
+    <div className="row">
+      <label>{ko.accentColor}<input type="color" disabled={busy}
+        value={value.accent ?? catalog.looks.find(({ id }) => id === value.look)?.accent ?? '#FFE14D'}
+        onChange={(event) => change({ accent: event.target.value })}/></label>
+      <button disabled={busy || !value.accent} onClick={() => change({ accent: null })}>{ko.resetAccent}</button>
+    </div>
     <label className="row"><input type="checkbox" checked={value.sfx} disabled={busy} onChange={(event) => change({ sfx: event.target.checked })}/>{ko.sfx}</label>
   </section>
   <section className="panel"><h2>{ko.transcription}</h2>

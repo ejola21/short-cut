@@ -21,26 +21,37 @@ app.whenReady().then(async () => {
     return typeof value === 'string' ? phrase : value
   }
   try {
-    const cases = cards.map((scene) => {
+    const cases = cards.flatMap((scene) => {
       const defaults = Object.fromEntries(Object.entries(scene.options.properties).map(([name, value]) => [name, value.default]))
-      return { scene, params: extend(defaults), cardGallery: undefined }
+      const params = extend(defaults)
+      return compositor.catalog.looks.map(({ id: preset }) => ({ scene, params, preset }))
     })
     for (const { deck } of compositor.catalog.templates.filter(({ legacyId }) => legacyId)) {
       for (const [index, slide] of deck.slides.entries()) {
         cases.push({ scene: cards.find(({ id }) => id === slide.cardId), params: slide.params,
-          cardGallery: { ...deck.gallery, index, total: deck.slides.length } })
+          cardGallery: { ...deck.gallery, index, total: deck.slides.length }, preset: 'clean' })
       }
     }
     await compositor.setup({ kind: 'card', seed: 0, output, items: [] })
-    const testCases = cases.map(({ scene, params, cardGallery }) =>
-      ({ id: scene.id, module: `/scenes/${scene.directory}/${scene.module}`, params, cardGallery }))
+    const testCases = cases.map(({ scene, params, cardGallery, preset }) =>
+      ({ id: `${scene.id}/${preset}`, module: `/scenes/${scene.directory}/${scene.module}`, params, cardGallery, preset }))
     const results = await compositor.window.webContents.executeJavaScript(`(async (cases) => {
+      const { applyTheme } = await import('/scenes/_kit/theme.mjs')
       const results = []
-      for (const { id, module, params, cardGallery } of cases) {
+      const fonts = new Map()
+      for (const { id, module, params, cardGallery, preset } of cases) {
         const { create } = await import(module)
         const root = document.createElement('section')
         Object.assign(root.style, { position: 'absolute', inset: '0' })
         document.body.append(root)
+        const theme = applyTheme(root.style, { preset })
+        if (!fonts.has(preset)) {
+          fonts.set(preset, Promise.all([
+            document.fonts.load(theme.fontBodyWeight + ' 48px "' + theme.fontBody + '"', '한글 Aa'),
+            document.fonts.load(theme.fontDisplayWeight + ' 48px "' + theme.fontDisplay + '"', '한글 Aa'),
+          ]))
+        }
+        await fonts.get(preset)
         const scene = create(root, { params, cardGallery })
         await scene.ready
         scene.seek(0)

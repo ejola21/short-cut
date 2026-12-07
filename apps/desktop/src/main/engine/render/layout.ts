@@ -8,7 +8,7 @@ type Rect = { x: number; y: number; width: number; height: number }
 export type LayoutBox = Rect & { scale: number }
 export type LayoutSpan = Range & { box: LayoutBox }
 export type Layouts = (LayoutSpan[] | undefined)[]
-export type CameraCrop = ReturnType<typeof cameraCrop>
+export type CameraCrop = ReturnType<typeof cameraCrop> & { shiftDown?: number }
 type Size = { width: number; height: number }
 export type FaceBox = NonNullable<Track['frames'][number]['face']>
 
@@ -46,7 +46,7 @@ export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop): Rect
     const sy = (y - 0.5) * height
     return {
       x: (sx * cos - sy * sin + width * 0.5 - crop.x) / crop.w,
-      y: (sx * sin + sy * cos + height * 0.5 - crop.y) / crop.h,
+      y: (sx * sin + sy * cos + height * 0.5 - crop.y) / crop.h + (crop.shiftDown ?? 0) / height,
     }
   }))
   return enclose(points.map((point) => ({ ...point, width: 0, height: 0 })))!

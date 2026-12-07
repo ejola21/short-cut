@@ -1,4 +1,5 @@
 import type { Plan, SceneCatalog } from '@short-cut/schema'
+import { openingSound } from './look-opening.ts'
 
 export type TimedSoundCue = { time: number; sound: string; gain: number }
 const dedupeSeconds = 0.08
@@ -7,8 +8,12 @@ const sampleRate = 48_000
 export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number): TimedSoundCue[] {
   if (plan.sfx === false) return []
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  const candidates = plan.items.flatMap((item) => {
+  const sounds = new Set(catalog.sounds?.map(({ id }) => id))
+  const items = plan.items.flatMap((item) => {
     if (item.params.sfx === false) return []
+    if (typeof item.params.sfx === 'string' && sounds.has(item.params.sfx) && item.start < duration) {
+      return [{ time: item.start, sound: item.params.sfx, gain: 0.44 }]
+    }
     const scene = scenes.get(item.sceneId)
     const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
     const cues = scene?.sfx ?? (plan.source.kind === 'graphic' ? [{ at: 'start' as const, sound: 'whoosh-soft', gain: 0.6 }] : [])
@@ -16,7 +21,8 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
       .map(({ at, sound, gain = 1 }) =>
       ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain }))
       .filter(({ time, gain }) => time <= item.end && time < duration && gain > 0)
-  }).sort((a, b) => a.time - b.time)
+  })
+  const candidates = [...openingSound(plan.theme).filter(({ time }) => time < duration), ...items].sort((a, b) => a.time - b.time)
   const last = new Map<string, number>()
   return candidates.filter(({ time, sound }) => {
     if ((last.get(sound) ?? -Infinity) + dedupeSeconds + 1e-9 >= time) return false

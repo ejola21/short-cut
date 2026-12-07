@@ -21,6 +21,7 @@ import { collectSoundCues } from './sound-effects.ts'
 import { prepareRenderPlan, readPlan, renderInputSchema } from './plans.ts'
 import { parsePlan } from './validate-plan.ts'
 import { checkGraphicPlan, createGraphicBase } from './graphic-plan.ts'
+import { withLookOpening } from './look-opening.ts'
 
 type Paths = ReturnType<typeof enginePaths>
 export type RenderDependencies = {
@@ -68,14 +69,16 @@ export async function prepareComposite(
   const [transcript, track, hasMask] = media ? await Promise.all([
     readTranscript(paths, projectId), readJson<Track>(media.trackFile), isReadableFile(media.maskFile),
   ]) : []
-  const { plan } = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
+  const validated = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
     durationSec: duration, transcript: Boolean(transcript), track: Boolean(track), mask: Boolean(hasMask),
   })
+  const plan = withLookOpening(validated.plan)
   if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
   return {
     setup: { plan, transcript, track }, source, mask: hasMask ? media?.maskFile : undefined, duration,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal),
-    soundDirectory: dependencies.soundDirectory, cues: collectSoundCues(plan, dependencies.catalog, duration),
+    soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
+    cues: collectSoundCues(plan, dependencies.catalog, duration),
   }
 }
 

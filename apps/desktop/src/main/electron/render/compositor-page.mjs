@@ -36,8 +36,9 @@ async function setup({ plan, catalog, transcript, track }) {
   const theme = applyTheme(document.documentElement.style, plan.theme)
   applySafeArea(document.documentElement.style)
   await Promise.all([
-    document.fonts.load(`700 48px "${theme.fontBody}"`, '한글 Aa'),
-    document.fonts.load(`700 48px "${theme.fontDisplay}"`, '한글 Aa'),
+    document.fonts.load(`${theme.fontBodyWeight} 48px "${theme.fontBody}"`, '한글 Aa'),
+    document.fonts.load(`${theme.fontDisplayWeight} 48px "${theme.fontDisplay}"`, '한글 Aa'),
+    document.fonts.load(`${theme.fontEmphasisWeight} 48px "${theme.fontEmphasis}"`, '한글 Aa'),
     document.fonts.load('700 48px Pretendard', '한글 Aa'),
   ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
@@ -82,6 +83,9 @@ async function setup({ plan, catalog, transcript, track }) {
           get layout() { return layout },
           measureInk: plan.measureInk,
           params: item.params,
+          theme,
+          start: item.start,
+          hookEnd: Math.min(7, transcript?.segments.find(({ end }) => end >= 3)?.end ?? 5),
           cardGallery: plan.cardGallery,
           size: { width: plan.output.width, height: plan.output.height },
           duration: item.end - item.start,

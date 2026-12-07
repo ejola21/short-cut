@@ -1,8 +1,10 @@
 import { captionAnchor } from '../../_kit/safe-area.mjs'
 
-import { captionEmphasis, makeChunks } from '../../_kit/captions.mjs'
+import { captionEmphasis, captionInk, makeChunks } from '../../_kit/captions.mjs'
+import { themedCaption } from '../../_kit/themed-caption.mjs'
 
 export function create(root, ctx) {
+  if (ctx.theme?.captionStyle) return themedCaption(root, ctx)
   const caption = document.createElement('span')
   caption.className = 'caption'
   root.append(caption)
@@ -10,7 +12,8 @@ export function create(root, ctx) {
   const emphasized = captionEmphasis(ctx.params)
   const fontSize = ctx.size.width * (ctx.params.size ?? 0.066)
   caption.style.fontSize = `${fontSize}px`
-  caption.style.setProperty('--emphasis-color', ctx.params.emphasisColor ?? 'var(--sc-accent, #FFE14D)')
+  const accent = ctx.theme?.customAccent ? 'var(--sc-accent-on-surface, #FFE14D)' : 'var(--sc-accent, #FFE14D)'
+  caption.style.setProperty('--emphasis-color', ctx.params.emphasisColor ?? accent)
   let displayed
   return {
     ready: Promise.resolve(),
@@ -20,8 +23,9 @@ export function create(root, ctx) {
         displayed = chunk
         caption.replaceChildren(...(chunk?.words.flatMap((text, index) => {
           const word = document.createElement('span')
-          word.textContent = text
-          if (emphasized(text)) word.className = 'emphasis'
+          const inline = chunk.inline[index]
+          const ink = captionInk(word, text, inline)
+          if (inline || emphasized(text)) for (const part of ink) part.className = 'emphasis'
           return index ? [' ', word] : [word]
         }) ?? []))
       }

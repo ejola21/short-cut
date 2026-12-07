@@ -1,7 +1,9 @@
-import { captionEmphasis, makeChunks } from './captions.mjs'
+import { captionEmphasis, captionInk, makeChunks } from './captions.mjs'
 import { panel } from './panel.mjs'
+import { themedCaption } from './themed-caption.mjs'
 
 export function chunkCaption(root, ctx, pop) {
+  if (ctx.theme?.captionStyle) return themedCaption(root, ctx)
   const { params } = ctx
   const words = ctx.transcript?.words ?? []
   const chunks = makeChunks(words, params.wordsPerChunk ?? 3)
@@ -20,7 +22,8 @@ export function chunkCaption(root, ctx, pop) {
         current = chunk
         caption.element.replaceChildren()
         if (!pop) {
-          caption.line(chunk.words.join(' '), { body: true, height: 150 })
+          caption.line(chunk.words.map((text, index) => chunk.inline[index] ?? text).join(' '),
+            { body: true, height: 150 })
         } else {
           const line = caption.line(chunk.words.join(' '), { body: true, height: 143 })
           const fittedLines = line.textContent.split('\n')
@@ -31,25 +34,25 @@ export function chunkCaption(root, ctx, pop) {
             if (row) line.append('\n')
             return fittedLine.split(' ').map((text, column) => {
               if (column) line.append(' ')
-              const start = chunk.starts[index++]
+              const start = chunk.starts[index]
               const word = document.createElement('span')
-              const highlight = emphasized(text)
-              word.textContent = text
-              if (highlight) {
-                word.style.color = params.emphasisColor ?? '#FFE14D'
-                word.style.display = 'inline-block'
+              const inline = chunk.inline[index++]
+              const ink = captionInk(word, text, inline)
+              const highlights = inline || emphasized(text) ? ink : []
+              for (const part of highlights) {
+                part.style.color = params.emphasisColor ?? 'var(--sc-accent-on-video, #FFE14D)'
+                part.style.display = 'inline-block'
               }
               line.append(word)
-              return { word, highlight, start }
+              return { highlights, start }
             })
           })
         }
       }
-      for (const { word, highlight, start } of wordsInLine) {
-        if (!highlight) continue
+      for (const { highlights, start } of wordsInLine) {
         const since = t - start
         const scale = since >= 0 && since < 0.2 ? 1 + 0.2 * (1 - since / 0.2) ** 2 : 1
-        word.style.transform = `scaleY(${scale})`
+        for (const part of highlights) part.style.transform = `scaleY(${scale})`
       }
     },
   }

@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url'
 import type { Plan, SceneCatalog, Track } from '@short-cut/schema'
 import { smoothedFace } from '../../../shared/scene-face.mjs'
 import { ApiError } from '../errors.ts'
+import { lookOpening, openingBlurCommands, openingCamera, openingShift } from './look-opening.ts'
+import type { CameraCrop } from './layout.ts'
 
 export type Keyframe = { t: number; scale: number; cx: number; cy: number; rotate: number }
 const identity: Keyframe = { t: 0, scale: 1, cx: 0.5, cy: 0.5, rotate: 0 }
@@ -46,7 +48,8 @@ export async function writeCameraCommands(
 ) {
   const manifests = new Map(catalog.scenes.filter((scene) => scene.kind === 'camera').map((scene) => [scene.id, scene]))
   const items = plan.items.filter((item) => manifests.has(item.sceneId)).sort((a, b) => a.start - b.start)
-  if (!items.length) return []
+  const opening = lookOpening(plan.theme)
+  if (!items.length && !opening) return []
   const scenes = new Map<string, { keyframes: (params: unknown, ctx: unknown) => Keyframe[] }>()
   const animations = []
   for (const item of items) {
@@ -71,7 +74,7 @@ export async function writeCameraCommands(
   let index = 0
   const commands: string[] = []
   const masks: string[] = []
-  const crops: ReturnType<typeof cameraCrop>[] = []
+  const crops: CameraCrop[] = []
   for (let frame = 0; frame < Math.ceil(duration * output.fps); frame++) {
     if ((frame & 255) === 0) {
       signal.throwIfAborted()
@@ -81,15 +84,17 @@ export async function writeCameraCommands(
     const time = frame / output.fps
     while (animations[index] && animations[index].end <= time) index++
     const active = animations[index]
-    const camera = active && active.start <= time ? interpolateCamera(active.samples, time - active.start) : identity
+    const camera = active && active.start <= time ? interpolateCamera(active.samples, time - active.start)
+      : opening ? openingCamera(opening, time, smoothedFace(track, time)) ?? identity : identity
     const crop = cameraCrop(camera, output)
-    crops.push(crop)
+    crops.push({ ...crop, shiftDown: openingShift(opening, output.height, time) })
     const targets = (name: string) => [
       `rotate@${name} angle ${crop.angle}`,
       ...(['w', 'h', 'x', 'y'] as const).map((key) => `crop@${name} ${key} ${crop[key]}`),
     ]
     const trigger = Math.max(0, time - 0.25 / output.fps)
-    commands.push(`${trigger.toFixed(6)} ${targets('video').join(',')};`)
+    const grade = opening ? openingBlurCommands(opening, output.width, output.height, time) : []
+    commands.push(`${trigger.toFixed(6)} ${[...targets('video'), ...grade].join(',')};`)
     masks.push(`${trigger.toFixed(6)} ${targets('mask').join(',')};`)
   }
   signal.throwIfAborted()

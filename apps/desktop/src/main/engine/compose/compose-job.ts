@@ -13,7 +13,7 @@ import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
-import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject } from './rules.ts'
+import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, themeForBrief } from './rules.ts'
 import type { Brief, ComposeInput, Target } from './rules.ts'
 import { composeDeckByRules, composeReelByRules } from './rules-composer.ts'
 
@@ -36,7 +36,7 @@ const inputSchema = {
 
 export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean) {
   const themed = raw && typeof raw === 'object' && !Array.isArray(raw)
-    ? { ...raw, theme: { preset: input.brief.look ?? 'clean' } } : raw
+    ? { ...raw, theme: themeForBrief(input.brief) } : raw
   if (input.target === 'reel') {
     const parsed = parsePlan(themed)
     for (const item of parsed.items) item.end = snapPlanEnd(item.end, input.duration, parsed.output.fps)

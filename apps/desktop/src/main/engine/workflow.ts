@@ -2,7 +2,7 @@ import { readTranscript } from './analysis/transcript.ts'
 import type { AnalysisInfo } from './analysis/analyze.ts'
 import { compositionSubmission } from './compose/submissions.ts'
 import type { CutList, SceneCatalog, Transcript } from '@short-cut/schema'
-import type { GuideState } from '../../shared/workflow.ts'
+import type { GuideState, Settings } from '../../shared/workflow.ts'
 import { invalidInput, notFound } from './errors.ts'
 import { readJson, writeJson } from './files.ts'
 import type { enginePaths } from './paths.ts'
@@ -88,6 +88,11 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       case 'POST graphic-plan': {
         if (!catalog) throw notFound()
         const plan = buildGraphicPlan(body, catalog)
+        if (settings) {
+          const { body: prefs } = await settings({ method: 'GET', url: new URL('/v1/settings', request.url), body: undefined })
+          const { look, accent } = prefs as Settings
+          plan.theme = { preset: look, ...(accent && { overrides: { accent } }) }
+        }
         return { status: 201, body: { planId: await savePlan(paths, id, plan), plan } }
       }
       case 'POST decks': return { status: 201, body: { id: await saveDeck(paths, id, body) } }

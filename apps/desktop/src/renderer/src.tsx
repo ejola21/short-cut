@@ -227,7 +227,7 @@ export function App() {
         else {
           const composed = await startJob(chosen.id, running, 'compose', 'compose', {
             target: 'cardnews', provider, ...(guide.template && { templateId: guide.template }),
-            brief: { topic: guide.topic || undefined, keyword: guide.keyword || undefined, look: prefs.look },
+            brief: { topic: guide.topic || undefined, keyword: guide.keyword || undefined, look: prefs.look, accent: prefs.accent ?? undefined },
           })
           completed = composed.job
           ready = composed.guide

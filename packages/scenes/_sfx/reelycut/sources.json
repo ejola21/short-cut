@@ -1,0 +1,302 @@
+{
+  "reelycut-register": {
+    "label": "계산대",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "cb460b693f1278abf2d7d137b6958b9ca08806fcad809ad9b39faf0642ace80a",
+    "durationSec": 2.3695625
+  },
+  "reelycut-tick": {
+    "label": "깔딱",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "658eb791149710833667193a51f2cd2a3ed5966bd76d8081c5ec74071624a6c5",
+    "durationSec": 0.3333541666666667
+  },
+  "reelycut-surprise": {
+    "label": "놀람",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "1ac1354c2f41f8e8d91da800e68eca89e7dcaa3ff1cf2301e012bd6fdbb0e72f",
+    "durationSec": 0.7850208333333333
+  },
+  "reelycut-coin": {
+    "label": "동전",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "bcb5331d1545ee282cccaca4db8ad6215dd05074b98ce7e937d7acf9bf30792b",
+    "durationSec": 0.7674375
+  },
+  "reelycut-impact": {
+    "label": "두둥",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "456f9e3c7c40eff51e383f1bfaf3b9f6d0159506721bff444d12383c2937ae82",
+    "durationSec": 2.302604166666667
+  },
+  "reelycut-drum": {
+    "label": "드럼",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "4ec830d4d8100582ef8a332ecb48892248ecc0855d5ac76c4c6980a6090aeb31",
+    "durationSec": 1.0113958333333333
+  },
+  "reelycut-appear": {
+    "label": "등장",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "948c5e28c6667acedc59555b05aee7edbb859cba74a9a3534903cc4fb307df4b",
+    "durationSec": 0.2917708333333333
+  },
+  "reelycut-chime-short": {
+    "label": "디딩",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "ef2803ad32c36bdc92c609fd625fc38c3cf3efc136665f1c9589d29cdc1e5146",
+    "durationSec": 1.4906875
+  },
+  "reelycut-double-ding": {
+    "label": "딩딩",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "80fcc9b6c0326a5a584087603706dcbe8e428eb255163dc53f1a030b9a56d7cb",
+    "durationSec": 1.4675416666666667
+  },
+  "reelycut-droplet": {
+    "label": "또록",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "71e89f594276b15731ac4f20b14e3d25448d490628ec7b5fb3f239e5d3ef09d5",
+    "durationSec": 0.8358958333333333
+  },
+  "reelycut-stop": {
+    "label": "뚝",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "5a6b4980def4daa65c880b397a11546227bd06379af7762880f6766655553fdc",
+    "durationSec": 0.8288125
+  },
+  "reelycut-trill": {
+    "label": "뜨링",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "83da8d086eaeda92cdbddc1737672bab3d436471f7ebc6cfc9f31257c9224330",
+    "durationSec": 1.9691875
+  },
+  "reelycut-chime-up": {
+    "label": "띠딩",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "6550f91c5d845822e26fd8038dc036bd1c90eb3fe3adb6b21d9f0101dfe8b038",
+    "durationSec": 1.245625
+  },
+  "reelycut-bell": {
+    "label": "띠링",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "982c9bcf2f7db9a659ae7d79a33092dc227e355d85dfc1d8652ad98b2514089d",
+    "durationSec": 0.6206666666666667
+  },
+  "reelycut-double-tick": {
+    "label": "띡띡",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "db76b0ec3bf8813f7650cb35c022360b6666ce77b640ff57a1b743ec7151bd0d",
+    "durationSec": 0.7715833333333333
+  },
+  "reelycut-wind": {
+    "label": "바람",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "b488a0eefc1d996ee3928a3f517873636c717ba2914bb05eaedc7b5f981273d8",
+    "durationSec": 0.2555208333333333
+  },
+  "reelycut-bubble": {
+    "label": "버블",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "84601729eda3f40b23faa29197afd96939ee5366c22cb9ff902e869cbeee6cf1",
+    "durationSec": 0.2903541666666667
+  },
+  "reelycut-small-bell": {
+    "label": "벨띵",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "a46e2a6db5a374ce8fe69d50aa9053c38a32746bee6cce72412c9b2b5c852e9c",
+    "durationSec": 2.05025
+  },
+  "reelycut-bubbling": {
+    "label": "보글",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "5eec25c6b9ead8618dec0f42d2ac2e139a5f14615bc1907065cec6ea91054b35",
+    "durationSec": 1.0020625
+  },
+  "reelycut-hit": {
+    "label": "빡",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "00066cd2d84619f98e07ef74babb626c4894f19c3846fa2dfeceb24348e6ed9e",
+    "durationSec": 0.12941666666666668
+  },
+  "reelycut-sparkle": {
+    "label": "뽀로롱",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "072d118edd51b4bed57148675ecb2a70ea0f43e78c317e00f0f0e18319cac025",
+    "durationSec": 1.9965833333333334
+  },
+  "reelycut-squash": {
+    "label": "뽀악",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "138a869be3b0372292757cffd2bd0d3e1ce373752bbe5f826c94c540f0cc9fb1",
+    "durationSec": 0.24979166666666666
+  },
+  "reelycut-boing": {
+    "label": "뽀잉",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "0ac2f0c69f1eaac4d41a175c4745ba5855d4a2c8feaa94fc32e6cabe1c76e0cc",
+    "durationSec": 0.5165208333333333
+  },
+  "reelycut-pop": {
+    "label": "뽁",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "b40c0060b761e31bdaaf47d657ae5ab0b9ad1de686d7b356e3f1b457eaf4f764",
+    "durationSec": 0.8007083333333334
+  },
+  "reelycut-blip": {
+    "label": "뿅",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "69ad5c4c04d5b55a77adbb5c743d1d194e5730978e2c80f524b9d362b4359384",
+    "durationSec": 0.2630416666666667
+  },
+  "reelycut-beep": {
+    "label": "삐용",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "8da11377745170b532cb9d0f0a5f8b19df39149e6f86f152052d76ec5859dd49",
+    "durationSec": 0.7426458333333333
+  },
+  "reelycut-reveal": {
+    "label": "서프라이즈",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "d46e19f1b89ac01f8bc460ce7099ede1c6669672492f0038b77ddd910e9d0e82",
+    "durationSec": 1.3713125
+  },
+  "reelycut-swish": {
+    "label": "쉭",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "4234b932fbc7cf3784698a93291ea8d0149cb87616fca49fcfae1edfd8814c14",
+    "durationSec": 0.9934375
+  },
+  "reelycut-snap": {
+    "label": "스냅",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "f2f1e7f6eb9b70fa38f47ed110969f8caf2fe4fa906f5237e2019fb5a45342fb",
+    "durationSec": 1.4165625
+  },
+  "reelycut-stapler": {
+    "label": "스탬플러",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "be3484274470dc8032dd9b5948c944d655c733d9407942dee7910693f18f039e",
+    "durationSec": 0.40220833333333333
+  },
+  "reelycut-slide": {
+    "label": "슥",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "7210a604ca6c83a1c7dce5eed9184f3000aad1ee707a95b419036988dea996e0",
+    "durationSec": 0.6977291666666666
+  },
+  "reelycut-notification": {
+    "label": "알림",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "06f94228c10ed88e49c69988e6e439e54bf6e1e44249c7658e91a59cb085d593",
+    "durationSec": 0.25025
+  },
+  "reelycut-spring": {
+    "label": "용수철",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "a30d00cdd321bb00fc4b48bd859a57b4029cb50abfbe4480b9a610c614d9384b",
+    "durationSec": 1.4093958333333334
+  },
+  "reelycut-whoosh-1": {
+    "label": "우시1",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "b2617c865e227a56f259ea327f5c7d71d1fd217bdfa3da9e48b8ef897ad210af",
+    "durationSec": 0.3459583333333333
+  },
+  "reelycut-whoosh-2": {
+    "label": "우시2",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "740efa55adf39cefe991ed53832ec917a47ae0afebfe9cdde338a4dc0ee85ed7",
+    "durationSec": 0.294875
+  },
+  "reelycut-whoosh-3": {
+    "label": "우시3",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "96694240d3ac9a45c932b9e879de46cc5a17e4adb152d5960a8b9bd5dfccf7e3",
+    "durationSec": 0.22716666666666666
+  },
+  "reelycut-typing": {
+    "label": "자판",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "04b1f5187d0b53f354228d1e2ef1ff3a31f3fa1907ede14c5d4ab974fc8daa16",
+    "durationSec": 7.307895833333333
+  },
+  "reelycut-correct": {
+    "label": "정답",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "5eb59bef50939817522bd7d90dc35b02fd9edc3aa3e9544640901f7bfd901a3d",
+    "durationSec": 0.5982291666666667
+  },
+  "reelycut-paper": {
+    "label": "종이",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "711e44a62d17c161549b94ec2f9605e2cc1a8e84ff35c2ee431f8c1af6b405af",
+    "durationSec": 0.9290625
+  },
+  "reelycut-paper-2": {
+    "label": "종이2",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "269da7f89b94a842351159a64101eb35889510cb16559d69184018343024315f",
+    "durationSec": 0.9959583333333333
+  },
+  "reelycut-glass": {
+    "label": "쨍그랑",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "cfb6c8474cbad9f6df9949685f6bbfb41da52c3d125340cb967c03ccac408a44",
+    "durationSec": 1.2502083333333334
+  },
+  "reelycut-shutter": {
+    "label": "치킹",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "b97cdfdfce7c7854f6789f188f534cce2b48f17db55b933bf235f832d3f65c2e",
+    "durationSec": 1.1843125
+  },
+  "reelycut-cork": {
+    "label": "코르크",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "7e78981f166e64492e49308e7eaf3ea28a0fbd94103b134765a83e0d65853c5a",
+    "durationSec": 1.6495416666666667
+  },
+  "reelycut-coin-jar": {
+    "label": "코인병",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "b8b54468e1c408919b3d4cc5314060a0cae22dfd6f4cb5b31701a9dd15bd43fb",
+    "durationSec": 1.6867708333333333
+  },
+  "reelycut-click": {
+    "label": "클릭",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "1b897b65ad9c8bff5844ae2ac4d226bcd7ecb6e0fc27debf1eb895fbcec01a58",
+    "durationSec": 0.5111666666666667
+  },
+  "reelycut-text": {
+    "label": "텍스트",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "f52436fdc27b4b87b1457c845a1ba45d5e4b52ab7cf728b1cb282a24979f88f8",
+    "durationSec": 1.248
+  },
+  "reelycut-pen": {
+    "label": "펜",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "a583646ded0cbfa4c1f03cbc3f383b2c632094e2a9f1ba6c81cca4f7f48b2ea5",
+    "durationSec": 0.7989791666666667
+  },
+  "reelycut-finger-snap": {
+    "label": "핑거스냅",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "732357ce004638ef4a0bb7c11b2813a0bdc8d3543149950f9b4b0bf841af4c6b",
+    "durationSec": 0.3126041666666667
+  },
+  "reelycut-gasp": {
+    "label": "허어",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "566f8bdda2d8f4d281d37ff31f6bc77da997d95dd33bc0ba3f37ece182b9dc4f",
+    "durationSec": 0.5654375
+  },
+  "reelycut-whirl": {
+    "label": "휘리릭",
+    "source": "릴리컷 0.2.7(권리자 허락)",
+    "sha256": "20ba1ffe6114e49ffa3eff304fcea427c773f8296a600f80694766d93f243cae",
+    "durationSec": 0.8795833333333334
+  }
+}

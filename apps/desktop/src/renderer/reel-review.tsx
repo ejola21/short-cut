@@ -13,9 +13,9 @@ type Props = {
 const imageUrl = (path: string) => `sc-assets://bundle/${path}`
 export function LookPicker({ catalog, current, select }: { catalog: SceneCatalog; current?: string;
   select: (id: SceneCatalog['looks'][number]['id']) => void }) {
-  return <div className="grid looks">{catalog.looks.map(({ id, name }) => <button key={id} data-look={id}
+  return <div className="grid looks">{catalog.looks.map(({ id, name, surface, accentOnSurface }) => <button key={id} data-look={id}
     aria-pressed={current === id} onClick={() => select(id)}>
-    <span className="swatch" aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
+    <span className="swatch" style={surface && id !== 'mono' ? { background: surface, color: accentOnSurface } : undefined} aria-hidden="true">{ko.lookSample}</span>{name}</button>)}</div>
 }
 export function ReelReview({ plan, analysis, catalog, stills, video, busy, showScenes, onPreview, onRefreshStills, onPublish, onPlan, onCaptions, onCuts, onReframe }: Props) {
   const [panel, setPanel] = useState<'captions' | 'scenes' | 'cuts' | 'looks' | null>(showScenes ? 'scenes' : null)
@@ -113,6 +113,19 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
         {item && <div className="grid">
           <label>{ko.sceneTime}<input disabled={busy} type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.start} onChange={(event) => setItem({ start: numeric(event.target.value) })}/></label>
           <label>{ko.sceneEnd}<input disabled={busy} type="number" step="0.1" min={0} max={draft.source.durationSec} value={item.end} onChange={(event) => setItem({ end: numeric(event.target.value) })}/></label>
+          {catalog.sounds?.length ? <label>{ko.sceneSound}<select disabled={busy} value={
+            typeof item.params.sfx === 'string' ? item.params.sfx : item.params.sfx === false ? 'off' : ''
+          } onChange={(event) => {
+            const sound = event.target.value
+            const { sfx: _sfx, ...params } = item.params
+            setItem({ params: sound ? { ...params, sfx: sound === 'off' ? false : sound } : params })
+          }}>
+            <option value="">{ko.defaultSound}</option><option value="off">{ko.noSound}</option>
+            {(['original', 'reelycut'] as const).map((group) => <optgroup key={group}
+              label={group === 'original' ? ko.originalSounds : ko.reelycutSounds}>
+              {catalog.sounds!.filter((entry) => entry.group === group).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </optgroup>)}
+          </select></label> : null}
           {scene?.textSlots.flatMap((slot, index) => textFields(item.params, slot).map(({ keys, value }, field) =>
             <label key={keys.join('.')}>{slotLabels?.[slot]?.title ?? ko.textField(index + field + 1)}<input disabled={busy} value={value} maxLength={250}
               onChange={(event) => setItem({ params: editTextField(item.params, keys, event.target.value) })}/></label>))}
@@ -151,7 +164,7 @@ export function ReelReview({ plan, analysis, catalog, stills, video, busy, showS
         <div><button className="primary" disabled={busy || !restored.size} onClick={() => onCuts(restored)}>{ko.applyCuts}</button></div>
       </section>}
       {panel === 'looks' && <section><h2>{ko.looks}</h2><LookPicker catalog={catalog} current={plan.theme?.preset} select={(preset) => {
-        if (!busy) onPlan({ ...plan, theme: { preset } })
+        if (!busy) onPlan({ ...plan, theme: { ...plan.theme, preset } })
       }}/></section>}
     </div>}
   </section>

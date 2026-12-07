@@ -1,4 +1,5 @@
 import { easeOut } from '../../_kit/ease.mjs'
+import { emphasisRuns, plainEmphasis } from '../../_kit/emphasis.mjs'
 
 const width = 1080
 const height = 1920
@@ -30,25 +31,28 @@ function roundedRect(ink, x, y, w, h, radius, fill) {
 
 function titleLine(ink, text, word, baseline, color, accent, outline) {
   const match = word ? text.indexOf(word) : -1
+  const runs = match < 0 ? emphasisRuns(text) : [
+    { text: text.slice(0, match), accent: false },
+    { text: word, accent: true },
+    { text: text.slice(match + word.length), accent: false },
+  ]
   ink.save()
   ink.translate(left, baseline)
-  const scale = Math.min(1, (right - left - 50) / Math.max(1, ink.measureText(text).width))
+  const scale = Math.min(1, (right - left - 50) / Math.max(1, ink.measureText(runs.map((run) => run.text).join('')).width))
   ink.scale(scale, 1)
-  ink.fillStyle = color
-  if (match < 0) ink.fillText(text, 0, 0)
-  else {
-    const before = text.slice(0, match)
-    const x = ink.measureText(before).width
-    ink.fillText(before, 0, 0)
-    ink.fillText(text.slice(match + word.length), ink.measureText(text.slice(0, match + word.length)).width, 0)
-    if (outline) {
+  let before = ''
+  for (const run of runs) {
+    if (!run.text) continue
+    const x = before ? ink.measureText(before).width : 0
+    if (run.accent && outline) {
       ink.lineWidth = 2.5
       ink.lineJoin = 'round'
       ink.strokeStyle = darkInk
-      ink.strokeText(word, x, 0)
+      ink.strokeText(run.text, x, 0)
     }
-    ink.fillStyle = accent
-    ink.fillText(word, x, 0)
+    ink.fillStyle = run.accent ? accent : color
+    ink.fillText(run.text, x, 0)
+    before += run.text
   }
   ink.restore()
   return match >= 0
@@ -82,7 +86,7 @@ export function create(root, { params }) {
   const text = panel ? darkInk : '#FFFFFF'
   const ready = Promise.all([
     imageReady,
-    document.fonts.load(titleStyle, titleLines.join(' ')),
+    document.fonts.load(titleStyle, titleLines.map(plainEmphasis).join(' ')),
     document.fonts.load(bodyFont, [badge, topLine, sub, handle, nextLabel].join(' ')),
   ]).then(() => {
     if (panel) roundedRect(ink, 70, y, right - 70, 540, 36, 'rgba(255,253,248,0.92)')
@@ -95,7 +99,7 @@ export function create(root, { params }) {
     }
 
     ink.font = titleStyle
-    let word = highlight
+    let word = titleLines.some((line) => plainEmphasis(line) !== line) ? '' : highlight
     // A thin dark edge preserves the light gold lettering against the pale panel.
     const outline = panel && highlightColor.toUpperCase() === '#E6AA00'
     for (const [index, line] of titleLines.entries()) {

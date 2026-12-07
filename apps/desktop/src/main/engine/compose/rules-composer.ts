@@ -1,6 +1,6 @@
 import type { Deck, Plan, PlanItem } from '@short-cut/schema'
 import type { ComposeInput, ScriptLine } from './rules.ts'
-import { emphasisWords, englishFocus, reelSceneBounds } from './rules.ts'
+import { emphasisWords, englishFocus, reelSceneBounds, themeForBrief } from './rules.ts'
 
 const text = (value: string, max: number) => Array.from(value.replace(/[^\t\r\n\x20-\x7E\u3131-\u3163\uac00-\ud7a3‘’“”…「」·–—]/gu, ' ').replace(/[{}]/gu, '').trim()).slice(0, max).join('')
 const mark = (value: string, max: number) => `{${text(value, max - 2)}}`
@@ -83,7 +83,7 @@ export function composeReelByRules({ lines, brief, duration }: ComposeInput): Pl
   return {
     schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
     source: { kind: 'analysis', path: '', durationSec: duration },
-    theme: { preset: brief.look ?? 'clean' }, sfx: true, items,
+    theme: themeForBrief(brief), sfx: true, items,
   }
 }
 
@@ -116,7 +116,7 @@ export function composeDeckByRules({ lines, brief }: ComposeInput, template: Dec
     'card.cta': { headline: '한 문장 더 연습해요', keyword: mark(keyword || '영어 표현', 60), guide: '표현을 저장하고 소리 내어 읽어 보세요.' },
   }
   return {
-    schemaVersion: 1, kind: 'cardnews', title, theme: { preset: brief.look ?? 'clean' }, ...(keyword && { keyword }),
+    schemaVersion: 1, kind: 'cardnews', title, theme: themeForBrief(brief), ...(keyword && { keyword }),
     ...(template.gallery && { gallery: template.gallery, legacyId: template.legacyId, group: template.group }),
     slides: template.slides.map(({ id, cardId, params }, index) => {
       if (!template.gallery) return { id, cardId, params: values[cardId] ?? params }
