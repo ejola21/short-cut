@@ -141,7 +141,9 @@ for(const [key,value,base,weight] of [["cap",c[2],66,900],["who",c[3],30,600]]){
   if (legacyId === 'M67') markup = markup.replace('data-slot="top" data-fit="640"', 'data-slot="top" data-fit="535"')
   if (legacyId === 'M94') code = code.replace('fly("#t2",1.95,690,-3)', 'fly("#t2",1.95,804,-3)')
   if (legacyId === 'M86') {
-    code = code.replace('300*930/w', '300*835/w').replace('lerp(170,0,up)', 'lerp(-80,0,up)')
+    code = code.replace('300*930/w', '300*800/w').replace('lerp(170,0,up)', 'lerp(-80,0,up)')
+      .replace('p:(c+r)%2', 'showsWord:r>=3&&r<=7&&c<COLS-1, p:(c+r)%2')
+      .replace('o.w.style.visibility=st===2?', 'o.w.style.visibility=st===2&&o.showsWord?')
   }
   if (legacyId === 'M66') {
     markup = markup.replace('<div id="roll">', '<div id="roll-window"><div id="roll">')
