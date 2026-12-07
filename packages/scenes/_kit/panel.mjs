@@ -51,7 +51,7 @@ export function panel(root, ctx, { y = 0.42, height = 420, width = 0.82, boxed =
       const fitted = fitText(plain, bounds, measure, { min: scale, max: size * scale, lineHeight: 1.13 })
       const color = boxed ? 'var(--sc-accent-on-surface)' : 'var(--sc-accent-on-video)'
       Object.assign(child.style, {
-        fontFamily: `var(${varName})`, fontWeight: String(weight), lineHeight: '1.13', whiteSpace: 'pre-line', wordBreak: 'keep-all',
+        fontFamily: `var(${varName})`, fontWeight: String(weight), lineHeight: '1.13', whiteSpace: 'pre-line',
         fontSize: `${fitted.size}px`, ...(accent ? { color } : {}),
       })
       if (plain === text) child.textContent = fitted.lines.join('\n')
