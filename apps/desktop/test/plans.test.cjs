@@ -48,6 +48,9 @@ test('릴리컷 세트를 영상 길이에 맞추고 번호의 장면과 함께 
   shot.params.pos = 'side'
   assert.ok(validatePlan(slide, catalog, { ...analyze, mask: true }).plan.items.some(({ sceneId, params, start, end }) =>
     sceneId === 'camera.zoom-in' && params.motion === 'photo-side' && start === 3 && end === 6))
+  const { resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const { layouts } = resolveLayouts(slide, catalog, { segments: [] }, [], 30)
+  assert.deepEqual(layouts[0].map(({ start, end }) => [start, end]), [[0, 1.5], [1.5, 3]])
 })
 
 test('세트 적용 API가 원본 구성을 보존하고 현재 분석 길이로 새 구성을 저장한다', async (t) => {

@@ -108,16 +108,24 @@ export function create(root, ctx) {
     { x: 8 + 17 * i, y: 92, width: 0, height, thickness: 13, color })) : []
   const labels = shoulder ? [label, chart.text(units[1] ?? units[0], { x: 0.06, width: 0.44, y: 0.07,
     height: 0.2, size: 33, family: mono, parent: wrap, align: 'left' })] : [label]
+  const numbers = shoulder ? [number, chart.text(targets[1] ?? targets[0] ?? '0', {
+    x: 0.52, width: 0.38, y: 0.042, height: 0.26, size: 102, parent: wrap, align: 'right',
+  })] : [number]
+  if (shoulder) wrap.style.overflow = 'hidden'
   return scene((t) => {
     const progress = t / ctx.duration
     const index = shoulder && progress >= 0.84 ? 1 : 0
     const p = shoulder ? clamp((progress - (index ? 0.86 : 0.45)) / (index ? 0.14 : 0.17))
       : easeInOut((t - 0.25) / Math.max(0.3, ctx.duration * 0.72))
     const q = easeOutCubic(t / 0.4)
-    number.firstElementChild.textContent = countUp(from, targets[index] ?? targets[0] ?? '0', p)
+    const target = targets[index] ?? targets[0] ?? '0'
+    if (!shoulder || countUp(from, target, 0) !== target) {
+      numbers[index].firstElementChild.textContent = countUp(from, target, p)
+    }
     plot(p)
     labels.forEach((node, i) => { node.style.visibility = i === index ? 'visible' : 'hidden' })
     if (second) {
+      numbers.forEach((node, i) => { node.style.visibility = i === index ? 'visible' : 'hidden' })
       canvas.style.visibility = index ? 'hidden' : 'visible'
       second.style.visibility = index ? 'visible' : 'hidden'
       smallBars.forEach((bar) => bar(p))
