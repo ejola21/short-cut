@@ -396,6 +396,11 @@ async function buildGallery(destination, input) {
         const duration = sample.source.durationSec
         const plan = { ...sample, output, sfx: false, source: { kind: 'analysis', path: 'cut.mp4', durationSec: duration } }
         await reel(entry, plan, duration, sampleAt, motionProjects.get(duration))
+      } else if (kind === 'set' && entry.id === 'S18') {
+        const duration = 6
+        const plan = applySet({ schemaVersion: 1, kind: 'reel', output, seed: 0, sfx: true, items: [],
+          source: { kind: 'analysis', path: 'cut.mp4', durationSec: duration } }, entry, catalog.scenes)
+        await reel(entry, plan, duration, 4, projects.get(duration))
       } else if (kind === 'set') {
         const video = join(raw, `${entry.number}.mp4`)
         const files = await readdir(setReview)
