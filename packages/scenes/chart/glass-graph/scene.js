@@ -42,7 +42,7 @@ export function create(root, ctx) {
     surface.width = 820 * surface.innerWidth
     surface.height = surface.width * tileWidth * Math.max(...tileHeights)
   }
-  const chart = art(root, shoulder ? { ...ctx, layout: undefined } : ctx, { width: surface.width / surface.innerWidth, height: surface.height / surface.innerHeight,
+  const chart = art(root, ctx, { width: surface.width / surface.innerWidth, height: surface.height / surface.innerHeight,
     y: shoulder || bento && !front ? 0.255 : 0.66, side: (shoulder || bento) && !front ? 'above' : 'below', preserveAspect: true })
   const wrap = element(chart.stage, { position: 'absolute', inset: surface.inset, color: 'white' })
   const units = lines(text, 2), targets = lines(to, 2)
@@ -131,7 +131,7 @@ export function create(root, ctx) {
       smallBars.forEach((bar) => bar(p))
     }
     wrap.style.transform = q < 1 ? `translateY(${(1 - q) * 17}%) scale(${0.88 + 0.12 * q})` : 'none'
-    if (shoulder) {
+    if (shoulder && !ctx.layout) {
       const face = ctx.face(t)
       const framed = faceAfterCamera(face, shoulderCamera(face, Math.min(1, progress), zoom))
       const margin = index ? safeArea.right : safeArea.left
