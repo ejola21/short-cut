@@ -77,6 +77,9 @@ function reelMetrics(plan, input, codes) {
     (candidate(item)?.beats.includes('hook') || catalog.scenes.find(({ id }) => id === item.sceneId)?.uses.includes('hook')))
   const hookText = String(hooks[0]?.params.text ?? hooks[0]?.params.title ?? '')
   return {
+    captionTextOK: Number(!codes.includes('caption_copy')),
+    conciseTextOK: Number(!codes.includes('long_effect_copy')),
+    effectTextSizeOK: Number(!codes.includes('small_effect_text')),
     newAssetShare: other.length ? other.filter((item) => /^[RM]\d+$/u.test(ref(item))).length / other.length : 0,
     variety: items.length ? new Set(items.map(({ sceneId }) => sceneId)).size / items.length : 0,
     covered, target: targetLines.length,
@@ -94,7 +97,7 @@ async function evaluate(id, entries, complete) {
   let deterministic = true
   const started = performance.now()
   let next = 0
-  const byRule = {}
+  const byRule = {}, repairedByRule = {}
   const metrics = []
   const prompts = []
   const candidateChars = []
@@ -122,7 +125,8 @@ async function evaluate(id, entries, complete) {
           deterministic &&= JSON.stringify(raw) === JSON.stringify(compose())
         }
         phase = 'validation'
-        const { findings, value } = validateComposition(raw, catalog, input, input.hasTrack)
+        const { findings, value, repairs } = validateComposition(raw, catalog, input, input.hasTrack, Boolean(complete))
+        for (const code of repairs ?? []) repairedByRule[code] = (repairedByRule[code] ?? 0) + 1
         if (input.target === 'reel') metrics.push({ label, ...reelMetrics(value, input, findings.map(({ code }) => code)) })
         valid++
         violations += findings.length
@@ -152,7 +156,9 @@ async function evaluate(id, entries, complete) {
     newAssetShare >= .4 && variety >= .7 && beatCoverage >= .7 && layout <= .5 && budget :
     valid === total && violations === 0 && newAssetShare >= .3 && deterministic && !motion.missing.length && budget
   return { id, total, valid, conforms, violations, averageViolations, newAssetShare, variety, beatCoverage, hookQuality, insertOK,
-    layoutWarnings: layout, promptChars, motion, deterministic: complete ? undefined : deterministic, gate, failures, failureExamples,
+    captionTextOK: of(metrics.map((item) => item.captionTextOK)), conciseTextOK: of(metrics.map((item) => item.conciseTextOK)),
+    effectTextSizeOK: of(metrics.map((item) => item.effectTextSizeOK)),
+    repairedByRule, layoutWarnings: layout, promptChars, motion, deterministic: complete ? undefined : deterministic, gate, failures, failureExamples,
     byRule, inputTokens, outputTokens, wallMs: Math.round(performance.now() - started) }
 }
 

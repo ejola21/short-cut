@@ -136,3 +136,43 @@ test('동봉한 세트가 있으면 자료 배포 추천과 숫자 보호가 요
   assert.ok(picks(numeric).some(({ id }) => ['S5', 'S9', 'S12', 'S24'].includes(id)))
   assert.ok(picks(noNumeric).every(({ id }) => !['S5', 'S9', 'S12', 'S24'].includes(id)))
 })
+
+test('공급자 구성이 제목과 전체 화면의 위치를 어기면 보정하며 내역을 남긴다', () => {
+  const { validateComposition } = require(root + 'compose-job.ts')
+  const { reelExample } = require(root + 'rules.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = { target: 'reel', brief: { topic: '현관 정리 요령' }, duration: 20, hasTrack: true,
+    lines: [{ start: 0, end: 2, language: 'ko', text: '집을 나설 때 열쇠를 찾느라 바빴어요.' }] }
+  const raw = { ...reelExample, items: [
+    { id: 'caption', sceneId: 'caption.basic', start: 0, end: 20, params: {} },
+    { id: 'hook', sceneId: 'title.hook', start: 1.5, end: 4, params: { text: '집을 나설 때' } },
+    { id: 'full', sceneId: 'full.title-card', start: 1, end: 13, params: { title: '정리 요령' } },
+    { id: 'full-2', sceneId: 'full.title-card', start: 13, end: 17, params: { title: '열쇠 보관법' } },
+    { id: 'cta', sceneId: 'cta.follow', start: 17, end: 20, params: {} },
+  ] }
+  const result = validateComposition(raw, catalog, input, true, true)
+  assert.deepEqual(result, validateComposition(raw, catalog, input, true, true))
+  assert.ok(result.repairs.includes('hook'))
+  assert.ok(result.repairs.includes('insert'))
+  assert.ok(result.repairs.includes('caption_copy'))
+  assert.ok(result.warnings.some((message) => message.includes('도입 제목')))
+  assert.ok(!result.findings.some(({ code }) => ['hook', 'full', 'insert_total', 'insert_gap', 'caption_copy'].includes(code)))
+  assert.equal(result.value.items.find(({ id }) => id === 'hook').start, 0)
+})
+
+test('짧더라도 자막 두어 단어를 그대로 쓰면 반복으로 보고 손글씨 크기는 실제 맞춤식을 검사한다', () => {
+  const { repeatsCaption, handwritingFits, polishEffectCopy } = require(root + 'effect-copy.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = { target: 'reel', brief: { topic: '현관 정리 요령' }, duration: 20, hasTrack: true,
+    lines: [{ start: 0, end: 2, language: 'ko', text: '셋째, 문 옆에 열쇠를 걸어요.' }] }
+  const note = { id: 'note', sceneId: 'prop.sticky-notes', start: 0, end: 2,
+    params: { text: '셋째, 문 옆에', size: .2 } }
+  assert.ok(repeatsCaption(note.params.text, note, input.lines))
+  assert.ok(!repeatsCaption('현관 정리', note, input.lines))
+  assert.ok(!repeatsCaption(note.params.text, { start: 3, end: 4 }, input.lines))
+  assert.ok(!handwritingFits(note))
+  const scene = catalog.scenes.find(({ id }) => id === note.sceneId)
+  polishEffectCopy(note, scene, input)
+  assert.ok(!repeatsCaption(note.params.text, note, input.lines))
+  assert.ok(handwritingFits(note))
+})

@@ -201,10 +201,11 @@ test('MCP 제출은 앱의 요청서·검증기를 공유하고 파손된 계획
   const reel = await request(path + '/submit', { target: 'reel', brief, document: { ...reelExample,
     items: reelExample.items.filter(({ sceneId }) => sceneId !== 'title.hook') } })
   assert.equal(reel.status, 201)
-  assert.ok(reel.body.warnings.some((warning) => warning.includes('훅')))
+  assert.ok(reel.body.warnings.some((warning) => warning.includes('도입 제목')))
   const snapshot = await request(`projects/${project.id}/plans/latest`)
   assert.equal(snapshot.body.id, reel.body.planId)
   assert.equal(snapshot.body.plan.theme.preset, 'bold')
+  assert.ok(snapshot.body.plan.items.some(({ sceneId, start }) => /^(?:title\.|fx\.title)/u.test(sceneId) && start === 0))
   const deck = await request(path + '/submit', { target: 'cardnews', document: { ...template, slides: template.slides.slice(0, 1) } })
   assert.equal(deck.status, 201)
   assert.ok(deck.body.warnings.some((warning) => warning.includes('5~8장')))

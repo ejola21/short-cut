@@ -1,4 +1,5 @@
 import type { Deck, Plan, PlanItem, PlanTheme, SceneCatalog, TranscriptSegment } from '@short-cut/schema'
+import { effectCopyTooLong, effectSlots, handwritingFits, repeatsCaption } from './effect-copy.ts'
 import { beatRanges, displayedNumbers, scriptBeats, scriptNumbers } from './beats.ts'
 import { insertBeats, sceneKey, shortlist } from './candidates.ts'
 import type { Candidate } from './candidates.ts'
@@ -32,7 +33,7 @@ export const deckSequences = [
 
 const reelRules = [
   '영상 전체에 caption.* 하나. 핵심 단어는 자막의 emphasis에 넣는다.',
-  '훅 제목 하나는 0~0.5초에 시작하고 2~3초에 끝낸다. 문구는 20자 이내다. 훅 보조 효과는 하나까지, 0~0.5초에 시작해 2.5초 안에 끝낸다.',
+  '훅 제목 하나는 0~0.5초에 시작하고 2~3초에 끝낸다. 첫 발화를 옮기지 말고 그 주제를 짧은 제목으로 요약한다. 훅 보조 효과는 하나까지, 0~0.5초에 시작해 2.5초 안에 끝낸다.',
   '후보의 R·M 번호를 sceneId에 쓰거나 장면 id와 presetId를 쓴다. 후보 밖의 효과는 쓰지 않는다.',
   '카메라는 최대 3초, 앞 카메라가 끝난 뒤 2초 이상 띄우고 기본 완화를 유지한다.',
   '전체 화면 삽입은 1~2개, 총 영상 길이의 1/3 이하, 서로 3초 이상 띄우고 훅과 권유를 피한다. 모션은 길이 3초 이상인 숫자·목록·비교·강조 구간과 겹치게 놓는다. 모션 원래 길이의 0.6~1.2배로 쓴다.',
@@ -40,6 +41,8 @@ const reelRules = [
   '사람 뒤 장면은 하나까지. 동시에 나오는 글자 장면은 자막 외에 하나까지.',
   '5초 안에 효과 시작은 3개까지. 중간에 자막만 보이는 0.5초 이상을 둔다. 같은 장면은 2회까지, 후보 횟수 제한도 지킨다.',
   '숫자나 목록의 글자는 말하기 시작하는 시각보다 0.3초 넘게 먼저 보여 주지 않는다. 실제 성과 수치와 숫자 칸에는 대본에 나온 숫자만 쓴다.',
+  '효과 문구는 핵심 명사 위주로 한 줄 10자 안팎, 되도록 2~8자나 짧은 한 구를 쓴다. 같은 시각 자막과 문구가 같거나 아주 비슷하면 다른 핵심어나 요약을 쓴다.',
+  '1080×1920에서 손글씨는 48px 이상을 확보한다. R22·R86은 문구를 짧게 쓰며 포스트잇은 최대 두 장이다.',
   '자리와 효과음은 엔진이 정한다. position, x, y, sfx를 적지 않는다.',
   '시간은 초 단위다. start < end이고 영상 길이 안에 둔다. source.path는 빈 문자열로 둔다.',
 ]
@@ -355,6 +358,16 @@ export function checkReelRules(plan: Plan, catalog: SceneCatalog,
   if (items.some((item) => item.start < 0 || item.start >= item.end || item.end > duration + epsilon)) {
     add('time', '장면 시간은 영상 길이 안에 있어야 해요.')
   }
+  if (items.some((item) => effectSlots(scene(item), item).some((slot) => {
+    const value = item.params[slot]
+    return typeof value === 'string' && !(keyword && value.trim() === keyword) && repeatsCaption(value, item, input.lines)
+  }))) add('caption_copy', '자막과 같은 효과 문구를 짧은 요약이나 다른 핵심어로 바꿔 주세요.')
+  if (items.some((item) => effectSlots(scene(item), item).some((slot) => {
+    const value = item.params[slot]
+    return typeof value === 'string' && !(keyword && value.includes(keyword) && close(item.end, duration)) &&
+      effectCopyTooLong(item, slot, value)
+  }))) add('long_effect_copy', '효과 문구를 짧은 한 구나 핵심어로 줄여 주세요.')
+  if (items.some((item) => !handwritingFits(item))) add('small_effect_text', '손글씨를 48픽셀 이상으로 보이게 문구나 장면을 바꿔 주세요.')
   const [first, repeat] = englishFocus(input.lines)
   if (first && !items.some((item) => ['expr.card', 'caption.dual'].includes(item.sceneId) && intersects(item, first))) {
     add('expression', '첫 영어 표현 구간에 표현 카드나 두 줄 자막을 놓아 주세요.')

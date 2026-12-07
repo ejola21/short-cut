@@ -44,7 +44,7 @@ export async function compositionSubmission(paths: ReturnType<typeof enginePaths
     return { status: 200, body: { text: system + '\n\n' + user, truncated, duration: input.duration } }
   }
   let checked
-  try { checked = validateComposition(document, catalog, input, hasMask) } catch (error) {
+  try { checked = validateComposition(document, catalog, input, hasMask, true) } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 400) throw error
     const help = target === 'reel' ? '계획의 필수 키, 영상 길이와 장면 옵션' : '묶음의 필수 키, 슬라이드 수와 카드 옵션'
     throw invalidInput(`${error.message} compose_brief의 스키마에 맞춰 ${help}을 확인하고 다시 제출해 주세요.`)

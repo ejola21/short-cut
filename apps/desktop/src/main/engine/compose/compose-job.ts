@@ -13,6 +13,7 @@ import { fileArtifact } from '../render/render-job.ts'
 import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts'
 import { scriptBeats } from './beats.ts'
 import { shortlist } from './candidates.ts'
+import { repairCopy, repairReel } from './repair-reel.ts'
 import { checkEvidenceNumbers, normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
@@ -37,19 +38,24 @@ const inputSchema = {
   },
 }
 
-export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean) {
+export function validateComposition(raw: unknown, catalog: SceneCatalog, input: ComposeInput, hasMask: boolean, repair = false) {
   const themed = raw && typeof raw === 'object' && !Array.isArray(raw)
     ? { ...raw, theme: themeForBrief(input.brief) } : raw
   if (input.target === 'reel') {
     const normalized = normalizeComposition(themed, catalog, input)
     const parsed = parsePlan(normalized.value)
     for (const item of parsed.items) item.end = snapPlanEnd(item.end, input.duration, parsed.output.fps)
-    const findings = [...normalized.findings, ...checkReelRules(parsed, catalog, input)]
+    const repairs = repair ? repairReel(parsed, catalog, input) : new Map<string, string>()
+    const findings = repair ? normalized.findings.filter(({ code }) => code !== 'hook_fast') :
+      [...normalized.findings, ...checkReelRules(parsed, catalog, input)]
+    if (repair) for (const { code, message } of normalized.findings) if (code === 'hook_fast') repairs.set(code, message)
     parsed.source = { kind: 'analysis', path: '', durationSec: input.duration }
     const { plan, warnings } = validatePlan(parsed, catalog,
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
-    const checked = [...checkEvidenceNumbers(plan, catalog, input), ...checkReelRules(plan, catalog, input)]
-    return { target: 'reel' as const, value: plan, warnings, findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
+    const evidence = checkEvidenceNumbers(plan, catalog, input)
+    if (repair) for (const [code, message] of repairCopy(plan, catalog, input)) repairs.set(code, message)
+    const checked = [...evidence, ...checkReelRules(plan, catalog, input)]
+    return { target: 'reel' as const, value: plan, warnings: [...warnings, ...repairs.values()], repairs: [...repairs.keys()], findings: [...new Map([...findings, ...checked].map((finding) => [finding.code, finding])).values()] }
   }
   const { deck, warnings } = validateDeck(themed, catalog)
   if (input.cardSequence && input.cardSequence.join() !== deck.slides.map(({ cardId }) => cardId).join()) {
@@ -143,7 +149,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
           let raw: unknown
           try { raw = extractJsonObject(completion.text) } catch { retryErrors.push(retryMessages.json); continue }
           try {
-            validated = validateComposition(raw, catalog, input, hasMask)
+            validated = validateComposition(raw, catalog, input, hasMask, true)
             if (validated.target === 'cardnews' && template?.gallery) {
               const { value } = validated
               value.gallery = template.gallery

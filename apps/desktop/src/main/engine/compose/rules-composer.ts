@@ -1,6 +1,7 @@
 import type { Deck, Plan, PlanItem, SceneCatalog } from '@short-cut/schema'
 import { motionWindow } from '../../../shared/motion-window.ts'
 import { beatRanges, overlaps, scriptBeats, scriptNumbers } from './beats.ts'
+import { polishEffectCopy, shortEffectCopy } from './effect-copy.ts'
 import { fillNumbers, shortlist } from './candidates.ts'
 import type { Candidate } from './candidates.ts'
 import type { ComposeInput, ScriptLine } from './rules.ts'
@@ -11,10 +12,11 @@ const mark = (value: string, max: number) => `{${text(value, max - 2)}}`
 
 type Range = { start: number; end: number }
 
-function openRanges(body: Range, occupied: Range[]) {
+export function openRanges(body: Range, occupied: Range[]) {
   const gaps: Range[] = []
   let start = body.start
   for (const item of [...occupied].sort((a, b) => a.start - b.start)) {
+    if (item.start >= body.end) break
     if (item.start > start) gaps.push({ start, end: item.start })
     start = Math.max(start, item.end)
   }
@@ -66,7 +68,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
   const set = selection.suggestedSets[0]
   const setHook = set?.items.find(({ candidate: entry, start }) => start <= .5 && hookOptions.includes(entry))
   const hook = setHook?.candidate ?? hookOptions[(topic.length + (beats[0]?.text.length ?? 0)) % hookOptions.length]
-  const hookText = text(beats[0]?.text || topic, 20) || topic
+  const hookText = shortEffectCopy(topic, hookWindow, input, true)
   if (hook) add(hook, hookWindow, putText(hook, hookText))
   else add('title.hook', hookWindow, { text: hookText })
   const setAssist = set?.items.find(({ candidate: entry, start }) => entry.hookAssist && !entry.scene.textSlots.length && start <= .5)
@@ -123,7 +125,11 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
       if ((motion.ref === 'M31' || motion.ref === 'M78') && numbers.some(({ value }) => value < 0)) continue
       const params = { ...putText(motion, topic), ...fillNumbers(motion, numbers) }
       if (motion.ref === 'M35' || motion.ref === 'M84') {
-        for (let i = 0; i < (motion.ref === 'M35' ? 3 : 4); i++) params[`s${i + 1}`] = text(range.lines[i]?.text ?? '', 14)
+        for (let i = 0; i < (motion.ref === 'M35' ? 3 : 4); i++) {
+          const line = range.lines[i]
+          // Motion scenes fall back to sample copy if an option is blank.
+          params[`s${i + 1}`] = line ? shortEffectCopy(line.text, line, input) : '\u200b'
+        }
       } else if (motion.ref === 'M20') {
         params.bw = text(range.lines[0].text.split(/보다|대신|말고|vs\b/iu)[0], 12)
         params.aw = text(range.lines[0].text.split(/보다|대신|말고|vs\b/iu).at(-1) ?? '', 12)
@@ -131,7 +137,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
         params.ad = ''
       } else if (motion.ref === 'M29') {
         params.p = percent!.token
-        params.cap = text(range.lines[0].text, 16)
+        params.cap = shortEffectCopy('비율 한눈에', { start: preferred, end: preferred + length }, input)
         params.l1 = params.l2 = params.l3 = ''
       } else if (motion.ref === 'M31') {
         const values = numbers.map(({ value }) => String(value))
@@ -153,7 +159,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     if (gap && gap.end - gap.start >= .15) {
       const length = Math.min(duration / 3, 2, (gap.end - gap.start) * .65)
       const start = gap.start + (gap.end - gap.start - length) / 2
-      add('full.title-card', { start, end: start + length }, { title: topic, subtitle: '한눈에 보기' })
+      add('full.title-card', { start, end: start + length }, { title: shortEffectCopy(topic, { start, end: start + length }, input), subtitle: '한눈에 보기' })
     }
   }
 
@@ -175,7 +181,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     } else if (range.beat === 'list') {
       const list = (brief.look === 'typewriter' && byRef('R93')) || byRef('R11') || byRef('R72')
       if (!list || used(list.scene.id) >= 2) continue
-      const entries = range.lines.slice(0, 5).map(({ text: line }) => text(line, 10))
+      const entries = range.lines.slice(0, 5).map((line) => shortEffectCopy(line.text, line, input))
       const keepUntil = Math.min(slot.end, range.end)
       const ticks = range.lines.map((line) => line.start).join('|')
       const params = list.ref === 'R72' ? { heading: '순서대로 해 봐요', items: entries } : { text: entries.join('|') }
@@ -219,12 +225,17 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     const window = windows.find(({ start }) => !localLimit(start))
     if (!window) break
     const line = lines.find((line) => line.start <= window.start && window.start < line.end)
-    const params = typeof entry === 'string' ? { text: text(line?.text ?? topic, 40) } : putText(entry, line?.text ?? topic)
+    const copy = shortEffectCopy(line?.text ?? topic, window, input)
+    const params = typeof entry === 'string' ? { text: copy } : putText(entry, copy)
     if (!add(entry, window, params)) break
     nextAccent++
   }
   if (remaining()) addCameras(brief.look === 'fast-open' ? 2.6 : 2.9, brief.look === 'fast-open' ? .55 : .8)
   if (remaining()) addCameras(.2, .25, .1)
+  for (const item of items) {
+    polishEffectCopy(item, catalog.scenes.find(({ id }) => id === item.sceneId), input,
+      item.start <= .5 && /^(?:title\.|fx\.title)/u.test(item.sceneId))
+  }
   return {
     schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },
     source: { kind: 'analysis', path: '', durationSec: duration },
