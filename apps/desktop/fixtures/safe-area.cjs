@@ -6,10 +6,14 @@ const { createHash } = require('node:crypto')
 const { openCompositor } = require('../out/main/compositor.js')
 const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
 const { frameHeads, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+const { artwork, inspectMotionOverlap } = require('./motion-overlap.cjs')
+const { generatedMotionText } = require('../../../packages/scenes/_kit/motion-safe.mjs')
 const { applySet } = require('../../../packages/scenes/_sets/apply.mjs')
 
 const [profile, report] = process.argv.slice(2)
 const extraReview = process.env.SHORTCUT_REVIEW_EXTRA
+const reviewIds = process.env.SHORTCUT_REVIEW_IDS?.split(',')
+const overlapMode = process.env.SHORTCUT_MOTION_OVERLAP
 const repository = process.env.SHORTCUT_REVIEW_ROOT ?? resolve(__dirname, '../../..')
 const phrase = '오래 기억할 수 있도록 한 문장씩 천천히 읽어 보세요'
 const decorated = '{오래 기억할 문장}|천천히 읽어 보세요'
@@ -147,8 +151,8 @@ function captureTagged(browser, { width, height }, time, layer, frame) {
 
 async function audit(size, card, results, extra) {
   const dense = process.env.SHORTCUT_SCAN_ALL_FRAMES === '1'
-  const motionOnly = dense || Boolean(process.env.SHORTCUT_REVIEW_ROOT)
-  const tagged = Boolean(report && !card && !dense)
+  const motionOnly = dense || Boolean(process.env.SHORTCUT_REVIEW_ROOT) || Boolean(overlapMode)
+  const tagged = Boolean(report && !card && !dense && !overlapMode)
   const browser = await openCompositor(repository, size, new AbortController().signal, tagged)
   let frame = 0
   try {
@@ -159,6 +163,7 @@ async function audit(size, card, results, extra) {
         return attach.call(this, { ...options, mode: 'open' })
       }
     })()`)
+    if (overlapMode) await evaluate(`globalThis.inspectOverlapForTest = (${inspectMotionOverlap}); void 0`)
     const byId = new Map(browser.catalog.scenes.map((scene) => [scene.id, scene]))
     async function render(scene, label, plan, variant, setContext) {
       const setup = await browser.setup({ ...plan, output: size }, setContext?.transcript, setContext?.track)
@@ -188,6 +193,16 @@ async function audit(size, card, results, extra) {
       const times = setContext?.times ?? (card ? [0, 0.5] : motion && dense
         ? Array.from({ length: Math.ceil((end - start) * 30) }, (_, index) => start + index / 30)
         : motion ? [start + (end - start) / 4, (start + end) / 2, last] : [(start + end) / 2, last])
+      const collisions = new Map()
+      if (overlapMode) {
+        const samples = overlapMode.endsWith('dense')
+          ? Array.from({ length: Math.ceil((end - start) * 30) }, (_, i) => start + i / 30)
+          : Array.from({ length: 17 }, (_, i) => Math.min(last, start + (end - start) * i / 16))
+        times.splice(0, times.length, ...samples)
+        await evaluate(`globalThis.overlapSelectorsForTest = ${JSON.stringify([
+          artwork[label], generatedMotionText[label.toLowerCase()] ?? '',
+        ])}; void 0`)
+      }
       const byOwner = new Map()
       const hashes = []
       const extraTime = extra.get(label + '/' + variant)
@@ -196,6 +211,13 @@ async function audit(size, card, results, extra) {
       for (const [index, time] of times.entries()) {
         for (const layer of ['front', ...(setup.hasBehind ? ['behind'] : []), ...(setup.hasHead ? ['head'] : [])]) {
           await browser.seek(time, layer)
+          if (overlapMode) {
+            const overlaps = await evaluate(`inspectOverlapForTest(...overlapSelectorsForTest, ${time})`)
+            for (const result of overlaps) {
+              if (result.area > (collisions.get(result.key)?.area ?? 0)) collisions.set(result.key, result)
+            }
+            continue
+          }
           if (!dense && !report && ['M07', 'M43'].includes(label) && time === last) {
             const { visible, rightmost } = await evaluate(`(${canvasInk})(${JSON.stringify(label)})`)
             assert.ok(visible > 0 && rightmost < size.width * .88, `${label} ${variant} canvas ${visible}/${rightmost}`)
@@ -225,7 +247,8 @@ async function audit(size, card, results, extra) {
           await writeFile(join(report, label + '-' + suffix + '.png'), image.resize({ width: 216, height: 384 }).toPNG())
         }
       }
-      results.push({ label, variant, motionId: motion ? scene.legacyId : undefined, violations: [...byOwner.values()], adjustedAt, extraTime, extraHash,
+      results.push({ label, variant, motionId: motion ? scene.legacyId : undefined,
+        ...(overlapMode && { collisions: [...collisions.values()] }), violations: [...byOwner.values()], adjustedAt, extraTime, extraHash,
         ...(hashes.length && { hashes }) })
     }
     if (card) {
@@ -245,6 +268,8 @@ async function audit(size, card, results, extra) {
       }
     } else {
       for (const scene of browser.catalog.scenes.filter(({ kind, category }) => category === 'motion' || (!motionOnly && kind !== 'card'))) {
+        if (reviewIds && !reviewIds.includes(scene.legacyId)) continue
+        if (overlapMode && !artwork[scene.legacyId]) continue
         const cases = scene.category === 'motion' ? [undefined, ...(motionOnly ? [] : scene.presets ?? [])]
           : scene.presets?.length ? scene.presets : [undefined]
         for (const preset of cases) {
@@ -323,10 +348,23 @@ app.whenReady().then(async () => {
   const extra = new Map(extraReview ? JSON.parse(await readFile(extraReview, 'utf8')).flatMap(({ label, variant, adjustedAt }) =>
     Number.isFinite(adjustedAt) ? [[label + '/' + variant, adjustedAt]] : []) : [])
   await audit({ width: 1080, height: 1920 }, false, results, extra)
-  if (!process.env.SHORTCUT_SCAN_ALL_FRAMES && !process.env.SHORTCUT_REVIEW_ROOT) {
+  if (!process.env.SHORTCUT_SCAN_ALL_FRAMES && !process.env.SHORTCUT_REVIEW_ROOT && !overlapMode) {
     await audit({ width: 1080, height: 1350 }, true, results, extra)
   }
   if (report) await writeFile(join(report, 'audit.json'), JSON.stringify(results, null, 2))
+  if (overlapMode?.startsWith('verify')) {
+    const { cases } = JSON.parse(await readFile(join(__dirname, 'motion-overlap-baseline.json'), 'utf8'))
+    assert.equal(results.length, Object.keys(artwork).length * 2)
+    assert.equal(Object.keys(cases).length, results.length)
+    const additions = results.flatMap(({ label, variant, collisions }) => {
+      const baseline = cases[label + '/' + variant]
+      assert.ok(Array.isArray(baseline), label + '/' + variant)
+      const allowed = new Set(baseline)
+      return collisions.filter(({ key }) => !allowed.has(key))
+        .map(({ key, time, area }) => `${label} ${variant} ${time.toFixed(2)}초 ${key} (${area}px²)`)
+    })
+    assert.equal(additions.length, 0, additions.slice(0, 60).join('\n'))
+  }
   const failures = results.flatMap(({ label, variant, motionId, violations }) =>
     violations.filter(({ asset, slot, owner, text }) => slot || !decorative[asset ?? motionId ?? label]?.[owner]?.test(text))
       .map(({ asset, slot, owner, text, time }) => `${label} ${asset ?? ''} ${variant} ${time.toFixed(2)}s ${slot || owner} ${text}`))
