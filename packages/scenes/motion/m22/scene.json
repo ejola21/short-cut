@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m22",
+  "legacyId": "M22",
+  "name": "알림 세 개",
+  "description": "알림 세 장이 차례로 나타나고 옆에 숫자가 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "t1",
+    "d1",
+    "t2",
+    "d2",
+    "t3",
+    "d3",
+    "n",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "t1": {
+        "type": "string",
+        "title": "첫 알림 제목(맨 먼저 내려옴)",
+        "default": "새 댓글",
+        "maxLength": 250
+      },
+      "d1": {
+        "type": "string",
+        "title": "첫 알림 한 줄",
+        "default": "정보 감사해요, 저장했어요",
+        "maxLength": 250
+      },
+      "t2": {
+        "type": "string",
+        "title": "둘째 알림 제목",
+        "default": "예약 알림",
+        "maxLength": 250
+      },
+      "d2": {
+        "type": "string",
+        "title": "둘째 알림 한 줄",
+        "default": "내일 오전 11시 방문 예약",
+        "maxLength": 250
+      },
+      "t3": {
+        "type": "string",
+        "title": "셋째 알림 제목(맨 위에 쌓임)",
+        "default": "새 주문",
+        "maxLength": 250
+      },
+      "d3": {
+        "type": "string",
+        "title": "셋째 알림 한 줄",
+        "default": "방금 주문 1건이 들어왔어요",
+        "maxLength": 250
+      },
+      "n": {
+        "type": "string",
+        "title": "종 위 배지 숫자",
+        "default": "3",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "종 아래 마지막 글자",
+        "default": "읽지 않음",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m22",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "t1": "새 댓글",
+          "d1": "정보 감사해요, 저장했어요",
+          "t2": "예약 알림",
+          "d2": "내일 오전 11시 방문 예약",
+          "t3": "새 주문",
+          "d3": "방금 주문 1건이 들어왔어요",
+          "n": "3",
+          "last": "읽지 않음"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

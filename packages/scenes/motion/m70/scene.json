@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m70",
+  "legacyId": "M70",
+  "name": "별점과 후기",
+  "description": "별이 차오르고 후기 문장이 한 글자씩 입력돼요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "sc",
+    "cnt",
+    "n1",
+    "r1",
+    "n2",
+    "r2"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 작은 제목",
+        "default": "이번 주 받은 별점",
+        "maxLength": 250
+      },
+      "sc": {
+        "type": "string",
+        "title": "평점 숫자(0~5, 별이 이만큼 채워져요)",
+        "default": "4.9",
+        "maxLength": 250
+      },
+      "cnt": {
+        "type": "string",
+        "title": "별 아래 작은 줄",
+        "default": "후기 128개",
+        "maxLength": 250
+      },
+      "n1": {
+        "type": "string",
+        "title": "첫 후기 쓴 사람",
+        "default": "처음 온 손님",
+        "maxLength": 250
+      },
+      "r1": {
+        "type": "string",
+        "title": "첫 후기 한 줄(14자 안쪽)",
+        "default": "또 오고 싶어요",
+        "maxLength": 250
+      },
+      "n2": {
+        "type": "string",
+        "title": "둘째 후기 쓴 사람",
+        "default": "단골 손님",
+        "maxLength": 250
+      },
+      "r2": {
+        "type": "string",
+        "title": "둘째 후기 한 줄(14자 안쪽)",
+        "default": "친구한테도 알려 줬어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m70",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "hd": "이번 주 받은 별점",
+          "sc": "4.9",
+          "cnt": "후기 128개",
+          "n1": "처음 온 손님",
+          "r1": "또 오고 싶어요",
+          "n2": "단골 손님",
+          "r2": "친구한테도 알려 줬어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

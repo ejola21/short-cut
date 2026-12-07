@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m21",
+  "legacyId": "M21",
+  "name": "검색하면 바로",
+  "description": "검색어가 입력되고 그 아래에 결과가 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "q",
+    "r1",
+    "s1",
+    "tag",
+    "r2",
+    "s2",
+    "r3",
+    "s3"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "title": "검색창에 쳐지는 검색어(12자 안쪽)",
+        "default": "주말 브런치 맛집",
+        "maxLength": 250
+      },
+      "r1": {
+        "type": "string",
+        "title": "첫 결과 제목(강조됨)",
+        "default": "창가 자리 브런치",
+        "maxLength": 250
+      },
+      "s1": {
+        "type": "string",
+        "title": "첫 결과 한 줄",
+        "default": "걸어서 5분 · 오늘 영업",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "첫 결과에 붙는 딱지",
+        "default": "추천",
+        "maxLength": 250
+      },
+      "r2": {
+        "type": "string",
+        "title": "둘째 결과 제목",
+        "default": "골목 안 작은 빵집",
+        "maxLength": 250
+      },
+      "s2": {
+        "type": "string",
+        "title": "둘째 결과 한 줄",
+        "default": "아침 8시부터",
+        "maxLength": 250
+      },
+      "r3": {
+        "type": "string",
+        "title": "셋째 결과 제목",
+        "default": "루프탑 샐러드 바",
+        "maxLength": 250
+      },
+      "s3": {
+        "type": "string",
+        "title": "셋째 결과 한 줄",
+        "default": "예약하면 바로 입장",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m21",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "q": "주말 브런치 맛집",
+          "r1": "창가 자리 브런치",
+          "s1": "걸어서 5분 · 오늘 영업",
+          "tag": "추천",
+          "r2": "골목 안 작은 빵집",
+          "s2": "아침 8시부터",
+          "r3": "루프탑 샐러드 바",
+          "s3": "예약하면 바로 입장"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

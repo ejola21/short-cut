@@ -1,0 +1,27 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage.nofx,#stage.nofx *{transform:none!important}
+#bg{inset:0;background:#FFD21F}
+.lab{left:80px;top:160px;font:700 34px "Galmuri11";color:#17130A;opacity:.6}
+.slot{left:70px;top:250px;width:940px;height:40px;border-radius:20px;background:#17130A;z-index:3}
+.wrap{left:110px;top:270px;width:860px;height:1000px;overflow:hidden}
+.rc{left:0;top:0;width:860px;height:810px;background:#fff;color:#17130A}
+.rc:after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:44px;background:radial-gradient(circle at 21.5px 22px,#FFD21F 20px,transparent 21px);background-size:43px 44px}
+.h{left:60px;top:70px;height:80px;line-height:80px;font-weight:900;font-size:66px;letter-spacing:-.03em;white-space:nowrap}
+.no{right:60px;top:92px;font:700 34px "Galmuri11";opacity:.45}
+.ln{left:60px;right:60px;height:0;border-top:5px dashed rgba(23,19,10,.28)}
+.rw{left:60px;right:60px;height:90px;line-height:90px;font-weight:800;font-size:52px;white-space:nowrap}.rw .r{position:absolute;right:0;top:0}.rw .l{position:absolute;left:0;top:0}
+.tl{left:60px;right:60px;top:510px;height:120px;line-height:120px;white-space:nowrap}.tl .l{position:absolute;left:0;top:0;font-weight:800;font-size:52px;opacity:.6}.tl .r{position:absolute;right:0;top:0;font-weight:900;font-size:96px;letter-spacing:-.04em;transform-origin:100% 60%}
+.bc{left:60px;right:60px;top:676px;height:70px;background:repeating-linear-gradient(90deg,#17130A 0 8px,transparent 8px 14px,#17130A 14px 18px,transparent 18px 30px,#17130A 30px 42px,transparent 42px 48px);opacity:.85}
+.btn{top:1150px;height:170px;border-radius:85px;background:#17130A;overflow:hidden;text-align:center}
+.btn span{display:inline-block;line-height:170px;font-weight:900;font-size:66px;letter-spacing:-.02em;color:#FFD21F;white-space:nowrap}
+.tap{left:540px;top:1235px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:10px solid #fff}
+.cir{left:320px;top:480px;width:440px;height:440px;border-radius:50%;border:18px solid #17130A;background:#FFE46B;overflow:hidden}
+.cir svg{position:absolute;left:-18px;top:-18px;width:440px;height:440px}
+.orb{left:250px;top:410px;width:580px;height:580px}.orb circle{fill:none;stroke:#17130A;stroke-width:6;stroke-dasharray:4 30;stroke-linecap:round}
+.ray{left:540px;top:730px;width:14px;height:70px;margin:-35px 0 0 -7px;border-radius:7px;background:#17130A}
+.last{left:0;right:0;top:1075px;height:224px;line-height:224px;text-align:center;font-weight:900;font-size:176px;letter-spacing:-.05em;color:#17130A;white-space:nowrap}.last em{font-style:normal;color:#fff}
+.sub{left:0;right:0;top:1318px;text-align:center;font-weight:600;font-size:56px;line-height:1.3;color:#17130A;opacity:.75;white-space:nowrap}
+.chip{left:0;right:0;top:1452px;text-align:center}.chip b{display:inline-block;height:104px;line-height:92px;padding:0 54px;border-radius:52px;border:6px solid #17130A;background:#fff;font-weight:900;font-size:52px;color:#17130A;white-space:nowrap}

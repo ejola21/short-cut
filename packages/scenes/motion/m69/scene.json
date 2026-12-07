@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m69",
+  "legacyId": "M69",
+  "name": "달력에 동그라미",
+  "description": "달력의 날짜 하나에 동그라미가 그려져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "mon",
+    "day",
+    "when",
+    "ttl",
+    "plc",
+    "al"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "mon": {
+        "type": "string",
+        "title": "달 이름",
+        "default": "11월",
+        "maxLength": 250
+      },
+      "day": {
+        "type": "string",
+        "title": "동그라미 칠 날짜(숫자만, 1~31)",
+        "default": "21",
+        "maxLength": 250
+      },
+      "when": {
+        "type": "string",
+        "title": "일정 카드 윗줄(요일·시각)",
+        "default": "토요일 오후 2시",
+        "maxLength": 250
+      },
+      "ttl": {
+        "type": "string",
+        "title": "일정 이름(큰 글자)",
+        "default": "신메뉴 시식회",
+        "maxLength": 250
+      },
+      "plc": {
+        "type": "string",
+        "title": "일정 카드 아랫줄(장소 등)",
+        "default": "1층 창가 자리",
+        "maxLength": 250
+      },
+      "al": {
+        "type": "string",
+        "title": "노란 알림 딱지",
+        "default": "하루 전에 알림",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m69",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "mon": "11월",
+          "day": "21",
+          "when": "토요일 오후 2시",
+          "ttl": "신메뉴 시식회",
+          "plc": "1층 창가 자리",
+          "al": "하루 전에 알림"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

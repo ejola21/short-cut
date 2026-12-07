@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m71",
+  "legacyId": "M71",
+  "name": "쿠폰 받기",
+  "description": "단추를 누르면 쿠폰이 튀어나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "t1",
+    "big",
+    "t2",
+    "btn",
+    "done",
+    "ct",
+    "code",
+    "exp"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "{오늘만} 드려요",
+        "maxLength": 250
+      },
+      "t1": {
+        "type": "string",
+        "title": "쿠폰 앞면 윗줄",
+        "default": "처음 오신 분께",
+        "maxLength": 250
+      },
+      "big": {
+        "type": "string",
+        "title": "쿠폰 앞면 큰 글자",
+        "default": "30%",
+        "maxLength": 250
+      },
+      "t2": {
+        "type": "string",
+        "title": "쿠폰 앞면 아랫줄",
+        "default": "할인 쿠폰",
+        "maxLength": 250
+      },
+      "btn": {
+        "type": "string",
+        "title": "단추 글자",
+        "default": "쿠폰 받기",
+        "maxLength": 250
+      },
+      "done": {
+        "type": "string",
+        "title": "누른 뒤 단추 글자",
+        "default": "받았어요",
+        "maxLength": 250
+      },
+      "ct": {
+        "type": "string",
+        "title": "쿠폰 뒷면 윗줄",
+        "default": "쿠폰 코드",
+        "maxLength": 250
+      },
+      "code": {
+        "type": "string",
+        "title": "뒤집히면 드러나는 코드(영문·숫자 10자 안쪽)",
+        "default": "WELCOME30",
+        "maxLength": 250
+      },
+      "exp": {
+        "type": "string",
+        "title": "쿠폰 뒷면 아랫줄",
+        "default": "이번 주 일요일까지",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m71",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "hd": "{오늘만} 드려요",
+          "t1": "처음 오신 분께",
+          "big": "30%",
+          "t2": "할인 쿠폰",
+          "btn": "쿠폰 받기",
+          "done": "받았어요",
+          "ct": "쿠폰 코드",
+          "code": "WELCOME30",
+          "exp": "이번 주 일요일까지"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

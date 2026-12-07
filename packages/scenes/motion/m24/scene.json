@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m24",
+  "legacyId": "M24",
+  "name": "주문 완료",
+  "description": "담은 물건을 확인한 뒤 주문 완료 표시가 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "it1",
+    "it2",
+    "tot",
+    "btn",
+    "last",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "주문 카드 제목",
+        "default": "주문 요약",
+        "maxLength": 250
+      },
+      "it1": {
+        "type": "string",
+        "title": "품목 1 (이름|값)",
+        "default": "아메리카노 2잔|9,000원",
+        "maxLength": 250
+      },
+      "it2": {
+        "type": "string",
+        "title": "품목 2 (이름|값)",
+        "default": "크루아상 1개|4,500원",
+        "maxLength": 250
+      },
+      "tot": {
+        "type": "string",
+        "title": "합계 줄 (이름|값) · 값은 마지막 알약에도 나와요",
+        "default": "합계|13,500원",
+        "maxLength": 250
+      },
+      "btn": {
+        "type": "string",
+        "title": "단추 글자",
+        "default": "결제하기",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 큰 글자",
+        "default": "주문 완료",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "마지막 작은 줄",
+        "default": "곧 준비해 드릴게요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m24",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "주문 요약",
+          "it1": "아메리카노 2잔|9,000원",
+          "it2": "크루아상 1개|4,500원",
+          "tot": "합계|13,500원",
+          "btn": "결제하기",
+          "last": "주문 완료",
+          "sub": "곧 준비해 드릴게요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

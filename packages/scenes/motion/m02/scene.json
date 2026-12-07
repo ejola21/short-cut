@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m02",
+  "legacyId": "M02",
+  "name": "말 한마디",
+  "description": "입력창에 문장을 치면 할 일이 차례로 끝나고 휴대폰에 결과가 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "msg",
+    "i1",
+    "i2",
+    "i3",
+    "r1",
+    "r2",
+    "dn"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "말 {한마디}면 돼요",
+        "maxLength": 250
+      },
+      "msg": {
+        "type": "string",
+        "title": "입력창에 쳐지는 말(12자 안쪽)",
+        "default": "오늘의 표현 알려 줘",
+        "maxLength": 250
+      },
+      "i1": {
+        "type": "string",
+        "title": "할 일 1",
+        "default": "표현 찾기",
+        "maxLength": 250
+      },
+      "i2": {
+        "type": "string",
+        "title": "할 일 2",
+        "default": "뜻 살펴보기",
+        "maxLength": 250
+      },
+      "i3": {
+        "type": "string",
+        "title": "할 일 3",
+        "default": "예문 보기",
+        "maxLength": 250
+      },
+      "r1": {
+        "type": "string",
+        "title": "휴대폰 화면 윗줄",
+        "default": "오늘의 표현",
+        "maxLength": 250
+      },
+      "r2": {
+        "type": "string",
+        "title": "휴대폰 화면 아랫줄",
+        "default": "Take it easy",
+        "maxLength": 250
+      },
+      "dn": {
+        "type": "string",
+        "title": "마지막 한 줄",
+        "default": "오늘의 영어 한 문장이에요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m02",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "hd": "말 {한마디}면 돼요",
+          "msg": "오늘의 표현 알려 줘",
+          "i1": "표현 찾기",
+          "i2": "뜻 살펴보기",
+          "i3": "예문 보기",
+          "r1": "오늘의 표현",
+          "r2": "Take it easy",
+          "dn": "오늘의 영어 한 문장이에요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

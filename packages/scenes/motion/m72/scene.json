@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m72",
+  "legacyId": "M72",
+  "name": "올리는 중",
+  "description": "진행 막대와 숫자가 차오르고 완료 표시가 떠요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "화면 시연",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "ext",
+    "fn",
+    "sz",
+    "ing",
+    "dn",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "처음에 빈 칸에 보이는 안내",
+        "default": "여기에 놓아 주세요",
+        "maxLength": 250
+      },
+      "ext": {
+        "type": "string",
+        "title": "파일 그림에 붙는 딱지(짧게)",
+        "default": "영상",
+        "maxLength": 250
+      },
+      "fn": {
+        "type": "string",
+        "title": "파일 이름(12자 안쪽이 보기 좋아요)",
+        "default": "주말 나들이.mp4",
+        "maxLength": 250
+      },
+      "sz": {
+        "type": "string",
+        "title": "파일 크기 등 작은 줄",
+        "default": "128MB · 방금 고름",
+        "maxLength": 250
+      },
+      "ing": {
+        "type": "string",
+        "title": "올리는 동안 문구",
+        "default": "올리는 중",
+        "maxLength": 250
+      },
+      "dn": {
+        "type": "string",
+        "title": "다 올린 뒤 큰 글자({강조})",
+        "default": "올리기 {끝}",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "다 올린 뒤 작은 줄",
+        "default": "이제 보여 줄 수 있어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m72",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "여기에 놓아 주세요",
+          "ext": "영상",
+          "fn": "주말 나들이.mp4",
+          "sz": "128MB · 방금 고름",
+          "ing": "올리는 중",
+          "dn": "올리기 {끝}",
+          "sub": "이제 보여 줄 수 있어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

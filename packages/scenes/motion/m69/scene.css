@@ -1,0 +1,25 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:#DCEBFF}
+.blob{border-radius:50%;background:#C9DEFF}
+.lab{left:80px;top:150px;font:700 34px "Galmuri11";color:#14213D;opacity:.55;letter-spacing:.02em}
+.cal{left:80px;top:290px;width:920px;height:860px;border-radius:56px;background:#fff;box-shadow:0 40px 90px rgba(30,60,120,.18)}
+.mon{left:58px;top:44px;font-weight:900;font-size:120px;line-height:1;letter-spacing:-.04em;color:#14213D;white-space:nowrap}
+.nav{top:62px;width:84px;height:84px;border-radius:50%;background:#EEF4FF}.nav:after{content:"";position:absolute;left:32px;top:28px;width:22px;height:22px;border-left:7px solid #7FA2E8;border-bottom:7px solid #7FA2E8;transform:rotate(45deg)}
+.nav.r:after{left:24px;transform:rotate(-135deg)}
+.wk{top:204px;width:118px;text-align:center;font-weight:600;font-size:40px;color:#8A99B8}
+.dt{width:118px;height:112px;text-align:center;font-weight:800;font-size:52px;line-height:112px;color:#14213D}
+.dt u{position:absolute;left:54px;bottom:8px;width:10px;height:10px;border-radius:50%;background:#7FA2E8}
+#ring{width:200px;height:200px;overflow:visible}
+.ev{left:80px;top:1210px;width:920px;height:370px;border-radius:52px;background:#14213D;box-shadow:0 40px 90px rgba(20,33,61,.3)}
+.dblk{left:44px;top:44px;width:230px;height:282px;border-radius:38px;background:#FF3B30;color:#fff;text-align:center}
+.dblk .m{left:0;right:0;top:30px;font-weight:800;font-size:44px;white-space:nowrap}
+.dblk .d{left:0;right:0;top:86px;font-weight:900;font-size:138px;line-height:1.1;letter-spacing:-.04em}
+.when{left:318px;top:50px;font-weight:600;font-size:46px;color:#9DB7F5;white-space:nowrap}
+.ttl{left:316px;top:116px;font-weight:900;font-size:88px;line-height:106px;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.plc{left:318px;top:254px;font-weight:600;font-size:44px;color:#C9D6F2;white-space:nowrap}
+.plc:before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:#FF3B30;margin-right:16px;vertical-align:5px}
+.al{right:110px;top:1152px;height:88px;border-radius:44px;background:#FFD84A;color:#14213D;font-weight:800;font-size:42px;line-height:88px;padding:0 38px 0 92px;white-space:nowrap;box-shadow:0 14px 30px rgba(20,33,61,.25)}
+.al svg{position:absolute;left:30px;top:18px;width:52px;height:52px}
