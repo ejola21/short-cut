@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m82",
+  "legacyId": "M82",
+  "name": "두 열 비교표",
+  "description": "두 열에 항목별로 표시가 채워져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "ca",
+    "cb",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "lm",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "한눈에 비교",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "같은 영상, 다른 결과",
+        "maxLength": 250
+      },
+      "ca": {
+        "type": "string",
+        "title": "왼쪽 열 이름(| 로 줄바꿈)",
+        "default": "그냥|올릴 때",
+        "maxLength": 250
+      },
+      "cb": {
+        "type": "string",
+        "title": "오른쪽 열 이름(강조되는 쪽)",
+        "default": "계획하고|올릴 때",
+        "maxLength": 250
+      },
+      "r1": {
+        "type": "string",
+        "title": "첫째 줄(| 로 줄바꿈)",
+        "default": "첫 장면에|눈이 멈춤",
+        "maxLength": 250
+      },
+      "r2": {
+        "type": "string",
+        "title": "둘째 줄",
+        "default": "끝까지|보게 됨",
+        "maxLength": 250
+      },
+      "r3": {
+        "type": "string",
+        "title": "셋째 줄",
+        "default": "저장하고|싶어짐",
+        "maxLength": 250
+      },
+      "r4": {
+        "type": "string",
+        "title": "넷째 줄",
+        "default": "다음 편이|궁금함",
+        "maxLength": 250
+      },
+      "lm": {
+        "type": "string",
+        "title": "왼쪽 열 표시 네 개(x 는 엑스, o 는 체크)",
+        "default": "xxxx",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "차이는 {올리기 전}에 생겨요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m82",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "한눈에 비교",
+          "h": "같은 영상, 다른 결과",
+          "ca": "그냥|올릴 때",
+          "cb": "계획하고|올릴 때",
+          "r1": "첫 장면에|눈이 멈춤",
+          "r2": "끝까지|보게 됨",
+          "r3": "저장하고|싶어짐",
+          "r4": "다음 편이|궁금함",
+          "lm": "xxxx",
+          "last": "차이는 {올리기 전}에 생겨요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

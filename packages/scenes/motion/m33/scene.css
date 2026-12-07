@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:linear-gradient(#F1F6FF,#DCE7FF)}
+.k{left:90px;top:214px;font:700 34px "Galmuri11";color:#5B78CC;white-space:nowrap}
+.h{left:90px;top:268px;font-weight:900;font-size:86px;letter-spacing:-.04em;color:#0F1F4B;white-space:nowrap}
+#clock{left:830px;top:222px;width:160px;height:160px;border-radius:50%;background:#fff;border:9px solid #0F1F4B}
+#clock i{position:absolute;left:66px;bottom:71px;border-radius:5px;transform-origin:50% 100%}#hh{width:10px;height:38px;background:#0F1F4B}#mh{width:10px;height:56px;background:#2F5BFF}#clock b{position:absolute;left:61px;top:61px;width:20px;height:20px;border-radius:50%;background:#0F1F4B}
+#track{left:146px;top:500px;width:8px;height:970px;border-radius:4px;background:#C2D2F8;transform-origin:50% 0}
+#line{left:145px;top:500px;width:10px;border-radius:5px;background:#2F5BFF}
+#head{left:150px;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#2F5BFF;box-shadow:0 0 0 10px rgba(47,91,255,.22)}
+.dot{left:150px;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;border:8px solid #C2D2F8}
+.rip{left:150px;border-radius:50%;border:6px solid #2F5BFF}
+.card{left:232px;width:758px;height:190px;border-radius:40px;background:#fff;box-shadow:0 14px 34px rgba(30,60,160,.12);transform-origin:0 50%}
+.card:before{content:"";position:absolute;left:-13px;top:80px;width:30px;height:30px;background:inherit;transform:rotate(45deg);border-radius:6px}
+.card .hl{inset:0;border-radius:40px;background:#2F5BFF}.card .hl:before{content:"";position:absolute;left:-13px;top:80px;width:30px;height:30px;background:#2F5BFF;transform:rotate(45deg);border-radius:6px}
+.card .tm{left:44px;top:26px;font:700 38px "Galmuri11";line-height:50px;color:#2F5BFF;white-space:nowrap}
+.card .tx{left:44px;top:84px;font-weight:900;font-size:62px;line-height:78px;letter-spacing:-.04em;color:#0F1F4B;white-space:nowrap}
+.card.solo .tx{top:56px}
+.last{left:90px;top:1540px;font-weight:800;font-size:60px;letter-spacing:-.03em;color:#0F1F4B;white-space:nowrap}.last em{font-style:normal;color:#2F5BFF}

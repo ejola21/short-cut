@@ -1,0 +1,20 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1100px 1000px at 50% 50%,#2DBE74,#189A57 78%)}
+.bush{border-radius:50%;background:#16864B}
+.k{left:90px;top:232px;font:700 34px "Galmuri11";color:#CFF7DF}
+.h{left:90px;top:286px;font-weight:900;font-size:92px;line-height:1.1;letter-spacing:-.045em;color:#fff;white-space:nowrap}
+#g{left:0;top:0;width:1080px;height:1920px;overflow:visible}
+#g path{fill:none;stroke-linejoin:round}
+.edge{stroke:#13804A;stroke-width:112;stroke-linecap:round}.road{stroke:#143B2C;stroke-width:92;stroke-linecap:round}
+.dash{stroke:#FFF6DC;stroke-opacity:.55;stroke-width:6;stroke-dasharray:26 30}
+#trail{stroke:#FFD84A;stroke-width:12;stroke-linecap:butt}
+.disc{width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:#FFF6DC;border:7px solid #143B2C;color:#143B2C;font:700 42px "Galmuri11";line-height:72px;text-align:center}
+.pole{width:10px;margin-left:-5px;height:46px;background:#FFF6DC;border-radius:5px;transform-origin:50% 100%}
+.bd{height:98px;padding:0 32px;border-radius:24px;background:#FFF6DC;color:#143B2C;font-weight:900;font-size:50px;line-height:98px;letter-spacing:-.035em;white-space:nowrap;transform-origin:50% 100%;box-shadow:0 12px 0 rgba(10,60,35,.28)}
+#dot{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;border:9px solid #FFD84A}
+#fp{left:286px;top:1322px;width:12px;height:202px;border-radius:6px;background:#FFF6DC;transform-origin:50% 100%}
+#flag{left:296px;top:1328px;height:96px;padding:0 58px 0 26px;background:#FF5136;color:#fff;font-weight:900;font-size:52px;line-height:96px;letter-spacing:-.03em;white-space:nowrap;transform-origin:0 50%;clip-path:polygon(0 0,100% 0,calc(100% - 28px) 50%,100% 100%,0 100%)}
+.cf{width:20px;height:20px;border-radius:50%;margin:-10px 0 0 -10px}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m34",
+  "legacyId": "M34",
+  "name": "예 아니오 갈림길",
+  "description": "갈림길에 질문과 두 가지 답을 띄우고 길 하나를 따라가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "q",
+    "y",
+    "n",
+    "ry",
+    "rn",
+    "hot",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "title": "질문(| 로 줄바꿈)",
+        "default": "촬영이|처음인가요?",
+        "maxLength": 250
+      },
+      "y": {
+        "type": "string",
+        "title": "왼쪽 갈래 이름",
+        "default": "예",
+        "maxLength": 250
+      },
+      "n": {
+        "type": "string",
+        "title": "오른쪽 갈래 이름",
+        "default": "아니오",
+        "maxLength": 250
+      },
+      "ry": {
+        "type": "string",
+        "title": "왼쪽 결과(| 로 줄바꿈)",
+        "default": "휴대폰 하나로|시작하기",
+        "maxLength": 250
+      },
+      "rn": {
+        "type": "string",
+        "title": "오른쪽 결과(| 로 줄바꿈)",
+        "default": "조명부터|바꿔 보기",
+        "maxLength": 250
+      },
+      "hot": {
+        "type": "string",
+        "title": "강조할 쪽(1 왼쪽 · 2 오른쪽)",
+        "default": "1",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "{일단 한 편}부터 찍어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m34",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "q": "촬영이|처음인가요?",
+          "y": "예",
+          "n": "아니오",
+          "ry": "휴대폰 하나로|시작하기",
+          "rn": "조명부터|바꿔 보기",
+          "hot": "1",
+          "last": "{일단 한 편}부터 찍어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

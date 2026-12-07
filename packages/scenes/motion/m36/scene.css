@@ -1,0 +1,18 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1100px 1300px at 50% 45%,#D6C8AC,#BBAA89)}
+#sheet{left:90px;top:250px;width:900px;height:1380px;border-radius:30px;background:#FFFDF6;box-shadow:0 40px 80px rgba(70,50,10,.28);transform-origin:50% 0}
+#clip{left:300px;top:-48px;width:300px;height:96px;border-radius:26px;background:#1E1B16;box-shadow:0 8px 0 rgba(0,0,0,.18)}#clip:after{content:"";position:absolute;left:126px;top:22px;width:48px;height:48px;border-radius:50%;background:#BBAA89}
+.h{left:70px;top:118px;font-weight:900;font-size:80px;line-height:100px;letter-spacing:-.04em;color:#1E1B16;white-space:nowrap}
+#cnt{right:70px;top:128px;height:80px;padding:0 24px;border-radius:40px;border:6px solid #1E1B16;font:700 44px "Galmuri11";line-height:68px;color:#1E1B16;white-space:nowrap}
+#ul{left:70px;top:246px;width:760px;height:7px;border-radius:4px;background:#1E1B16;transform-origin:0 50%}
+.row{left:70px;width:760px;height:165px;border-bottom:3px dashed #E2DACA}
+.box{left:0;top:45px;width:74px;height:74px;border-radius:20px;border:7px solid #1E1B16}.box svg{position:absolute;left:-7px;top:-7px;width:74px;height:74px}.box path{fill:none;stroke:#FFFDF6;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60}
+.tx{left:112px;top:0;height:165px;font-weight:800;font-size:66px;line-height:165px;letter-spacing:-.03em;color:#1E1B16;white-space:nowrap}
+.st{left:-10px;right:-14px;top:82px;height:8px;border-radius:4px;background:#1E1B16;transform-origin:0 50%}
+#stamp{left:500px;top:1068px;width:300px;height:300px;border-radius:50%;border:15px solid #E0342B;color:#E0342B;mix-blend-mode:multiply}
+#stamp:before{content:"";position:absolute;inset:10px;border-radius:50%;border:4px solid #E0342B}
+#stamp .in{inset:0;display:flex;align-items:center;justify-content:center;font:900 108px "Noto Serif KR";letter-spacing:-.02em;white-space:nowrap}
+#shock{border-radius:50%;border:8px solid #E0342B}.bit{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#E0342B}

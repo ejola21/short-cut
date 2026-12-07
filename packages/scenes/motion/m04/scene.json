@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m04",
+  "legacyId": "M04",
+  "name": "세 단계 흐름",
+  "description": "세 칸이 차례로 나타나고 화살표가 이어져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "h",
+    "n1",
+    "s1",
+    "n2",
+    "s2",
+    "n3",
+    "s3",
+    "c1",
+    "c2",
+    "c3",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "딱 세 단계",
+        "maxLength": 250
+      },
+      "n1": {
+        "type": "string",
+        "title": "1단계",
+        "default": "듣고",
+        "maxLength": 250
+      },
+      "s1": {
+        "type": "string",
+        "title": "1단계 설명",
+        "default": "영어 한 문장을 들어요",
+        "maxLength": 250
+      },
+      "n2": {
+        "type": "string",
+        "title": "2단계",
+        "default": "따라 하고",
+        "maxLength": 250
+      },
+      "s2": {
+        "type": "string",
+        "title": "2단계 설명",
+        "default": "소리 내어 따라 해요",
+        "maxLength": 250
+      },
+      "n3": {
+        "type": "string",
+        "title": "3단계",
+        "default": "써 보고",
+        "maxLength": 250
+      },
+      "s3": {
+        "type": "string",
+        "title": "3단계 설명",
+        "default": "일상 대화에서 써 봐요",
+        "maxLength": 250
+      },
+      "c1": {
+        "type": "string",
+        "title": "튀어나오는 말 1",
+        "default": "듣기",
+        "maxLength": 250
+      },
+      "c2": {
+        "type": "string",
+        "title": "튀어나오는 말 2",
+        "default": "따라 하기",
+        "maxLength": 250
+      },
+      "c3": {
+        "type": "string",
+        "title": "튀어나오는 말 3",
+        "default": "말하기",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "찍고, {맡기고}, 올리고.",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m04",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "h": "딱 세 단계",
+          "n1": "듣고",
+          "s1": "영어 한 문장을 들어요",
+          "n2": "따라 하고",
+          "s2": "소리 내어 따라 해요",
+          "n3": "써 보고",
+          "s3": "일상 대화에서 써 봐요",
+          "c1": "듣기",
+          "c2": "따라 하기",
+          "c3": "말하기",
+          "last": "찍고, {맡기고}, 올리고."
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

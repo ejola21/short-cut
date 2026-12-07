@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m84",
+  "legacyId": "M84",
+  "name": "굽은 길 번호 푯말",
+  "description": "굽은 길을 따라 번호 붙은 푯말이 나타나요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "goal"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "처음이라면",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "이 순서로 가면 돼요",
+        "maxLength": 250
+      },
+      "s1": {
+        "type": "string",
+        "title": "푯말 1",
+        "default": "주제 정하기",
+        "maxLength": 250
+      },
+      "s2": {
+        "type": "string",
+        "title": "푯말 2",
+        "default": "한 줄로 적기",
+        "maxLength": 250
+      },
+      "s3": {
+        "type": "string",
+        "title": "푯말 3",
+        "default": "찍고 다듬기",
+        "maxLength": 250
+      },
+      "s4": {
+        "type": "string",
+        "title": "푯말 4",
+        "default": "올리고 답하기",
+        "maxLength": 250
+      },
+      "goal": {
+        "type": "string",
+        "title": "도착 깃발 글자",
+        "default": "도착!",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m84",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "k": "처음이라면",
+          "h": "이 순서로 가면 돼요",
+          "s1": "주제 정하기",
+          "s2": "한 줄로 적기",
+          "s3": "찍고 다듬기",
+          "s4": "올리고 답하기",
+          "goal": "도착!"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

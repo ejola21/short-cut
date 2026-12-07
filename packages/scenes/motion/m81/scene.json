@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m81",
+  "legacyId": "M81",
+  "name": "깔때기로 좁혀지는 단계",
+  "description": "넓은 띠들이 아래로 갈수록 좁아져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "unit",
+    "tag"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "손님이 지나가는 길",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "본 사람에서 산 사람까지",
+        "maxLength": 250
+      },
+      "f1": {
+        "type": "string",
+        "title": "첫째 단: 이름 숫자(띄어 쓰기)",
+        "default": "영상을 본 사람 1200",
+        "maxLength": 250
+      },
+      "f2": {
+        "type": "string",
+        "title": "둘째 단: 이름 숫자",
+        "default": "소개를 눌러 본 사람 480",
+        "maxLength": 250
+      },
+      "f3": {
+        "type": "string",
+        "title": "셋째 단: 이름 숫자",
+        "default": "문의한 사람 150",
+        "maxLength": 250
+      },
+      "f4": {
+        "type": "string",
+        "title": "넷째 단: 이름 숫자(세 단만 쓰려면 - 한 글자)",
+        "default": "산 사람 84",
+        "maxLength": 250
+      },
+      "unit": {
+        "type": "string",
+        "title": "숫자 뒤 단위",
+        "default": "명",
+        "maxLength": 250
+      },
+      "tag": {
+        "type": "string",
+        "title": "맨 아래 이름표({강조})",
+        "default": "처음의 {7%}가 끝까지 왔어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m81",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "손님이 지나가는 길",
+          "h": "본 사람에서 산 사람까지",
+          "f1": "영상을 본 사람 1200",
+          "f2": "소개를 눌러 본 사람 480",
+          "f3": "문의한 사람 150",
+          "f4": "산 사람 84",
+          "unit": "명",
+          "tag": "처음의 {7%}가 끝까지 왔어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

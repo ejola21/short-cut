@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m35",
+  "legacyId": "M35",
+  "name": "돌고 도는 세 단계",
+  "description": "둥근 길을 따라 세 단계가 이어져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "h",
+    "s1",
+    "s2",
+    "s3",
+    "mid",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "잘되는 계정의 습관",
+        "maxLength": 250
+      },
+      "s1": {
+        "type": "string",
+        "title": "1단계(맨 위)",
+        "default": "찍기",
+        "maxLength": 250
+      },
+      "s2": {
+        "type": "string",
+        "title": "2단계(오른쪽 아래)",
+        "default": "올리기",
+        "maxLength": 250
+      },
+      "s3": {
+        "type": "string",
+        "title": "3단계(왼쪽 아래)",
+        "default": "반응 보기",
+        "maxLength": 250
+      },
+      "mid": {
+        "type": "string",
+        "title": "가운데 한 단어",
+        "default": "반복",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "한 바퀴 돌 때마다 {조금씩} 늘어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m35",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "h": "잘되는 계정의 습관",
+          "s1": "찍기",
+          "s2": "올리기",
+          "s3": "반응 보기",
+          "mid": "반복",
+          "last": "한 바퀴 돌 때마다 {조금씩} 늘어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m36",
+  "legacyId": "M36",
+  "name": "할 일 다섯 줄 체크",
+  "description": "할 일 다섯 줄에 차례로 표시가 생겨요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.3,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "h",
+    "i1",
+    "i2",
+    "i3",
+    "i4",
+    "i5",
+    "done"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "오늘 할 일",
+        "maxLength": 250
+      },
+      "i1": {
+        "type": "string",
+        "title": "할 일 1",
+        "default": "주제 정하기",
+        "maxLength": 250
+      },
+      "i2": {
+        "type": "string",
+        "title": "할 일 2",
+        "default": "대본 쓰기",
+        "maxLength": 250
+      },
+      "i3": {
+        "type": "string",
+        "title": "할 일 3",
+        "default": "촬영하기",
+        "maxLength": 250
+      },
+      "i4": {
+        "type": "string",
+        "title": "할 일 4",
+        "default": "자막 넣기",
+        "maxLength": 250
+      },
+      "i5": {
+        "type": "string",
+        "title": "할 일 5",
+        "default": "올리기",
+        "maxLength": 250
+      },
+      "done": {
+        "type": "string",
+        "title": "도장 글자(두세 자)",
+        "default": "완료",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.3
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m36",
+        "start": 0,
+        "end": 6.3,
+        "layer": "front",
+        "params": {
+          "h": "오늘 할 일",
+          "i1": "주제 정하기",
+          "i2": "대본 쓰기",
+          "i3": "촬영하기",
+          "i4": "자막 넣기",
+          "i5": "올리기",
+          "done": "완료"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.266666666666667
+}

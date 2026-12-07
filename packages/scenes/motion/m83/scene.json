@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m83",
+  "legacyId": "M83",
+  "name": "생각이 뻗는 다섯 갈래",
+  "description": "가운데 주제에서 여러 가지 생각이 선으로 뻗어요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "core",
+    "w1",
+    "w2",
+    "w3",
+    "w4",
+    "w5",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "막힐 때 꺼내 보기",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "소재는 여기서 나와요",
+        "maxLength": 250
+      },
+      "core": {
+        "type": "string",
+        "title": "가운데 주제(| 로 줄바꿈)",
+        "default": "오늘|뭐 올리지",
+        "maxLength": 250
+      },
+      "w1": {
+        "type": "string",
+        "title": "가지 1 낱말",
+        "default": "자주 받는 질문",
+        "maxLength": 250
+      },
+      "w2": {
+        "type": "string",
+        "title": "가지 2 낱말",
+        "default": "만드는 과정",
+        "maxLength": 250
+      },
+      "w3": {
+        "type": "string",
+        "title": "가지 3 낱말",
+        "default": "실수한 이야기",
+        "maxLength": 250
+      },
+      "w4": {
+        "type": "string",
+        "title": "가지 4 낱말",
+        "default": "손님 후기",
+        "maxLength": 250
+      },
+      "w5": {
+        "type": "string",
+        "title": "가지 5 낱말",
+        "default": "전과 후",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "아래 한 줄({강조})",
+        "default": "하나만 골라도 {한 편}이 돼요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m83",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "k": "막힐 때 꺼내 보기",
+          "h": "소재는 여기서 나와요",
+          "core": "오늘|뭐 올리지",
+          "w1": "자주 받는 질문",
+          "w2": "만드는 과정",
+          "w3": "실수한 이야기",
+          "w4": "손님 후기",
+          "w5": "전과 후",
+          "last": "하나만 골라도 {한 편}이 돼요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,23 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1100px 1000px at 50% 30%,#56B4FF,#1F8DF5 75%)}
+#rays{inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 60px,transparent 60px 180px)}
+.k{top:226px;font:700 34px "Galmuri11";color:#D5ECFF}
+.h{top:278px;font-weight:900;font-size:90px;line-height:1.1;letter-spacing:-.045em;color:#fff;white-space:nowrap}
+#card{left:60px;top:506px;width:960px;height:1010px;border-radius:48px;background:#fff;box-shadow:0 40px 80px rgba(8,50,120,.3)}
+.sep{left:36px;width:616px;height:3px;background:rgba(14,31,77,.1)}
+.hd{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;letter-spacing:-.03em}
+.ca{left:410px;top:0;width:250px;font-weight:800;font-size:42px;color:#7A8AA8}
+.cb{left:0;top:26px;width:272px;font-weight:900;font-size:46px;color:#0E1F4D}
+.lb{left:46px;width:356px;height:205px;display:flex;align-items:center;font-weight:800;font-size:52px;line-height:1.2;letter-spacing:-.035em;color:#0E1F4D}
+.lb span{display:block;width:356px}.lb em{font-style:normal;color:#1F8DF5}
+.mk{width:116px;height:116px;border-radius:50%;margin:-58px 0 0 -58px}
+.mk svg{position:absolute;left:0;top:0;width:116px;height:116px}.mk path{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#pw{left:668px;top:-26px;width:272px;height:1062px;transform-origin:50% 50%}
+#pb{inset:0;border-radius:42px;background:#E6F1FF;overflow:hidden}
+#nv{left:0;right:0;bottom:0;background:#0E1F4D}
+#star{left:86px;top:-52px;width:100px;height:100px}
+.last{top:1598px;font-weight:800;font-size:54px;line-height:1.2;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.last em{font-style:normal;font-weight:900;color:#FFD84A}

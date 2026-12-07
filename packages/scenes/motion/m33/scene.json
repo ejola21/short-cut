@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m33",
+  "legacyId": "M33",
+  "name": "세로 시간표",
+  "description": "세로로 놓인 시각과 할 일이 위에서 아래로 이어져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "흐름도",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "k",
+    "h",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "last"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "type": "string",
+        "title": "맨 위 작은 줄",
+        "default": "오늘의 일정",
+        "maxLength": 250
+      },
+      "h": {
+        "type": "string",
+        "title": "제목",
+        "default": "촬영하는 날 시간표",
+        "maxLength": 250
+      },
+      "e1": {
+        "type": "string",
+        "title": "일정 1 (시각|할 일)",
+        "default": "오전 9시|소품 준비",
+        "maxLength": 250
+      },
+      "e2": {
+        "type": "string",
+        "title": "일정 2 (시각|할 일)",
+        "default": "오전 11시|촬영 시작",
+        "maxLength": 250
+      },
+      "e3": {
+        "type": "string",
+        "title": "일정 3 (시각|할 일)",
+        "default": "오후 2시|편집하기",
+        "maxLength": 250
+      },
+      "e4": {
+        "type": "string",
+        "title": "일정 4 (시각|할 일)",
+        "default": "저녁 8시|올리기",
+        "maxLength": 250
+      },
+      "last": {
+        "type": "string",
+        "title": "마지막 한 줄({강조})",
+        "default": "{하루}면 한 편 완성",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.2
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m33",
+        "start": 0,
+        "end": 6.2,
+        "layer": "front",
+        "params": {
+          "k": "오늘의 일정",
+          "h": "촬영하는 날 시간표",
+          "e1": "오전 9시|소품 준비",
+          "e2": "오전 11시|촬영 시작",
+          "e3": "오후 2시|편집하기",
+          "e4": "저녁 8시|올리기",
+          "last": "{하루}면 한 편 완성"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.166666666666667
+}
