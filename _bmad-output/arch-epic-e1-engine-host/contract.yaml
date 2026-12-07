@@ -628,7 +628,7 @@ components:
       properties:
         outputDir: { type: string }
         fps: { enum: [30, 60] }
-        look: { enum: [clean, bold, friendly, mono] }
+        look: { enum: [clean, bold, friendly, mono, plain-mono, warm, navy, fast-open, calm-open, typewriter] }
         sfx: { type: boolean }
         model: { enum: [small, medium] }
         consentAt: { enum: ['accepted', null] }
