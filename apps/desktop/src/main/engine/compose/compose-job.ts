@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks'
 import { join } from 'node:path'
-import type { SceneCatalog, Track } from '@short-cut/schema'
+import type { Jumpcut, SceneCatalog, Track } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
 import { readJson, writeJson } from '../files.ts'
@@ -21,7 +21,7 @@ import { repairCopy, repairReel } from './repair-reel.ts'
 import { checkEvidenceNumbers, normalizeComposition } from './normalize.ts'
 import { providerIds, providerTokenLimit } from './providers.ts'
 import type { ComposeProvider, ProviderId, Tier, Usage } from './providers.ts'
-import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, themeForBrief } from './rules.ts'
+import { briefSchema, checkDeckRules, checkReelRules, composePrompt, extractJsonObject, jumpcutSchema, themeForBrief } from './rules.ts'
 import type { Brief, ComposeInput, Target } from './rules.ts'
 import { composeDeckByRules, composeReelByRules } from './rules-composer.ts'
 
@@ -31,12 +31,13 @@ export type ProviderConfiguration = {
   providers: ComposeProvider[]
   model(id: ProviderId, tier: Tier): string | undefined
 }
-type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier; templateId?: string }
+type Input = { target: Target; brief?: Brief; provider?: ProviderId | 'auto' | 'rules'; quality?: Tier; templateId?: string; jumpcut?: Jumpcut }
 const inputSchema = {
   type: 'object', additionalProperties: false, required: ['target'],
   properties: {
     target: { enum: ['reel', 'cardnews'] },
     brief: briefSchema,
+    jumpcut: jumpcutSchema,
     templateId: { type: 'string', maxLength: 100 },
     provider: { enum: ['auto', ...providerIds, 'rules'] }, quality: { enum: ['fast', 'best'] },
   },
@@ -114,7 +115,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
     },
     async run(ctx) {
       const started = performance.now()
-      const { target, brief = {}, quality = 'fast', provider = 'auto', templateId } = ctx.input as Input
+      const { target, brief = {}, quality = 'fast', provider = 'auto', templateId, jumpcut } = ctx.input as Input
       const { projectId, id } = ctx.job
       const media = target === 'reel' ? await renderMedia(paths, projectId) : undefined
       const [script, hasTrack, hasMask, preferences] = await Promise.all([
@@ -128,7 +129,7 @@ export function composeHandler(paths: Paths, catalog: SceneCatalog, sceneDirecto
         : undefined
       const template = templateId ? catalog.templates?.find(({ id }) => id === templateId)?.deck : undefined
       const { look, accent, sfx } = (preferences?.body ?? {}) as Partial<import('../../../shared/workflow.ts').Settings>
-      const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx,
+      const input: ComposeInput = { target, brief: { look, accent: accent ?? undefined, ...brief }, sfx, jumpcut,
         cardSequence: template?.slides.map(({ cardId }) => cardId), lines: script?.segments ?? [],
         duration: script?.durationSec ?? 0, hasTrack: Boolean(hasTrack), hasMask }
       const available = new Map(config?.providers.map((item) => [item.id, item]))

@@ -143,5 +143,7 @@ export function normalizeComposition(raw: unknown, catalog: SceneCatalog, input:
     }
     return [item]
   })
-  return { value: { ...raw, sfx: input.sfx ?? true, items }, findings }
+  const value = { ...raw, sfx: input.sfx ?? true, items, jumpcut: input.jumpcut }
+  if (input.jumpcut === undefined) delete value.jumpcut
+  return { value, findings }
 }

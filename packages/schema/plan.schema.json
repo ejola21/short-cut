@@ -77,6 +77,7 @@
       "maximum": 2147483647
     },
     "sfx": { "type": "boolean", "default": true },
+    "jumpcut": { "enum": ["none", "light", "strong"] },
     "theme": {
       "type": "object",
       "default": { "preset": "clean" },
