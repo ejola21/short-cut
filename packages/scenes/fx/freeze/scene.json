@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "fx.freeze",
-  "legacyId": "R14",
   "name": "정지 화면과 화살표",
   "description": "화면을 잠깐 멈추고 화살표로 시선을 끌어요.",
   "kind": "overlay",
@@ -25,6 +24,25 @@
         "type": "string",
         "default": "여기",
         "maxLength": 60
+      },
+      "style": {
+        "enum": [
+          "arrow",
+          "title"
+        ],
+        "default": "arrow"
+      },
+      "color": {
+        "type": "string",
+        "default": "#ffffff",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "part": {
+        "enum": [
+          "screen",
+          "title"
+        ],
+        "default": "screen"
       }
     },
     "additionalProperties": false
@@ -57,10 +75,63 @@
         "start": 0,
         "end": 2.5,
         "params": {
-          "text": "여기"
+          "text": "여기",
+          "style": "arrow",
+          "color": "#ffffff",
+          "part": "screen"
         }
       }
     ]
   },
-  "sampleAt": 1.25
+  "sampleAt": 1.25,
+  "presets": [
+    {
+      "id": "arrow",
+      "legacyId": "R14",
+      "name": "정지 화면과 화살표",
+      "options": {
+        "style": "arrow"
+      }
+    },
+    {
+      "id": "title",
+      "legacyId": "R62",
+      "name": "정지 컷",
+      "options": {
+        "style": "title",
+        "text": "잠깐."
+      },
+      "sfx": {
+        "reelycut": "freeze-title"
+      }
+    }
+  ],
+  "layout": {
+    "preferredHeight": 295,
+    "minScale": 0.44,
+    "when": {
+      "part": "title"
+    },
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  },
+  "companions": [
+    {
+      "sceneId": "fx.freeze",
+      "params": {
+        "part": "title",
+        "style": "title"
+      },
+      "inherit": [
+        "text",
+        "color"
+      ],
+      "when": {
+        "part": "screen",
+        "style": "title"
+      }
+    }
+  ]
 }

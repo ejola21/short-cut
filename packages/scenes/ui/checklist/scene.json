@@ -111,8 +111,7 @@
       "params": {},
       "layer": "front",
       "when": {
-        "param": "look",
-        "equals": "tasks"
+        "look": "tasks"
       }
     }
   ]

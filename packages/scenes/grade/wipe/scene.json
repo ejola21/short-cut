@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.wipe",
+  "name": "전후 슬라이더",
+  "description": "비스듬한 선을 움직여 색을 보정하기 전과 후를 보여 줘요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "grade": {
+        "enum": [
+          "pop",
+          "moody",
+          "warm",
+          "bw"
+        ],
+        "default": "pop"
+      },
+      "part": {
+        "enum": [
+          "after",
+          "before"
+        ],
+        "default": "after"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R10",
+  "filterNames": [
+    "hue",
+    "curves",
+    "colorchannelmixer",
+    "vignette"
+  ],
+  "companions": [
+    {
+      "sceneId": "grade.wipe",
+      "params": {
+        "part": "before"
+      },
+      "when": {
+        "part": "after"
+      }
+    },
+    {
+      "sceneId": "fx.wipe-handle",
+      "when": {
+        "part": "after"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.wipe",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "grade": "pop",
+          "part": "after"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.5
+}

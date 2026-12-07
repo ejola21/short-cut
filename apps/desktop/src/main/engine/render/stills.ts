@@ -45,7 +45,8 @@ export async function prepareStills(
     if (!fallbackFolder || !item.stills?.length) continue
     const photos = media.get(fallbackFolder)!
     const urls: string[] = []
-    const folder = typeof item.params.images === 'string' && item.params.images ? resolve(item.params.images) : undefined
+    const folder = item.params.images === '_media/broll' ? join(directory, '_media', 'broll')
+      : typeof item.params.images === 'string' && item.params.images ? resolve(item.params.images) : undefined
     const selected = folder ? (await readdir(folder, { withFileTypes: true }).catch(() => []))
       .filter((entry) => entry.isFile() && imageFile.test(entry.name)).map(({ name }) => name).sort() : []
     for (const request of item.stills) {

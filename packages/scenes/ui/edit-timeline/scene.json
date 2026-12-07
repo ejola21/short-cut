@@ -20,7 +20,14 @@
       "params": {
         "part": "front"
       },
-      "layer": "front"
+      "layer": "front",
+      "inherit": [
+        "text",
+        "sub",
+        "tc",
+        "song",
+        "color"
+      ]
     }
   ],
   "textSlots": [

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.tilt-blur",
+  "name": "얼굴에만 초점",
+  "description": "얼굴 높이만 또렷하고 그 위아래는 흐릿해져요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R61",
+  "filterNames": [
+    "gblur"
+  ],
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "scale": 1.08,
+        "focus": "face"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.tilt-blur",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

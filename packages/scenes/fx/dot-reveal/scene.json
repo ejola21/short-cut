@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.dot-reveal",
+  "name": "점으로 나타나는 화면",
+  "description": "빛나는 점들이 모이고 말하는 영상으로 이어져요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 2.5,
+  "needs": [
+    "stills"
+  ],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "cell": {
+        "type": "number",
+        "default": 0.017,
+        "minimum": 0.01,
+        "maximum": 0.045
+      },
+      "color": {
+        "type": "string",
+        "default": "#ff8050",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "bg": {
+        "type": "string",
+        "default": "#141416",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R32",
+  "stills": [
+    {
+      "at": "start"
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.5
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.dot-reveal",
+        "start": 0,
+        "end": 2.5,
+        "layer": "front",
+        "params": {
+          "cell": 0.017,
+          "color": "#ff8050",
+          "bg": "#141416"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.3
+}

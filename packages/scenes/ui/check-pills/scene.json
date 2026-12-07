@@ -27,14 +27,28 @@
         "part": "boards"
       },
       "layer": "behind",
-      "behindMask": "head"
+      "behindMask": "head",
+      "inherit": [
+        "text",
+        "handle",
+        "board",
+        "sub",
+        "images"
+      ]
     },
     {
       "sceneId": "ui.check-pills",
       "params": {
         "part": "front"
       },
-      "layer": "front"
+      "layer": "front",
+      "inherit": [
+        "text",
+        "handle",
+        "board",
+        "sub",
+        "images"
+      ]
     }
   ],
   "textSlots": [

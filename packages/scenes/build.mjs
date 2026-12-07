@@ -132,6 +132,12 @@ for (const category of await names(root)) {
     scenes.push(await checkScene(root, category, name))
   }
 }
+const reelScenes = new Set(scenes.filter(({ kind }) => kind !== 'card').map(({ id }) => id))
+for (const scene of scenes) {
+  if (scene.companions?.some(({ sceneId }) => !reelScenes.has(sceneId))) {
+    throw new Error(`함께 사용할 장면을 찾을 수 없습니다. ${scene.id}`)
+  }
+}
 const reelNumbers = scenes.flatMap(({ legacyId, presets }) =>
   [legacyId, ...(presets ?? []).map((preset) => preset.legacyId)].filter((id) => id?.startsWith('R')))
 if (new Set(reelNumbers).size !== reelNumbers.length) throw new Error('겹치는 릴리컷 효과 번호가 있습니다.')

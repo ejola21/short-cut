@@ -19,6 +19,7 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
     const base = scene?.sfx
     const preset = scene?.presets?.find(({ id }) => id === item.presetId)?.sfx
+    if (Array.isArray(preset) && preset.length === 0) return []
     const fixed = (sfx: typeof base) => Array.isArray(sfx) ? sfx : sfx?.fixed ?? []
     const reference = [preset, base].find((sfx) => sfx && !Array.isArray(sfx))
     const defaultParams = Object.fromEntries(Object.entries(options ?? {}).map(([key, { default: value }]) => [key, value]))

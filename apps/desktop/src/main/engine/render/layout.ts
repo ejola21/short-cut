@@ -32,6 +32,16 @@ export function occupiedBoxes(placed: LayoutSpan[], range: Range) {
   }))
 }
 
+export function fixedTextSpans(plan: Plan, catalog: SceneCatalog): LayoutSpan[] {
+  const bands = new Map(catalog.scenes.map((scene) => [scene.id, scene.fixedTextBand]))
+  return plan.items.flatMap(({ sceneId, params, start, end }) => {
+    const band = bands.get(sceneId)
+    const limit = band && params[band.bottomParam]
+    if (typeof limit !== 'number' || limit <= safe.y) return []
+    return [{ start, end, box: { ...safe, height: Math.min(safe.y + safe.height, limit) - safe.y, scale: 1 } }]
+  })
+}
+
 export function headOnOutput(face: FaceBox, size: Size, crop?: CameraCrop, margin = 0.08): Rect {
   const { width, height } = size
   const horizontal = face.w * (0.5 + 0.20 + margin)
@@ -75,7 +85,7 @@ export function faceUnion(faces: (Rect | undefined)[], range: Range, fps: number
   return enclose(faces.slice(first, last).filter((face): face is Rect => !!face))
 }
 
-function freeBands(start: number, end: number, obstacles: Rect[]) {
+export function freeBands(start: number, end: number, obstacles: Rect[]) {
   if (end <= start) return [{ start, end: start }]
   let cursor = start
   const bands: Range[] = []
@@ -125,23 +135,25 @@ function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
 export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Transcript | undefined,
   faces: (Rect | undefined)[], fps: number, assigned?: Layouts) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
-  const entries = plan.items.map((item, index) => ({ item, index, scene: scenes.get(item.sceneId) }))
-    .filter(({ item, scene, index }) => item.layer === 'front' && scene?.layout && !assigned?.[index] &&
-      scene.presets?.find(({ id }) => id === item.presetId)?.layout !== false)
+  const entries = plan.items.flatMap((item, index) => {
+    const scene = scenes.get(item.sceneId)
+    const layout = layoutForItem(scene, item)
+    return item.layer === 'front' && scene && layout && !assigned?.[index] ? [{ item, index, scene, layout }] : []
+  })
   const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
     ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
   const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)
-  const placed = layouts.flatMap((spans) => spans ?? [])
+  const placed = [...fixedTextSpans(plan, catalog), ...layouts.flatMap((spans) => spans ?? [])]
   const warnings: string[] = []
-  for (const { item, index, scene } of ordered) {
+  for (const { item, index, scene, layout } of ordered) {
     const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]
     const spans = ranges.map(({ start, end }) => {
       const range = { start, end }
       const obstacle = faceUnion(faces, range, fps)
       const occupied = occupiedBoxes(placed, range)
-      const result = locate(obstacle, occupied, scene!.layout!, item.params.position)
+      const result = locate(obstacle, occupied, layout, item.params.position)
       if (result.warning) {
-        const warning = `얼굴이 커서 ${scene!.name} 장면이 얼굴과 겹칠 수 있어요`
+        const warning = `얼굴이 커서 ${scene.name} 장면이 얼굴과 겹칠 수 있어요`
         if (!warnings.includes(warning)) warnings.push(warning)
       }
       return { ...range, box: result.box }
@@ -150,4 +162,10 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
     placed.push(...spans)
   }
   return { layouts, warnings }
+}
+
+export function layoutForItem(scene: SceneCatalogEntry | undefined, item: PlanItem) {
+  if (scene?.presets?.find(({ id }) => id === item.presetId)?.layout === false) return undefined
+  const layout = scene?.layout
+  return layout && Object.entries(layout.when ?? {}).every(([key, value]) => item.params[key] === value) ? layout : undefined
 }

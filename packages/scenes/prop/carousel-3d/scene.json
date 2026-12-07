@@ -26,14 +26,26 @@
       "params": {
         "part": "back"
       },
-      "layer": "behind"
+      "layer": "behind",
+      "inherit": [
+        "count",
+        "size",
+        "turns",
+        "images"
+      ]
     },
     {
       "sceneId": "prop.carousel-3d",
       "params": {
         "part": "front"
       },
-      "layer": "front"
+      "layer": "front",
+      "inherit": [
+        "count",
+        "size",
+        "turns",
+        "images"
+      ]
     }
   ],
   "textSlots": [],

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.duotone",
+  "name": "듀오톤",
+  "description": "두 가지 색으로 화면을 물들이고 머리 뒤에 글자를 보여 줘요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "오늘의 표현",
+        "maxLength": 100
+      },
+      "color": {
+        "type": "string",
+        "default": "#181460",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "color2": {
+        "type": "string",
+        "default": "#ff80b0",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R106",
+  "filterNames": [
+    "hue",
+    "curves"
+  ],
+  "companions": [
+    {
+      "sceneId": "title.behind",
+      "layer": "behind",
+      "inherit": [
+        "text"
+      ],
+      "behindMask": "head"
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.duotone",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "오늘의 표현",
+          "color": "#181460",
+          "color2": "#ff80b0"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

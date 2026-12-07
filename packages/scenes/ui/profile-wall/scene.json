@@ -31,7 +31,15 @@
       "params": {
         "part": "front"
       },
-      "layer": "front"
+      "layer": "front",
+      "inherit": [
+        "name",
+        "label",
+        "sub",
+        "count",
+        "images",
+        "pos"
+      ]
     }
   ],
   "textSlots": [

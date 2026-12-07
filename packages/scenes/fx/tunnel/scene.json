@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.tunnel",
+  "name": "터널",
+  "description": "사람은 그대로 두고 방이 빙글 돌며 터널처럼 깊어져요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 3,
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "behind",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "ratio": {
+        "type": "number",
+        "default": 0.62,
+        "minimum": 0.35,
+        "maximum": 0.85
+      },
+      "speed": {
+        "type": "number",
+        "default": 0.8,
+        "minimum": 0.1,
+        "maximum": 3
+      },
+      "spin": {
+        "type": "number",
+        "default": 10,
+        "minimum": -40,
+        "maximum": 40
+      },
+      "mode": {
+        "enum": [
+          "tunnel",
+          "soft"
+        ],
+        "default": "tunnel"
+      },
+      "blur": {
+        "type": "number",
+        "default": 0.006,
+        "minimum": 0,
+        "maximum": 0.04
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R20",
+  "stills": [
+    {
+      "at": "start"
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.tunnel",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "ratio": 0.62,
+          "speed": 0.8,
+          "spin": 10,
+          "mode": "tunnel",
+          "blur": 0.006
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.5
+}

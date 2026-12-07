@@ -27,7 +27,13 @@
       "params": {
         "part": "front"
       },
-      "layer": "front"
+      "layer": "front",
+      "inherit": [
+        "count",
+        "size",
+        "speed",
+        "images"
+      ]
     }
   ],
   "textSlots": [],

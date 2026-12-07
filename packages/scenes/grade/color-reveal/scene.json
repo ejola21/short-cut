@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.color-reveal",
+  "name": "색 퍼짐",
+  "description": "흑백 화면에서 얼굴을 중심으로 색이 둥글게 퍼져요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 2,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "speed": {
+        "type": "number",
+        "default": 1.2,
+        "minimum": 0.18,
+        "maximum": 5
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R105",
+  "filterNames": [
+    "hue",
+    "curves"
+  ],
+  "sfx": {
+    "reelycut": "color-reveal"
+  },
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.color-reveal",
+        "start": 0,
+        "end": 2,
+        "layer": "front",
+        "params": {
+          "speed": 1.2
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.3
+}

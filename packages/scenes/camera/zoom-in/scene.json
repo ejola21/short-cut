@@ -17,24 +17,106 @@
     "properties": {
       "scale": {
         "type": "number",
-        "minimum": 1,
+        "minimum": 0.25,
         "maximum": 4,
         "default": 1.5
       },
-      "rampSec": { "type": "number", "minimum": 0.6, "default": 0.6 }
+      "rampSec": {
+        "type": "number",
+        "minimum": 0.6,
+        "default": 0.6
+      },
+      "focus": {
+        "enum": [
+          "face"
+        ]
+      },
+      "hold": {
+        "type": "boolean"
+      },
+      "motion": {
+        "enum": [
+          "slow",
+          "headline",
+          "broll",
+          "reel",
+          "grid"
+        ]
+      },
+      "height": {
+        "type": "number",
+        "minimum": 0.22,
+        "maximum": 0.48
+      },
+      "push": {
+        "type": "number",
+        "minimum": 0.2,
+        "maximum": 1
+      }
     },
     "additionalProperties": false
   },
-  "sfx": [{ "at": "start", "sound": "whoosh-fast", "gain": 0.35 }],
+  "sfx": [
+    {
+      "at": "start",
+      "sound": "whoosh-fast",
+      "gain": 0.35
+    }
+  ],
   "license": "own",
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",
-    "output": {"width": 1080, "height": 1920},
-    "source": {"kind": "analysis", "path": "sample.mp4", "durationSec": 3.4},
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
     "seed": 42,
     "sfx": false,
-    "items": [{"id": "sample", "sceneId": "camera.zoom-in", "start": 0, "end": 3.4, "layer": "front", "params": {"scale": 1.5, "rampSec": 0.6}}]
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "camera.zoom-in",
+        "start": 0,
+        "end": 3.4,
+        "layer": "front",
+        "params": {
+          "scale": 1.5,
+          "rampSec": 0.6
+        }
+      }
+    ]
   },
-  "sampleAt": 1.55
+  "sampleAt": 1.55,
+  "presets": [
+    {
+      "id": "slow",
+      "legacyId": "R42",
+      "name": "느린 푸시인",
+      "options": {
+        "motion": "slow",
+        "scale": 1.6,
+        "focus": "face",
+        "hold": true
+      },
+      "sfx": [],
+      "defaultDuration": "end"
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "fx.tunnel",
+      "params": {
+        "mode": "soft"
+      },
+      "when": {
+        "motion": "slow"
+      }
+    }
+  ]
 }
