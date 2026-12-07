@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.wave-trim",
+  "name": "무음 잘라내기",
+  "description": "소리가 없는 구간이 줄면서 가운데 파형만 남아요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "behindMask": "head",
+  "legacyId": "R48",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.wave-trim",
+        "start": 0,
+        "end": 3.4,
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.58
+}

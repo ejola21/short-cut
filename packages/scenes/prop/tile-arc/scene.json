@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.tile-arc",
+  "name": "번호 타일",
+  "description": "번호가 붙은 항목을 머리 위에 부채꼴로 펼쳐요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "behindMask": "head",
+  "legacyId": "R02",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "표현|예문|발음|가이드",
+        "title": "화면 글자"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.11,
+        "maximum": 0.23,
+        "default": 0.19
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.tile-arc",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "표현|예문|발음|가이드",
+          "size": 0.19
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

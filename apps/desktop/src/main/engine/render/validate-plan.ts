@@ -87,9 +87,11 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warn('목록에 없어 건너뛰었습니다.')
       return false
     }
-    if (item.presetId) {
-      const preset = scene.presets?.find(({ id }) => id === item.presetId)
-      if (!preset) throw invalidInput('장면의 모양을 확인해 주세요.')
+    const preset = item.presetId ? scene.presets?.find(({ id }) => id === item.presetId) :
+      scene.presets?.find(({ options }) => typeof options?.look === 'string' && options.look === item.params.look)
+    if (item.presetId && !preset) throw invalidInput('장면의 모양을 확인해 주세요.')
+    if (preset) {
+      item.presetId = preset.id
       item.params = { ...(preset.options ?? preset.params), ...item.params }
     }
     if (!normalizeOptions(item, scene, warn, soundIds)) {
@@ -116,18 +118,20 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
     if (item.speed === 'fast' && (scene.kind !== 'camera' || !scene.uses.includes('hook') || end - start > 2 + 1e-9)) {
       throw invalidInput('빠른 확대는 2초 이하의 도입 장면에만 쓸 수 있어요.')
     }
-    if (scene.stills) item.stills ??= scene.stills
+    const needs = preset?.needs ?? scene.needs
+    const defaultStills = preset?.stills ?? scene.stills
+    if (defaultStills) item.stills ??= defaultStills
     const stills = item.stills
-    if (stills && (!scene.needs.includes('stills') || stills.some(({ at, count = 1, spread = 0 }) => {
+    if (stills && (!needs.includes('stills') || stills.some(({ at, count = 1, spread = 0 }) => {
       const offset = at === 'end' ? end - start : typeof at === 'number' ? at : 0
       return (at === undefined && (count < 2 || spread > 0)) || offset + spread > end - start + 1e-9
     }))) throw invalidInput('장면에서 쓸 정지 화면의 시각을 확인해 주세요.')
-    const missing = scene.needs.filter((need) => need !== 'stills' && !analysis[need])
+    const missing = needs.filter((need) => need !== 'stills' && !analysis[need] && !preset?.needs)
     if (missing.length) {
       warn(`${missing.map((need) => need === 'transcript' ? '대본' : '얼굴 추적').join('·')} 결과가 없어 건너뛰었습니다.`)
       return false
     }
-    item.layer ??= scene.layerHint
+    item.layer = preset?.layer ?? item.layer ?? scene.layerHint
     if (layoutForItem(scene, item)?.behindPosition === 'top') {
       if (analysis.mask === false) {
         warn('머리 가림 자료가 없어 글자를 숨겼습니다.')
@@ -149,6 +153,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
   plan.items = plan.items.flatMap((item, itemIndex, items) => {
     const linked = (scenes.get(item.sceneId)?.companions ?? []).flatMap((link, index) => {
       if (Object.entries(link.when ?? {}).some(([key, value]) => item.params[key] !== value)) return []
+      if (!link.when && link.sceneId === item.sceneId && item.params.part !== undefined) return []
       const scene = scenes.get(link.sceneId)
       if (!scene || scene.kind === 'card') return []
       const start = item.start + (link.start ?? 0)
@@ -167,6 +172,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       occupied.add(id)
       const companion: PlanItem = { id, sceneId: scene.id, start, end, layer,
         ...(layer === 'behind' && link.behindMask && { behindMask: link.behindMask }),
+        ...(link.sceneId === item.sceneId && item.stills && { stills: item.stills }),
         params: { ...defaults, ...link.params, ...inherited, sfx: false } }
       return validateItem(companion) ? [companion] : []
     })

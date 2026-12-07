@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.share-sheet",
+  "name": "공유 시트",
+  "description": "공유 시트가 올라오고 링크 복사 확인이 떠요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "cta"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "legacyId": "R90",
+  "sfx": {
+    "reelycut": "share-sheet"
+  },
+  "textSlots": [
+    "text",
+    "apps"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "링크 복사됨",
+        "title": "화면 글자"
+      },
+      "apps": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "💬 메시지|📷 인스타|🟡 카톡|✈️ 텔레",
+        "title": "공유할 앱"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.share-sheet",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "링크 복사됨",
+          "apps": "💬 메시지|📷 인스타|🟡 카톡|✈️ 텔레"
+        }
+      }
+    ]
+  },
+  "sampleAt": 2.45
+}

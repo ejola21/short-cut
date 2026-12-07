@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.card-pile",
+  "name": "릴스 카드 쌓기",
+  "description": "내 영상에서 고른 장면들이 머리 뒤에 차곡차곡 쌓여요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "behind",
+  "behindMask": "head",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "presets": [
+    {
+      "id": "pile",
+      "name": "릴스 쌓기",
+      "legacyId": "R01",
+      "options": {
+        "look": "pile"
+      }
+    },
+    {
+      "id": "fan",
+      "name": "릴스 부채",
+      "legacyId": "R51",
+      "options": {
+        "look": "fan"
+      }
+    }
+  ],
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "look": {
+        "type": "string",
+        "enum": [
+          "pile",
+          "fan"
+        ],
+        "default": "pile"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 0.52,
+        "default": 0.34
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 16,
+        "default": 13
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.card-pile",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "look": "pile",
+          "size": 0.34,
+          "count": 13
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

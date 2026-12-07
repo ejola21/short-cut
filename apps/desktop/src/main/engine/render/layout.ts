@@ -165,6 +165,7 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
 }
 
 export function layoutForItem(scene: SceneCatalogEntry | undefined, item: PlanItem) {
+  if (scene?.presets?.find(({ id }) => id === item.presetId)?.layout === false) return undefined
   const layout = scene?.layout
   return layout && Object.entries(layout.when ?? {}).every(([key, value]) => item.params[key] === value) ? layout : undefined
 }

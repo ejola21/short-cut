@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "ui.checklist",
-  "legacyId": "R11",
   "name": "할 일 카드",
   "description": "머리 옆에 할 일 카드가 뜨고 한 줄씩 체크돼요.",
   "kind": "overlay",
@@ -24,12 +23,31 @@
       "title": {
         "type": "string",
         "default": "받는 법",
-        "maxLength": 40
+        "maxLength": 40,
+        "title": "제목"
       },
       "text": {
         "type": "string",
         "default": "팔로우|댓글에 '폰트'|DM 확인",
-        "maxLength": 250
+        "maxLength": 250,
+        "title": "화면 글자"
+      },
+      "look": {
+        "type": "string",
+        "enum": [
+          "card",
+          "tasks"
+        ],
+        "default": "card"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
       }
     },
     "additionalProperties": false
@@ -59,10 +77,42 @@
         "end": 3,
         "params": {
           "title": "받는 법",
-          "text": "팔로우|댓글에 '폰트'|DM 확인"
+          "text": "팔로우|댓글에 '폰트'|DM 확인",
+          "look": "card"
         }
       }
     ]
   },
-  "sampleAt": 1.25
+  "sampleAt": 1.25,
+  "presets": [
+    {
+      "id": "card",
+      "name": "할 일 카드",
+      "legacyId": "R11",
+      "options": {
+        "look": "card"
+      }
+    },
+    {
+      "id": "tasks",
+      "name": "작업 체크리스트",
+      "legacyId": "R34",
+      "options": {
+        "look": "tasks",
+        "title": "연습 자료를 준비하는 중",
+        "text": "일상 표현 100개::예문|따라 읽기::발음|가이드 PDF::12쪽"
+      },
+      "layer": "front"
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "grade.warm",
+      "params": {},
+      "layer": "front",
+      "when": {
+        "look": "tasks"
+      }
+    }
+  ]
 }

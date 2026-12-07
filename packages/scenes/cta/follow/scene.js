@@ -1,6 +1,8 @@
 import { bottom, entrance, panel } from '../../_kit/panel.mjs'
+import { followCard } from './profile-card.mjs'
 
 export function create(root, ctx) {
+  if (ctx.params.look === 'card') return followCard(root, ctx)
   const follow = panel(root, ctx, { y: bottom, height: 330, boxed: true })
   const pointer = document.createElement('div')
   pointer.style.color = 'var(--sc-accent)'

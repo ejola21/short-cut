@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.story-bar",
+  "name": "스토리 바",
+  "description": "프로필 옆에 스토리 진행 막대와 올린 시간이 나와요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "front",
+  "legacyId": "R94",
+  "stills": [
+    {
+      "at": "start",
+      "crop": "face"
+    }
+  ],
+  "sfx": {
+    "reelycut": "story-bar"
+  },
+  "textSlots": [
+    "text",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 100,
+        "default": "@내계정",
+        "title": "화면 글자"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 80,
+        "default": "방금",
+        "title": "보조 글자"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "default": 5
+      },
+      "at": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 11,
+        "default": 2
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.story-bar",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "@내계정",
+          "sub": "방금",
+          "count": 5,
+          "at": 2
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

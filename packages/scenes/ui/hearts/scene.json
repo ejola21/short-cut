@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.hearts",
+  "name": "하트 폭발",
+  "description": "화면 오른쪽 안쪽에서 하트가 위로 떠올라요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "legacyId": "R95",
+  "sfx": {
+    "reelycut": "like-burst"
+  },
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "speed": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 6
+      },
+      "x": {
+        "type": "number",
+        "minimum": 0.25,
+        "maximum": 0.9,
+        "default": 0.86
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.hearts",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "speed": 6,
+          "x": 0.86
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

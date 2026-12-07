@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.progress",
+  "name": "다운로드 진행",
+  "description": "다운로드 막대나 로딩 표시가 완료 체크로 바뀌어요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "presets": [
+    {
+      "id": "bar",
+      "name": "다운로드 막대",
+      "legacyId": "R80",
+      "options": {
+        "look": "bar"
+      },
+      "sfx": {
+        "reelycut": "download-bar"
+      }
+    },
+    {
+      "id": "spinner",
+      "name": "로딩 후 완료",
+      "legacyId": "R96",
+      "options": {
+        "look": "spinner",
+        "text": "자료 묶는 중…"
+      },
+      "sfx": {
+        "reelycut": "spinner-done"
+      }
+    }
+  ],
+  "textSlots": [
+    "text",
+    "sub",
+    "to"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "look": {
+        "type": "string",
+        "enum": [
+          "bar",
+          "spinner"
+        ],
+        "default": "bar"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "영어표현_연습자료.zip",
+        "title": "화면 글자"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "48MB",
+        "title": "보조 글자"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 80,
+        "default": "준비 완료",
+        "title": "완료 글자"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.progress",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "look": "bar",
+          "text": "영어표현_연습자료.zip",
+          "sub": "48MB",
+          "to": "준비 완료"
+        }
+      }
+    ]
+  },
+  "sampleAt": 2.45,
+  "sfx": {
+    "reelycut": "download-bar"
+  }
+}

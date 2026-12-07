@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.badge",
+  "name": "알림 배지",
+  "description": "앱 그림 위의 빨간 알림 숫자가 점점 올라가요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "legacyId": "R88",
+  "sfx": {
+    "reelycut": "notif-badge"
+  },
+  "textSlots": [
+    "text",
+    "to"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "댓글 알림",
+        "title": "화면 글자"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 25,
+        "default": "1027",
+        "title": "목표 숫자"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.11,
+        "maximum": 0.32,
+        "default": 0.22
+      },
+      "side": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.badge",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "댓글 알림",
+          "to": "1027",
+          "size": 0.22
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}
