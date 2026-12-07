@@ -84,7 +84,7 @@ app.whenReady().then(async () => {
     const overlays = compositor.catalog.scenes.filter(({ kind, category }) => kind === 'overlay' && category !== 'motion')
     assert.ok(overlays.length)
     async function capture(scene, time, checkBounds = false, bitmapOnly = false) {
-      await compositor.seek(time, scene.layerHint)
+      await compositor.seek(time, scene.layerHint === 'behind' && scene.behindMask === 'head' ? 'head' : scene.layerHint)
       await compositor.window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
       const image = await compositor.window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })
       assert.deepEqual(image.getSize(), output)

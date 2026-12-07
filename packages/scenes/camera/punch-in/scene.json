@@ -6,7 +6,8 @@
   "kind": "camera",
   "category": "camera",
   "uses": [
-    "proof"
+    "proof",
+    "hook"
   ],
   "defaultDuration": 2.4,
   "needs": [],
@@ -23,9 +24,12 @@
       },
       "rampSec": {
         "type": "number",
-        "minimum": 0.3,
+        "minimum": 0.18,
         "maximum": 5,
         "default": 0.3
+      },
+      "speed": {
+        "const": "fast"
       }
     },
     "additionalProperties": false
@@ -66,5 +70,20 @@
       }
     ]
   },
-  "sampleAt": 1.2
+  "sampleAt": 1.2,
+  "presets": [
+    {
+      "id": "fast",
+      "name": "빠르게 가까워지는 화면",
+      "legacyId": "R05",
+      "options": {
+        "speed": "fast",
+        "scale": 1.45,
+        "rampSec": 0.18
+      },
+      "sfx": {
+        "reelycut": "lean-in"
+      }
+    }
+  ]
 }

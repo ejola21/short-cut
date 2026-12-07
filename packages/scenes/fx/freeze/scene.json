@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.freeze",
+  "legacyId": "R14",
+  "name": "정지 화면과 화살표",
+  "description": "화면을 잠깐 멈추고 화살표로 시선을 끌어요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 2.5,
+  "needs": [
+    "stills",
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "여기",
+        "maxLength": 60
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "stills": [
+    {
+      "at": "start"
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.5
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.freeze",
+        "start": 0,
+        "end": 2.5,
+        "params": {
+          "text": "여기"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.25
+}
