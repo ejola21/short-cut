@@ -2,7 +2,7 @@
 title: "쇼트컷 0.2 — 남은 릴리컷 기능과 설치 파일"
 status: decided
 created: "2026-12-07"
-sources: ["effects-map.md", "composer-exposure.md", "화면 설계 https://claude.ai/artifact/FC45EfNJoVQVrc7xRRVJzQ (사용자 검토 2026-12-07)"]
+sources: ["effects-map.md", "composer-exposure.md", "docs/design/screen-0.2.html (화면 설계, 사용자 검토 2026-12-07)"]
 ---
 
 # 쇼트컷 0.2 — 남은 릴리컷 기능과 설치 파일
