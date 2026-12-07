@@ -1,5 +1,5 @@
 import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry, Track, Transcript } from '@short-cut/schema'
-import { makeChunks, transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
+import { makeChunks, timedCaptionChunks, transcriptWindow } from '../../../../../../packages/scenes/_kit/captions.mjs'
 import { safeArea } from '../../../../../../packages/scenes/_kit/safe-area.mjs'
 import type { cameraCrop } from './camera.ts'
 
@@ -104,9 +104,11 @@ function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<Sce
   const order: readonly ('top' | 'bottom')[] = fixed ? [fixed] : size.bandOrder ?? ['top', 'bottom']
   const candidates = order.flatMap((side) =>
     bands[side].map((band) => ({ ...band, side })))
-  const fit = candidates.find((band) => band.end - band.start + 1e-9 >= preferred)
+  const fit = candidates.find((band) => band.end - band.start + 1e-9 >=
+    preferred * (size.fitPreferredBand && band.side === order[0] ? size.minScale : 1))
   const band = fit ?? candidates.reduce((a, b) => b.end - b.start > a.end - a.start ? b : a)
-  const scale = fit ? 1 : Math.max(size.minScale, (band.end - band.start) / preferred)
+  const available = band.end - band.start
+  const scale = available + 1e-9 >= preferred ? 1 : Math.max(size.minScale, available / preferred)
   const height = preferred * scale
   const y = Math.max(safe.y, Math.min(bottom(safe) - height, band.side === 'top' ? band.start : band.end - height))
   const box = { x: safe.x, y, width: safe.width, height, scale }
@@ -118,7 +120,9 @@ function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
   const limit = typeof item.params.wordsPerChunk === 'number' ? item.params.wordsPerChunk : 3
   const chunks = item.sceneId === 'caption.dual'
     ? parts.segments.filter((segment: { language?: string }) => segment.language === 'en')
-    : makeChunks(parts.words, limit)
+    : item.sceneId === 'caption.pop' && typeof item.params.maxChars === 'number'
+      ? timedCaptionChunks(parts.segments, item.params.maxChars)
+      : makeChunks(parts.words, limit)
   return chunks.map(({ start, end }: Range) => ({ start: item.start + start, end: Math.min(item.end, item.start + end) }))
 }
 

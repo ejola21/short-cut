@@ -1,4 +1,4 @@
-const supported = new Set(['1f525', '2705', '1f381', '1f4ac', '1f447', '2b50', '1f4e9', '1f441', '2764'])
+const supported = new Set(['1f525', '2705', '1f381', '1f4ac', '1f447', '2b50', '1f4e9', '1f441', '2764', '1f680'])
 const emojiPattern = /\p{RGI_Emoji}|[\u2764\u{1f441}]/gv
 const code = (emoji) => Array.from(emoji.replaceAll('\uFE0F', ''), (char) => char.codePointAt(0).toString(16)).join('-')
 

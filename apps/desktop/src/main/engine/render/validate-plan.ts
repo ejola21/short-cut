@@ -86,8 +86,8 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warn('목록에 없어 건너뛰었습니다.')
       return false
     }
+    const preset = item.presetId ? scene.presets?.find(({ id }) => id === item.presetId) : undefined
     if (item.presetId) {
-      const preset = scene.presets?.find(({ id }) => id === item.presetId)
       if (!preset) throw invalidInput('장면의 모양을 확인해 주세요.')
       item.params = { ...(preset.options ?? preset.params), ...item.params }
     }
@@ -127,7 +127,8 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       return false
     }
     item.layer ??= scene.layerHint
-    if (item.layer === 'behind' && scene.behindMask) item.behindMask ??= scene.behindMask
+    const behindMask = preset?.behindMask ?? scene.behindMask
+    if (item.layer === 'behind' && behindMask) item.behindMask ??= behindMask
     if (item.layer === 'behind' && analysis.mask === false) {
       item.layer = 'front'
       delete item.behindMask

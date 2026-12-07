@@ -196,7 +196,8 @@ if (hasKit) {
     if (!file.endsWith('.mjs')) continue
     const source = await readFile(join(kit, file), 'utf8')
     checkSceneGlyphs(source, `_kit/${file}`)
-    if (forbiddenJs.some((pattern) => pattern.test(source))) throw new Error(`장면 도구 모음에 금지 API가 있습니다. ${file}`)
+    const networkSource = source.replaceAll('"http://www.w3.org/2000/svg"', '""')
+    if (forbiddenJs.some((pattern) => pattern.test(networkSource))) throw new Error(`장면 도구 모음에 금지 API가 있습니다. ${file}`)
   }
   await cp(kit, join(output, '_kit'), { recursive: true })
 }

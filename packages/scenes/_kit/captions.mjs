@@ -90,6 +90,33 @@ export function captionEmphasis(params) {
   return (text) => emphasis.has(wordKey(text)) || (autoLatin && latin.test(text))
 }
 
+export function timedCaptionEmphasis(params) {
+  const normalize = (text) => text.replace(/[\s.,!?…'"()\-]/gu, '').toLowerCase()
+  const keys = (params.emphasis ?? []).map(normalize).filter(Boolean)
+  return (text) => keys.some((key) => normalize(text).includes(key))
+}
+
+export function timedCaptionChunks(segments, maxChars) {
+  const chunks = []
+  for (const segment of segments) {
+    let part
+    let length = 0
+    for (const word of segment.words) {
+      const size = [...word.text].length
+      if (!part || length + size > maxChars || word.start - part.end > 0.3 + 1e-9 ||
+          /[.?!,]$/u.test(part.words.at(-1).text)) {
+        part = { start: word.start - 0.05, end: word.end, words: [] }
+        chunks.push(part)
+        length = 0
+      }
+      part.words.push(word)
+      part.end = word.end
+      length += size
+    }
+  }
+  return chunks.map((chunk, i) => ({ ...chunk, end: Math.min(chunk.end + 0.3, (chunks[i + 1]?.words[0].start ?? Infinity) - 0.02) }))
+}
+
 export function transcriptWindow(transcript, { start, end }) {
   const clip = (entry) => ({
     ...entry, start: Math.max(start, entry.start) - start, end: Math.min(end, entry.end) - start,

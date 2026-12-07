@@ -162,13 +162,16 @@ export function replaceScene(plan: Plan, scene: SceneCatalogEntry, id?: string, 
     .filter(([, value]) => Object.hasOwn(value, 'default')).map(([key, value]) => [key, structuredClone(value.default)]))
   const start = original?.start ?? placement?.start ?? 0
   const fast = scene.speed ?? (preset?.speed === 'fast' ? 'fast' as const : undefined)
-  const end = scene.defaultDuration === 'end' ? (plan.source.kind === 'graphic'
+  const selectedPreset = scene.presets?.find(({ id }) => id === presetId)
+  const defaultDuration = selectedPreset?.defaultDuration ?? scene.defaultDuration
+  const behindMask = selectedPreset?.behindMask ?? scene.behindMask
+  const end = defaultDuration === 'end' ? (plan.source.kind === 'graphic'
     ? Math.min(plan.source.durationSec, start + 3) : plan.source.durationSec)
-    : original?.end ?? placement?.end ?? Math.min(plan.source.durationSec, start + (scene.defaultDuration ?? 2.5))
+    : original?.end ?? placement?.end ?? Math.min(plan.source.durationSec, start + (defaultDuration ?? 2.5))
   const item = { id: original?.id ?? crypto.randomUUID(), sceneId: scene.id, start,
     end: fast ? Math.min(end, start + 1.5) : end, layer: scene.layerHint,
     ...(presetId && { presetId }), ...(fast && { speed: fast }),
-    ...(scene.behindMask && { behindMask: scene.behindMask }), ...(scene.stills && { stills: scene.stills }),
+    ...(behindMask && { behindMask }), ...(scene.stills && { stills: scene.stills }),
     params: { ...params, ...structuredClone(preset) } }
   return { ...plan, items: original ? plan.items.map((entry) => entry.id === id ? item : entry) : [...plan.items, item] }
 }
