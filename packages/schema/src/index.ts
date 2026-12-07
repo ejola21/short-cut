@@ -135,7 +135,8 @@ export interface StillRequest {
   crop?: 'face'
 }
 export type SceneSfx = SceneSoundCue[] | { reelycut: string; fixed?: SceneSoundCue[] }
-export type ScenePreset = { id: string; name?: string; still?: string; sfx?: SceneSfx } & (
+export type ScenePreset = { id: string; name?: string; still?: string; sfx?: SceneSfx; layer?: SceneLayer;
+  layout?: false; defaultDuration?: number | 'end'; needs?: SceneNeed[]; stills?: StillRequest[] } & (
   { legacyId: string; options: Record<string, unknown>; params?: never } |
   { legacyId?: never; options?: never; params: Record<string, unknown> }
 )
@@ -174,6 +175,14 @@ export interface SceneCatalogEntry {
   speed?: 'fast'
   stills?: StillRequest[]
   textSlots: string[]
+  stillFallback?: 'broll'
+  companions?: {
+    sceneId: string
+    params: Record<string, unknown>
+    layer: SceneLayer
+    behindMask?: BehindMask
+    when?: { param: string; equals: string }
+  }[]
   options: Record<string, unknown>
   license: string
   directory: string

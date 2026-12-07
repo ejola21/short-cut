@@ -59,7 +59,8 @@ export async function resolveBehind(
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.flatMap((item, index) => {
     const scene = scenes.get(item.sceneId)
-    return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout }] : []
+    return item.layer === 'behind' && scene?.layout && scene.presets?.find(({ id }) => id === item.presetId)?.layout !== false
+      ? [{ item, index, size: scene.layout }] : []
   })
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
   if (!entries.length || !maskFile) return { warnings: [], decisions }

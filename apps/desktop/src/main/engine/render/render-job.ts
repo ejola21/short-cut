@@ -75,6 +75,26 @@ export async function prepareComposite(
     durationSec: duration, transcript: Boolean(transcript), track: Boolean(track), mask: Boolean(hasMask),
   })
   const plan = withLookOpening(validated.plan)
+  const scenes = new Map(dependencies.catalog.scenes.map((scene) => [scene.id, scene]))
+  const usedIds = new Set(plan.items.map(({ id }) => id))
+  plan.items = plan.items.flatMap((item) => {
+    // Explicit parts support plans that already supply both layers.
+    if (item.params.part !== undefined) return [item]
+    const companions = scenes.get(item.sceneId)?.companions ?? []
+    return [item, ...companions.flatMap((companion, index) => {
+      const { sceneId, layer, behindMask, when } = companion
+      const scene = scenes.get(sceneId)
+      if (!scene || (when && item.params[when.param] !== when.equals)) return []
+      let id = `${item.id}-companion-${index + 1}`
+      while (usedIds.has(id)) id += '-'
+      usedIds.add(id)
+      const params = sceneId === item.sceneId ? { ...item.params, ...companion.params, sfx: false } : companion.params
+      return [{ id, sceneId, start: item.start, end: item.end, layer: hasMask ? layer : 'front' as const,
+        ...(layer === 'behind' && behindMask && hasMask && { behindMask }),
+        ...(sceneId === item.sceneId && item.stills && { stills: item.stills }),
+        params }]
+    })]
+  })
   if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
   const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx)
   return {

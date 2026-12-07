@@ -38,6 +38,23 @@
     "behindMask": { "enum": ["person", "head"] },
     "speed": { "const": "fast" },
     "stills": { "$ref": "plan.schema.json#/definitions/stills" },
+    "stillFallback": { "const": "broll" },
+    "companions": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["sceneId", "params", "layer"],
+        "properties": {
+          "sceneId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$" },
+          "params": { "type": "object" },
+          "layer": { "enum": ["front", "behind"] },
+          "behindMask": { "enum": ["person", "head"] },
+          "when": {
+            "type": "object", "additionalProperties": false, "required": ["param", "equals"],
+            "properties": { "param": { "type": "string" }, "equals": { "type": "string" } }
+          }
+        }
+      }
+    },
     "textSlots": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
     "options": { "type": "object", "required": ["type"], "properties": { "type": { "const": "object" } } },
     "layout": {
@@ -70,6 +87,11 @@
           "name": { "type": "string", "minLength": 1 },
           "params": { "type": "object" },
           "options": { "type": "object" },
+          "layer": { "enum": ["front", "behind"] },
+          "layout": { "const": false },
+          "defaultDuration": { "anyOf": [{ "const": "end" }, { "type": "number", "exclusiveMinimum": 0 }] },
+          "needs": { "type": "array", "uniqueItems": true, "items": { "enum": ["track", "stills"] } },
+          "stills": { "$ref": "plan.schema.json#/definitions/stills" },
           "legacyId": { "type": "string", "pattern": "^R(?:0[1-9]|[1-9][0-9]|1[01][0-9])$" },
           "sfx": { "$ref": "#/definitions/sfx" }
         }

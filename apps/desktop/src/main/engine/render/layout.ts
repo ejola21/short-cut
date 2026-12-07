@@ -126,7 +126,8 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
   faces: (Rect | undefined)[], fps: number, assigned?: Layouts) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.map((item, index) => ({ item, index, scene: scenes.get(item.sceneId) }))
-    .filter(({ item, scene, index }) => item.layer === 'front' && scene?.layout && !assigned?.[index])
+    .filter(({ item, scene, index }) => item.layer === 'front' && scene?.layout && !assigned?.[index] &&
+      scene.presets?.find(({ id }) => id === item.presetId)?.layout !== false)
   const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
     ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
   const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)

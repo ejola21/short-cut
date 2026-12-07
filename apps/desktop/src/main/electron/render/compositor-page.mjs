@@ -48,6 +48,7 @@ async function setup({ plan, catalog, transcript, track }) {
   const warningByIndex = []
   const loaded = await Promise.all(overlay.map(async ({ item, spans }, index) => {
     const scene = manifests.get(item.sceneId)
+    const needs = scene.presets?.find(({ id }) => id === item.presetId)?.needs ?? scene.needs
     const host = document.createElement('div')
     host.className = 'item'
     // Motion graphics measure their fixed-size artwork while it is laid out.
@@ -89,13 +90,13 @@ async function setup({ plan, catalog, transcript, track }) {
           start: item.start,
           hookEnd: Math.min(7, transcript?.segments.find(({ end }) => end >= 3)?.end ?? 5),
           cardGallery: plan.cardGallery,
-          ...(scene.needs.includes('stills') && { stills: Object.freeze(plan.stills && Object.hasOwn(plan.stills, item.id) ? plan.stills[item.id] : []) }),
+          ...(needs.includes('stills') && { stills: Object.freeze(plan.stills && Object.hasOwn(plan.stills, item.id) ? plan.stills[item.id] : []) }),
           size: { width: plan.output.width, height: plan.output.height },
           duration: item.end - item.start,
           seed,
           random: (index) => randomAt(seed, index),
           transcript: scene.needs.includes('transcript') ? transcriptWindow(transcript, item) : undefined,
-          face: (t) => scene.needs.includes('track') ? smoothedFace(track, item.start + t) : null,
+          face: (t) => needs.includes('track') ? smoothedFace(track, item.start + t) : null,
           assetUrl(path) {
             const url = new URL(path, base)
             if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
