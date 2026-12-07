@@ -1,4 +1,5 @@
 import Ajv from 'ajv'
+import { unsupportedEmoji } from '../../../../../../packages/scenes/_kit/emoji/index.mjs'
 import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import schema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 import { invalidInput } from '../errors.ts'
@@ -10,6 +11,16 @@ const minDuration = 0.15
 const tooShort = ({ start, end }: PlanItem) => end <= start || end - start + 1e-9 < minDuration
 export function snapPlanEnd(end: number, duration: number, fps = 30) {
   return Math.abs(end - duration) <= 1 / fps + 1e-9 ? duration : end
+}
+
+function slotValues(value: unknown, slots: string[]): string[] {
+  if (!slots.length) return typeof value === 'string' ? [value] : []
+  if (!value || typeof value !== 'object') return []
+  const [key, ...rest] = slots
+  const fields = value as Record<string, unknown>
+  if (!key.endsWith('[]')) return slotValues(fields[key], rest)
+  const entries = fields[key.slice(0, -2)]
+  return Array.isArray(entries) ? entries.flatMap((entry) => slotValues(entry, rest)) : []
 }
 
 export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean; mask?: boolean }
@@ -75,6 +86,11 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warn('목록에 없어 건너뛰었습니다.')
       return false
     }
+    if (item.presetId) {
+      const preset = scene.presets?.find(({ id }) => id === item.presetId)
+      if (!preset) throw invalidInput('장면의 모양을 확인해 주세요.')
+      item.params = { ...(preset.options ?? preset.params), ...item.params }
+    }
     if (!normalizeOptions(item, scene, warn, soundIds)) {
       warn('필요한 옵션을 채우지 못해 건너뛰었습니다.')
       return false
@@ -89,14 +105,32 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warn('시간이 뒤집혔거나 0.15초보다 짧아 건너뛰었습니다.')
       return false
     }
-    const missing = scene.needs.filter((need) => !analysis[need])
+    for (const slot of scene.textSlots ?? []) {
+      if (slotValues(item.params, slot.split('.')).some((value) => unsupportedEmoji(value).length)) {
+        warn('지원하지 않는 이모지가 있어요.')
+      }
+    }
+    const speed = scene.speed ?? (item.params.speed === 'fast' ? 'fast' : undefined)
+    if (speed) item.speed ??= speed
+    if (item.speed === 'fast' && (scene.kind !== 'camera' || !scene.uses.includes('hook') || end - start > 2 + 1e-9)) {
+      throw invalidInput('빠른 확대는 2초 이하의 도입 장면에만 쓸 수 있어요.')
+    }
+    if (scene.stills) item.stills ??= scene.stills
+    const stills = item.stills
+    if (stills && (!scene.needs.includes('stills') || stills.some(({ at, count = 1, spread = 0 }) => {
+      const offset = at === 'end' ? end - start : typeof at === 'number' ? at : 0
+      return (at === undefined && (count < 2 || spread > 0)) || offset + spread > end - start + 1e-9
+    }))) throw invalidInput('장면에서 쓸 정지 화면의 시각을 확인해 주세요.')
+    const missing = scene.needs.filter((need) => need !== 'stills' && !analysis[need])
     if (missing.length) {
       warn(`${missing.map((need) => need === 'transcript' ? '대본' : '얼굴 추적').join('·')} 결과가 없어 건너뛰었습니다.`)
       return false
     }
     item.layer ??= scene.layerHint
+    if (item.layer === 'behind' && scene.behindMask) item.behindMask ??= scene.behindMask
     if (item.layer === 'behind' && analysis.mask === false) {
       item.layer = 'front'
+      delete item.behindMask
       warnings.push('사람 뒤 효과를 쓰려면 분석의 추적 단계가 필요해요')
     }
     return true
