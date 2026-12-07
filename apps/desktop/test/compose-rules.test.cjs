@@ -66,3 +66,13 @@ test('녹화 응답은 효과 번호를 풀고 모르는 모양이나 훅 밖의
   assert.deepEqual(findings.map(({ code }) => code), ['unknown_preset', 'hook_fast', 'off_list'])
   assert.equal(raw.items[0].sceneId, 'R64')
 })
+
+test('빌드 검사는 없는 후보 번호와 장면 한도를 넘는 글자 칸을 거부한다', async () => {
+  const { checkComposeCandidates } = await import('../../../packages/scenes/_compose/check.mjs')
+  const scenes = [{ id: 'title.sample', legacyId: 'R01', textSlots: ['text'],
+    options: { properties: { text: { type: 'string', maxLength: 10 } } } }]
+  const candidate = { ref: 'R01', tier: 'auto', beats: ['hook'], line: '첫 제목', maxLen: { text: 10 }, limit: 1 }
+  assert.deepEqual(checkComposeCandidates([candidate], scenes), [candidate])
+  assert.throws(() => checkComposeCandidates([{ ...candidate, ref: 'R02' }], scenes), /R02/u)
+  assert.throws(() => checkComposeCandidates([{ ...candidate, maxLen: { text: 11 } }], scenes), /R01/u)
+})

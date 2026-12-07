@@ -212,7 +212,26 @@ export interface SceneCatalog {
   scenes: SceneCatalogEntry[]
   sounds?: { id: string; label: string; group: 'original' | 'reelycut' }[]
   templates?: CardTemplate[]
+  compose?: ComposeCandidate[]
 }
+
+export type ComposeBeat = 'hook' | 'expression' | 'example' | 'compare' | 'number' | 'list' | 'emphasis' | 'cta'
+export type ComposeCandidate = {
+  ref: string
+  beats: ComposeBeat[]
+} & ({
+  tier: 'excluded'
+  reason: string
+} | {
+  tier: 'auto' | 'conditional'
+  line: string
+  maxLen: Record<string, number>
+  limit: number
+  when?: { track?: boolean; stills?: boolean; numbers?: boolean; keywords?: string[] }
+  hookAssist?: boolean
+  rulesFill?: string
+  numberSlots?: string[]
+})
 
 export interface CardTemplate {
   id: string
