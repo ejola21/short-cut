@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.spotlight",
+  "name": "스포트라이트",
+  "description": "방이 어두워지고 얼굴 주변에 빛이 모여요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 3,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "behind",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "enum": [
+          "spot",
+          "sparkle",
+          "halo"
+        ],
+        "default": "spot"
+      },
+      "part": {
+        "enum": [
+          "light",
+          "word",
+          "front"
+        ],
+        "default": "light"
+      },
+      "text": {
+        "type": "string",
+        "default": "무료",
+        "maxLength": 80
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "size": {
+        "type": "number",
+        "default": 2.4,
+        "minimum": 0.5,
+        "maximum": 5
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sfx": {
+    "reelycut": "spotlight"
+  },
+  "presets": [
+    {
+      "id": "spot",
+      "legacyId": "R07",
+      "name": "스포트라이트",
+      "options": {
+        "mode": "spot"
+      },
+      "sfx": {
+        "reelycut": "spotlight"
+      }
+    },
+    {
+      "id": "sparkle",
+      "legacyId": "R52",
+      "name": "반짝 스포트라이트",
+      "options": {
+        "mode": "sparkle"
+      },
+      "sfx": {
+        "reelycut": "spotlight"
+      },
+      "defaultDuration": "end"
+    },
+    {
+      "id": "halo",
+      "legacyId": "R60",
+      "name": "후광",
+      "options": {
+        "mode": "halo",
+        "text": ""
+      },
+      "sfx": {
+        "reelycut": "halo"
+      },
+      "defaultDuration": "end"
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "fx.spotlight",
+      "params": {
+        "part": "word"
+      },
+      "layer": "behind",
+      "inherit": [
+        "mode",
+        "text",
+        "color"
+      ],
+      "when": {
+        "mode": "spot",
+        "part": "light"
+      },
+      "behindMask": "head"
+    },
+    {
+      "sceneId": "fx.spotlight",
+      "params": {
+        "part": "word"
+      },
+      "layer": "behind",
+      "inherit": [
+        "mode",
+        "text",
+        "color"
+      ],
+      "when": {
+        "mode": "sparkle",
+        "part": "light"
+      },
+      "behindMask": "head"
+    },
+    {
+      "sceneId": "fx.spotlight",
+      "params": {
+        "part": "front"
+      },
+      "layer": "front",
+      "inherit": [
+        "mode",
+        "color"
+      ],
+      "when": {
+        "mode": "sparkle",
+        "part": "light"
+      }
+    },
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "scale": 1.1,
+        "focus": "face"
+      },
+      "when": {
+        "mode": "spot",
+        "part": "light"
+      }
+    },
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "scale": 1.12,
+        "focus": "face"
+      },
+      "when": {
+        "mode": "sparkle",
+        "part": "light"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.spotlight",
+        "start": 0,
+        "end": 3,
+        "layer": "behind",
+        "params": {
+          "mode": "spot",
+          "part": "light",
+          "text": "무료",
+          "size": 2.4
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.5,
+  "layout": {
+    "preferredHeight": 305,
+    "minScale": 0.4,
+    "when": {
+      "part": "word"
+    }
+  }
+}

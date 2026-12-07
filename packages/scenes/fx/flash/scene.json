@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.flash",
+  "name": "플래시 컷",
+  "description": "흰빛이 번쩍인 뒤 화면이 부드럽게 돌아와요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 1.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R57",
+  "sfx": {
+    "reelycut": "flash-cut"
+  },
+  "companions": [
+    {
+      "sceneId": "camera.punch-in",
+      "params": {
+        "speed": "fast",
+        "motion": "flash",
+        "scale": 1.1,
+        "rampSec": 0.6
+      },
+      "end": 2
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 1.2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.flash",
+        "start": 0,
+        "end": 1.2,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 0.15
+}

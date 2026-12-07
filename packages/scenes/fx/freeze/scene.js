@@ -1,7 +1,10 @@
-import { easeOutCubic } from '../../_kit/ease.mjs'
+import { back, easeOutCubic } from '../../_kit/ease.mjs'
+import { ramp } from "../../_kit/grade-anim.mjs"
+import { label, picture, fitLabel, readyImages } from "../../_kit/effect-view.mjs"
 import { appendEmojiText } from '../../_kit/emoji/index.mjs'
 
 export function create(host, ctx) {
+  if (ctx.params.style === "title") return freezeTitle(host, ctx)
   const image = document.createElement('img')
   const ready = ctx.stills?.[0] ? (image.src = ctx.stills[0], image.decode()) : Promise.resolve()
   image.alt = ''
@@ -54,5 +57,28 @@ export function create(host, ctx) {
     path.style.strokeDashoffset = String(1 - p)
     tip.style.opacity = p < 0.99 ? '0' : '1'
     label.style.opacity = String(Math.min(1, t / 0.1))
+  } }
+}
+
+function freezeTitle(host, ctx) {
+  const { width, height } = ctx.size
+  if (ctx.params.part === 'title') {
+    const { text, color } = ctx.params
+    const title = label(text, { left: '0', top: '50%', translate: '0 -50%', width: '100%',
+      textAlign: 'center', color, rotate: '-3deg', textShadow: '0 .055em .11em #000c' })
+    host.append(title)
+    return { ready: Promise.all([readyImages(host),
+      fitLabel(title, text, width * (ctx.layout?.width ?? 0.76) * 0.94, height * (ctx.layout?.height ?? 0.15) * 0.85,
+        'Black Han Sans', width * 0.13, 400)]), seek(t) {
+      title.style.scale = String(0.8 + 0.2 * back(t / 0.3))
+      title.style.opacity = String(ramp(t, ctx.duration, 0.15, 0.2))
+    } }
+  }
+  const still = picture(ctx.stills?.[0], { position: "absolute", inset: "0" })
+  if (still.src) host.append(still)
+  return { ready: readyImages(host), seek(t) {
+    const k = ramp(t, ctx.duration, 0.15, 0.2)
+    still.style.filter = `grayscale(${0.8 * k})`
+    still.style.scale = String(1 + 0.05 * easeOutCubic(t / ctx.duration))
   } }
 }

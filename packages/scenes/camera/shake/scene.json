@@ -20,6 +20,19 @@
         "minimum": 0,
         "maximum": 0.025,
         "default": 0.012
+      },
+      "scale": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 1.45
+      },
+      "decay": {
+        "type": "number",
+        "minimum": 0.15,
+        "maximum": 2
+      },
+      "speed": {
+        "const": "fast"
       }
     },
     "additionalProperties": false
@@ -52,5 +65,20 @@
       }
     ]
   },
-  "sampleAt": 1
+  "sampleAt": 1,
+  "presets": [
+    {
+      "id": "push",
+      "legacyId": "R55",
+      "name": "흔들 줌",
+      "options": {
+        "speed": "fast",
+        "scale": 1.3,
+        "decay": 0.8
+      },
+      "sfx": {
+        "reelycut": "shake-zoom"
+      }
+    }
+  ]
 }
