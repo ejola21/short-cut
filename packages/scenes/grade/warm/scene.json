@@ -14,7 +14,11 @@
   "textSlots": [],
   "options": {
     "type": "object",
-    "properties": {},
+    "properties": {
+      "filmLeak": {
+        "const": "on"
+      }
+    },
     "additionalProperties": false
   },
   "license": "own",

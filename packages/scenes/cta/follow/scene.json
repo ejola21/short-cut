@@ -12,7 +12,9 @@
   "needs": [],
   "layerHint": "front",
   "textSlots": [
-    "text"
+    "text",
+    "name",
+    "handle"
   ],
   "options": {
     "type": "object",
@@ -20,7 +22,48 @@
       "text": {
         "type": "string",
         "maxLength": 200,
-        "default": "팔로우하고 함께 연습해요"
+        "default": "팔로우하고 함께 연습해요",
+        "title": "화면 글자"
+      },
+      "look": {
+        "type": "string",
+        "enum": [
+          "classic",
+          "card"
+        ],
+        "default": "classic"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 80,
+        "default": "내 계정",
+        "title": "이름"
+      },
+      "handle": {
+        "type": "string",
+        "maxLength": 90,
+        "default": "@내계정",
+        "title": "계정 이름"
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7,
+        "default": "#0095f6",
+        "pattern": "^#[A-Fa-f0-9]{6}$"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      },
+      "at": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3600
       }
     },
     "additionalProperties": false
@@ -30,10 +73,17 @@
     {
       "at": "start",
       "sound": "click",
-      "gain": 0.55
+      "gain": 0.55,
+      "when": {
+        "param": "look",
+        "equals": "classic"
+      }
     }
   ],
-  "layout": {"preferredHeight": 330, "minScale": 0.45},
+  "layout": {
+    "preferredHeight": 330,
+    "minScale": 0.45
+  },
   "sample": {
     "schemaVersion": 1,
     "kind": "reel",
@@ -56,10 +106,40 @@
         "end": 2.6,
         "layer": "front",
         "params": {
-          "text": "팔로우하고 함께 연습해요"
+          "text": "팔로우하고 함께 연습해요",
+          "look": "classic",
+          "name": "내 계정",
+          "handle": "@내계정",
+          "color": "#0095f6"
         }
       }
     ]
   },
-  "sampleAt": 0.65
+  "sampleAt": 0.65,
+  "presets": [
+    {
+      "id": "card",
+      "name": "팔로우 카드",
+      "legacyId": "R13",
+      "options": {
+        "look": "card"
+      },
+      "sfx": {
+        "reelycut": "tap"
+      },
+      "layer": "front",
+      "layout": false,
+      "needs": [
+        "track",
+        "stills"
+      ],
+      "stills": [
+        {
+          "at": "start",
+          "crop": "face"
+        }
+      ],
+      "defaultDuration": 3
+    }
+  ]
 }

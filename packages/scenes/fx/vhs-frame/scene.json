@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.vhs-frame",
+  "name": "테이프 재생 화면",
+  "description": "화면에 얇은 줄과 재생 시간을 얹어요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "오늘의 영어 표현",
+        "maxLength": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.vhs-frame",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "오늘의 영어 표현"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

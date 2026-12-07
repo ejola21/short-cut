@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.tap-toast",
+  "name": "클릭 후 확인",
+  "description": "커서가 링크나 북마크를 누르면 확인 알림이 떠요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "cta"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "presets": [
+    {
+      "id": "link",
+      "name": "링크 복사",
+      "legacyId": "R81",
+      "options": {
+        "look": "link"
+      },
+      "sfx": {
+        "reelycut": "link-copy"
+      }
+    },
+    {
+      "id": "bookmark",
+      "name": "북마크 저장",
+      "legacyId": "R89",
+      "options": {
+        "look": "bookmark",
+        "text": "저장됨 · 컬렉션에 추가"
+      },
+      "sfx": {
+        "reelycut": "save-bookmark"
+      }
+    }
+  ],
+  "textSlots": [
+    "text",
+    "to"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "look": {
+        "type": "string",
+        "enum": [
+          "link",
+          "bookmark"
+        ],
+        "default": "link"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "내계정/영어표현",
+        "title": "화면 글자"
+      },
+      "to": {
+        "type": "string",
+        "maxLength": 80,
+        "default": "링크 복사됨",
+        "title": "완료 글자"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.tap-toast",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "look": "link",
+          "text": "내계정/영어표현",
+          "to": "링크 복사됨"
+        }
+      }
+    ]
+  },
+  "sampleAt": 2.2,
+  "sfx": {
+    "reelycut": "link-copy"
+  }
+}

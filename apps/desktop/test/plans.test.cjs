@@ -141,7 +141,7 @@ test('움직이며 커지는 얼굴과 다른 장면을 피하고 항목과 자�
     words: ['Try', 'it', 'now'].map((text, i) => ({ text, start: i / 3, end: (i + 1) / 3 })) }] }
   const intersects = (box, face) => box.y < face.y + face.height - 1e-9 && box.y + box.height > face.y + 1e-9
   for (const scene of scenes) {
-    const chosen = { sceneId: scene.id, layer: 'front', start: 0, end: 2, params: {} }
+    const chosen = { sceneId: scene.id, layer: 'front', start: 0, end: 2, params: { ...scene.layout.when } }
     const plan = { items: [chosen] }
     const result = resolveLayouts(plan, { scenes }, transcript, faces, 30)
     assert.ok(result.layouts[0].length, scene.id)

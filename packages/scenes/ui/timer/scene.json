@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.timer",
+  "name": "마감 타이머",
+  "description": "남은 시간과 함께 빨간 막대가 줄어들어요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "legacyId": "R97",
+  "sfx": {
+    "reelycut": "timer-bar"
+  },
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "연습 자료 신청 마감까지",
+        "title": "화면 글자"
+      },
+      "from": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 3599999,
+        "default": 86400
+      },
+      "speed": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10000,
+        "default": 60
+      },
+      "color": {
+        "type": "string",
+        "maxLength": 7,
+        "default": "#ee2222",
+        "pattern": "^#[A-Fa-f0-9]{6}$"
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.timer",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "연습 자료 신청 마감까지",
+          "from": 86400,
+          "speed": 60,
+          "color": "#ee2222"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

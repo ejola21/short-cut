@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.profile-wall",
+  "name": "프로필 벽",
+  "description": "머리 뒤로 내 영상 격자가 뜨고 저장 수가 올라가요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "behind",
+  "behindMask": "head",
+  "legacyId": "R28",
+  "stills": [
+    {
+      "count": 10
+    },
+    {
+      "at": "start",
+      "crop": "face"
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "ui.profile-wall",
+      "params": {
+        "part": "front"
+      },
+      "layer": "front",
+      "inherit": [
+        "name",
+        "label",
+        "sub",
+        "count",
+        "images",
+        "pos"
+      ]
+    }
+  ],
+  "textSlots": [
+    "name",
+    "label",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "@내계정",
+        "title": "이름"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "저장 수",
+        "title": "숫자 위 글자"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "일상 영어 표현",
+        "title": "보조 글자"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999999999,
+        "default": 197000
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "part": {
+        "type": "string",
+        "enum": [
+          "back",
+          "front"
+        ]
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.profile-wall",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "name": "@내계정",
+          "label": "저장 수",
+          "sub": "일상 영어 표현",
+          "count": 197000
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

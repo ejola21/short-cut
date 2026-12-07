@@ -2,6 +2,7 @@ const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const { basename, resolve } = require('node:path')
 const { app } = require('electron')
+const { textBoxes, overlap } = require('../../apps/desktop/fixtures/text-boxes.cjs')
 
 const script = process.argv.findIndex((value) => basename(value) === basename(__filename))
 const [root, profile, ...ids] = process.argv.slice(script + 1)
@@ -44,6 +45,11 @@ app.whenReady().then(async () => {
   const { openCompositor } = require(resolve(root, 'apps/desktop/out/main/compositor.js'))
   const compositor = await openCompositor(root, { width, height }, AbortSignal.timeout(130_000))
   try {
+    await compositor.window.webContents.executeJavaScript(`{
+      const attach = Element.prototype.attachShadow
+      Element.prototype.attachShadow = function (options) { return attach.call(this, { ...options, mode: 'open' }) }
+      void 0
+    }`)
     for (const id of ids) {
       const scene = compositor.catalog.scenes.find((entry) => entry.legacyId === id ||
         entry.presets?.some(({ legacyId }) => legacyId === id))
@@ -51,7 +57,7 @@ app.whenReady().then(async () => {
       const items = scene.sample.items.filter((item) => item.sceneId === scene.id).filter((item) =>
         scene.id !== 'chart.glass-graph' || id === 'R54' || item.params.part !== 'front').map((item) => ({
         ...item, ...(preset && { params: { ...preset.options, ...(item.params.part && { part: item.params.part }) } }),
-        ...(item.params.part !== 'front' && preset?.layerHint && { layer: preset.layerHint }),
+        ...(item.params.part !== 'front' && preset?.layer && { layer: preset.layer }),
         ...(item.params.part !== 'front' && preset?.behindMask && { behindMask: preset.behindMask }),
       }))
       const plan = { ...scene.sample, items, output: { width, height }, measureInk: true }
@@ -61,14 +67,31 @@ app.whenReady().then(async () => {
         assert.deepEqual(warnings, [], id)
         return ['front', ...(hasBehind ? ['behind'] : []), ...(hasHead ? ['head'] : [])]
       }
-      async function capture(layers, time) {
+      async function capture(layers, time, slot) {
         const result = []
+        const boxes = new Map()
         for (const layer of layers) {
           assert.deepEqual(await compositor.seek(time, layer), [], id)
           await compositor.window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
           const image = await compositor.window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })
           result.push(image.toBitmap())
+          if (slot) {
+            const groups = await compositor.window.webContents.executeJavaScript(`((read) =>
+              [...document.querySelectorAll('.item')].flatMap((host, index) =>
+                host.shadowRoot && !host.hidden && !host.parentElement.hidden ? [{
+                  index, words: read(host.shadowRoot, true).map(({ text, bounds }) => ({ text, lines: bounds.length })),
+                  bounds: read(host.shadowRoot).flatMap(({ bounds }) => bounds),
+                }] : [])
+            )(${textBoxes})`)
+            for (const { index, words, bounds } of groups) {
+              const split = words.find(({ lines }) => lines > 1)
+              assert.equal(split, undefined, `${id}/${slot} 단어 중간 줄바꿈 ${split?.text}`)
+              boxes.set(index, bounds)
+            }
+          }
         }
+        const collision = overlap([...boxes.values()])
+        assert.equal(collision, undefined, `${id}/${slot} 겹치는 글자 상자 ${JSON.stringify(collision)}`)
         return result
       }
       const layers = await setup()
@@ -86,7 +109,7 @@ app.whenReady().then(async () => {
               longSlot(params, slot, value)
               return { ...item, params }
             })
-            const result = await capture(await setup(), at)
+            const result = await capture(await setup(), at, slot)
             audit(result, id, slot)
           }
         }
@@ -94,7 +117,7 @@ app.whenReady().then(async () => {
       if (id === 'R110') {
         const transcript = { segments: [{ start: 0, end: 2, words: ['댓글', long, long].map((text, i) =>
           ({ text, start: i * 0.5, end: i * 0.5 + 0.25 })) }] }
-        assert.ok(audit(await capture(await setup(transcript), 0.63), id, '긴 대본') > 4, id)
+        assert.ok(audit(await capture(await setup(transcript), 0.63, '대본'), id, '긴 대본') > 4, id)
       }
     }
   } finally {

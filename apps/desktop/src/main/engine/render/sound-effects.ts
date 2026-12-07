@@ -19,14 +19,14 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     const options = scene?.options?.properties as Record<string, { default?: unknown }> | undefined
     const base = scene?.sfx
     const preset = scene?.presets?.find(({ id }) => id === item.presetId)?.sfx
+    if (Array.isArray(preset) && preset.length === 0) return []
     const fixed = (sfx: typeof base) => Array.isArray(sfx) ? sfx : sfx?.fixed ?? []
     const reference = [preset, base].find((sfx) => sfx && !Array.isArray(sfx))
     const defaultParams = Object.fromEntries(Object.entries(options ?? {}).map(([key, { default: value }]) => [key, value]))
-    const params = { ...defaultParams, ...item.params }
+    const params: Record<string, unknown> = { ...defaultParams, ...item.params, start: item.start }
     if (reference && !Array.isArray(reference) && reference.reelycut === 'captions') {
       params.words = transcript?.segments.flatMap(({ words }) => words)
         .filter(({ start }) => start >= item.start && start < item.end) ?? []
-      params.start = item.start
       params.emph = Array.isArray(params.emphasis) ? params.emphasis.join('|') : ''
     }
     if (reference && !Array.isArray(reference) && reference.reelycut === 'numbered-list' && Array.isArray(params.items)) {
@@ -35,20 +35,24 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
     const imported = reference && !Array.isArray(reference)
       ? reelycutCues(reference.reelycut, params, item.end - item.start).filter(({ at }) => at >= 0) : []
     const baseCues = preset && !Array.isArray(preset) && Array.isArray(base) ? [] : fixed(base)
-    const cues: SceneSoundCue[] = [...imported, ...baseCues, ...fixed(preset)]
+    const cues: (SceneSoundCue & { imported?: true })[] = [
+      ...imported.map((cue) => ({ ...cue, imported: true as const })), ...baseCues, ...fixed(preset),
+    ]
     if (!base && !preset && plan.source.kind === 'graphic') cues.push({ at: 'start', sound: 'whoosh-soft', gain: 0.6 })
     return cues.filter(({ when }) => !when || (item.params[when.param] ?? options?.[when.param]?.default) === when.equals)
-      .map(({ at, sound, gain = 1 }) =>
-      ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain }))
+      .map(({ at, sound, gain = 1, imported }) =>
+      ({ time: at === 'end' ? item.end : item.start + (at === 'start' ? 0 : at), sound, gain, imported }))
       .filter(({ time, gain }) => time <= item.end && time < duration && gain > 0)
   })
-  const candidates = [...openingSound(plan.theme).filter(({ time }) => time < duration), ...items].sort((a, b) => a.time - b.time)
+  const candidates: (TimedSoundCue & { imported?: true })[] =
+    [...openingSound(plan.theme).filter(({ time }) => time < duration), ...items].sort((a, b) => a.time - b.time)
   const last = new Map<string, number>()
-  return candidates.filter(({ time, sound }) => {
+  return candidates.filter(({ time, sound, imported }) => {
+    if (imported) return true
     if ((last.get(sound) ?? -Infinity) + dedupeSeconds + 1e-9 >= time) return false
     last.set(sound, time)
     return true
-  })
+  }).map(({ time, sound, gain }) => ({ time, sound, gain }))
 }
 
 export function buildEffectBus(cues: TimedSoundCue[], firstInput: number) {

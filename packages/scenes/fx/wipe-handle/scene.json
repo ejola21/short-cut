@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.wipe-handle",
+  "name": "전후 비교 손잡이",
+  "description": "움직이는 손잡이와 전후 표시를 얹어요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.wipe-handle",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 1.5
+}

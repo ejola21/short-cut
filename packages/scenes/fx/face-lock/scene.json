@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.face-lock",
+  "name": "얼굴 추적",
+  "description": "얼굴을 따라 네 모서리와 작은 이름표가 움직여요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 2.5,
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "추적 중",
+        "maxLength": 60
+      },
+      "scale": {
+        "type": "number",
+        "default": 1.35,
+        "minimum": 1,
+        "maximum": 1.45
+      },
+      "part": {
+        "enum": [
+          "corners",
+          "tag"
+        ],
+        "default": "corners"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R03",
+  "sfx": {
+    "reelycut": "locked-on"
+  },
+  "companions": [
+    {
+      "sceneId": "camera.follow-face",
+      "params": {
+        "rampSec": 0.6
+      },
+      "inherit": [
+        "scale"
+      ],
+      "when": {
+        "part": "corners"
+      }
+    },
+    {
+      "sceneId": "fx.face-lock",
+      "params": {
+        "part": "tag"
+      },
+      "inherit": [
+        "text"
+      ],
+      "when": {
+        "part": "corners"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 2.5
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.face-lock",
+        "start": 0,
+        "end": 2.5,
+        "layer": "front",
+        "params": {
+          "text": "추적 중",
+          "scale": 1.35,
+          "part": "corners"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.25,
+  "layout": {
+    "preferredHeight": 105,
+    "minScale": 0.55,
+    "when": {
+      "part": "tag"
+    },
+    "bandOrder": [
+      "bottom",
+      "top"
+    ]
+  }
+}

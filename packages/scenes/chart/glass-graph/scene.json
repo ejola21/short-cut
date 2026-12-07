@@ -119,7 +119,7 @@
       "id": "bento",
       "name": "유리 대시보드",
       "legacyId": "R54",
-      "layerHint": "behind",
+      "layer": "behind",
       "behindMask": "head",
       "options": {
         "look": "bento",

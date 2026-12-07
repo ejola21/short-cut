@@ -49,7 +49,7 @@ export function compositeGraph(options: CompositeOptions, behind: boolean, head:
   const camera = cameraFilter(crops, { width, height }, false, hasFill)
   const opening = openingFilters(options.setup.plan.theme, { width, height })
   const normalize = `fps=${fps},scale=${size},setsar=1`
-  const { branches: filters, source } = splitGrade(options.gradeFilters ?? [], `[0:v:0]${normalize}`)
+  const { branches: filters, source } = splitGrade(options.gradeFilters ?? [], `[0:v:0]${normalize}`, { width, height })
   if (hasFill) {
     filters.push(`${source},split[scForeground][scBackground]`,
       `[scForeground]format=rgba,${camera}null[scCamera]`)

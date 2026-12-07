@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.stepper",
+  "name": "단계 표시",
+  "description": "단계가 말하는 순서대로 초록색으로 채워져요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "legacyId": "R93",
+  "sfx": {
+    "reelycut": "stepper"
+  },
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "팔로우|댓글에 연습|DM 확인",
+        "title": "화면 글자"
+      },
+      "ticks": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.stepper",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "팔로우|댓글에 연습|DM 확인"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

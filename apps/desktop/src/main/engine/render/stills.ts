@@ -22,9 +22,18 @@ export async function prepareStills(
   plan: Plan, catalog: SceneCatalog, directory: string, source: string, duration: number, track: Track | undefined,
   tools: NativeTools, ctx: JobContext<unknown>,
 ) {
-  const scenes = new Set(catalog.scenes.filter(({ needs }) => needs.includes('stills')).map(({ id }) => id))
+  const scenes = new Map(catalog.scenes.filter(({ needs, presets }) =>
+    needs.includes('stills') || presets?.some((preset) => preset.needs?.includes('stills')))
+    .map(({ id, stillFallback }) => [id, stillFallback ?? 'photos']))
   if (!plan.items.some(({ sceneId, stills }) => stills?.length && scenes.has(sceneId))) return undefined
-  const photos = (await readdir(join(directory, '_media', 'photos'))).filter((name) => /^\d+\.jpg$/u.test(name)).sort()
+  const folders = new Set(plan.items.flatMap((item) => {
+    const folder = scenes.get(item.sceneId)
+    return folder && item.stills?.length ? [folder] : []
+  }))
+  const media = new Map(await Promise.all([...folders].map(async (folder) => {
+    const files = (await readdir(join(directory, '_media', folder))).filter((name) => /^\d+\.jpg$/u.test(name)).sort()
+    return [folder, files] as const
+  })))
   const work = join(ctx.jobDir, 'stills')
   await mkdir(work, { recursive: true })
   const result: Record<string, string[]> = Object.create(null)
@@ -32,9 +41,12 @@ export async function prepareStills(
   const native = { ...ctx, cwd: ctx.jobDir }
 
   for (const item of plan.items) {
-    if (!scenes.has(item.sceneId) || !item.stills?.length) continue
+    const fallbackFolder = scenes.get(item.sceneId)
+    if (!fallbackFolder || !item.stills?.length) continue
+    const photos = media.get(fallbackFolder)!
     const urls: string[] = []
-    const folder = typeof item.params.images === 'string' && item.params.images ? resolve(item.params.images) : undefined
+    const folder = item.params.images === '_media/broll' ? join(directory, '_media', 'broll')
+      : typeof item.params.images === 'string' && item.params.images ? resolve(item.params.images) : undefined
     const selected = folder ? (await readdir(folder, { withFileTypes: true }).catch(() => []))
       .filter((entry) => entry.isFile() && imageFile.test(entry.name)).map(({ name }) => name).sort() : []
     for (const request of item.stills) {
@@ -42,10 +54,10 @@ export async function prepareStills(
       for (const time of times) {
         ctx.signal.throwIfAborted()
         const photo = photos[urls.length % photos.length]
-        const fallback = `/scenes/_media/photos/${photo}`
-        const input = folder && selected.length ? join(folder, selected[urls.length % selected.length]) : undefined
+        const fallback = `/scenes/_media/${fallbackFolder}/${photo}`
+        const input = folder && selected.length && !request.crop ? join(folder, selected[urls.length % selected.length]) : undefined
         const isMontage = request.at === undefined && times.length > 1
-        if (!input && (plan.source.kind === 'graphic' || (duration < 3 && isMontage))) {
+        if (!input && (fallbackFolder === 'broll' || plan.source.kind === 'graphic' || (duration < 3 && isMontage))) {
           urls.push(fallback)
           continue
         }

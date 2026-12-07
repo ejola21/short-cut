@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.delete-glitch",
+  "name": "삭제 글리치",
+  "description": "삭제 막대가 차고 화면이 줄무늬와 네모 조각으로 깨져요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 3,
+  "needs": [
+    "stills"
+  ],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "외운 표현 삭제 중…",
+        "maxLength": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R15",
+  "stills": [
+    {
+      "at": "start"
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "grade.rgb-split",
+      "params": {
+        "mode": "delete"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.delete-glitch",
+        "start": 0,
+        "end": 3,
+        "layer": "front",
+        "params": {
+          "text": "외운 표현 삭제 중…"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.5
+}

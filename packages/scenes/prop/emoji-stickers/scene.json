@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.emoji-stickers",
+  "name": "이모지 스티커",
+  "description": "색색의 스티커가 머리 주위에 통통 튀어 올라요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track"
+  ],
+  "layerHint": "front",
+  "legacyId": "R84",
+  "sfx": {
+    "reelycut": "sticker-pack"
+  },
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "🔥|✅|🎁|💬|👇|⭐",
+        "title": "화면 글자"
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.04,
+        "maximum": 0.24,
+        "default": 0.13
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.emoji-stickers",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "🔥|✅|🎁|💬|👇|⭐",
+          "size": 0.13
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

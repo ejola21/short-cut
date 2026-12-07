@@ -2,6 +2,7 @@ const { app } = require('electron')
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const { resolve } = require('node:path')
+const { textBoxes, overlap } = require('./text-boxes.cjs')
 const { openCompositor } = require('../out/main/compositor.js')
 
 async function checkCoverInk(directory, params) {
@@ -60,6 +61,68 @@ async function checkCoverInk(directory, params) {
   }
 }
 
+async function inspectBatchText(textBoxes, overlap, { directory, module, params, size, layout, stillSample, samples, companionTop }) {
+  const { create } = await import('/scenes/' + directory + '/' + module)
+  const { applyTheme } = await import('/scenes/_kit/theme.mjs')
+  const { create: createCaption } = await import('/scenes/caption/pop/scene.js')
+  const { create: createTitle } = await import('/scenes/title/hook/scene.js')
+  const issues = []
+  for (const [slot, text] of samples) {
+    const stage = document.createElement('div')
+    stage.style.cssText = 'position:absolute;inset:0'
+    const theme = applyTheme(stage.style, { preset: 'clean' })
+    document.body.append(stage)
+    const mount = (bounds = { x: 0, y: 0, width: 1, height: 1 }) => {
+      const node = document.createElement('div')
+      node.style.cssText = `position:absolute;left:${bounds.x * size.width}px;top:${bounds.y * size.height}px;
+        width:${bounds.width * size.width}px;height:${bounds.height * size.height}px`
+      stage.append(node)
+      return node
+    }
+    try {
+      const options = slot ? { ...params, [slot]: text } : params
+      if (slot === 'hl') options.text = text
+      const host = mount(layout)
+      const effect = create(host, { params: options, theme, size, layout, start: 0, duration: 3,
+        stills: Array(10).fill(stillSample), face: () => ({ cx: .5, cy: .52, w: .18 }), random: () => .5 })
+      const titleBox = { x: .12, y: companionTop, width: .76, height: .05, scale: .45 }
+      const captionBox = { ...titleBox, y: companionTop + .075 }
+      const titleHost = mount(titleBox)
+      const captionHost = mount(captionBox)
+      const title = createTitle(titleHost, { params: { text: '함께 보이는 제목' }, theme, size, layout: titleBox })
+      const captionText = '함께 보이는 자막'
+      const words = captionText.split(' ').map((text, index) => ({ text, start: index * 0.2, end: index < 2 ? (index + 1) * 0.2 : 3 }))
+      const caption = createCaption(captionHost, { params: {}, theme, size, layout: captionBox, duration: 3,
+        transcript: { words, segments: [{ text: captionText, start: 0, end: 3, words }] } })
+      await Promise.all([effect.ready, title.ready, caption.ready])
+      await document.fonts.ready
+      for (const time of [0.7, 1.5, 2.4]) {
+        effect.seek(time)
+        title.seek(time)
+        caption.seek(time)
+        const boxes = new Map()
+        for (const { text, bounds } of textBoxes(stage, true)) {
+          if (bounds.length > 1) issues.push(`단어가 갈라졌습니다. ${text} / ${slot ?? '기본값'} / ${time}초`)
+        }
+        for (const { owner, bounds } of textBoxes(stage)) {
+          boxes.set(owner, [...boxes.get(owner) ?? [], ...bounds])
+        }
+        for (const [item, container] of [['효과', host], ['제목', titleHost], ['자막', captionHost]]) {
+          if (![...boxes.keys()].some((owner) => container.contains(owner))) {
+            issues.push(`보이는 글자 상자가 없습니다. ${item} / ${slot ?? '기본값'} / ${time}초`)
+          }
+        }
+        if (overlap([...boxes.values()])) {
+          issues.push(`동시에 보이는 글자 상자가 겹쳤습니다. ${slot ?? '기본값'} / ${time}초`)
+        }
+      }
+    } finally {
+      stage.remove()
+    }
+  }
+  return issues
+}
+
 app.disableHardwareAcceleration()
 app.commandLine.appendSwitch('force-device-scale-factor', '1')
 app.setPath('userData', process.argv[2])
@@ -82,9 +145,14 @@ app.whenReady().then(async () => {
   const compositor = await openCompositor(resolve(__dirname, '../../..'), output, new AbortController().signal)
   try {
     const overlays = compositor.catalog.scenes.filter(({ kind, category }) => kind === 'overlay' && category !== 'motion')
+    const fullFrame = new Set(['fx.dot-reveal', 'fx.face-lock', 'fx.film-frame', 'fx.flash', 'fx.freeze', 'fx.light-leak',
+      'fx.spotlight', 'fx.tunnel', 'fx.vhs-frame', 'fx.wipe-handle', 'prop.broll-split', 'title.headline-card',
+      'ui.delete-glitch', 'ui.profile-grid', 'ui.reel-frame'])
+    const stillSample = '/scenes/_media/photos/001.jpg'
     assert.ok(overlays.length)
-    async function capture(scene, time, checkBounds = false, bitmapOnly = false) {
-      await compositor.seek(time, scene.layerHint === 'behind' && scene.behindMask === 'head' ? 'head' : scene.layerHint)
+    async function capture(scene, time, checkBounds = false, bitmapOnly = false,
+      layer = scene.layerHint === 'behind' && scene.behindMask === 'head' ? 'head' : scene.layerHint) {
+      await compositor.seek(time, layer)
       await compositor.window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
       const image = await compositor.window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })
       assert.deepEqual(image.getSize(), output)
@@ -100,7 +168,7 @@ app.whenReady().then(async () => {
           maxX = Math.max(maxX, pixel % output.width)
         }
         assert.ok(maxY > minY, `${scene.id} 표본이 비었습니다.`)
-        if (scene.layerHint === 'front' && !/^(?:full|fx\.title-basic|caption\.basic|title\.quote)/u.test(scene.id)) {
+        if (scene.layerHint === 'front' && !fullFrame.has(scene.id) && !/^(?:full|fx\.title-basic|caption\.basic|title\.quote)/u.test(scene.id)) {
           assert.ok(minY >= output.height * 0.08 - 1 && maxY < output.height * 0.8 && maxX < output.width * 0.88,
             `${scene.id} 안전 영역: ${minY}, ${maxY}, ${maxX}`)
         }
@@ -175,6 +243,28 @@ app.whenReady().then(async () => {
       }
     }
     const longText = '매일 한국어와 영어를 조금씩 소리 내어 읽는 연습을 해요. Practice speaking clearly with a friend every day.'
+    const textCases = [
+      ['fx.face-lock', { part: 'tag' }, true], ['fx.spotlight', { part: 'word', mode: 'spot' }, true],
+      ['fx.spotlight', { part: 'word', mode: 'sparkle' }, true], ['fx.freeze', {}, false],
+      ['fx.freeze', { part: 'title', style: 'title' }, true], ['fx.film-frame', {}, false],
+      ['fx.vhs-frame', {}, false], ['fx.wipe-handle', {}, false], ['title.behind', {}, true],
+      ['title.headline-card', {}, false], ['prop.broll-split', {}, false],
+      ['ui.delete-glitch', {}, false], ['ui.profile-grid', {}, false], ['ui.reel-frame', {}, false],
+    ]
+    const korean = '오늘의 표현을 매일매일 읽으면서 한국어와 영어를 말하는 연습을 해요'
+    for (const [id, override, placed] of textCases) {
+      const scene = overlays.find((entry) => entry.id === id)
+      const params = { ...scene.sample.items[0].params, ...override }
+      const samples = [[null, ''], ...scene.textSlots.flatMap((slot) => [
+        [slot, korean], [slot, `${korean}\n초장문한글단어줄바꿈검사표현을 다시 말해요`],
+      ])]
+      const layout = placed ? { x: .12, y: .18, width: .76, height: .15, scale: 1 } : undefined
+      const companionTop = { 'prop.broll-split': .47, 'ui.profile-grid': .39, 'ui.reel-frame': .22 }[id] ?? .42
+      const issues = await compositor.window.webContents.executeJavaScript(
+        `(${inspectBatchText})(${textBoxes}, ${overlap}, ${JSON.stringify({ directory: scene.directory, module: scene.module,
+          params, size: output, layout, stillSample, samples, companionTop })})`)
+      assert.deepEqual(issues, [], `${id}/${JSON.stringify(override)}`)
+    }
     const markupScenes = compositor.catalog.scenes.filter(({ id, textSlots }) =>
       id.startsWith('title.') ? textSlots.includes('text')
         : /^(?:caption\.|fx\.title-basic$|full\.title-card$|(?:card|expr)\.compare$|card\.cover$)/u.test(id))
@@ -236,7 +326,9 @@ app.whenReady().then(async () => {
     }
     for (const scene of overlays) {
       const item = scene.sample?.items[0] ?? { id: 'sample', sceneId: scene.id, start: 0, end: 2, params: {} }
-      const plan = { seed: 42, output, items: [item] }
+      const plan = { seed: 42, output, items: [item],
+        ...(scene.id !== 'fx.freeze' && fullFrame.has(scene.id) && scene.stills &&
+          { stills: { [item.id]: Array.from({ length: scene.stills[0].count ?? 1 }, () => stillSample) } }) }
       if (scene.id === 'full.broll-cover') {
         const finished = new Set()
         for (const { id, params } of scene.presets) {
@@ -267,6 +359,21 @@ app.whenReady().then(async () => {
       for (const t of [time, alternate, time, alternate]) hashes.push(await capture(scene, t, hashes.length === 0))
       assert.equal(hashes[0], hashes[2], scene.id)
       assert.equal(hashes[1], hashes[3], scene.id)
+      if (fullFrame.has(scene.id) && scene.textSlots.length) {
+        const part = { 'fx.face-lock': 'tag', 'fx.spotlight': 'word', 'fx.freeze': 'title' }[scene.id]
+        const params = { ...item.params, ...(part && { part }), ...(scene.id === 'fx.freeze' && { style: 'title' }) }
+        const samples = [longText, `${longText.split('.')[0]}\n연습한 영어 표현을 문장으로 말해요.`]
+        for (const key of scene.textSlots) for (const text of samples) {
+          const variant = { ...plan, items: [{ ...item, params: { ...params, [key]: text } }],
+            ...(part && { layouts: [[{ start: item.start, end: item.end,
+              box: { x: 0.12, y: 0.19, width: 0.76, height: 0.13, scale: 1 } }]] }) }
+          assert.deepEqual((await compositor.setup(variant, transcript, track)).warnings, [], `${scene.id}/${key}`)
+          const first = await capture(scene, time)
+          await capture(scene, item.end - 1 / 30)
+          await capture(scene, item.start)
+          assert.equal(await capture(scene, time), first, `${scene.id}/${key}`)
+        }
+      }
       if (['caption.basic', 'caption.pop', 'fx.title-basic'].includes(scene.id)) assert.notEqual(hashes[0], hashes[1], scene.id)
       if (scene.id.startsWith('title.') && scene.textSlots.includes('text')) {
         const longPlan = { ...plan, items: [{ ...item, params: { text: longText } }] }
@@ -331,7 +438,8 @@ app.whenReady().then(async () => {
         assert.deepEqual((await compositor.setup(longMeaning, transcript, track)).warnings, [])
         await capture(scene, time, true)
       }
-      if (scene.layout && scene.layerHint === 'front') {
+      if (scene.layout && scene.layerHint === 'front' &&
+          Object.entries(scene.layout.when ?? {}).every(([key, value]) => item.params[key] === value)) {
         const box = { x: 0.04, y: 0.08, width: 0.79, height: 0.32, scale: 0.65 }
         const fixed = { ...plan, ...(scene.id === 'title.quote' && { measureInk: true }),
           layouts: [[{ start: item.start, end: item.end, box }]] }
@@ -361,6 +469,98 @@ app.whenReady().then(async () => {
       }
       console.log(`${scene.id}: ${hashes[0]} ${hashes[1]}`)
     }
+    const batch = new Set('R01 R02 R04 R11 R12 R13 R17 R22 R26 R28 R29 R31 R34 R36 R38 R44 R48 R51 R77 R78 R79 R80 R81 R82 R83 R84 R85 R86 R87 R88 R89 R90 R92 R93 R94 R95 R96 R97 R98 R114 R115'.split(' '))
+    const variants = overlays.filter(({ id }) => /^(?:prop|ui|cta)\./u.test(id))
+      .flatMap((scene) => [scene, ...(scene.presets ?? [])].filter(({ legacyId }) => batch.has(legacyId))
+        .map((variant) => ({ scene, preset: variant === scene ? undefined : variant, legacyId: variant.legacyId })))
+    assert.equal(variants.length, batch.size)
+    const middleTrack = { ...track, frames: track.frames.map(({ face }) => ({ face: { ...face, cy: .44 } })) }
+    await compositor.window.webContents.executeJavaScript(`{
+      const attach = Element.prototype.attachShadow
+      Element.prototype.attachShadow = function (options) { return attach.call(this, { ...options, mode: 'open' }) }
+      void 0
+    }`)
+    function textInk(wholeWords = false) {
+      return compositor.window.webContents.executeJavaScript(`((read, words) =>
+        [...document.querySelectorAll('.item')].flatMap((host, item) =>
+          host.shadowRoot && !host.hidden && !host.parentElement.hidden
+            ? read(host.shadowRoot, words).map(({ text, bounds }) => ({ item, text, bounds })) : [])
+        )(${textBoxes}, ${wholeWords})`)
+    }
+    for (const cta of ['cta.comment', 'cta.follow']) {
+      const scene = overlays.find(({ id }) => id === cta)
+      const preset = scene.presets.find(({ legacyId }) => legacyId === (cta === 'cta.comment' ? 'R12' : 'R13'))
+      const effect = { id: 'effect', sceneId: cta, start: 0, end: 3, layer: preset.layer,
+        behindMask: scene.behindMask, params: preset.options, presetId: preset.id }
+      const title = { id: 'title', sceneId: 'title.behind', start: 0, end: 3, layer: 'behind', behindMask: 'head',
+        params: { text: '연습할 영어 표현' } }
+      const caption = { id: 'caption', sceneId: 'caption.box', start: 0, end: 3, layer: 'front', params: {} }
+      const box = (x, y, width, height, scale) => [{ start: 0, end: 3, box: { x, y, width, height, scale } }]
+      const layouts = [undefined, box(.12, .08, .76, .095, .47), box(.12, .672, .76, .116, .55)]
+      assert.deepEqual((await compositor.setup({ seed: 42, output, items: [effect, title, caption], layouts }, transcript, middleTrack)).warnings, [])
+      for (const t of [.55, 1.3, 1.7]) {
+        const boards = Array.from({ length: 3 }, () => [])
+        for (const layer of ['head', 'front']) {
+          await compositor.seek(t, layer)
+          for (const { item, bounds } of await textInk()) boards[item].push(...bounds)
+        }
+        assert.ok(boards.every((bounds) => bounds.length > 0), `${cta} ${t}`)
+        if (cta === 'cta.comment') {
+          const { face } = middleTrack.frames[0]
+          const mask = { left: (face.cx - face.w * .7) * output.width, right: (face.cx + face.w * .7) * output.width,
+            top: (face.cy - face.h * 1.1) * output.height, bottom: (face.cy + face.h * .5) * output.height }
+          const area = (rect) => (rect.right - rect.left) * (rect.bottom - rect.top)
+          const ink = boards[0].reduce((total, rect) => total + area(rect), 0)
+          const covered = boards[0].reduce((total, rect) => total +
+            Math.max(0, Math.min(rect.right, mask.right) - Math.max(rect.left, mask.left)) *
+            Math.max(0, Math.min(rect.bottom, mask.bottom) - Math.max(rect.top, mask.top)), 0)
+          assert.ok(1 - covered / ink >= .7, `${cta} ${t} 머리 뒤 글자 노출`)
+        }
+        const collision = overlap(boards, .5)
+        assert.equal(collision, undefined, `${cta} ${t} 겹치는 글자 상자 ${JSON.stringify(collision)}`)
+      }
+    }
+    console.log('댓글창·팔로우 카드와 머리 뒤 제목·자막의 글자 겹침 6장 및 머리 뒤 글자 노출 확인')
+    let slots = 0
+    for (const { scene, preset, legacyId } of variants) {
+      const exemplar = scene.sample.items.find(({ sceneId }) => sceneId === scene.id)
+      const sample = { ...exemplar, end: 3.4, layer: preset?.layer ?? scene.layerHint,
+        ...(preset && { presetId: preset.id, params: preset.options }) }
+      function build(itemsParams) {
+        const item = { ...sample, params: itemsParams }
+        const parts = (scene.companions ?? []).filter(({ sceneId }) => sceneId === scene.id).map((companion, index) => ({
+          ...item, id: `part-${index}`, layer: companion.layer, behindMask: companion.behindMask ?? 'person',
+          params: { ...itemsParams, ...companion.params },
+        }))
+        return { seed: 42, output, items: [item, ...parts] }
+      }
+      const plan = build(sample.params)
+      const layerFor = ({ layer, behindMask = scene.behindMask }) => layer === 'behind' && behindMask === 'head' ? 'head' : layer
+      const layers = [...new Set(plan.items.map(layerFor))]
+      const hash = async (t) => Promise.all(layers.map((layer) => capture(scene, t, false, false, layer)))
+      assert.deepEqual((await compositor.setup(plan, transcript, middleTrack)).warnings, [], legacyId)
+      const first = await hash(.3)
+      await hash(3.2)
+      const middle = await hash(1.8)
+      assert.deepEqual(await hash(1.8), middle, legacyId)
+      assert.deepEqual(await hash(.3), first, legacyId)
+      if (['R90', 'R94', 'R95'].includes(legacyId)) await capture(scene, 2.4, true)
+      for (const slot of scene.textSlots) {
+        const limit = scene.options.properties[slot]?.maxLength ?? 100
+        for (const text of ['한글로적은긴문장으로영어표현을연습해요', '매일 조금씩 영어 표현을 연습해요\n친구와 소리 내어 이야기해요']) {
+          assert.deepEqual((await compositor.setup(build({ ...sample.params, [slot]: text.slice(0, limit) }), transcript, middleTrack)).warnings,
+            [], `${legacyId}/${slot}`)
+          for (const layer of layers) {
+            await capture(scene, legacyId === 'R12' ? 3.05 : 2.4, false, false, layer)
+            for (const { text, bounds } of await textInk(true)) {
+              assert.ok(bounds.length <= 1, `${legacyId}/${slot} 단어 중간 줄바꿈 ${text}`)
+            }
+          }
+          slots++
+        }
+      }
+    }
+    console.log(`UI·소품 ${variants.length}편 시작·끝·중간·되감기와 한글 입력 ${slots}건 확인`)
   } finally {
     compositor.close()
   }

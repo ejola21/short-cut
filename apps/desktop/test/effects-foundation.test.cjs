@@ -43,6 +43,23 @@ test('카메라 축소와 바깥 이동은 자를 위치를 보존하고 흐림 
   assert.equal(interpolateCamera([{ ...frame, blurX: 0 }, { ...frame, t: 1, blurX: 1 }], 0.25).blurX, 0.25)
 })
 
+test('모든 카메라 키프레임에 최소 배율 0.25를 적용한다', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-camera-minimum-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const catalog = { scenes: [0.25, 0.249].map((scale) => ({
+    kind: 'camera', id: `camera.${scale}`, directory: '.', module: `camera-${scale}.mjs`,
+  })) }
+  for (const { id, module } of catalog.scenes) {
+    const scale = Number(id.slice('camera.'.length))
+    await writeFile(join(directory, module), `export const keyframes = () => [${JSON.stringify({ ...frame, scale })}]`)
+  }
+  const commands = (scale) => writeCameraCommands({ ...plan, items: [{ ...item, sceneId: `camera.${scale}`, start: 0, end: 1 }] },
+    catalog, directory, undefined, output, 1, join(directory, 'camera.cmd'), t.signal)
+  const [crop] = await commands(0.25)
+  assert.deepEqual({ w: crop.w, h: crop.h, x: crop.x, y: crop.y }, { w: 256, h: 384, x: -96, y: -144 })
+  await assert.rejects(commands(0.249), { code: 'scene_error' })
+})
+
 test('프리셋의 릴리컷 효과음과 기존 고정 신호를 함께 모은다', () => {
   const input = { ...plan, items: [{ ...item, presetId: 'fast' }] }
   const cues = collectSoundCues(input, { scenes: [{ ...scene,

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "prop.carousel-strip",
+  "name": "옆으로 흐르는 사진",
+  "description": "사진이 옆으로 흐르고 아래 점이 현재 순서를 보여 줘요.",
+  "kind": "overlay",
+  "category": "prop",
+  "uses": [
+    "proof"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "front",
+  "legacyId": "R83",
+  "stills": [
+    {
+      "count": 5
+    }
+  ],
+  "stillFallback": "broll",
+  "sfx": {
+    "reelycut": "carousel-preview"
+  },
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "영어 표현 카드 10장",
+        "title": "화면 글자"
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "size": {
+        "type": "number",
+        "minimum": 0.15,
+        "maximum": 0.5,
+        "default": 0.3
+      },
+      "speed": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 5,
+        "default": 0.9
+      },
+      "pos": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom",
+          "center",
+          "auto"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "prop.carousel-strip",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "영어 표현 카드 10장",
+          "size": 0.3,
+          "speed": 0.9
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

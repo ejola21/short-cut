@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "id": "ui.check-pills",
+  "name": "체크 알약",
+  "description": "모눈 배경에 내 영상이 뜨고 파란 항목이 하나씩 눌려요.",
+  "kind": "overlay",
+  "category": "ui",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [
+    "track",
+    "stills"
+  ],
+  "layerHint": "behind",
+  "legacyId": "R26",
+  "stills": [
+    {
+      "count": 10
+    }
+  ],
+  "companions": [
+    {
+      "sceneId": "ui.check-pills",
+      "params": {
+        "part": "boards"
+      },
+      "layer": "behind",
+      "behindMask": "head",
+      "inherit": [
+        "text",
+        "handle",
+        "board",
+        "sub",
+        "images"
+      ]
+    },
+    {
+      "sceneId": "ui.check-pills",
+      "params": {
+        "part": "front"
+      },
+      "layer": "front",
+      "inherit": [
+        "text",
+        "handle",
+        "board",
+        "sub",
+        "images"
+      ]
+    }
+  ],
+  "textSlots": [
+    "text",
+    "handle",
+    "board",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 250,
+        "default": "표현|예문|발음",
+        "title": "화면 글자"
+      },
+      "handle": {
+        "type": "string",
+        "maxLength": 60,
+        "default": "@내계정",
+        "title": "계정 이름"
+      },
+      "board": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "영어 표현 자료",
+        "title": "자료 목록 제목"
+      },
+      "sub": {
+        "type": "string",
+        "maxLength": 150,
+        "default": "댓글에 연습을 남겨 주세요",
+        "title": "보조 글자"
+      },
+      "images": {
+        "type": "string",
+        "maxLength": 768
+      },
+      "part": {
+        "type": "string",
+        "enum": [
+          "back",
+          "boards",
+          "front"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.4
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "ui.check-pills",
+        "start": 0,
+        "end": 3.4,
+        "params": {
+          "text": "표현|예문|발음",
+          "handle": "@내계정",
+          "board": "영어 표현 자료",
+          "sub": "댓글에 연습을 남겨 주세요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

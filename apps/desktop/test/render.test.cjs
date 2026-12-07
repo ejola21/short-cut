@@ -495,3 +495,47 @@ test('사람 뒤 제목과 앞 자막의 시간이 겹쳐도 같은 상자를 �
   assert.notEqual(audit.behind[0].position, 'top')
   assert.equal(intersectBoxes(audit.layouts[0][0].box, audit.layouts[1][0].box), false)
 })
+
+test('스포트라이트 두 프리셋의 글자는 머리 위에서 자막과 제목을 피한다', { timeout: 80_000 }, async (t) => {
+  const f = await fixture(t)
+  if (!f) return
+  const { tools, nativeCtx, source, mask, plan, job } = f
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=320x568:r=30:d=2',
+    '-c:v', 'h264_videotoolbox', source], nativeCtx)
+  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
+    'color=black:s=54x96:r=30:d=2,drawbox=x=20:y=45:w=14:h=24:color=white:t=fill',
+    '-c:v', 'ffv1', '-pix_fmt', 'gray', mask], nativeCtx)
+  const analysis = dirname(source)
+  await writeFile(join(analysis, 'track.json'), JSON.stringify({ fps: 30, frames: Array.from({ length: 60 }, (_, frame) => ({
+    t: frame / 30, face: { cx: 0.5, cy: 0.6, w: 0.23, h: 0.22, score: 1 },
+  })) }))
+  await writeFile(join(analysis, 'transcript.json'), JSON.stringify({ segments: [
+    { start: 0, end: 2, words: [{ start: 0, end: 2, text: '겹침을 확인하는 자막' }] },
+  ] }))
+  const { intersectBoxes } = require('../src/main/engine/render/layout.ts')
+  for (const { presetId, crowded } of [{ presetId: 'spot' }, { presetId: 'sparkle' }, { presetId: 'sparkle', crowded: true }]) {
+    const result = await job('preview', { mode: 'stills', width: 240, times: [1],
+      plan: { ...plan, sfx: false, items: [
+        { id: 'spotlight', sceneId: 'fx.spotlight', presetId, start: 0, end: 2, params: {} },
+        { id: 'title', sceneId: 'title.behind', start: 0, end: 2, params: { text: '다른 제목' } },
+        { id: 'caption', sceneId: 'caption.pop', start: 0, end: 2, params: { position: 'top' } },
+        ...(crowded ? [
+          { id: 'headline', sceneId: 'title.headline-card', start: 0, end: 2, params: { height: 0.48 } },
+        ] : []),
+      ] } })
+    const audit = JSON.parse(await readFile(join(analysis, '..', 'jobs', result.id, 'layout.json'), 'utf8'))
+    const spotlight = audit.behind.find(({ id }) => id.startsWith('spotlight-'))
+    const all = audit.layouts.flatMap((spans) => spans ?? [])
+    assert.equal(spotlight.position, crowded ? 'hidden' : 'top', presetId)
+    if (crowded) {
+      assert.ok(all.every(({ box }) => box.y >= 0.48 || box.y + box.height <= 0.08), '고정 헤드라인과 겹치지 않는다')
+    } else {
+      assert.ok(spotlight.ratio >= 0.7, presetId)
+    }
+    assert.ok(all.length >= (crowded ? 2 : 3))
+    for (const [index, span] of all.entries()) {
+      assert.ok(all.slice(index + 1).every((other) => span.start >= other.end || other.start >= span.end ||
+        !intersectBoxes(span.box, other.box)), presetId)
+    }
+  }
+})
