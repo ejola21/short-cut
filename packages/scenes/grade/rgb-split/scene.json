@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.rgb-split",
+  "name": "RGB 글리치",
+  "description": "빨강과 파랑이 순간 갈라졌다 제자리로 돌아와요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "hook"
+  ],
+  "defaultDuration": 1.2,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "speed": {
+        "type": "number",
+        "default": 0.6,
+        "minimum": 0.18,
+        "maximum": 2
+      },
+      "amount": {
+        "type": "number",
+        "default": 0.03,
+        "minimum": 0,
+        "maximum": 0.12
+      },
+      "mode": {
+        "enum": [
+          "hook",
+          "delete"
+        ],
+        "default": "hook"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R108",
+  "filterNames": [
+    "rgbashift"
+  ],
+  "sfx": {
+    "reelycut": "rgb-split"
+  },
+  "companions": [
+    {
+      "sceneId": "camera.punch-in",
+      "params": {
+        "speed": "fast",
+        "motion": "return",
+        "scale": 1.12,
+        "rampSec": 0.6
+      },
+      "when": {
+        "mode": "hook"
+      },
+      "end": 2
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 1.2
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.rgb-split",
+        "start": 0,
+        "end": 1.2,
+        "layer": "front",
+        "params": {
+          "speed": 0.6,
+          "amount": 0.03,
+          "mode": "hook"
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.16
+}

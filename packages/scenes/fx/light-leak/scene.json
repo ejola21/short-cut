@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "fx.light-leak",
+  "name": "빛샘 필름",
+  "description": "따뜻한 화면 위로 주황색 빛이 천천히 지나가요.",
+  "kind": "overlay",
+  "category": "fx",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "properties": {
+      "color": {
+        "type": "string",
+        "default": "#ff8c40",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R107",
+  "companions": [
+    {
+      "sceneId": "grade.warm",
+      "params": {
+        "filmLeak": "on"
+      }
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "fx.light-leak",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "color": "#ff8c40"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

@@ -10,6 +10,7 @@ import type { CameraCrop } from './layout.ts'
 export type CameraFill = 'blur' | 'none' | `color:#${string}`
 export type Keyframe = { t: number; scale: number; cx: number; cy: number; rotate: number; fill?: CameraFill; blurX?: number }
 export type CameraPadding = { left: number; right: number; top: number; bottom: number }
+const minCameraScale = 0.25
 const identity: Keyframe = { t: 0, scale: 1, cx: 0.5, cy: 0.5, rotate: 0 }
 const keys = ['scale', 'cx', 'cy', 'rotate'] as const
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
@@ -39,7 +40,7 @@ export function interpolateCamera(keyframes: Keyframe[], time: number): Keyframe
 export function cameraCrop(camera: Keyframe, { width, height }: Plan['output'] | { width: number; height: number }) {
   const extended = camera.scale < 1 || camera.fill !== undefined ||
     camera.cx < 0 || camera.cx > 1 || camera.cy < 0 || camera.cy > 1
-  const scale = Math.max(extended ? 0.5 : 1, camera.scale)
+  const scale = Math.max(extended ? minCameraScale : 1, camera.scale)
   const w = Math.max(1, Math.round(width / scale))
   const h = Math.max(1, Math.round(height / scale))
   const x = Math.round(camera.cx * width - w / 2)
@@ -75,7 +76,7 @@ export async function writeCameraCommands(
       if (!Array.isArray(samples) || !samples.length || samples.some((keyframe, index) =>
         !Number.isFinite(keyframe.t) || keyframe.t < 0 || keyframe.t > item.end - item.start ||
         (index > 0 && samples[index - 1].t >= keyframe.t) || keys.some((key) => !Number.isFinite(keyframe[key])) ||
-        keyframe.scale < 0.5 || (keyframe.fill !== undefined && !/^(?:blur|none|color:#[a-f0-9]{6})$/iu.test(keyframe.fill)) ||
+        keyframe.scale < minCameraScale || (keyframe.fill !== undefined && !/^(?:blur|none|color:#[a-f0-9]{6})$/iu.test(keyframe.fill)) ||
         (keyframe.blurX !== undefined && (!Number.isFinite(keyframe.blurX) || keyframe.blurX < 0 || keyframe.blurX > 1)))) {
         throw new Error('카메라 키프레임을 확인해 주세요.')
       }

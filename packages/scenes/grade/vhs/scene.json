@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "grade.vhs",
+  "name": "VHS 테이프",
+  "description": "테이프 영상처럼 색이 조금 번지고 줄이 지나가요.",
+  "kind": "grade",
+  "category": "grade",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "text"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "오늘의 영어 표현",
+        "maxLength": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R59",
+  "filterNames": [
+    "rgbashift",
+    "colorchannelmixer"
+  ],
+  "companions": [
+    {
+      "sceneId": "fx.vhs-frame",
+      "inherit": [
+        "text"
+      ]
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "grade.vhs",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "오늘의 영어 표현"
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

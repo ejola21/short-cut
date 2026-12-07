@@ -4,6 +4,7 @@ import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut
 import schema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
 import { invalidInput } from '../errors.ts'
 import { checkGraphicPlan } from './graphic-plan.ts'
+import { layoutForItem } from './layout.ts'
 
 const ajv = new Ajv({ strict: true, ownProperties: true, allErrors: true, useDefaults: true })
 const checkPlan = ajv.compile<Plan>(schema)
@@ -79,7 +80,7 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
     throw invalidInput('먼저 분석을 끝내 주세요')
   }
 
-  plan.items = plan.items.filter((item) => {
+  const validateItem = (item: PlanItem) => {
     const warn = (message: string) => warnings.push(`장면 ${item.sceneId} (${item.id}) ${message}`)
     const scene = scenes.get(item.sceneId)
     if (!scene || scene.kind === 'card') {
@@ -127,6 +128,14 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       return false
     }
     item.layer ??= scene.layerHint
+    if (layoutForItem(scene, item)?.behindPosition === 'top') {
+      if (analysis.mask === false) {
+        warn('머리 가림 자료가 없어 글자를 숨겼습니다.')
+        return false
+      }
+      item.layer = 'behind'
+      item.behindMask = 'head'
+    }
     if (item.layer === 'behind' && scene.behindMask) item.behindMask ??= scene.behindMask
     if (item.layer === 'behind' && analysis.mask === false) {
       item.layer = 'front'
@@ -134,6 +143,34 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
       warnings.push('사람 뒤 효과를 쓰려면 분석의 추적 단계가 필요해요')
     }
     return true
+  }
+  plan.items = plan.items.filter(validateItem)
+  const occupied = new Set(plan.items.map(({ id }) => id))
+  plan.items = plan.items.flatMap((item, itemIndex, items) => {
+    const linked = (scenes.get(item.sceneId)?.companions ?? []).flatMap((link, index) => {
+      if (Object.entries(link.when ?? {}).some(([key, value]) => item.params[key] !== value)) return []
+      const scene = scenes.get(link.sceneId)
+      if (!scene || scene.kind === 'card') return []
+      const start = item.start + (link.start ?? 0)
+      const end = Math.min(item.end, item.start + (link.end ?? Infinity))
+      const layer = link.layer ?? scene.layerHint
+      if (end - start < minDuration || items.some((other) => other !== item &&
+        other.sceneId === scene.id && other.start === start && other.end === end && other.layer === layer &&
+        Object.entries(link.params ?? {}).every(([key, value]) => other.params[key] === value))) return []
+      const properties = scene.options.properties as Record<string, { default?: unknown }> | undefined
+      const defaults = Object.fromEntries(Object.entries(properties ?? {})
+        .filter(([, field]) => Object.hasOwn(field, 'default')).map(([key, field]) => [key, structuredClone(field.default)]))
+      const inherited = Object.fromEntries((link.inherit ?? []).filter((key) => Object.hasOwn(item.params, key))
+        .map((key) => [key, item.params[key]]))
+      let id = `${item.id}-companion-${index + 1}`
+      while (occupied.has(id)) id += `-${itemIndex + 1}`
+      occupied.add(id)
+      const companion: PlanItem = { id, sceneId: scene.id, start, end, layer,
+        ...(layer === 'behind' && link.behindMask && { behindMask: link.behindMask }),
+        params: { ...defaults, ...link.params, ...inherited, sfx: false } }
+      return validateItem(companion) ? [companion] : []
+    })
+    return [item, ...linked]
   })
 
   const cameras = plan.items.filter((item) => scenes.get(item.sceneId)?.kind === 'camera').sort((a, b) => a.start - b.start)

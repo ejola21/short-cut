@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "title.headline-card",
+  "name": "헤드라인 카드",
+  "description": "위에서 글 카드가 내려오며 말하는 영상을 아래로 밀어요.",
+  "kind": "overlay",
+  "category": "title",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "fixedTextBand": { "bottomParam": "height" },
+  "textSlots": [
+    "text",
+    "hl"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "default": "매일 쓰는 표현|세 문장으로 연습",
+        "maxLength": 160
+      },
+      "hl": {
+        "type": "string",
+        "default": "세 문장으로",
+        "maxLength": 45
+      },
+      "color": {
+        "type": "string",
+        "default": "#34c759",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "height": {
+        "type": "number",
+        "default": 0.36,
+        "minimum": 0.22,
+        "maximum": 0.48
+      },
+      "push": {
+        "type": "number",
+        "default": 0.72,
+        "minimum": 0.2,
+        "maximum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "own",
+  "legacyId": "R24",
+  "companions": [
+    {
+      "sceneId": "camera.zoom-in",
+      "params": {
+        "motion": "headline"
+      },
+      "inherit": [
+        "height",
+        "push"
+      ]
+    }
+  ],
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 3.6
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "title.headline-card",
+        "start": 0,
+        "end": 3.6,
+        "layer": "front",
+        "params": {
+          "text": "매일 쓰는 표현|세 문장으로 연습",
+          "hl": "세 문장으로",
+          "color": "#34c759",
+          "height": 0.36,
+          "push": 0.72
+        }
+      }
+    ]
+  },
+  "sampleAt": 1.8
+}

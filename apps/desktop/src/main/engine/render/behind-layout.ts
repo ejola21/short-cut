@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { Plan, SceneCatalog, Track, Transcript } from '@short-cut/schema'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
-import { faceUnion, intersectBoxes, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
+import { faceUnion, fixedTextSpans, freeBands, intersectBoxes, layoutForItem, occupiedBoxes, resolveLayouts, safe } from './layout.ts'
 import type { CameraCrop, LayoutBox, Layouts } from './layout.ts'
 import { renderFrames } from './frame-worker.ts'
 import { cameraFilter } from './camera.ts'
@@ -13,6 +13,24 @@ const sampleFps = 5
 const fallback = '사람 뒤 글자를 둘 자리가 없어 앞에 표시했어요'
 type FaceFrames = Parameters<typeof faceUnion>[0]
 type Candidate = { position: string; box: LayoutBox }
+
+function aboveHeadCandidates(faceTop: number | undefined, height: number, minScale: number,
+  occupied: ReturnType<typeof occupiedBoxes>): Candidate[] {
+  const ceiling = Math.min(safe.y + safe.height, faceTop ?? 0.39)
+  const obstacles = occupied.filter((box) => box.x < safe.x + safe.width && box.x + box.width > safe.x)
+  return freeBands(safe.y, ceiling, obstacles).flatMap(({ start, end }) => {
+    const available = Math.min(height, end - start)
+    if (available <= 0) return []
+    const minimum = Math.min(available, minScale * height)
+    const heights = [available, (available + minimum) / 2, minimum]
+    return [...new Set(heights)].flatMap((h) => {
+      const positions = [end - h, Math.max(start, end - h * 1.15), start]
+      return [...new Set(positions)].map((y) => ({
+        position: 'top', box: { ...safe, y, height: h, scale: h / height },
+      }))
+    })
+  }).sort((left, right) => right.box.height - left.box.height || right.box.y - left.box.y)
+}
 
 function candidatesFor(face: ReturnType<typeof faceUnion>, preferredHeight: number): Candidate[] {
   const height = preferredHeight / 1920
@@ -58,9 +76,9 @@ export async function resolveBehind(
 ) {
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const entries = plan.items.flatMap((item, index) => {
-    const scene = scenes.get(item.sceneId)
-    return item.layer === 'behind' && scene?.layout ? [{ item, index, size: scene.layout }] : []
-  })
+    const size = layoutForItem(scenes.get(item.sceneId), item)
+    return item.layer === 'behind' && size ? [{ item, index, size }] : []
+  }).sort((a, b) => Number(!!a.size.behindPosition) - Number(!!b.size.behindPosition))
   const decisions: { id: string; position: string; ratio: number | null; candidates: { position: string; ratio: number | null }[] }[] = []
   if (!entries.length || !maskFile) return { warnings: [], decisions }
 
@@ -75,6 +93,10 @@ export async function resolveBehind(
   const filters = `fps=${output.fps},scale=${output.width}:${output.height},${camera}format=gray,${push}gblur=sigma=1,` +
     `select=not(mod(n\\,${step})),scale=${width}:${height}`
   const warnings = []
+  const fixed = fixedTextSpans(plan, catalog)
+  // 머리 상자의 위 60% 확장분은 가림 마스크가 처리한다. 각 프레임에서 검출한 얼굴 윗선을 쓴다.
+  const forehead = (headBoxes ?? faces).map((box) =>
+    box && { ...box, y: box.y + box.height * (0.6 / 1.6), height: 0 })
   try {
     await tools.ffmpeg(['-y', '-v', 'error', '-i', maskFile, '-vf', filters, '-fps_mode', 'passthrough',
       '-pix_fmt', 'gray', '-f', 'rawvideo', scratch], { ...ctx, cwd: ctx.jobDir })
@@ -90,8 +112,12 @@ export async function resolveBehind(
         const start = end > first ? first / sampleFps : (item.start + item.end) / 2
         const reports = []
         let best: { candidate: Candidate; ratio: number; area: number } | undefined
-        const occupied = occupiedBoxes(layouts.flatMap((spans) => spans ?? []), item)
-        for (const candidate of candidatesFor(face, size.preferredHeight)) {
+        const occupied = occupiedBoxes([...fixed, ...layouts.flatMap((spans) => spans ?? [])], item)
+        const topOnly = size.behindPosition === 'top'
+        const candidates = topOnly
+          ? aboveHeadCandidates(faceUnion(forehead, item, output.fps)?.y, size.preferredHeight / 1920, size.minScale, occupied)
+          : candidatesFor(face, size.preferredHeight)
+        for (const candidate of candidates) {
           if (occupied.some((box) => intersectBoxes(box, candidate.box))) continue
           const measure = { ...plan, output: { width, height }, measureInk: true, stills,
             items: [{ ...item, layer: 'front' as const }], layouts: [[{ start: item.start, end: item.end, box: candidate.box }]] }
@@ -110,11 +136,16 @@ export async function resolveBehind(
           const area = candidate.box.width * candidate.box.height
           if (minimum !== undefined && minimum >= 0.7 && (!best || area > best.area)) {
             best = { candidate, ratio: minimum, area }
+            if (topOnly) break
           }
         }
         if (best) {
           layouts[index] = [{ start: item.start, end: item.end, box: best.candidate.box }]
           decisions.push({ id: item.id, position: best.candidate.position, ratio: best.ratio, candidates: reports })
+        } else if (topOnly) {
+          layouts[index] = []
+          warnings.push('머리 위에 스포트라이트 글자를 넣을 자리가 없어 글자를 숨겼어요')
+          decisions.push({ id: item.id, position: 'hidden', ratio: null, candidates: reports })
         } else {
           const { behindMask: _behindMask, ...front } = item
           plan.items[index] = { ...front, layer: 'front' }

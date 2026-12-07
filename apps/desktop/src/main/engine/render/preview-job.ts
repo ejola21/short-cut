@@ -38,12 +38,12 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
       const timings: Record<string, number> = {}
       let phase = performance.now()
       ctx.progress('validate', 0, '미리보기 계획을 확인하는 중입니다.')
-      const preparation = await prepareComposite('preview', paths, tools, dependencies, ctx)
-      const { plan } = preparation.setup
       const isVideo = ctx.input.mode === 'video'
       const requestedWidth = (ctx.input.width as number | undefined) ?? 540
       // 4:2:0 영상의 크기는 짝수가 필요하며 PNG는 요청 폭을 그대로 쓴다.
       const width = isVideo ? 2 * Math.ceil(requestedWidth / 2) : requestedWidth
+      const preparation = await prepareComposite('preview', paths, tools, dependencies, ctx, width)
+      const { plan } = preparation.setup
       if (width !== requestedWidth) await ctx.warn(['미리보기 영상의 폭을 짝수로 맞췄습니다.'])
       const aspectHeight = width * plan.output.height / plan.output.width
       const height = isVideo ? 2 * Math.max(1, Math.round(aspectHeight / 2)) : Math.max(1, Math.round(aspectHeight))
