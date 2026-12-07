@@ -59,11 +59,11 @@ async function fakeEngine(t) {
   return { client, state, calls, sheet, picture, source: join(folder, 'source.mov') }
 }
 
-test('MCP 도구 13개가 등록되고 나머지 작업 도구는 엔진 계약대로 요청한다', async (t) => {
+test('MCP 도구가 등록되고 나머지 작업 도구는 엔진 계약대로 요청한다', async (t) => {
   const { client, state, calls, sheet, picture, source } = await fakeEngine(t)
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(({ name }) => name).sort(), ['cardnews_start', 'compose_auto', 'compose_brief', 'deck_submit',
-    'job_wait', 'plan_submit', 'preview_result', 'preview_start', 'reel_start', 'render_start', 'result_open', 'scenes_list', 'shortcut_status'])
+    'job_wait', 'plan_submit', 'preview_result', 'preview_start', 'reel_reframe', 'reel_start', 'render_start', 'result_open', 'scenes_list', 'shortcut_status'])
   async function call(name, args) {
     const start = performance.now()
     const result = await client.callTool({ name, arguments: args })
@@ -74,6 +74,8 @@ test('MCP 도구 13개가 등록되고 나머지 작업 도구는 엔진 계약�
   }
   assert.deepEqual((await call('reel_start', { sourcePath: source, cut: false })).structuredContent, { projectId, jobId })
   assert.deepEqual(calls.find(({ url }) => url === '/v1/jobs').body.input, { model: 'medium', cut: { enabled: false } })
+  await call('reel_reframe', { projectId, enabled: false })
+  assert.deepEqual(calls.at(-1).body.input, { steps: ['reframe'], reframe: false })
   assert.equal((await call('job_wait', { jobId })).structuredContent.status, 'completed')
   assert.equal((await call('compose_brief', { projectId })).structuredContent.text, '공용 구성 요청서')
   assert.equal((await call('plan_submit', { projectId, plan: { schemaVersion: 1 } })).structuredContent.planId, planId)

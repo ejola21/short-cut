@@ -323,6 +323,10 @@ export function App() {
               showScenes={!state.choices.auto} onPreview={openQuickPreview}
               onRefreshStills={() => task(() => refreshReel(project, state))} onPublish={publishReel}
               onPlan={(draft) => task(() => refreshReel(project, state, draft))}
+              onReframe={(enabled) => task(async () => {
+                const result = await startJob(project.id, state, 'reframe', 'analyze', { steps: ['reframe'], reframe: enabled })
+                await refreshReel(project, result.guide)
+              })}
               onCaptions={(segments) => task(async () => {
                 await api.request('PUT', api.projectPath(project.id) + '/transcript', { segments })
                 await refreshReel(project, state)
@@ -331,7 +335,7 @@ export function App() {
                 if (!analysis.cuts) throw new RequestError('not_found')
                 const cuts = withRestoredCuts(analysis.cuts, restored)
                 const result = await startJob(project.id, state, 'recut', 'analyze', {
-                  steps: ['apply_cuts', 'track'], cutListOverride: cuts,
+                  steps: ['apply_cuts', 'track', 'reframe'], cutListOverride: cuts, reframe: analysis.reframe?.reason !== 'disabled',
                 })
                 await refreshReel(project, result.guide, planAfterRecut(plan, analysis.cuts, cuts))
               })}/>

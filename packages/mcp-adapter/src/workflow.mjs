@@ -50,13 +50,18 @@ function ensureConsent(settings, provider) {
 export function registerWorkflow(tool, answer) {
   tool('reel_start', '고른 영상으로 릴스를 만들 준비를 시작해요.', z.object({
     sourcePath: z.string().max(4096).refine(isAbsolute, '영상의 절대 경로를 보내 주세요.'),
-    title: filename.optional(), cut: z.boolean().optional(),
-  }), async ({ sourcePath, title, cut = true }, call) => {
+    title: filename.optional(), cut: z.boolean().optional(), reframe: z.boolean().optional(),
+  }), async ({ sourcePath, title, cut = true, reframe }, call) => {
     const settings = await call('GET', '/v1/settings')
     const { id: projectId } = await call('POST', '/v1/projects', { kind: 'reel', sourcePath, title })
-    const result = await startJob(call, projectId, 'analyze', { model: settings.model, cut: { enabled: cut } })
+    const result = await startJob(call, projectId, 'analyze', { model: settings.model, cut: { enabled: cut }, reframe })
     return started(projectId, result, '영상 속 말을 자막으로 옮기기 시작했어요.')
   })
+
+  tool('reel_reframe', '가로 영상이나 얼굴이 크게 나온 영상을 세로 화면에 맞추는 설정을 바꿔요.', z.object({
+    projectId: id, enabled: z.boolean(),
+  }), async ({ projectId, enabled }, call) => started(projectId,
+    await startJob(call, projectId, 'analyze', { steps: ['reframe'], reframe: enabled }), '화면 맞추기를 적용하는 중이에요.'))
 
   tool('job_wait', '지금 얼마나 만들어졌는지 최대 40초 동안 기다려 알려 줘요.', z.object({
     jobId: id, seconds: z.number().min(0).max(40).default(20),

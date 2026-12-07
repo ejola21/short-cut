@@ -5,6 +5,7 @@ import type { Artifact, Job, SceneCatalog, SceneLayer, Track } from '@short-cut/
 import { availableH264Encoders, probeVideo } from '../analysis/cut-video.ts'
 import { invalidInput } from '../errors.ts'
 import { readTranscript } from '../analysis/transcript.ts'
+import type { AnalysisInfo } from '../analysis/analyze.ts'
 import { readJson, writeJson } from '../files.ts'
 import type { JobContext, JobHandler, JobOutput } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
@@ -37,16 +38,29 @@ export async function checkRenderSource(paths: Paths, projectId: string, input: 
   parsePlan(raw)
 }
 
+async function renderMedia(paths: Paths, projectId: string) {
+  const analysis = await readJson<AnalysisInfo>(paths.project(projectId).analysisInfo)
+  const reframe = analysis?.reframe?.applied && analysis.steps.reframe
+  return reframe ? {
+    source: paths.artifact(projectId, reframe.jobId, 'reframe.mp4').file,
+    trackFile: paths.artifact(projectId, reframe.jobId, 'reframe-track.json'),
+    maskFile: paths.jobFile(projectId, reframe.jobId, 'reframe-mask.mkv'),
+  } : {
+    source: paths.analysisFile(projectId, 'cut.mp4').file,
+    trackFile: paths.analysisFile(projectId, 'track.json'),
+    maskFile: paths.analysisFile(projectId, 'mask.mkv').file,
+  }
+}
+
 export async function prepareComposite(
   type: 'render' | 'preview', paths: Paths, tools: NativeTools, dependencies: RenderDependencies, ctx: JobContext<Record<string, unknown>>,
 ) {
   const { projectId } = ctx.job
-  const source = paths.analysisFile(projectId, 'cut.mp4').file
+  const { source, maskFile, trackFile } = await renderMedia(paths, projectId)
   const media = await probeVideo(tools, source, { ...ctx, cwd: ctx.jobDir })
-  const maskFile = paths.analysisFile(projectId, 'mask.mkv').file
   const [transcript, track, hasMask] = await Promise.all([
     readTranscript(paths, projectId),
-    readJson<Track>(paths.analysisFile(projectId, 'track.json')),
+    readJson<Track>(trackFile),
     isReadableFile(maskFile),
   ])
   const { plan } = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {

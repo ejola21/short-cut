@@ -72,7 +72,7 @@ test('엔진 API 버전이 다르면 모든 도구에서 맞는 업데이트를 
 test('stdio는 2026-07-28 규격을 협상하고 도구를 실행한다', async (t) => {
   const file = await fixture(t)
   const client = await connect(t, { SHORTCUT_ENGINE_FILE: file, SHORTCUT_APP_EXECUTABLE: file }, { pin: '2026-07-28' })
-  assert.equal((await client.listTools()).tools.length, 13)
+  assert.equal((await client.listTools()).tools.length, 14)
   const result = await client.callTool({ name: 'shortcut_status', arguments: {} })
   assert.match(result.content[0].text, /앱을 먼저 설치/u)
 })

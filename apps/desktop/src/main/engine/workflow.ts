@@ -1,4 +1,5 @@
 import { readTranscript } from './analysis/transcript.ts'
+import type { AnalysisInfo } from './analysis/analyze.ts'
 import { compositionSubmission } from './compose/submissions.ts'
 import type { CutList, SceneCatalog, Transcript } from '@short-cut/schema'
 import type { GuideState } from '../../shared/workflow.ts'
@@ -20,7 +21,7 @@ const guideSchema = ajv.compile<GuideState>({
       properties: { cut: { type: 'boolean' }, auto: { type: 'boolean' }, full: { type: 'boolean' }, position: { enum: ['auto', 'bottom', 'top'] } } },
     topic: { type: 'string', maxLength: 100 }, keyword: { type: 'string', maxLength: 60 }, template: { type: 'string', maxLength: 100 },
     jobs: { type: 'object', additionalProperties: false, properties: Object.fromEntries(
-      ['analysis', 'recut', 'compose', 'stills', 'video', 'render', 'cards'].map((key) => [key, { type: 'string', pattern: ulidPattern }])) },
+      ['analysis', 'recut', 'reframe', 'compose', 'stills', 'video', 'render', 'cards'].map((key) => [key, { type: 'string', pattern: ulidPattern }])) },
     planId: { type: 'string', pattern: ulidPattern }, deckId: { type: 'string', pattern: ulidPattern },
   },
 })
@@ -69,8 +70,8 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
     switch (`${method} ${endpoint}`) {
       case 'GET analysis': {
         const [transcript, cuts, steps] = await Promise.all([readTranscript(paths, id),
-          readJson<CutList>(paths.analysisFile(id, 'cutlist.json')), readJson(paths.project(id).analysisInfo)])
-        return { status: 200, body: { transcript, cuts, steps } }
+          readJson<CutList>(paths.analysisFile(id, 'cutlist.json')), readJson<AnalysisInfo>(paths.project(id).analysisInfo)])
+        return { status: 200, body: { transcript, cuts, steps, reframe: steps?.reframe } }
       }
       case 'PUT transcript': {
         if (!editsSchema(body)) throw invalidInput()
