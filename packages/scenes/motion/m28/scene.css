@@ -1,0 +1,25 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage.nofx,#stage.nofx *{transform:none!important}
+#bg{inset:0;background:#0E4A47}
+.lab{left:80px;top:150px;font:700 34px "Galmuri11";color:#F6F0DD;opacity:.55}
+.hd{left:0;right:0;top:212px;text-align:center;font-weight:900;font-size:92px;line-height:1.2;letter-spacing:-.04em;color:#F6F0DD;white-space:nowrap}.hd em{font-style:normal;color:#FFC445}
+.gl{left:230px;top:450px;width:960px;height:960px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,69,.55),rgba(255,196,69,0))}
+.pw{top:500px;width:420px;height:860px}
+.ph{inset:0;border-radius:66px;border:10px solid #072B29;background:#DADCD9;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.35)}
+.tg{left:0;right:0;top:-40px;text-align:center}.tg b{display:inline-block;height:80px;line-height:80px;padding:0 34px;border-radius:40px;font-weight:800;font-size:40px;white-space:nowrap}
+.p1{left:34px;top:150px;height:70px;line-height:70px;font-weight:600;font-size:44px;color:#6F7572;white-space:nowrap}
+.g{background:#C3C6C2;border-radius:20px}
+.deco{inset:0;background:#FFC445}
+.t2{left:34px;top:112px;font-weight:900;font-size:98px;line-height:1.06;letter-spacing:-.05em;color:#10201F;white-space:nowrap;transform-origin:0 100%}.t2 em{font-style:normal;color:#F0492B}
+.st{right:-14px;top:286px;width:150px;height:150px;border-radius:50%;background:#F0492B;text-align:center;line-height:150px;font-weight:900;font-size:44px;color:#F6F0DD;white-space:nowrap}
+.cd{left:34px;top:446px;width:332px;height:240px;border-radius:36px;background:#F6F0DD;overflow:hidden}
+.pt{left:96px;top:50px;width:140px;height:140px;border-radius:50%;background:#0E4A47}.pt:after{content:"";position:absolute;left:34px;top:34px;width:72px;height:72px;border-radius:50%;background:#FFC445}
+.lf{left:210px;top:26px;width:110px;height:110px;border-radius:0 100% 0 100%;background:#F0492B}
+.pl{left:34px;top:712px;width:332px;height:92px;border-radius:46px;background:#10201F}.pl svg{position:absolute;left:26px;top:20px;width:52px;height:52px}.pl i{position:absolute;left:98px;top:38px;height:16px;border-radius:8px;background:#F6F0DD}
+.vs{left:480px;top:870px;width:120px;height:120px;border-radius:50%;background:#F6F0DD;text-align:center;font:700 44px/120px "Galmuri11";color:#0E4A47;z-index:4}
+.sp{width:70px;height:70px;margin:-35px 0 0 -35px;background:#F6F0DD;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);z-index:5}
+.last{left:0;right:0;top:1490px;text-align:center;font-weight:900;font-size:92px;line-height:1.2;letter-spacing:-.04em;color:#F6F0DD;white-space:nowrap}.last em{font-style:normal;color:#FFC445}
+.ul{left:390px;top:1620px;width:300px;height:14px;border-radius:7px;background:#FFC445;transform-origin:50% 50%}

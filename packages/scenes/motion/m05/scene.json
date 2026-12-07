@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m05",
+  "legacyId": "M05",
+  "name": "휴대폰 게시물 넘기기",
+  "description": "휴대폰 안의 게시물이 넘어가다가 한 장에서 멈춰요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "폰",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "top",
+    "cap",
+    "who",
+    "pill"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "string",
+        "title": "맨 위 제목({강조})",
+        "default": "멈추게 하는 {한 장면}",
+        "maxLength": 250
+      },
+      "cap": {
+        "type": "string",
+        "title": "멈추는 카드의 문구(| 로 줄바꿈)",
+        "default": "오늘의 표현|Take it easy",
+        "maxLength": 250
+      },
+      "who": {
+        "type": "string",
+        "title": "계정 이름",
+        "default": "@your.name",
+        "maxLength": 250
+      },
+      "pill": {
+        "type": "string",
+        "title": "아래 알약 글자",
+        "default": "좋아요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m05",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "top": "멈추게 하는 {한 장면}",
+          "cap": "오늘의 표현|Take it easy",
+          "who": "@your.name",
+          "pill": "좋아요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

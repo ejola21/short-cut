@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m74",
+  "legacyId": "M74",
+  "name": "알람 울림",
+  "description": "휴대폰에서 알람이 울리는 모습이 나와요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "폰",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "ampm",
+    "clk",
+    "nm",
+    "sl",
+    "off"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "폰 위 제목({강조})",
+        "default": "{일어날} 시간이에요",
+        "maxLength": 250
+      },
+      "ampm": {
+        "type": "string",
+        "title": "시각 위 작은 글자",
+        "default": "오전",
+        "maxLength": 250
+      },
+      "clk": {
+        "type": "string",
+        "title": "큰 시각",
+        "default": "6:30",
+        "maxLength": 250
+      },
+      "nm": {
+        "type": "string",
+        "title": "알람 이름",
+        "default": "아침 산책 가기",
+        "maxLength": 250
+      },
+      "sl": {
+        "type": "string",
+        "title": "밀어서 끄는 손잡이 글자",
+        "default": "밀어서 끄기",
+        "maxLength": 250
+      },
+      "off": {
+        "type": "string",
+        "title": "끈 뒤에 나오는 글자",
+        "default": "알람 껐어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m74",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "{일어날} 시간이에요",
+          "ampm": "오전",
+          "clk": "6:30",
+          "nm": "아침 산책 가기",
+          "sl": "밀어서 끄기",
+          "off": "알람 껐어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

@@ -1,0 +1,17 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#bg{inset:0;background:radial-gradient(1100px 1100px at 50% 44%,#273B6B,#0E1630 70%)}
+.top{left:0;right:0;top:170px;text-align:center;font-weight:900;font-size:88px;letter-spacing:-.04em;color:#F3F6FF}.top em{font-style:normal;color:#FFD84A}
+.ph{left:250px;top:400px;width:580px;height:1140px;border-radius:84px;background:#05070D;border:10px solid #1C2440;box-shadow:0 60px 140px rgba(0,0,0,.55),0 0 0 3px #3A4A80;overflow:hidden}
+.notch{left:200px;top:22px;width:180px;height:42px;border-radius:21px;background:#000;z-index:5}
+#feed{left:0;top:0;width:580px}
+.cardv{left:22px;width:536px;height:820px;border-radius:44px;overflow:hidden}
+.cardv .cap{left:34px;bottom:120px;font-weight:900;font-size:66px;line-height:1.12;letter-spacing:-.04em;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.35)}
+.cardv .who{left:34px;bottom:48px;font-weight:600;font-size:30px;color:rgba(255,255,255,.85)}
+.side{right:26px;bottom:60px;width:70px}.side i{display:block;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.2);margin-top:22px}
+.heart{left:190px;top:420px;width:200px;height:200px;z-index:6}.heart path{fill:#FF3D6E}
+.bit{width:22px;height:22px;border-radius:50%;margin:-11px 0 0 -11px;z-index:6}
+.pill{left:0;right:0;top:1610px;margin:auto;width:520px;height:100px;border-radius:50px;background:#FFD84A;color:#101626;font-weight:900;font-size:50px;line-height:100px;text-align:center}
+.hand{width:120px;height:120px;border-radius:50%;border:8px solid #fff;margin:-60px 0 0 -60px;z-index:7}

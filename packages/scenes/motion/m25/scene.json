@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m25",
+  "legacyId": "M25",
+  "name": "메신저 대화",
+  "description": "메신저 말풍선이 차례로 쌓이며 대화가 이어져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "폰",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "who",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "폰 위 제목({강조})",
+        "default": "{답장}은 빠를수록 좋아요",
+        "maxLength": 250
+      },
+      "who": {
+        "type": "string",
+        "title": "대화 상대 이름",
+        "default": "단골 손님",
+        "maxLength": 250
+      },
+      "m1": {
+        "type": "string",
+        "title": "상대 말 1 (왼쪽)",
+        "default": "오늘 영업하나요?",
+        "maxLength": 250
+      },
+      "m2": {
+        "type": "string",
+        "title": "내 답 1 (오른쪽)",
+        "default": "네! 밤 9시까지 해요",
+        "maxLength": 250
+      },
+      "m3": {
+        "type": "string",
+        "title": "상대 말 2 (점 세 개 뒤에 나옴)",
+        "default": "7시에 2명 예약할게요",
+        "maxLength": 250
+      },
+      "m4": {
+        "type": "string",
+        "title": "내 답 2 (하트가 붙어요)",
+        "default": "예약 완료! 이따 봬요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m25",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "hd": "{답장}은 빠를수록 좋아요",
+          "who": "단골 손님",
+          "m1": "오늘 영업하나요?",
+          "m2": "네! 밤 9시까지 해요",
+          "m3": "7시에 2명 예약할게요",
+          "m4": "예약 완료! 이따 봬요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

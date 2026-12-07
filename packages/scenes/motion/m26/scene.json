@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m26",
+  "legacyId": "M26",
+  "name": "잠금 화면 알림",
+  "description": "휴대폰 잠금 화면에 시계가 뜨고 알림이 쌓여요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "폰",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "clk",
+    "day",
+    "a1",
+    "b1",
+    "a2",
+    "b2",
+    "a3",
+    "b3"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "clk": {
+        "type": "string",
+        "title": "큰 시계",
+        "default": "8:30",
+        "maxLength": 250
+      },
+      "day": {
+        "type": "string",
+        "title": "시계 위 날짜",
+        "default": "11월 14일 토요일",
+        "maxLength": 250
+      },
+      "a1": {
+        "type": "string",
+        "title": "첫 알림 이름(맨 먼저 올라옴)",
+        "default": "문의",
+        "maxLength": 250
+      },
+      "b1": {
+        "type": "string",
+        "title": "첫 알림 내용",
+        "default": "오늘 예약 되나요?",
+        "maxLength": 250
+      },
+      "a2": {
+        "type": "string",
+        "title": "둘째 알림 이름",
+        "default": "좋아요",
+        "maxLength": 250
+      },
+      "b2": {
+        "type": "string",
+        "title": "둘째 알림 내용",
+        "default": "밤사이 128개 늘었어요",
+        "maxLength": 250
+      },
+      "a3": {
+        "type": "string",
+        "title": "셋째 알림 이름(맨 아래)",
+        "default": "새 구독자",
+        "maxLength": 250
+      },
+      "b3": {
+        "type": "string",
+        "title": "셋째 알림 내용",
+        "default": "오늘만 12명 늘었어요",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m26",
+        "start": 0,
+        "end": 6,
+        "layer": "front",
+        "params": {
+          "clk": "8:30",
+          "day": "11월 14일 토요일",
+          "a1": "문의",
+          "b1": "오늘 예약 되나요?",
+          "a2": "좋아요",
+          "b2": "밤사이 128개 늘었어요",
+          "a3": "새 구독자",
+          "b3": "오늘만 12명 늘었어요"
+        }
+      }
+    ]
+  },
+  "sampleAt": 5.966666666666667
+}

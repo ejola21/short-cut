@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m75",
+  "legacyId": "M75",
+  "name": "사진첩에서 한 장",
+  "description": "휴대폰 속 그림 한 장이 화면을 채우도록 커져요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "폰",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "hd",
+    "alb",
+    "dt",
+    "ttl",
+    "sub"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "hd": {
+        "type": "string",
+        "title": "폰 위 제목({강조})",
+        "default": "그날의 {한 장}",
+        "maxLength": 250
+      },
+      "alb": {
+        "type": "string",
+        "title": "사진첩 이름(폰 안 맨 위)",
+        "default": "여름 사진첩",
+        "maxLength": 250
+      },
+      "dt": {
+        "type": "string",
+        "title": "커진 그림 위 작은 딱지",
+        "default": "8월 14일",
+        "maxLength": 250
+      },
+      "ttl": {
+        "type": "string",
+        "title": "커진 그림 위 제목(| 로 줄바꿈)",
+        "default": "노을 지던|그 바다",
+        "maxLength": 250
+      },
+      "sub": {
+        "type": "string",
+        "title": "제목 아래 작은 줄",
+        "default": "다시 가고 싶은 저녁",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m75",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "hd": "그날의 {한 장}",
+          "alb": "여름 사진첩",
+          "dt": "8월 14일",
+          "ttl": "노을 지던|그 바다",
+          "sub": "다시 가고 싶은 저녁"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}

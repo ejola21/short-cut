@@ -1,0 +1,24 @@
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{background:#000;position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;font-family:"Pretendard",sans-serif;font-weight:800;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#stage>*,.a{position:absolute}
+.c{left:0;right:0;text-align:center}
+#stage.nofx,#stage.nofx *{transform:none!important}
+#bg{inset:0;background:#0A0A0E}
+.glow{left:-60px;top:260px;width:1200px;height:1400px;background:radial-gradient(closest-side,rgba(255,138,61,.5),rgba(200,63,90,.18) 55%,rgba(10,10,14,0))}
+.lab{left:80px;top:136px;font:700 34px "Galmuri11";color:#fff;opacity:.5}
+.vib{top:780px;width:90px;height:300px}.vib path{fill:none;stroke:#FF8A3D;stroke-width:10;stroke-linecap:round}
+.ph{left:150px;top:204px;width:780px;height:1450px;border-radius:106px;border:12px solid #2A2A33;background:#000;overflow:hidden;box-shadow:0 0 0 3px #4A4A56,0 60px 120px rgba(0,0,0,.7)}
+.wall{inset:0;background:linear-gradient(180deg,#1B1035 0%,#4A1A58 34%,#B5375C 62%,#FF8A3D 100%)}
+.sun{left:228px;top:780px;width:300px;height:300px;border-radius:50%;background:#FFD08A;box-shadow:0 0 120px 40px rgba(255,190,110,.55)}
+.hill{border-radius:50%;background:#2A1240}
+.lock{left:354px;top:58px;width:48px;height:56px}
+.day{left:0;right:0;top:128px;text-align:center;font-weight:600;font-size:50px;line-height:1.3;color:#fff;opacity:.92;white-space:nowrap}
+.clk{left:0;right:0;top:192px;height:290px;line-height:290px;text-align:center;font-weight:800;font-size:260px;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.nt{left:28px;top:1044px;width:700px;height:210px;border-radius:54px;background:rgba(27,14,48,.9);border:2px solid rgba(255,255,255,.26)}
+.ni{left:30px;top:55px;width:100px;height:100px;border-radius:28px}.ni svg{position:absolute;inset:0;width:100px;height:100px}
+.na{left:160px;top:36px;font-weight:800;font-size:44px;line-height:1.3;color:#fff;white-space:nowrap}
+.nb{left:160px;top:104px;font-weight:600;font-size:46px;line-height:1.3;color:rgba(255,255,255,.86);white-space:nowrap}
+.nd{right:38px;top:54px;width:22px;height:22px;border-radius:50%;background:#FF8A3D}
+.hb{left:268px;top:1386px;width:220px;height:10px;border-radius:5px;background:rgba(255,255,255,.8)}
+.off{inset:0;background:#000}
+.shine{top:-200px;width:260px;height:1900px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16),rgba(255,255,255,0));transform:rotate(16deg)}

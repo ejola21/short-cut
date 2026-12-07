@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "motion.m76",
+  "legacyId": "M76",
+  "name": "반응이 오른다",
+  "description": "휴대폰 화면에서 좋아요와 댓글 숫자가 올라가요.",
+  "kind": "overlay",
+  "category": "motion",
+  "group": "폰",
+  "uses": [
+    "body"
+  ],
+  "defaultDuration": 6.5,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [
+    "who",
+    "cap",
+    "like",
+    "l1",
+    "cmt",
+    "l2",
+    "cp",
+    "out"
+  ],
+  "options": {
+    "type": "object",
+    "properties": {
+      "who": {
+        "type": "string",
+        "title": "게시물 올린 이름",
+        "default": "오늘의 소식",
+        "maxLength": 250
+      },
+      "cap": {
+        "type": "string",
+        "title": "게시물 그림 속 큰 글자(| 로 줄바꿈)",
+        "default": "새 메뉴|나왔어요",
+        "maxLength": 250
+      },
+      "like": {
+        "type": "string",
+        "title": "좋아요 마지막 숫자(숫자만)",
+        "default": "2481",
+        "maxLength": 250
+      },
+      "l1": {
+        "type": "string",
+        "title": "좋아요 숫자 아래 이름",
+        "default": "좋아요",
+        "maxLength": 250
+      },
+      "cmt": {
+        "type": "string",
+        "title": "댓글 마지막 숫자(숫자만)",
+        "default": "312",
+        "maxLength": 250
+      },
+      "l2": {
+        "type": "string",
+        "title": "댓글 숫자 아래 이름",
+        "default": "댓글",
+        "maxLength": 250
+      },
+      "cp": {
+        "type": "string",
+        "title": "게시물 아래 한 줄",
+        "default": "드디어 공개합니다",
+        "maxLength": 250
+      },
+      "out": {
+        "type": "string",
+        "title": "폰 아래 한 줄({강조})",
+        "default": "반응이 {쏟아져요}",
+        "maxLength": 250
+      }
+    },
+    "additionalProperties": false
+  },
+  "license": "LicenseRef-ReelyCut",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 6.5
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920
+    },
+    "seed": 42,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "motion.m76",
+        "start": 0,
+        "end": 6.5,
+        "layer": "front",
+        "params": {
+          "who": "오늘의 소식",
+          "cap": "새 메뉴|나왔어요",
+          "like": "2481",
+          "l1": "좋아요",
+          "cmt": "312",
+          "l2": "댓글",
+          "cp": "드디어 공개합니다",
+          "out": "반응이 {쏟아져요}"
+        }
+      }
+    ]
+  },
+  "sampleAt": 6.466666666666667
+}
