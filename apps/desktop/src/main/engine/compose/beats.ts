@@ -42,7 +42,7 @@ export function displayedNumbers(text: string) {
     return { token, value: Number(token.replaceAll(',', '').replace(/[ %kmb만억]+$/giu, '')) * scale }
   })
 }
-export function scriptNumbers(text: string) {
+export function indexedScriptNumbers(text: string) {
   const source = text.normalize('NFKC').replaceAll('−', '-')
   const numbers = Array.from(source.matchAll(digits)).flatMap((match) =>
     displayedNumbers(match[0]).map((number) => ({ ...number, index: match.index })))
@@ -58,7 +58,10 @@ export function scriptNumbers(text: string) {
     if (value !== undefined) numbers.push({ token: unit === '퍼센트' ? `${value}%` : String(value), value, index: match.index })
   }
   return numbers.filter(({ value }) => Number.isFinite(value)).sort((a, b) => a.index - b.index)
-    .map(({ token, value }) => ({ token, value }))
+}
+
+export function scriptNumbers(text: string) {
+  return indexedScriptNumbers(text).map(({ token, value }) => ({ token, value }))
 }
 
 const listMarker = /첫째|둘째|셋째|넷째|첫\s*번째|[두세네]\s*번째|\d\s*단계|먼저|그\s*다음|마지막으로|[두세네]\s*가지/u

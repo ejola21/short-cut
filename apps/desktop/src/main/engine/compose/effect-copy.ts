@@ -32,10 +32,53 @@ export function repeatsCaption(copy: string, item: Pick<PlanItem, 'start' | 'end
   })
 }
 
-const endings = /(?:이에요|예요|해요|하세요|합니다|있어요|없어요|보세요|거예요|돼요|해서|하는|하면|처럼|부터|보다|인데|이라|으로|에서|까지|에게|에는|라고|면서|어요|아요|했어요|같은|말을|이라면)$/u
-const generic = /^(?:첫째|둘째|셋째|넷째|먼저|그다음|이제|정말|잠깐|잠시|주목|오늘은|제가|저는|한번|이렇게|그렇게|보면|있을|할|때|것|하는)$/u
 const genericHook = /^(?:잠깐|잠시|잠깐만|주목|안녕하세요|오늘의포인트|핵심보기|오늘의이야기|지금|중요|꿀팁)$/u
-const particles = /[은는이가을를의에도]$/u
+const nounParticle = /(?:으로부터|에서부터|에게서|으로|에서|까지|부터|에게|라고|를|의|에)$/u
+
+// Final ㄴ/ㄹ may also belong to a noun (시간, 선물). A case-marked use in
+// the transcript is evidence for that noun. Prefer another ending if ambiguous.
+const nounEndings = new Set(['날', '일', '달', '말', '길', '물', '돈', '분', '원', '시간', '표현', '사진',
+  '댓글', '질문', '선물', '비율', '확률', '저장률', '전환율', '오늘', '내일', '매일', '기준', '순간', '할인'])
+export function unfinishedPhrase(copy: string, lines: ScriptLine[]) {
+  const last = copy.replace(/[^가-힣a-zA-Z0-9%]+$/u, '').match(/[가-힣]+$/u)?.[0]
+  if (!last || nounEndings.has(last)) return false
+  const final = (last.charCodeAt(last.length - 1) - 0xac00) % 28
+  if (![4, 8].includes(final)) return false
+  return !lines.some(({ text }) => words(text).some((word) =>
+    word !== last && word.replace(/(?:에서|으로|에게|까지|부터|은|는|이|가|을|를|에|의|도|만)$/u, '') === last))
+}
+
+export function fitPhrase(copy: string, maximum: number) {
+  if (copy.length <= maximum) return copy
+  return copy.slice(0, maximum + 1).replace(/\S*$/u, '').trimEnd()
+}
+
+function phraseChoices(line: string, topic: boolean, lines: ScriptLine[]) {
+  const tokens = words(line)
+  const choices: string[] = []
+  if (topic && !/[.!?]$/u.test(line) && tokens.length >= 2) choices.push(tokens.slice(-2).join(' '))
+  for (const [i, word] of tokens.entries()) {
+    // End at an attested noun or at the end of the utterance. Keep adjacent
+    // modifiers with their noun and never concatenate non-adjacent stems.
+    if (/^(?:먼저|그다음|마지막으로|첫째|둘째|셋째)$/u.test(word)) continue
+    const noun = nounParticle.test(word) ? word.replace(nounParticle, '') :
+      /(?:물|글|률|록|션|름|명|법)[은을]$/u.test(word) ? word.slice(0, -1) : undefined
+    const nominal = noun ?? ((topic || i === tokens.length - 1) ? word : undefined)
+    if (!nominal || [...nominal].length < 2 || /^\d/u.test(nominal) || unfinishedPhrase(nominal, lines)) continue
+    if (i && (topic || unfinishedPhrase(tokens[i - 1], lines))) choices.push(tokens[i - 1] + ' ' + nominal)
+    choices.push(nominal)
+  }
+  return choices
+}
+
+export function transcriptCopy(item: Pick<PlanItem, 'start' | 'end'>, input: ComposeInput) {
+  const distance = (line: ScriptLine) => Math.max(line.start - item.end, item.start - line.end, 0)
+  const lines = [...input.lines].sort((a, b) => distance(a) - distance(b))
+  const topic = phraseChoices(input.brief.topic ?? '', true, input.lines)
+  const choices = [input.brief.keyword, ...topic, ...lines.flatMap((line) => phraseChoices(line.text, false, input.lines))]
+  return choices.find((copy) => copy && copy.length <= 10 && lines.some(({ text }) => text.includes(copy)) &&
+    !unfinishedPhrase(copy, lines) && !repeatsCaption(copy, item, lines)) ?? ''
+}
 
 export function shortEffectCopy(source: string, item: Pick<PlanItem, 'start' | 'end'>, input: ComposeInput, hook = false) {
   const distance = (line: ScriptLine) => Math.max(line.start - item.end, item.start - line.end, 0)
@@ -45,17 +88,11 @@ export function shortEffectCopy(source: string, item: Pick<PlanItem, 'start' | '
   const seeds = hook ? [input.brief.topic, local] : [source, local, input.brief.topic]
   const choices = seeds.flatMap((line) => {
     if (!line) return []
-    const nouns = words(line).filter((word) => !generic.test(word)).map((word) => {
-      const stem = word.replace(endings, '')
-      // Keep two-character nouns intact unless the trailing particle is a clear locative.
-      return stem.length > 2 || stem.endsWith('에') ? stem.replace(particles, '') : stem
-    })
-      .filter((word) => [...word].length >= 2 && !/^\d/u.test(word))
-    return [...nouns.slice(0, -1).map((word, i) => `${word} ${nouns[i + 1]}`), ...nouns]
+    return phraseChoices(line, line === input.brief.topic, input.lines)
   })
   if (hook) choices.push('오늘의 포인트', '핵심 미리보기')
   else choices.push('핵심 포인트', '한눈에 정리', '기억할 점')
-  return choices.find((copy) => [...compact(copy)].length >= 2 && [...compact(copy)].length <= 8 &&
+  return choices.find((copy) => !unfinishedPhrase(copy, input.lines) && [...compact(copy)].length >= 2 && [...compact(copy)].length <= 8 &&
     !repeatsCaption(copy, item, input.lines) && (!hook || !genericHook.test(compact(copy)) && !nearlySame(copy, input.lines[0]?.text ?? ''))) ?? '핵심 보기'
 }
 
@@ -73,7 +110,7 @@ export function handwritingFits(item: PlanItem) {
 
 export function effectSlots(scene: SceneCatalogEntry | undefined, item: PlanItem) {
   if (!scene || scene.kind !== 'overlay' || !/^(?:title|fx|prop|ui|full|motion)\./u.test(scene.id)) return []
-  return scene.textSlots.filter((slot) => !slot.includes('[]') && typeof item.params[slot] === 'string')
+  return scene.textSlots.filter((slot) => !slot.includes('[]') && !(item.sceneId === 'motion.m29' && slot === 'l1') && typeof item.params[slot] === 'string')
 }
 
 export function effectCopyTooLong(item: PlanItem, slot: string, copy: string) {

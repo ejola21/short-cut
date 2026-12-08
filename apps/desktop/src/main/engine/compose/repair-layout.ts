@@ -2,7 +2,7 @@ import type { ComposeBeat, Plan, PlanItem, SceneCatalog, SceneCatalogEntry } fro
 import { overlaps, scriptBeats } from './beats.ts'
 import { sceneDefaults, sceneKey, shortlist } from './candidates.ts'
 import type { Candidate } from './candidates.ts'
-import { shortEffectCopy } from './effect-copy.ts'
+import { fitPhrase, shortEffectCopy } from './effect-copy.ts'
 import { createLayoutAudit } from './layout-audit.ts'
 import type { ComposeLayoutInput } from './layout-audit.ts'
 import { checkReelRules } from './rules.ts'
@@ -49,7 +49,7 @@ export function repairLayout(plan: Plan, catalog: SceneCatalog, input: ComposeIn
     const fields = (scene.options.properties ?? {}) as Record<string, { maxLength?: number; default?: unknown }>
     const params = candidate ? sceneDefaults(candidate) : Object.fromEntries(Object.entries(fields)
       .flatMap(([key, field]) => field.default === undefined ? [] : [[key, field.default]]))
-    params[slot] = [...copy].slice(0, fields[slot]?.maxLength ?? 60).join('')
+    params[slot] = fitPhrase(copy, fields[slot]?.maxLength ?? 60)
     if (roleValue === 'cta' && Object.hasOwn(fields, 'keyword')) params.keyword = input.brief.keyword?.trim() || '다음 편'
     if (caption(item) && Object.hasOwn(item.params, 'emphasis') && Object.hasOwn(fields, 'emphasis')) params.emphasis = item.params.emphasis
     return { id, start, end, sceneId: scene.id, params, layer: 'front', ...(preset && { presetId: preset.id }) }

@@ -1,6 +1,6 @@
 import type { Plan, SceneCatalog } from '@short-cut/schema'
 import { resolveRef } from '../../../shared/scene-ref.ts'
-import { beatRanges, displayedNumbers, overlaps, scriptBeats, scriptNumbers } from './beats.ts'
+import { beatRanges, displayedNumbers, indexedScriptNumbers, overlaps, scriptBeats, scriptNumbers } from './beats.ts'
 import { fillNumbers, shortlist } from './candidates.ts'
 import type { Candidate } from './candidates.ts'
 import type { ComposeInput, RuleFinding } from './rules.ts'
@@ -110,7 +110,17 @@ export function normalizeComposition(raw: unknown, catalog: SceneCatalog, input:
           return []
         }
         params.p = percent.token
-        params.l1 = String(params.l1 ?? '').trim() || '대본 수치'
+        const lines = [...beats].sort((a, b) => Math.abs(a.start - at) - Math.abs(b.start - at))
+        let label = ''
+        for (const line of lines) {
+          const spoken = indexedScriptNumbers(line.text).find(({ token, value }) => token.endsWith('%') && value === percent.value)
+          if (!spoken) continue
+          const before = line.text.normalize('NFKC').slice(0, spoken.index).trimEnd()
+          label = before.match(/(?:^|\s)([가-힣A-Za-z]+?)(?:은|는|이|가)$/u)?.[1] ?? ''
+          if (!label && /[가-힣a-z]/iu.test(line.text.replace(/퍼센트/gu, '')) && line.text.length <= 250) label = line.text
+          if (label) break
+        }
+        params.l1 = label || blank
         params.l2 = String(params.l2 ?? '').trim() || '나머지'
         params.l3 = String(params.l3 ?? '').trim() || blank
       } else if (numberDraft.ref === 'M31') {

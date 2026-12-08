@@ -138,6 +138,7 @@ for(const [key,value,base,weight] of [["cap",c[2],66,900],["who",c[3],30,600]]){
   if (legacyId === 'M43') {
     code = code.replace(/fitSize=\(s,base\)=>Math.min.*?(?=;)/u, 'fitSize=(s,base)=>M.particleSize(s,base,840)').replace('x.fillText(text,540,300)', 'x.fillText(text,475,300)')
   }
+  if (legacyId === 'M29') code = code.replace('d.className="a row r"+i;', 'd.className="a row r"+i; if(!o.n.trim() || o.n.codePointAt(0) === 0x200b && o.n.length === 1) d.style.display="none";')
   if (legacyId === 'M67') markup = markup.replace('data-slot="top" data-fit="640"', 'data-slot="top" data-fit="535"')
   if (legacyId === 'M94') code = code.replace('fly("#t2",1.95,690,-3)', 'fly("#t2",1.95,804,-3)')
   if (legacyId === 'M86') {

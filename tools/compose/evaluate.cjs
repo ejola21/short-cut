@@ -9,6 +9,7 @@ const { makeProviders } = engine('compose/settings.ts')
 const { composePrompt, extractJsonObject } = engine('compose/rules.ts')
 const { composeReelByRules, composeDeckByRules } = engine('compose/rules-composer.ts')
 const { validateComposition } = engine('compose/compose-job.ts')
+const { checkScriptSlots } = engine('compose/script-slots.ts')
 const { requiredReelScene } = engine('compose/normalize.ts')
 const { beatRanges, overlaps, scriptBeats } = engine('compose/beats.ts')
 const { sceneKey, shortlist } = engine('compose/candidates.ts')
@@ -56,6 +57,7 @@ function reelMetrics(plan, input, codes, layout) {
 
 async function evaluate(id, entries, complete) {
   let valid = 0, conforms = 0, inputTokens = 0, outputTokens = 0, violations = 0
+  const slotViolations = { sample_copy: 0, unfinished_phrase: 0 }
   let deterministic = true
   const started = performance.now()
   let next = 0
@@ -91,6 +93,10 @@ async function evaluate(id, entries, complete) {
         const { findings, value, repairs, layout } = validateComposition(raw, catalog, input, input.hasTrack, Boolean(complete), layoutInput)
         for (const code of repairs ?? []) repairedByRule[code] = (repairedByRule[code] ?? 0) + 1
         if (input.target === 'reel') metrics.push({ label, ...reelMetrics(value, input, findings.map(({ code }) => code), layout) })
+        for (const [code, count] of Object.entries(checkScriptSlots(value, catalog, input))) {
+          slotViolations[code] += count
+          if (count) findings.push({ code })
+        }
         valid++
         violations += findings.length
         if (!findings.length) conforms++
@@ -121,7 +127,7 @@ async function evaluate(id, entries, complete) {
   const gate = complete ? valid >= Math.ceil(total * .95) && averageViolations <= 1 && hookQuality >= .9 && insertOK >= .9 &&
     newAssetShare >= .4 && variety >= .7 && beatCoverage >= .7 && layout <= .5 && budget :
     valid === total && violations === 0 && newAssetShare >= .3 && deterministic && !motion.missing.length && budget
-  return { id, total, valid, conforms, violations, averageViolations, newAssetShare, variety, beatCoverage, hookQuality, insertOK,
+  return { id, total, valid, conforms, violations, slotViolations, averageViolations, newAssetShare, variety, beatCoverage, hookQuality, insertOK,
     captionTextOK: of(metrics.map((item) => item.captionTextOK)), conciseTextOK: of(metrics.map((item) => item.conciseTextOK)),
     effectTextSizeOK: of(metrics.map((item) => item.effectTextSizeOK)),
     repairedByRule, layoutWarnings: layout, layoutByLayer, promptChars, motion, deterministic: complete ? undefined : deterministic, gate, failures, failureExamples,

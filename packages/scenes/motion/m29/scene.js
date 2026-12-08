@@ -29,7 +29,7 @@ export function create(root, ctx) {
     if(v2==null&&v3==null){v2=rem*.65; v3=rem*.35;} else if(v2==null) v2=Math.max(0,rem-v3); else if(v3==null) v3=Math.max(0,rem-v2);
     v2=clamp(v2,0,rem); v3=clamp(v3,0,rem-v2);
     const SEG=[P,v2,v3], C=2*Math.PI*285, GAP=SEG.filter(v=>v>0).length>1||P<100?12:0, segs=[$("#g1"),$("#g2"),$("#g3")], COL=["#FF3F7F","#6E56F8","#B9A9F2"];
-    const rows=L.map((o,i)=>{const d=document.createElement("div"); d.className="a row r"+i; d.style.top=(1215+i*122)+"px";
+    const rows=L.map((o,i)=>{const d=document.createElement("div"); d.className="a row r"+i; if(!o.n.trim() || o.n.codePointAt(0) === 0x200b && o.n.length === 1) d.style.display="none"; d.style.top=(1215+i*122)+"px";
       d.innerHTML=`<i class="a sw" style="background:${COL[i]}"></i><div class="a nm" data-fit="${o.v==null?720:480}">${M.esc(o.n)}</div>`+(o.v==null?"":`<div class="a vl"><span class="v">0</span>%</div>`); $("#rows").appendChild(d); return d;});
     // 범례가 뜨는 시각 = 그 조각이 차오르기 시작하는 시각(차오르는 곡선을 거꾸로 풀어 구함)
     const TOT=(SEG[0]+SEG[1]+SEG[2])||1, inv=f=>f<.5?Math.cbrt(f/4):1-Math.cbrt(2*(1-f))/2, T0=[0,SEG[0],SEG[0]+SEG[1]].map((s,i)=>Math.max(.9+2.0*inv(clamp(s/TOT)),1.25+i*.3));

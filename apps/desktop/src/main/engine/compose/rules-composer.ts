@@ -1,13 +1,16 @@
 import type { Deck, Plan, PlanItem, SceneCatalog } from '@short-cut/schema'
 import { motionWindow } from '../../../shared/motion-window.ts'
 import { beatRanges, overlaps, scriptBeats, scriptNumbers } from './beats.ts'
-import { polishEffectCopy, shortEffectCopy } from './effect-copy.ts'
+import { fitPhrase, polishEffectCopy, shortEffectCopy } from './effect-copy.ts'
 import { fillNumbers, shortlist } from './candidates.ts'
 import type { Candidate } from './candidates.ts'
 import type { ComposeInput, ScriptLine } from './rules.ts'
 import { emphasisWords, englishFocus, reelSceneBounds, themeForBrief } from './rules.ts'
 
-const text = (value: string, max: number) => Array.from(value.replace(/[^\t\r\n\x20-\x7E\u3131-\u3163\uac00-\ud7a3‘’“”…「」·–—]/gu, ' ').replace(/[{}]/gu, '').trim()).slice(0, max).join('')
+const text = (value: string, max: number) => {
+  const clean = value.replace(/[^\t\r\n\x20-\x7E\u3131-\u3163\uac00-\ud7a3‘’“”…「」·–—]/gu, ' ').replace(/[{}]/gu, '').trim()
+  return fitPhrase(clean, max)
+}
 const mark = (value: string, max: number) => `{${text(value, max - 2)}}`
 
 type Range = { start: number; end: number }
@@ -61,7 +64,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     return true
   }
   const putText = (entry: Candidate, line: string) =>
-    entry.rulesFill ? { [entry.rulesFill]: text(line, entry.maxLen[entry.rulesFill]) || topic } : {}
+    entry.rulesFill && entry.scene.id !== 'prop.emoji-stickers' ? { [entry.rulesFill]: text(line, entry.maxLen[entry.rulesFill]) || topic } : {}
   add('caption.basic', { start: 0, end: duration }, { emphasis: emphasisWords(lines) })
   const hookOptions = (selection.groups.get('hook') ?? []).filter((entry) => entry.rulesFill && !entry.hookAssist &&
     entry.scene.kind === 'overlay' && /^(title\.|fx\.title)/u.test(entry.scene.id) && !entry.scene.layout?.behindPosition)
@@ -188,7 +191,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
       add(list, { start, end: keepUntil }, { ...params, ticks })
     } else if (used('expr.compare') < 2) {
       const [before, after] = range.lines[0].text.split(/보다|대신|말고|vs\b/iu)
-      if (before && after) add('expr.compare', { start, end }, { good: text(after, 40), bad: text(before, 40), note: '' })
+      if (before && after) add('expr.compare', { start, end }, { correct: text(after.trim(), 40), incorrect: text(before.trim(), 40) })
     }
   }
 
@@ -271,7 +274,7 @@ export function composeDeckByRules({ lines, brief }: ComposeInput, template: Dec
     'card.quiz': { question: `어떤 문장이 ${mark(title, 80)}의 예일까요?`, choices: [phrase, '다른 상황의 표현'] },
     'card.answer': { answer: mark(phrase, 140), explanation: pairs[0].meaning },
     'card.list': { heading: mark(title, 100), items: ['표현을 읽어요.', '소리 내어 따라 해요.', '쓸 만한 상황을 떠올려요.'] },
-    'card.cta': { headline: '한 문장 더 연습해요', keyword: mark(keyword || '영어 표현', 60), guide: '표현을 저장하고 소리 내어 읽어 보세요.' },
+    'card.cta': { headline: '한 문장 더 연습해요', keyword: mark(keyword || title, 60), guide: '표현을 저장하고 소리 내어 읽어 보세요.' },
   }
   return {
     schemaVersion: 1, kind: 'cardnews', title, theme: themeForBrief(brief), ...(keyword && { keyword }),

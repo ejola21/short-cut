@@ -1,4 +1,5 @@
 import type { ComposeBeat, ComposeCandidate, PlanItem, SceneCatalog, SceneCatalogEntry, ScenePreset, SceneSet } from '@short-cut/schema'
+import { fitPhrase } from './effect-copy.ts'
 import { resolveRef } from '../../../shared/scene-ref.ts'
 import { beatRanges, overlaps, scriptNumbers } from './beats.ts'
 import type { BeatLine } from './beats.ts'
@@ -39,7 +40,9 @@ export function fillNumbers(candidate: Candidate, numbers: ReturnType<typeof scr
     if (field?.type === 'number' || field?.type === 'integer') {
       params[slot] = next().value
     } else if (typeof value === 'string' && /\d/u.test(value)) {
-      params[slot] = value.replace(/(?<![a-z])[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[%kmb]?/giu, () => next().token)
+      // Keep the chart separators and numeric fields, never its sample labels or units.
+      const pattern = value.replace(/(?<![a-z])[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[%kmb]?/giu, '#')
+      params[slot] = pattern.replace(/[\p{L}]+/gu, '').replaceAll('#', () => next().token).trim()
     } else params[slot] = next().token
   }
   return params
@@ -70,7 +73,7 @@ export function setSkeleton(set: SceneSet, resolved: Candidate[], beats: BeatLin
     for (const slot of scene.textSlots) {
       const maximum = candidate.maxLen[slot] ?? 20
       const value = isLast && brief.keyword && ['text', 'keyword'].includes(slot)
-        ? brief.keyword : (match?.text ?? brief.topic ?? beats[0]?.text ?? '함께 살펴봐요').slice(0, maximum)
+        ? brief.keyword : fitPhrase(match?.text ?? brief.topic ?? beats[0]?.text ?? '함께 살펴봐요', maximum)
       if (!slot.includes('.')) params[slot.replace(/\[\]$/u, '')] = slot.endsWith('[]') ? [value] : value
     }
     Object.assign(params, fillNumbers(candidate, match ? scriptNumbers(match.text).concat(numbers) : numbers))

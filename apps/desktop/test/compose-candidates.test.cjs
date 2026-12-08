@@ -193,7 +193,7 @@ test('규칙 기반 구성도 얼굴 앞 자리 부족을 고치며 기존 구�
   assert.deepEqual(result.findings, [])
   assert.equal(result.layout.before.front, 1)
   assert.equal(result.layout.after.front, 0)
-  assert.deepEqual(result.repairs, ['front_layout'])
+  assert.deepEqual(result.layout.repairs, ['front_layout'])
   assert.ok(result.warnings.some((message) => message.includes('시간을 옮겼어요')))
   const [id] = result.layout.before.frontIssues
   const original = raw.items.find((item) => item.id === id)
@@ -225,4 +225,41 @@ test('머리 뒤에서 글자 70%를 보여 줄 수 없으면 도입 제목을 �
   assert.equal(replaced.start, hook.start)
   assert.equal(replaced.end, hook.end)
   assert.ok(!result.findings.some(({ code }) => code === 'hook'))
+})
+
+test('완성된 구성에서 대본에 없는 견본과 관형형을 구별해 바로잡는다', () => {
+  const { checkScriptSlots } = require(root + 'script-slots.ts')
+  const { unfinishedPhrase, fitPhrase } = require(root + 'effect-copy.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = require('../../../tools/compose/fixtures.json').find(({ id }) => id === 'feat-kw-01')
+  const item = { sceneId: 'title.hook', presetId: 'headline-box', start: 0, end: 2, params: { text: '장보기' } }
+  const motion = { sceneId: 'motion.m35', start: 12, end: 17, params: { h: '장보기', s3: '마지막 받은' } }
+  const plan = { kind: 'reel', items: [item, motion] }
+  const counts = checkScriptSlots(plan, catalog, input)
+  assert.ok(counts.sample_copy >= 2)
+  assert.equal(counts.unfinished_phrase, 1)
+  checkScriptSlots(plan, catalog, input, true)
+  assert.deepEqual(item.params.lines, ['장보기'])
+  assert.notEqual(motion.params.s3, '마지막 받은')
+  assert.deepEqual(checkScriptSlots(plan, catalog, input), { sample_copy: 0, unfinished_phrase: 0 })
+  const compare = { kind: 'reel', items: [{ sceneId: 'motion.m20', start: 6, end: 11, params: { bd: '', ad: '' } }] }
+  checkScriptSlots(compare, catalog, input, true)
+  assert.equal(compare.items[0].params.bd, '\u200b')
+  assert.equal(compare.items[0].params.ad, '\u200b')
+  for (const copy of ['방금 받은', '함께 보는', '내일 먹을', '이미 떠난', '다시 볼']) {
+    assert.ok(unfinishedPhrase(copy, input.lines), copy)
+  }
+  assert.equal(unfinishedPhrase('받은 메시지', input.lines), false)
+  assert.equal(unfinishedPhrase('작은 선물', [{ text: '그 선물을 받았어요.' }]), false)
+  assert.equal(fitPhrase('장보기 체크리스트', 6), '장보기')
+})
+
+test('고리 그래프는 같은 값을 말한 구절을 쓰고 이름 없는 범례는 숨긴다', () => {
+  const { normalizeComposition } = require(root + 'normalize.ts')
+  const catalog = require('../../../packages/scenes/dist/catalog.json')
+  const input = require('../../../tools/compose/fixtures.json').find(({ id }) => id === 'feat-num-01')
+  const legend = (lines) => normalizeComposition({ items: [{ sceneId: 'M29', start: 5, end: 11,
+    params: { p: '35%', l1: '대본 수치' } }] }, catalog, { ...input, lines }).value.items[0].params.l1
+  assert.equal(legend(input.lines), '저장률')
+  assert.equal(legend([{ start: 5, end: 11, language: 'ko', text: '35%.' }]), '\u200b')
 })

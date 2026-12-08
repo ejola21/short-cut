@@ -15,6 +15,8 @@ import { parsePlan, snapPlanEnd, validatePlan } from '../render/validate-plan.ts
 import { scriptBeats } from './beats.ts'
 import { shortlist } from './candidates.ts'
 import { usableTrack } from './layout-audit.ts'
+import { emojiUrl } from '../../../../../../packages/scenes/_kit/emoji/index.mjs'
+import { checkScriptSlots } from './script-slots.ts'
 import { repairLayout } from './repair-layout.ts'
 import type { ComposeLayoutInput } from './layout-audit.ts'
 import { repairCopy, repairReel } from './repair-reel.ts'
@@ -60,9 +62,31 @@ function prepareComposition(raw: unknown, catalog: SceneCatalog, input: ComposeI
     const { plan, warnings } = validatePlan(parsed, catalog,
       { durationSec: input.duration, transcript: input.lines.length > 0, track: input.hasTrack, mask: hasMask })
     const evidence = checkEvidenceNumbers(plan, catalog, input)
+    const slotMessages = {
+      sample_copy: '대본과 맞지 않는 예시 문구를 바꾸거나 비웠어요.',
+      unfinished_phrase: '중간에 끊긴 문구를 바꾸거나 비웠어요.',
+    }
+    const cleanSlots = () => {
+      for (const item of plan.items) {
+        if (item.sceneId !== 'prop.emoji-stickers' || typeof item.params.text !== 'string') continue
+        const glyphs = item.params.text.split('|').map((part) => part.trim())
+        const supported = glyphs.filter((glyph) => emojiUrl(glyph))
+        if (supported.length === glyphs.length) continue
+        const scene = catalog.scenes.find(({ id }) => id === item.sceneId)!
+        const fields = scene.options.properties as Record<string, { default?: string }>
+        item.params.text = supported.length ? supported.join('|') : fields.text.default
+        repairs.set('sticker_copy', '스티커에 넣을 수 없는 글자는 빼고 이모지를 넣었어요.')
+      }
+      const counts = checkScriptSlots(plan, catalog, input, true)
+      for (const code of Object.keys(slotMessages) as (keyof typeof slotMessages)[]) {
+        if (counts[code]) repairs.set(code, slotMessages[code])
+      }
+    }
+    cleanSlots()
     if (repair) for (const [code, message] of repairCopy(plan, catalog, input)) repairs.set(code, message)
     return { plan, finish(layoutInput?: ComposeLayoutInput) {
       const layout = layoutInput && repairLayout(plan, catalog, input, layoutInput)
+      if (layout?.repairs.length) cleanSlots()
       if (layout?.repairs.length) for (const [code, message] of repairCopy(plan, catalog, input)) repairs.set(code, message)
       const checked = [...evidence, ...checkReelRules(plan, catalog, input)]
       return { target: 'reel' as const, value: plan, warnings: [...warnings, ...repairs.values(), ...(layout?.warnings ?? [])],
@@ -70,6 +94,8 @@ function prepareComposition(raw: unknown, catalog: SceneCatalog, input: ComposeI
     } }
   }
   const { deck, warnings } = validateDeck(themed, catalog)
+  const slotCounts = checkScriptSlots(deck, catalog, input, true)
+  if (slotCounts.sample_copy || slotCounts.unfinished_phrase) warnings.push('대본과 맞지 않거나 중간에 끊긴 문구를 바꾸거나 비웠어요.')
   if (input.cardSequence && input.cardSequence.join() !== deck.slides.map(({ cardId }) => cardId).join()) {
     throw invalidInput('선택한 카드 순서와 구성이 다릅니다.')
   }
