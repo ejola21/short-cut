@@ -5,7 +5,9 @@ import type { GradeFilter, GradeSettings, Plan, SceneCatalog, Track } from '@sho
 import { smoothedFace } from '../../../shared/scene-face.mjs'
 import { ApiError } from '../errors.ts'
 
-export type GradeStage = string | { filters: string; mix: string; enable: string; mask?: string }
+type WipeMask = { coordinate: string; progress: string; outside: boolean; fixed: boolean; end: number }
+type MixedGrade = { filters: string; mix: string; enable: string; mask?: string; wipe?: WipeMask; opacityCommand?: string }
+export type GradeStage = string | MixedGrade
 type Point = { t: number; value: number }
 const num = (value: number) => value.toFixed(9)
 const finite = (value: number) => Number.isFinite(value)
@@ -42,6 +44,24 @@ function faceExpression(track: Track | undefined, item: Plan['items'][number], l
   return segment(0, count)
 }
 
+function wipeBoundary(region: Extract<NonNullable<GradeSettings['region']>, { type: 'wipe' }>, points: Point[],
+  item: Plan['items'][number], time: string) {
+  const { angle, from, to } = region
+  if (!finite(angle) || !unit(from) || !unit(to)) throw new Error('색 보정이 지나가는 범위를 확인해 주세요.')
+  const sin = Math.sin(angle * Math.PI / 180)
+  const cos = Math.cos(angle * Math.PI / 180)
+  const offset = Math.min(0, sin) + Math.min(0, cos)
+  const coordinate = `((X/W*${num(cos)}+Y/H*${num(sin)}-(${num(offset)}))/${num(Math.abs(sin) + Math.abs(cos))})`
+  const keyframes = [
+    ...(points[0]?.t === 0 ? [] : [{ t: 0, value: from }]),
+    ...points,
+    ...(points.at(-1)?.t === item.end - item.start ? [] : [{ t: item.end - item.start, value: to }]),
+  ]
+  const progress = progressExpression(keyframes, time)
+  const fixed = keyframes.every(point => point.value === keyframes[0].value)
+  return { coordinate, progress, outside: Boolean(region.outside), end: item.end, fixed }
+}
+
 function gradeMix({ fadeIn = 0, fadeOut = 0, region }: GradeSettings, points: Point[], item: Plan['items'][number],
   track?: Track) {
   if (![fadeIn, fadeOut].every((value) => finite(value) && value >= 0)) throw new Error('색 보정 서서히 바꾸는 시간을 확인해 주세요.')
@@ -55,18 +75,8 @@ function gradeMix({ fadeIn = 0, fadeOut = 0, region }: GradeSettings, points: Po
     parts.push(`gte(X/W,${num(x)})*lt(X/W,${num(x + w)})*gte(Y/H,${num(y)})*lt(Y/H,${num(y + h)})`)
   }
   if (region?.type === 'wipe') {
-    const { angle, from, to } = region
-    if (!finite(angle) || !unit(from) || !unit(to)) throw new Error('색 보정이 지나가는 범위를 확인해 주세요.')
-    const sin = Math.sin(angle * Math.PI / 180)
-    const cos = Math.cos(angle * Math.PI / 180)
-    const offset = Math.min(0, sin) + Math.min(0, cos)
-    const coordinate = `((X/W*${num(cos)}+Y/H*${num(sin)}-(${num(offset)}))/${num(Math.abs(sin) + Math.abs(cos))})`
-    const progress = progressExpression([
-      ...(points[0]?.t === 0 ? [] : [{ t: 0, value: from }]),
-      ...points,
-      ...(points.at(-1)?.t === item.end - item.start ? [] : [{ t: item.end - item.start, value: to }]),
-    ], time)
-    parts.push(`${region.outside ? 'gte' : 'lt'}(${coordinate},${progress})`)
+    const { coordinate, progress, outside } = wipeBoundary(region, points, item, time)
+    parts.push(`${outside ? 'gte' : 'lt'}(${coordinate},${progress})`)
   }
   if (region?.type === 'face-band') {
     const { halfHeight, feather } = region
@@ -163,7 +173,16 @@ export async function buildGradeFilters(plan: Plan, catalog: SceneCatalog, direc
         const mix = gradeMix(value, region, item, track)
         const mask = circle || shape?.type === 'face-band'
           ? `255*if(gte(T,${num(item.start)})*lt(T,${num(end)}),${mix},0)` : undefined
-        result.push({ filters: chain.join(','), mix: `A+(B-A)*(${mix})`, enable, mask })
+        const stage: MixedGrade = { filters: chain.join(','), mix: `A+(B-A)*(${mix})`, enable, mask }
+        if (shape?.type === 'wipe' && !value.fadeIn && !value.fadeOut) {
+          stage.wipe = wipeBoundary(shape, region, item, `(T-${num(item.start)})`)
+        } else if (!shape && jobDir) {
+          const file = `grade-opacity-${index}.cmd`
+          // blend's normal mode weights the first input (the original) by all_opacity.
+          await writeFile(join(jobDir, file), `${num(item.start)}-${num(item.end)} [expr] blend@fade${result.length} all_opacity '1-(${mix})';`)
+          stage.opacityCommand = `sendcmd=f=${file}`
+        }
+        result.push(stage)
       }
     } catch {
       signal.throwIfAborted()
@@ -181,7 +200,29 @@ export function splitGrade(stages: GradeStage[], initial: string, { width, heigh
       source += ',' + stage
       continue
     }
-    if (stage.mask) {
+    if (stage.opacityCommand) {
+      branches.push(`${source},${stage.opacityCommand},split[original${index}][adjust${index}]`,
+        `[adjust${index}]${stage.filters}[graded${index}]`,
+        `[original${index}][graded${index}]blend@fade${index}=all_opacity=1:enable='${stage.enable}'[grade${index}]`)
+    } else if (stage.wipe) {
+      const { coordinate, progress, outside, fixed, end } = stage.wipe
+      branches.push(`${source},split=3[original${index}][adjust${index}][shape${index}]`,
+        `[adjust${index}]${stage.filters}[graded${index}]`)
+      if (fixed) {
+        branches.push(`[shape${index}]trim=end_frame=1,format=gray,geq=lum='255*${outside ? 'gte' : 'lt'}(${coordinate},${progress})'[mask${index}]`)
+      } else {
+        // Compare a full-size, fixed 16-bit coordinate map to one progress value per frame.
+        // Adding one to the coordinate preserves the strict inequality at an exact boundary.
+        branches.push(`[shape${index}]split[map${index}][time${index}]`,
+          `[map${index}]trim=end_frame=1,format=gray16le,geq=lum='floor(65534*${coordinate})+1',tpad=stop_mode=clone:stop_duration=${num(end)},split=3[axis${index}][low${index}][high${index}]`,
+          `[low${index}]lut=y=${outside ? 65535 : 0}[min${index}]`, `[high${index}]lut=y=${outside ? 0 : 65535}[max${index}]`,
+          `[time${index}]scale=1:1,format=gray16le,geq=lum='floor(65534*${progress})',scale=${width}:${height}:flags=neighbor[level${index}]`,
+          `[level${index}][axis${index}][min${index}][max${index}]threshold[mask${index}]`)
+      }
+      branches.push(`[mask${index}]format=gray[alpha${index}]`,
+        `[graded${index}][alpha${index}]alphamerge[layer${index}]`,
+        `[original${index}][layer${index}]overlay=format=auto:enable='${stage.enable}'[grade${index}]`)
+    } else if (stage.mask) {
       // 부드러운 경계는 작은 마스크 한 장에서 계산하고 각 색 채널에 복사한다.
       const reduction = Math.max(1, Math.min(4, Math.floor(Math.min(width, height) / 128)))
       const lowWidth = Math.ceil(width / reduction)

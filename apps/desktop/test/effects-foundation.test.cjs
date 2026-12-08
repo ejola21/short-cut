@@ -8,7 +8,7 @@ const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
 const { prepareStills, stillTimes } = require('../src/main/engine/render/stills.ts')
 const { cameraCrop, cameraPadding, interpolateCamera, writeCameraCommands } = require('../src/main/engine/render/camera.ts')
 const { collectSoundCues } = require('../src/main/engine/render/sound-effects.ts')
-const { buildGradeFilters } = require('../src/main/engine/render/grade.ts')
+const { buildGradeFilters, splitGrade } = require('../src/main/engine/render/grade.ts')
 const { compositeGraph } = require('../src/main/engine/render/composite.ts')
 const { panelScene, prepareVideoPanels, writePanelCommands } = require('../src/main/engine/render/video-panels.ts')
 const { createEyePicker } = require('../src/main/engine/render/eye-stills.ts')
@@ -137,6 +137,38 @@ test('LGPL 합성은 색 보정 값과 닦아내기 위치를 움직이고 원�
   assert.ok(Math.abs(sample(15, 16)[0] - sample(15, 16)[1]) < 10, sample(15, 16).join(','))
   assert.ok(sample(15, 55)[0] - sample(15, 55)[1] > 200)
   assert.ok(sample(29, 16)[0] > sample(15, 16)[0])
+})
+
+test('전후 슬라이더 경계와 필름 페이드가 화소별 계산과 일치한다', async (t) => {
+  const f = await ffmpegFixture(t)
+  if (!f) return
+  await writeFile(join(f.directory, 'grade.mjs'), `export function filters(params) {
+    return { filters: [{ name: 'lutrgb', args: { r: 0, g: 0, b: 0 } }], ...params }
+  }`)
+  const catalog = { scenes: [{ ...scene, kind: 'grade', directory: '.', module: 'grade.mjs', filterNames: ['lutrgb'] }] }
+  for (const params of [
+    { region: { type: 'wipe', angle: 159, from: 0.13, to: 0.88 } },
+    { region: { type: 'wipe', angle: 0, from: 0.5, to: 0.5, outside: true } },
+    { fadeIn: 0.3, fadeOut: 0.3 },
+  ]) {
+    const gradePlan = { ...plan, output, items: [{ ...item, start: 0.1, end: 0.9, params }] }
+    const [stage] = await buildGradeFilters(gradePlan, catalog, f.directory, t.signal, f.directory)
+    const render = (grade) => {
+      const { branches, source } = splitGrade([grade], '[0:v]format=gbrp', output)
+      return f.ffmpeg('-f', 'lavfi', '-i', 'color=0xec8451:s=64x96:r=30:d=1',
+        '-filter_complex', [...branches, source + '[video]'].join(';'), '-map', '[video]', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-')
+    }
+    const expected = render({ filters: stage.filters, enable: stage.enable, mix: stage.mix })
+    const actual = render(stage)
+    assert.equal(actual.length, expected.length)
+    for (let index = 0; index < actual.length; index += 3) {
+      if (Math.abs(actual[index] - expected[index]) <= 1) continue
+      const x = (index / 3) % output.width
+      const edge = params.region && params.region.from !== params.region.to &&
+        ((x > 0 && expected[index - 3] === actual[index]) || (x + 1 < output.width && expected[index + 3] === actual[index]))
+      assert.ok(edge, JSON.stringify({ params, index, actual: actual[index], expected: expected[index] }))
+    }
+  }
 })
 
 test('LGPL 합성은 축소 채움과 같은 위치로 마스크를 옮겨 머리 부분만 가린다', async (t) => {
