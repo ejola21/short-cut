@@ -153,20 +153,23 @@ test('전후 슬라이더 경계와 필름 페이드가 화소별 계산과 일�
   ]) {
     const gradePlan = { ...plan, output, items: [{ ...item, start: 0.1, end: 0.9, params }] }
     const [stage] = await buildGradeFilters(gradePlan, catalog, f.directory, t.signal, f.directory)
-    const render = (grade) => {
-      const { branches, source } = splitGrade([grade], '[0:v]format=gbrp', output)
+    const render = (grade, format) => {
+      const { branches, source } = splitGrade([grade], `[0:v]format=${format}`, output)
       return f.ffmpeg('-f', 'lavfi', '-i', 'color=0xec8451:s=64x96:r=30:d=1',
         '-filter_complex', [...branches, source + '[video]'].join(';'), '-map', '[video]', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-')
     }
-    const expected = render({ filters: stage.filters, enable: stage.enable, mix: stage.mix })
-    const actual = render(stage)
-    assert.equal(actual.length, expected.length)
-    for (let index = 0; index < actual.length; index += 3) {
-      if (Math.abs(actual[index] - expected[index]) <= 1) continue
-      const x = (index / 3) % output.width
-      const edge = params.region && params.region.from !== params.region.to &&
-        ((x > 0 && expected[index - 3] === actual[index]) || (x + 1 < output.width && expected[index + 3] === actual[index]))
-      assert.ok(edge, JSON.stringify({ params, index, actual: actual[index], expected: expected[index] }))
+    for (const format of ['gbrp', 'yuv420p']) {
+      const expected = render({ filters: stage.filters, enable: stage.enable, mix: stage.mix }, format)
+      const actual = render(stage, format)
+      assert.equal(actual.length, expected.length)
+      for (let index = 0; index < actual.length; index++) {
+        if (Math.abs(actual[index] - expected[index]) <= 1) continue
+        // 4:2:0 shares a chroma sample across four pixels at the diagonal edge.
+        const x = Math.floor(index / 3) % output.width
+        const nearEdge = params.region && [-2, -1, 1, 2].some(dx => x + dx >= 0 && x + dx < output.width &&
+          Math.abs(expected[index + dx * 3] - expected[index]) > 1)
+        assert.ok(nearEdge, JSON.stringify({ params, format, index, actual: actual[index], expected: expected[index] }))
+      }
     }
   }
 })
