@@ -46,3 +46,36 @@ test('명시한 카메라 장면은 구간 동안 점프컷보다 우선한다',
   assert.equal(crops[53].w, crops[36].w)
   assert.equal(crops[54].w, crops[35].w)
 })
+
+test('실제 추적 영상에서 확대와 복귀 중 모든 프레임에 도입 제목을 표시하고 머리와 자막을 피한다', async () => {
+  const { frameHeads, intersectBoxes, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const directory = join(__dirname, '../../../packages/scenes/dist')
+  const catalog = require(join(directory, 'catalog.json'))
+  const output = { width: 1080, height: 1920, fps: 30 }
+  // First 75 output frames from the 03 자료 배포 recording, in output pixels.
+  const frames = require('../fixtures/hook-track.json').map(([cx, cy, w, h], index) => ({
+    t: index / 30, face: { cx: cx / 1080, cy: cy / 1920, w: w / 1080, h: h / 1920, score: 1 },
+  }))
+  const track = { fps: 30, frames }
+  const words = '장을 볼 때 빠뜨리는 게 있다면 이 목록을 써 보세요.'.split(' ')
+    .map((text, i) => ({ text, start: i / 4, end: (i + 1) / 4 }))
+  const transcript = { segments: [{ start: 0, end: 2.5, words }] }
+  const plan = { items: [
+    { id: 'hook', sceneId: 'title.hook', start: 0, end: 2.5, layer: 'front', params: { position: 'auto' } },
+    { id: 'caption', sceneId: 'caption.basic', start: 0, end: 2.5, layer: 'front', params: { wordsPerChunk: 3 } },
+    { id: 'camera', sceneId: 'camera.punch-in', speed: 'fast', start: 0, end: 2, params: { scale: 1.45, rampSec: 0.18, speed: 'fast' } },
+  ] }
+  const crops = await projectCameraCrops(plan, catalog, directory, track, output, 2.5)
+  assert.ok(crops[59].w < crops[60].w)
+  const heads = frameHeads(track, 30, 2.5, output, crops)
+  const { layouts: [title, captions], warnings } = resolveLayouts(plan, catalog, transcript, heads, 30)
+  assert.deepEqual(warnings, [])
+  assert.equal(new Set(title.map(({ box }) => box.scale)).size, 1)
+  for (const [i, head] of heads.entries()) {
+    const active = (span) => span.start <= i / 30 && i / 30 < span.end
+    const box = title.find(active)?.box
+    assert.ok(box, 'title frame ' + i)
+    assert.ok(!intersectBoxes(box, head), 'head frame ' + i)
+    assert.ok(!captions.some((s) => active(s) && intersectBoxes(box, s.box)), 'caption frame ' + i)
+  }
+})

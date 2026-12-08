@@ -129,6 +129,39 @@ function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<Sce
   return { box, warning: Boolean(face && intersectBoxes(box, face)) }
 }
 
+// Keep the title still for the longest consecutive run that fits between the head and other text.
+function movingTitleSpans(range: Range, faces: (Rect | undefined)[], fps: number, placed: LayoutSpan[],
+  size: NonNullable<SceneCatalogEntry['layout']>) {
+  const spans: LayoutSpan[] = []
+  const last = Math.ceil(range.end * fps - 1e-8)
+  let start = range.start
+  while (start < range.end) {
+    let low = Math.ceil(start * fps - 1e-8) + 1
+    let high = last
+    let best: LayoutSpan | undefined
+    while (low <= high) {
+      const frame = Math.floor((low + high) / 2)
+      const interval = { start, end: frame === last ? range.end : frame / fps }
+      const occupied = occupiedBoxes(placed, interval)
+      const head = faceUnion(faces, interval, fps)
+      const { box, warning } = locate(head, occupied, size, undefined)
+      if (!warning && !occupied.some((other) => intersectBoxes(box, other))) {
+        best = { ...interval, box }
+        low = frame + 1
+      } else high = frame - 1
+    }
+    if (!best) return
+    spans.push(best)
+    start = best.end
+  }
+  // Title artwork is measured once during scene setup. Keep that size across position changes.
+  const scale = spans.reduce((smallest, { box }) => Math.min(smallest, box.scale), 1)
+  const height = size.preferredHeight / refHeight * scale
+  return spans.map(({ start, end, box }) => ({
+    start, end, box: { ...box, y: box.y + (box.height - height) / 2, height, scale },
+  }))
+}
+
 function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
   const parts = transcriptWindow(transcript, item)
   const limit = typeof item.params.wordsPerChunk === 'number' ? item.params.wordsPerChunk : 3
@@ -169,7 +202,7 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
     const anchor = item.sceneId.startsWith('caption.')
       ? locate(commonHead, [], { ...layout, fitPreferredBand: true }, item.params.position)
       : undefined
-    const spans = ranges.map(({ start, end }) => {
+    const spans = ranges.flatMap(({ start, end }) => {
       const range = { start, end }
       const heads = facesInRange(faces, range, fps)
       const occupied = occupiedBoxes(placed, range)
@@ -180,6 +213,10 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
         !occupied.some((box) => intersectBoxes(box, anchor.box))
         ? anchor : locate(enclose(heads), occupied, placement, item.params.position)
       if (result.warning && heads.some((face) => intersectBoxes(result.box, face))) {
+        if (item.sceneId === 'title.hook' && item.params.position !== 'top' && item.params.position !== 'bottom') {
+          const moving = movingTitleSpans(range, faces, fps, placed, placement)
+          if (moving) return moving
+        }
         frontIssues.add(item.id)
         const warning = `얼굴이 커서 ${scene.name} 장면이 얼굴과 겹칠 수 있어요`
         if (!warnings.includes(warning)) warnings.push(warning)
