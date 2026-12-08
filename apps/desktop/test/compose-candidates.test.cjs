@@ -186,7 +186,7 @@ test('규칙 기반 구성도 얼굴 앞 자리 부족을 고치며 기존 구�
   const raw = composeReelByRules(input, catalog)
   const context = syntheticComposeLayout(input)
   for (const frame of context.track.frames) {
-    if (frame.t >= 3 && frame.t < 4) frame.face = { ...frame.face, cy: .4, w: .4, h: .225 }
+    if (frame.t >= 3 && frame.t < 4) frame.face = { ...frame.face, cy: .4, w: .4, h: .4 }
   }
   const result = validateComposition(raw, catalog, input, true, false, context)
   assert.deepEqual(result, validateComposition(raw, catalog, input, true, false, context))

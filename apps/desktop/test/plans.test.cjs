@@ -243,6 +243,60 @@ test('클로즈업이면 최소 배율과 경고를 적용하고 수동 위치�
   assert.equal(fixed.warnings.length, 1)
 })
 
+test('줄인 상자가 머리와 떨어지면 경고를 지우고 최소 배율에서도 겹치면 경고한다', () => {
+  const { intersectBoxes, resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const scene = overlay('title.hook', undefined, { layout: { preferredHeight: 350, minScale: 0.45 } })
+  const plan = { items: [item(scene.id, { layer: 'front' })] }
+  for (const [top, overlap] of [[0.19, false], [0.15, true]]) {
+    const head = { x: 0.25, y: top, width: 0.5, height: 0.79 - top }
+    const { layouts, frontIssues } = resolveLayouts(plan, { scenes: [scene] }, undefined, [head], 1)
+    const { box } = layouts[0][0]
+    assert.ok(box.scale < 1)
+    assert.equal(intersectBoxes(box, head), overlap)
+    assert.deepEqual(frontIssues, overlap ? [scene.id] : [])
+  }
+  // 머리가 화면 왼쪽과 오른쪽 밖에만 있으면 두 프레임을 감싼 사각형만 글자와 만난다.
+  const outside = [-1, 1].map((x) => ({ x, y: 0, width: 0.1, height: 1 }))
+  assert.deepEqual(resolveLayouts(plan, { scenes: [scene] }, undefined, outside, 1).frontIssues, [])
+})
+
+test('댓글 시트가 떠 있는 동안에도 대본에 있는 말은 앞 층 자막으로 나온다', async () => {
+  const { resolveLayouts } = require('../src/main/engine/render/layout.ts')
+  const catalog = JSON.parse(await readFile(join(__dirname, '../../../packages/scenes/dist/catalog.json'), 'utf8'))
+  const plan = { items: [item('caption.basic', { end: 15, layer: 'front' }),
+    item('cta.comment', { start: 11, end: 15, layer: 'behind', presetId: 'sheet' })] }
+  const word = { text: '기다려요', start: 11.05, end: 12.29 }
+  const transcript = { segments: [{ ...word, words: [word] }] }
+  const { layouts } = resolveLayouts(plan, catalog, transcript, [], 30)
+  assert.equal(layouts[0].length, 1)
+  assert.equal(layouts[0][0].start, word.start)
+  assert.ok(layouts[0][0].end >= word.end)
+})
+
+test('얼굴이 움직여도 두 자막 항목이 아래의 같은 자리를 쓰고 겹치는 장면 동안만 이동한다', () => {
+  const { resolveLayouts, intersectBoxes } = require('../src/main/engine/render/layout.ts')
+  const scene = overlay('caption.basic', undefined, { layout: {
+    preferredHeight: 192, minScale: 0.55, bandOrder: ['bottom', 'top'],
+  } })
+  const words = [0, 1, 2].map((start) => ({ start, end: start + 0.4, text: '말해요.' }))
+  const transcript = { segments: [{ start: 0, end: 3, words }] }
+  const head = { x: 0.3, y: 0.28, width: 0.4, height: 0.35 }
+  const faces = [head, { ...head, height: 0.44 }, head]
+  const items = [item(scene.id, { layer: 'front', end: 2 }), item(scene.id, { layer: 'front', start: 2, end: 3 })]
+  const run = (assigned) => resolveLayouts({ items }, { scenes: [scene] }, transcript, faces, 1, assigned)
+  const { layouts } = run()
+  const anchor = layouts[0][0].box
+  assert.deepEqual(layouts[0][1].box, anchor)
+  assert.deepEqual(layouts[1][0].box, anchor)
+  assert.ok(anchor.scale < 1 && anchor.y > faces[1].y + faces[1].height)
+  items.push(item('title.hook', { start: 1, end: 2 }))
+  const occupied = { start: 1, end: 2, box: anchor }
+  const detour = run([undefined, undefined, [occupied]]).layouts
+  assert.deepEqual(detour[0][0].box, anchor)
+  assert.equal(intersectBoxes(detour[0][1].box, anchor), false)
+  assert.deepEqual(detour[1][0].box, anchor)
+})
+
 test('연속 알약 제목은 새 제목 시작에서 교대해 두 문구의 시간이 겹치지 않는다', () => {
   const catalog = { scenes: [overlay('title.pill')] }
   const raw = create([

@@ -79,10 +79,14 @@ export function frameHeads(track: Track | undefined, fps: number, duration: numb
   })
 }
 
-export function faceUnion(faces: (Rect | undefined)[], range: Range, fps: number) {
-  const first = Math.ceil(range.start * fps - 1e-8)
+function facesInRange(faces: (Rect | undefined)[], range: Range, fps: number) {
+  const first = Math.max(0, Math.ceil(range.start * fps - 1e-8))
   const last = Math.ceil(range.end * fps - 1e-8)
-  return enclose(faces.slice(first, last).filter((face): face is Rect => !!face))
+  return faces.slice(first, last).filter((face): face is Rect => !!face)
+}
+
+export function faceUnion(faces: (Rect | undefined)[], range: Range, fps: number) {
+  return enclose(facesInRange(faces, range, fps))
 }
 
 export function freeBands(start: number, end: number, obstacles: Rect[]) {
@@ -122,7 +126,7 @@ function locate(face: Rect | undefined, obstacles: Rect[], size: NonNullable<Sce
   const height = preferred * scale
   const y = Math.max(safe.y, Math.min(bottom(safe) - height, band.side === 'top' ? band.start : band.end - height))
   const box = { x: safe.x, y, width: safe.width, height, scale }
-  return { box, warning: !fit || Boolean(fixed && face && intersectBoxes(box, face)) }
+  return { box, warning: Boolean(face && intersectBoxes(box, face)) }
 }
 
 function captionRanges(item: PlanItem, transcript?: Transcript): Range[] {
@@ -149,23 +153,33 @@ export function resolveLayouts(plan: Plan, catalog: SceneCatalog, transcript: Tr
     const layout = layoutForItem(scene, item)
     return item.layer === 'front' && scene && layout && !assigned?.[index] ? [{ item, index, scene, layout }] : []
   })
-  const ordered = [...entries.filter(({ item }) => item.sceneId.startsWith('caption.')),
-    ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))]
+  const captions = entries.filter(({ item }) => item.sceneId.startsWith('caption.')).map((entry) => ({
+    ...entry, ranges: captionRanges(entry.item, transcript),
+  }))
+  // 자막이 보이는 구간 전체에서 사용할 기준 자리를 먼저 정한다.
+  const captionHeads = captions.flatMap(({ ranges }) => ranges.map((range) => faceUnion(faces, range, fps)))
+  const commonHead = enclose(captionHeads.filter((head): head is Rect => !!head))
+  const ordered = [...captions, ...entries.filter(({ item }) => !item.sceneId.startsWith('caption.'))
+    .map((entry) => ({ ...entry, ranges: [entry.item] }))]
   const layouts: Layouts = assigned ? [...assigned] : plan.items.map(() => undefined)
   const placed = [...fixedTextSpans(plan, catalog), ...layouts.flatMap((spans) => spans ?? [])]
   const warnings: string[] = []
   const frontIssues = new Set<string>()
-  for (const { item, index, scene, layout } of ordered) {
-    const ranges = item.sceneId.startsWith('caption.') ? captionRanges(item, transcript) : [item]
+  for (const { item, index, scene, layout, ranges } of ordered) {
+    const anchor = item.sceneId.startsWith('caption.')
+      ? locate(commonHead, [], { ...layout, fitPreferredBand: true }, item.params.position)
+      : undefined
     const spans = ranges.map(({ start, end }) => {
       const range = { start, end }
-      const obstacle = faceUnion(faces, range, fps)
+      const heads = facesInRange(faces, range, fps)
       const occupied = occupiedBoxes(placed, range)
       const placement = item.params.part === 'front' && layout.frontPreferredHeight
         ? { ...layout, preferredHeight: layout.frontPreferredHeight, fitPreferredBand: true }
         : layout
-      const result = locate(obstacle, occupied, placement, item.params.position)
-      if (result.warning) {
+      const result = anchor && !heads.some((head) => intersectBoxes(head, anchor.box)) &&
+        !occupied.some((box) => intersectBoxes(box, anchor.box))
+        ? anchor : locate(enclose(heads), occupied, placement, item.params.position)
+      if (result.warning && heads.some((face) => intersectBoxes(result.box, face))) {
         frontIssues.add(item.id)
         const warning = `얼굴이 커서 ${scene.name} 장면이 얼굴과 겹칠 수 있어요`
         if (!warnings.includes(warning)) warnings.push(warning)
