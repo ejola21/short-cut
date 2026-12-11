@@ -213,6 +213,7 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
   const reserved = findQuiet()
   const silence = reserved && reserved.end - reserved.start >= quiet ? { start: reserved.end - quiet, end: reserved.end } : undefined
   let nextAccent = 0
+  const topicAccents = new Set<PlanItem>()
   while (remaining()) {
     const picks = accents.length ? [...accents.slice(nextAccent % accents.length), ...accents.slice(0, nextAccent % accents.length)] : []
     const entry = picks.find((item) => used(item.scene.id) < Math.min(2, item.limit) &&
@@ -228,16 +229,17 @@ export function composeReelByRules(input: ComposeInput, catalog: SceneCatalog): 
     const window = windows.find(({ start }) => !localLimit(start))
     if (!window) break
     const line = lines.find((line) => line.start <= window.start && window.start < line.end)
-    const copy = shortEffectCopy(line?.text ?? topic, window, input)
+    const copy = brief.topic?.trim() ? topic : shortEffectCopy(line?.text ?? topic, window, input)
     const params = typeof entry === 'string' ? { text: copy } : putText(entry, copy)
     if (!add(entry, window, params)) break
+    if (brief.topic?.trim()) topicAccents.add(items[items.length - 1])
     nextAccent++
   }
   if (remaining()) addCameras(brief.look === 'fast-open' ? 2.6 : 2.9, brief.look === 'fast-open' ? .55 : .8)
   if (remaining()) addCameras(.2, .25, .1)
   for (const item of items) {
     polishEffectCopy(item, catalog.scenes.find(({ id }) => id === item.sceneId), input,
-      item.start <= .5 && /^(?:title\.|fx\.title)/u.test(item.sceneId))
+      item.start <= .5 && /^(?:title\.|fx\.title)/u.test(item.sceneId), topicAccents.has(item))
   }
   return {
     schemaVersion: 1, kind: 'reel', seed: 0, output: { width: 1080, height: 1920, fps: 30 },

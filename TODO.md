@@ -278,6 +278,25 @@
     - [ ] 1·2번(경고 줄·진행 화면의 버튼), 실패 시 단계 되돌리기, 만드는 중 나가기 렌더러 시험은 남음.
   - 완료 조건: 릴스·그래픽·카드뉴스 각각에서 (가) 분석 중 취소 → 처음 화면, (나) 강제 실패 → 경고 줄 "처음으로" → 처음 화면, (다) 실패 프로젝트 다시 열기 → 자동 재시작 없이 단계 3 표시. 렌더러 시험 추가, `pnpm typecheck && pnpm lint && pnpm test` 통과.
   - 범위 밖: 엔진 취소 로직 변경. 사용자에게 보이는 문구는 한국어로.
+- [x] **UP-12 — 규칙 구성의 중간 강조 문구를 주제로 고정** (2026-12-11 사용자 결정, Claude 코드 확인. 작업 브랜치 `fix/bugfix-20261211`)
+  - 배경(사용자 보고): 주제 "모래달 스테이", 키워드 "스테이헬로"로 만든 릴스(AI 공급자 없음 → 규칙 구성)에서 11.4~12.4초 인용 장면(`title.quote`)이 숙소 이름 대신 "휴대폰"을 보여 줬다. 그 순간 자막은 "객실번호랑 도어락 비밀번호도"라 서로 맞지 않아 보인다.
+    - 계획 파일: `~/Library/Application Support/short-cut/projects/01M9JHSSP3JX30231VMG7BBKZ5/plans/01M9JHV2FVSK2QT40MA49EQBWF.json`의 `item-9`.
+  - 원인(코드 확인·재현):
+    - `apps/desktop/src/main/engine/compose/rules-composer.ts:216-235` 강조 장면 채우기 반복문이 `:231`에서 `shortEffectCopy(line?.text ?? topic, window, input)`로 그 순간 대본 줄을 1순위로 쓴다.
+    - `effect-copy.ts:88` `seeds = [source, local, input.brief.topic]` — 주제는 마지막 예비 후보다.
+    - "휴대폰에서"가 조사 목록(`effect-copy.ts:36`의 `에서`)에 걸려 "휴대폰"이 첫 후보가 되고, 5글자 미만이라 자막 중복 검사(`:15`)도 통과한다.
+  - 할 일:
+    - [x] 1. `rules-composer.ts:230-232`: `brief.topic`이 비어 있지 않으면 강조 장면 문구를 주제로 넣는다. 슬롯 길이는 기존 `putText`(`:66-67`, `fitPhrase`로 `maxLen` 적용)를 그대로 쓴다. 주제가 없으면 지금 동작(대본 줄에서 뽑기)을 유지한다.
+    - [x] 2. 뒤이은 `polishEffectCopy`(`rules-composer.ts:236-239`, `effect-copy.ts:122-146`)가 주제 문구를 다시 대본 단어로 바꾸지 않는지 확인한다. 주제가 그 순간 자막과 같아 `repeatsCaption`에 걸릴 때만 바뀌는 것이 정상이다. 길어서 `effectCopyTooLong`(10글자 넘고 3단어 이상)에 걸리면 대본 단어로 바꾸지 말고, 주제를 `fitPhrase`로 단어 경계에서 자른 문구로 바꾼다. 시험에 긴 주제(예: "제주 모래달 스테이 독채 펜션") 경우를 하나 넣는다.
+    - [x] 3. 손글씨 장면(`prop.sticky-notes`, `prop.scribble`)은 `handwritingFits`(`effect-copy.ts:100-109`)가 맞지 않으면 지금처럼 줄인다. 이모지 스티커(`prop.emoji-stickers`)는 주제를 넣지 않는다(`putText`가 이미 제외).
+    - [x] 4. `apps/desktop/test/rules-composer.test.cjs`에 시험을 추가한다: 위 대본 6줄(“사장님, 새벽 2시에 …” ~ “손님 화면을 직접 체험해보세요.”)과 주제 "모래달 스테이"로 구성하면 0.5초 뒤 `title.*`·`fx.*`·`prop.*` 강조 장면의 글 칸(숫자 칸 제외)이 모두 "모래달 스테이"다. 주제가 없으면 지금 결과와 같다.
+  - 검증(2026-12-11): 선행 시험 5건 중 2건 의도대로 실패 → 수정 후 5/5 통과. typecheck·lint 통과. 전체 시험: scenes 34/34·schema 6/6, desktop 127/195 통과·68건 실패(로컬 서버 EPERM, Electron 실행·응답 실패, VideoToolbox 인코더 오류); 뒤의 안전 영역·MCP·문구 시험은 실행되지 않음. 고정 평가 88/88·위반 0·배치 경고 0으로 기준과 동일. 전체 시험 통과 미확인으로 UP-12 완료 표시는 보류.
+  - Claude 검증(2026-12-11, 샌드박스 밖): 수정 전 코드에서 새 시험 2건 실패(`'휴대폰' !== '모래달 스테이'`, `'제주' !== '제주 모래달 스테이'`) → 수정 후 5/5. typecheck·lint 통과. `pnpm test` 전체 통과(scenes 34, schema 6, desktop 193 통과·2 건너뜀(실제 받아쓰기), 그 밖 2·6·4, 실패 0). 고정 평가 88/88·위반 0·배치 경고 0. 사용자 실제 대본 재현: 중간 강조 4개(11.4 인용, 12.8·18.4 밑줄, 16.4 가라오케) 모두 "모래달 스테이". UP-12 완료.
+  - 남은 관찰(범위 밖): 긴 주제일 때 도입 제목이 "제주"처럼 한 단어로 줄어든다(도입 제목 `shortEffectCopy` hook 경로, 8글자 제한). 필요하면 별도 항목으로.
+  - 완료 조건: `pnpm typecheck && pnpm lint && pnpm test` 통과. 고정 대본 평가(`pnpm --filter @short-cut/scenes build && node --experimental-strip-types tools/compose/evaluate.cjs --rules-only`)의 위반 건수가 늘지 않는다. 늘면 임의로 규칙을 풀지 말고 사용자에게 확인한다.
+  - 범위 밖: AI 공급자가 만든 구성(프롬프트 `compose/rules.ts`), 도입 제목(이미 주제 사용), 숫자 그래프·목록 장면(M31·M35·M84 등 `:112-157`, `:169-195`), 카드뉴스.
+  - 결정(2026-12-11 사용자): 주제가 길면 대본 단어로 돌아가지 않고 `fitPhrase`로 단어 경계에서 잘라 쓴다. 2번의 `effectCopyTooLong` 때문에 대본 단어로 바뀌는 경우도 막고, 잘린 주제를 넣는다. 자막 중복(`repeatsCaption`)일 때만 바꿀 수 있다.
+  - 참고: 앞서 본 "모래달 스테" 잘림은 12월 7일에 만든 옛 앱(`/Applications/short-cut.app`) 탓이었다. 이 문제는 커밋 `79e3db5`에서 이미 고쳐졌다(옛 `effect-copy.ts:38,51`이 끝 글자 "이"를 조사로 지움). `release/`에 새로 빌드한 앱으로 확인했다.
 
 ### Claude Code — 설계
 
