@@ -52,6 +52,7 @@ export function App() {
   const [consent, setConsent] = useState<{ guide: GuideState; project?: Project }>()
   const consentDialog = useRef<HTMLDialogElement>(null)
   const busyId = useRef<string | undefined>(undefined)
+  const leaving = useRef(false)
   const current = useRef({ project, state })
   current.current = { project, state }
 
@@ -94,8 +95,8 @@ export function App() {
     operation.current = true
     setBusy(true)
     setError(undefined)
-    void action().catch((cause) => setError(cause instanceof RequestError ? cause.code : 'internal'))
-      .finally(() => { operation.current = false; setBusy(false); busyId.current = undefined })
+    void action().catch((cause) => { if (!leaving.current) setError(cause instanceof RequestError ? cause.code : 'internal') })
+      .finally(() => { operation.current = false; setBusy(false); busyId.current = undefined; leaving.current = false })
   }
   async function save(id: string, next: GuideState) {
     await api.saveGuide(id, next)
@@ -258,6 +259,18 @@ export function App() {
     setCards(undefined); setDeck(undefined)
     task(() => save(project.id, next))
   }
+  async function goHome() {
+    if (busy) {
+      if (!window.confirm(ko.leaveConfirm)) return
+      leaving.current = true
+      const id = busyId.current
+      if (id) await api.request('POST', `/v1/jobs/${id}/cancel`, {}).catch(() => undefined)
+      // 다시 열었을 때 자동으로 만들기를 다시 시작하지 않도록 입력 단계로 되돌린다.
+      const making = state.kind === 'reel' ? state.step === 4 : state.kind === 'cardnews' && state.step === 2
+      if (project && making) await api.saveGuide(project.id, { ...state, step: state.step - 1 }).catch(() => undefined)
+    }
+    setOpenWhatsNew(false); setError(undefined); setView('home')
+  }
   function newProject(kind: GuideState['kind']) {
     setProject(undefined); setStills(undefined); setVideo(undefined); setRender(undefined); setCards(undefined); setDeck(undefined); setPlan(undefined); setProgress(undefined); setError(undefined); setState(newGuide(kind)); setView('guide')
   }
@@ -331,7 +344,10 @@ export function App() {
   })
   const message = error && (ko.errors[error as keyof typeof ko.errors] ?? ko.errors.internal)
   return <div onDragOver={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}>
-    <header><nav><button className="brand" aria-label={ko.home} disabled={busy} onClick={() => { setView('home'); setError(undefined) }}>{ko.app}</button>
+    <header><nav><div className="row"><strong className="brand">{ko.app}</strong>
+      <button className="home-link" aria-current={view === 'home' ? 'page' : undefined} onClick={() => void goHome()}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        {ko.home}</button></div>
       <button disabled={busy} onClick={() => {
         if (view === 'settings') setView(backView.current)
         else { backView.current = view; setOpenWhatsNew(false); setView('settings') }

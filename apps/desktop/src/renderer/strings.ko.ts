@@ -37,7 +37,7 @@ export const ko = {
   setupErrors: { space: '저장 공간이 부족해요. 화면에 나온 파일 크기에 2GB를 더한 만큼 공간을 비운 뒤 다시 눌러 주세요.',
     hash: '받은 파일이 손상되어 지웠어요. 받아쓰기 준비를 다시 시작해 주세요.', network: '내려받기를 마치지 못했어요. 연결을 확인해 주세요.',
     tools: '설치 확인을 마치지 못했어요. 쇼트컷을 다시 열어 시도해 주세요.', path: '이 폴더에 쓸 수 없어요. 다른 영문 경로를 골라 주세요.' },
-  app: '쇼트컷', trayProduct: 'short-cut', trayOpen: '창 열기', trayQuit: '종료', videoFile: '영상', home: '처음으로', settings: '설정', homeTitle: '무엇을 만들까요?', recent: '최근에 만든 것',
+  app: '쇼트컷', trayProduct: 'short-cut', trayOpen: '창 열기', trayQuit: '종료', videoFile: '영상', home: '처음으로', leaveConfirm: '만들고 있는 작업을 멈추고 처음 화면으로 갈까요?', settings: '설정', homeTitle: '무엇을 만들까요?', recent: '최근에 만든 것',
   noRecent: '아직 만든 영상이나 카드가 없어요.', reel: '릴스 만들기', cardnews: '카드뉴스 만들기',
   reelHint: '말하는 영상에서 짧은 릴스를 만들어요.', cardHint: '표현과 예문을 저장하기 좋은 카드로 정리해요.',
   graphic: '영상 없이 만들기', graphicHint: '움직이는 장면을 골라 글자를 바꾸고 릴스로 만들어요.',
