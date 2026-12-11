@@ -119,7 +119,7 @@ export function effectCopyTooLong(item: PlanItem, slot: string, copy: string) {
     chunks(copy).some((part) => [...compact(part)].length > 10 && words(part).length > 2)
 }
 
-export function polishEffectCopy(item: PlanItem, scene: SceneCatalogEntry | undefined, input: ComposeInput, hook = false) {
+export function polishEffectCopy(item: PlanItem, scene: SceneCatalogEntry | undefined, input: ComposeInput, hook = false, topicAccent = false) {
   let repeated = false, lengthy = false
   const notes = !handwritingFits(item)
   const keyword = input.brief.keyword?.trim()
@@ -131,9 +131,11 @@ export function polishEffectCopy(item: PlanItem, scene: SceneCatalogEntry | unde
     const genericTitle = hook && ['text', 'title'].includes(slot) && genericHook.test(compact(copy))
     const longHere = effectCopyTooLong(item, slot, copy) || (hook && slot === 'text' && [...compact(copy)].length > 10)
     if (!repeatedHere && !longHere && !genericTitle) continue
-    item.params[slot] = [...new Set(chunks(copy).map((part) =>
-      repeatsCaption(part, item, input.lines) || effectCopyTooLong(item, slot, part) || (hook && (longHere || genericTitle))
-        ? shortEffectCopy(part, item, input, hook) : part))].join('|')
+    item.params[slot] = [...new Set(chunks(copy).map((part) => {
+      if (repeatsCaption(part, item, input.lines)) return shortEffectCopy(part, item, input, hook)
+      if (effectCopyTooLong(item, slot, part)) return topicAccent ? fitPhrase(part, 10) : shortEffectCopy(part, item, input, hook)
+      return hook && (longHere || genericTitle) ? shortEffectCopy(part, item, input, hook) : part
+    }))].join('|')
     repeated ||= repeatedHere
     lengthy ||= longHere || genericTitle
   }
