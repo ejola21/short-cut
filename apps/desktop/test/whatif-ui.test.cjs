@@ -74,13 +74,13 @@ test('모든 장소에 바탕 소리를 깔고 소리 이름을 키트 파일로
     const plan = expandWhatif(whatifByRules({ ...input, firstSet: scene.id }), 60)
     plan.whatif.beats[1].sfx = 'train_brake.mp3'
     const cues = collectSoundCues(plan, catalog, 60)
-    assert.ok(cues.some(({ loopSamples, duration }) => loopSamples > 0 && duration === 60))
+    assert.equal(cues.filter(({ loopSamples }) => loopSamples > 0).reduce((sum, cue) => sum + cue.duration, 0), 60)
     assert.ok(cues.some(({ sound, time }) => sound === 'whatif-train-brake' && time === 2.5))
     assert.ok(cues.some(({ sound, time }) => sound === 'whatif-boom' && time === plan.whatif.reversal.at))
-    assert.equal(cues.length, 3)
-    const bus = buildEffectBus(cues, 2, true)
-    assert.match(bus.filters.join(';'), /aloop=loop=-1:size=\d+,atrim=duration=60/u)
-    assert.doesNotMatch(bus.filters.join(';'), /alimiter/u)
+    assert.equal(cues.length, plan.items.length + 2)
+    const bus = buildEffectBus(cues, 2, 60, true)
+    assert.match(bus.filters.join(';'), /aloop=loop=-1:size=\d+,atrim=duration=/u)
+    assert.match(bus.filters.join(';'), /apad=whole_dur=60,alimiter=.*atrim=duration=60/u)
   }
   assert.equal(whatifSoundId('city_wind.mp3'), 'whatif-city-wind')
   assert.equal(whatifSoundId('../../secret'), undefined)
@@ -95,7 +95,7 @@ test('소리 전체에 반전 전 2초 무음을 적용하고 두 번 재어 음
   const result = await finishWhatifAudio({ async ffmpeg(args) {
     calls.push(args)
     if (args.at(-1).endsWith('whatif-normalized.mp4')) { await writeFile(args.at(-1), 'normalized'); return { stderr: '' } }
-    if (args.includes('volumedetect')) return { stderr: 'max_volume: -91.0 dB' }
+    if (args.some(arg => arg.includes('silencedetect='))) return { stderr: 'silence_end: 52.4998 | silence_duration: 1.9998' }
     return { stderr: 'info\n' + JSON.stringify({ input_i: '-14.1', input_tp: '-1.3', input_lra: '1', input_thresh: '-24', target_offset: '.1' }) }
   } }, { ...context(), jobDir: dir }, file, expandWhatif(story(), 60))
   assert.deepEqual(result, { integratedLufs: -14.1, truePeakDbtp: -1.3, silence: true })
@@ -104,6 +104,7 @@ test('소리 전체에 반전 전 2초 무음을 적용하고 두 번 재어 음
   assert.match(filter, /between\(t,50.5,52.5\)/u)
   assert.equal(filter.split('aeval=').length, 3, '소리 보정 앞뒤에 전체 무음 적용')
   assert.match(filter, /measured_I=-14.1/u)
+  assert.match(filter, /aresample=96000,alimiter=limit=0.794328:level=0/u)
   assert.match(whatifSilenceFilter(50), /between\(t,48,50\)/u)
   assert.throws(() => loudnessReport('input unavailable'))
 })
@@ -183,5 +184,40 @@ test('UI 가짜 엔진의 실제 경로로 주제·이야기·검증·미리보�
     assert.ok(job.artifacts.some(({ kind }) => kind === 'video'))
     assert.equal(job.captions.length, 3)
     assert.equal(job.whatifChecks.silence, true)
+  }
+})
+
+test('무음 1.9998초를 허용하되 짧거나 반전과 떨어진 무음은 거부', () => {
+  const { hasWhatifSilence } = require('../src/main/engine/render/whatif-audio.ts')
+  assert.equal(hasWhatifSilence('silence_end: 52.5 | silence_duration: 1.9998', 52.5), true)
+  assert.equal(hasWhatifSilence('silence_end: 52.5 | silence_duration: 1.9', 52.5), false)
+  assert.equal(hasWhatifSilence('silence_end: 51.5 | silence_duration: 2', 52.5), false)
+  assert.equal(hasWhatifSilence('silence_end: 53.5 | silence_duration: 2', 52.5), false)
+})
+
+test('AAC 저장 뒤 피크가 넘으면 재보정하고 음량 기준 밖의 결과를 거부', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'shortcut-aac-peak-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  for (const finalLufs of [-14.5, -16]) {
+    const file = join(directory, 'out.mp4')
+    await writeFile(file, 'original')
+    let measurements = 0
+    const filters = []
+    const operation = finishWhatifAudio({ async ffmpeg(args) {
+      const filter = args[args.indexOf('-af') + 1]
+      filters.push(filter)
+      if (args.at(-1).endsWith('whatif-normalized.mp4')) {
+        await writeFile(args.at(-1), 'encoded')
+        return { stderr: '' }
+      }
+      if (filter.includes('silencedetect=')) return { stderr: 'silence_end: 52.5 | silence_duration: 1.9998' }
+      measurements++
+      return { stderr: JSON.stringify({ input_i: measurements === 3 ? finalLufs : -14.1,
+        input_tp: measurements === 2 ? -0.7 : -1.5, input_lra: 1, input_thresh: -24, target_offset: 0 }) }
+    } }, { ...context(), jobDir: directory }, file, expandWhatif(story(), 60))
+    if (finalLufs === -16) await assert.rejects(operation, /기준을 벗어났어요/u)
+    else assert.equal((await operation).truePeakDbtp, -1.5)
+    assert.ok(filters.some(filter => filter.startsWith('volume=-0.8dB,')))
+    assert.equal(measurements, 3)
   }
 })

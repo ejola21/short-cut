@@ -70,7 +70,12 @@ test('규칙 경로는 고정 주제 다섯 개, 모든 세트와 길이에서 �
     const two = whatifByRules(input)
     assert.deepEqual(one.story, two)
     assert.equal(one.log.attempts, 0)
-    assert.ok(one.story.beats.every((beat, i, beats) => !i || beat.caption !== beats[i - 1].caption))
+    assert.equal(new Set(one.story.beats.map(beat => beat.caption)).size, one.story.beats.length)
+    assert.equal(new Set(one.story.beats.map(beat => beat.setShot.split('/')[0])).size, 3)
+    const values = one.plan.items[0].params.counter.values
+    assert.equal(values.at(-1)[1], one.story.counter.end)
+    const direction = Math.sign(one.story.counter.end - one.story.counter.start)
+    assert.ok(values.every(([, value], i) => !i || (value - values[i - 1][1]) * direction > 0))
     const validated = validatePlan(one.plan, catalog, { durationSec: input.seconds, transcript: false, track: false, mask: false })
     assert.deepEqual(validated.warnings, [])
     assert.deepEqual(validated.plan.items, one.plan.items)
@@ -80,6 +85,9 @@ test('규칙 경로는 고정 주제 다섯 개, 모든 세트와 길이에서 �
 
 test('이야기의 형식, 장면 목록, 자막 간격·길이, 제목, 선택 질문, 반전과 숫자를 검사', () => {
   const mutations = [
+    (s) => { s.beats[5].caption = s.beats[1].caption },
+    (s) => { s.beats[5].caption = '무전기를 바라봅니다.' },
+    (s) => { s.beats[5].caption = '비친 내가 먼저 움직입니다.' },
     (s) => { s.extra = 'code' }, (s) => { s.counter.start = '100' },
     (s) => { s.beats[3].setShot = 'three.subway/flight' },
     (s) => { s.beats[3].setShot = 'three.missing/walk' },
@@ -239,4 +247,19 @@ test('입력 오류·잘못된 장소·카드뉴스 거부, 취소는 기본 이
   const { config } = recorded([good])
   config.providers[0].complete = async () => { abort.abort(); throw Error('cancelled') }
   await assert.rejects(generateWhatif(topics[0], catalog, config, { ...context(), signal: abort.signal }), { name: 'AbortError' })
+})
+
+test('AI 반전도 장소에 없는 소품이나 구현하지 않은 동작이면 거부', () => {
+  for (const [setShot, text] of [
+    ['three.gwanghwamun/reversal', '그때, 무전기가 눈앞에 보입니다.'],
+    ['three.sejongdaero/reversal', '그때, 빈 버스가 내 앞에 섭니다.'],
+    ['three.cheonggyecheon/reversal', '그때, 물에 비친 내가 먼저 움직입니다.'],
+  ]) {
+    const story = structuredClone(good)
+    const beat = story.beats.find(beat => beat.t === story.reversal.at)
+    beat.setShot = setShot
+    beat.caption = text
+    story.reversal.text = text
+    assert.throws(() => validateWhatif(story, catalog, 60), /소품|광경/u)
+  }
 })

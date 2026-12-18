@@ -57,7 +57,8 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
   }).map(({ time, sound, gain }) => ({ time, sound, gain }))
 }
 
-export function buildEffectBus(cues: TimedSoundCue[], firstInput: number, fullLevel = false) {
+export function buildEffectBus(cues: TimedSoundCue[], firstInput: number, duration: number, fullLevel = false) {
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('소리 길이가 올바르지 않아요.')
   const bySound = new Map<string, TimedSoundCue[]>()
   for (const cue of cues) {
     if (!bySound.has(cue.sound)) bySound.set(cue.sound, [])
@@ -78,7 +79,12 @@ export function buildEffectBus(cues: TimedSoundCue[], firstInput: number, fullLe
   }
   const summed = events.length > 1 ? `${events.join('')}amix=inputs=${events.length}:normalize=0,` : events[0]
   // 효과음 버스만 채널 피크 0.04로 제한한다. 보정 이득을 끄고 지연을 보상한다.
-  filters.push(fullLevel ? `${summed}apad[scFX]` : `${summed}apad,alimiter=limit=0.0625:level=0:level_out=0.64:attack=0.5:release=15:latency=1[scFX]`)
+  const bounded = `${summed}apad=whole_dur=${duration}`
+  // The preview bus only needs sample-peak protection; true peaks are checked
+  // after AAC in the final loudness pass.
+  const limiter = fullLevel ? 'alimiter=limit=0.794328:level=0:attack=5:release=50:latency=1'
+    : 'alimiter=limit=0.0625:level=0:level_out=0.64:attack=0.5:release=15:latency=1'
+  filters.push(`${bounded},${limiter},atrim=duration=${duration}[scFX]`)
   return { filters, inputs: [...bySound.keys()] }
 }
 
@@ -108,4 +114,11 @@ export function whatifSoundCues(plan: Plan, duration: number): TimedSoundCue[] {
     if (sound && beat.t < duration) cues.push({ time: beat.t, sound, gain: .6 })
   }
   return cues
+}
+
+// Bound both branches even when the original is shorter or longer than the plan.
+export function effectAudioMix(duration: number, hasOriginal: boolean) {
+  return hasOriginal
+    ? `[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${duration},atrim=duration=${duration}[scOriginal];[scOriginal][scFX]amix=inputs=2:normalize=0:duration=first,atrim=duration=${duration}[audio]`
+    : `[scFX]atrim=duration=${duration}[audio]`
 }

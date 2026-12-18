@@ -36,7 +36,17 @@ export function whatifRuleErrors(story: WhatifStory, catalog: SceneCatalog, seco
   if (story.counter.start === story.counter.end) errors.push('숫자판의 시작과 끝을 다르게 넣어 주세요.')
   if (!note(story.counter.source) && !assumed(story.counter.label)) errors.push('숫자판에 출처 메모나 (가정)을 넣어 주세요.')
   const provenance = note(story.counter.source)
+  const captions = new Set<string>()
   for (const [i, beat] of story.beats.entries()) {
+    const captionKey = beat.caption.normalize('NFKC').replace(/[\s\p{P}]/gu, '')
+    if (captions.has(captionKey)) errors.push('같은 자막을 반복하지 말아 주세요.')
+    captions.add(captionKey)
+    const scene = catalog.scenes.find(({ id }) => id === beat.setShot.split('/')[0])
+    const props = ((scene?.options.properties as Record<string, { items?: { enum?: string[] } }> | undefined)?.props?.items?.enum ?? [])
+    for (const [pattern, prop] of [[/하늘.*점|점들이.*그림|점 그림/u, 'dot-sky'], [/휴대폰/u, 'phone'], [/무전기|라디오/u, 'radio'], [/생수|물병/u, 'bottle'], [/냄비/u, 'pot']] as const) {
+      if (pattern.test(beat.caption) && !props.includes(prop)) errors.push(`${i + 1}번째 자막의 소품이 장소에 없어요.`)
+    }
+    if (/버스.*(?:내 앞에|움직|달려|다가|섭니다)|비친 내가|열차에서 손|계산대.*부릅|무전기.*목소리/u.test(beat.caption)) errors.push(`${i + 1}번째 자막은 장소에서 보여 줄 수 있는 광경으로 바꿔 주세요.`)
     const end = story.beats[i + 1]?.t ?? seconds
     if (!shots.has(beat.setShot)) errors.push(`${i + 1}번째 장면 이름을 목록에서 골라 주세요.`)
     if (beat.t >= seconds || end - beat.t < 2 - 1e-7 || end - beat.t > 3 + 1e-7) errors.push(`${i + 1}번째 자막은 2~3초 동안 보여 주세요.`)

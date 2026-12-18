@@ -18,37 +18,37 @@
     {
       "t": 2.5,
       "setShot": "three.gwanghwamun/arrive",
-      "caption": "광장에 발을 딛습니다."
+      "caption": "동상 앞이 텅 비어 있습니다."
     },
     {
       "t": 5,
       "setShot": "three.gwanghwamun/arrive",
-      "caption": "광장에 발을 딛습니다."
+      "caption": "나무 사이로 하늘을 봅니다."
     },
     {
       "t": 7.5,
       "setShot": "three.gwanghwamun/arrive",
-      "caption": "광장에 발을 딛습니다."
+      "caption": "광장 끝을 바라봅니다."
     },
     {
       "t": 10,
       "setShot": "three.gwanghwamun/arrive",
-      "caption": "광장에 발을 딛습니다."
+      "caption": "대로 옆 건물을 살핍니다."
     },
     {
       "t": 12.5,
       "setShot": "three.gwanghwamun/arrive",
-      "caption": "광장에 발을 딛습니다."
+      "caption": "휴대폰의 재난 알림을 읽습니다."
     },
     {
       "t": 15,
       "setShot": "three.sejongdaero/look-up",
-      "caption": "사람들의 발소리가 사라집니다."
+      "caption": "빈 차들이 줄지어 있습니다."
     },
     {
       "t": 17.5,
       "setShot": "three.sejongdaero/look-up",
-      "caption": "사람들의 발소리가 사라집니다."
+      "caption": "버스 옆을 살핍니다."
     },
     {
       "t": 20,
@@ -58,72 +58,72 @@
     {
       "t": 22.5,
       "setShot": "three.sejongdaero/look-up",
-      "caption": "사람들의 발소리가 사라집니다."
+      "caption": "열린 차 문이 보입니다."
     },
     {
       "t": 25,
       "setShot": "three.sejongdaero/look-up",
-      "caption": "사람들의 발소리가 사라집니다."
+      "caption": "대로 위로 시선을 보냅니다."
     },
     {
       "t": 27.5,
       "setShot": "three.sejongdaero/look-up",
-      "caption": "사람들의 발소리가 사라집니다."
+      "caption": "버스 유리창을 들여다봅니다."
     },
     {
       "t": 30,
       "setShot": "three.gwanghwamun/walk",
-      "caption": "하늘에서 빛이 내려옵니다."
+      "caption": "동상 쪽으로 돌아옵니다."
     },
     {
       "t": 32.5,
       "setShot": "three.gwanghwamun/walk",
-      "caption": "하늘에서 빛이 내려옵니다."
+      "caption": "멀리 광화문이 보입니다."
     },
     {
       "t": 35,
       "setShot": "three.gwanghwamun/walk",
-      "caption": "하늘에서 빛이 내려옵니다."
+      "caption": "발밑의 돌을 봅니다."
     },
     {
       "t": 37.5,
       "setShot": "three.gwanghwamun/walk",
-      "caption": "하늘에서 빛이 내려옵니다."
+      "caption": "건물 너머로 하늘을 봅니다."
     },
     {
       "t": 40,
       "setShot": "three.gwanghwamun/walk",
-      "caption": "하늘에서 빛이 내려옵니다."
+      "caption": "동상 뒤에 비행체가 보입니다."
     },
     {
       "t": 42.5,
       "setShot": "three.gwanghwamun/walk",
-      "caption": "하늘에서 빛이 내려옵니다."
+      "caption": "광장 옆 나무를 바라봅니다."
     },
     {
       "t": 45,
       "setShot": "three.gwanghwamun/hands",
-      "caption": "내 휴대폰만 울립니다."
+      "caption": "빈 광장을 둘러봅니다."
     },
     {
       "t": 47.5,
       "setShot": "three.gwanghwamun/hands",
-      "caption": "내 휴대폰만 울립니다."
+      "caption": "하늘에서 빛이 내려옵니다."
     },
     {
       "t": 50,
       "setShot": "three.gwanghwamun/hands",
-      "caption": "내 휴대폰만 울립니다."
+      "caption": "휴대폰을 내려다봅니다."
     },
     {
       "t": 52.5,
       "setShot": "three.gwanghwamun/reversal",
-      "caption": "그때, 하늘의 점들이 나를 가리킵니다."
+      "caption": "그때, 하늘의 점들이 그림을 이룹니다."
     },
     {
       "t": 55,
       "setShot": "three.gwanghwamun/reversal",
-      "caption": "그때, 하늘의 점들이 나를 가리킵니다."
+      "caption": "눈앞의 광경에서 눈을 뗄 수 없습니다."
     },
     {
       "t": 57.5,
@@ -134,7 +134,7 @@
   "reversal": {
     "at": 52.5,
     "kind": "signal",
-    "text": "그때, 하늘의 점들이 나를 가리킵니다."
+    "text": "그때, 하늘의 점들이 그림을 이룹니다."
   },
   "ending": "신호를 보낼까요, 기다릴까요?"
 }

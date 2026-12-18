@@ -73,6 +73,7 @@ export function createHud(stage, params, start) {
       paintCounter(value, state.value, params.counter.unit);
       Object.assign(value.lastElementChild.style, { fontSize: '44px', marginLeft: '8px' });
     }
+    caption.hidden = !state.caption;
     paintCenterText(caption, state.caption); paintCenterText(center, state.center);
   } };
 }

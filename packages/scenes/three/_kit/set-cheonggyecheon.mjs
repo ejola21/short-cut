@@ -26,7 +26,7 @@ let E_POT, E_UFO; const vegetation = [];
   const pb = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), pm); pb.rotation.x = -Math.PI / 2; pb.position.y = -0.06; E_POT.add(pb);
   const pw = new THREE.Mesh(new THREE.CircleGeometry(0.105, 24), mat('#7fa6b0', 0.05, { metalness: 0.5, envMap: env })); pw.rotation.x = -Math.PI / 2; pw.position.y = 0.02; pw.name = 'w'; E_POT.add(pw);
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 8), mat('#2a2a2a', 0.6)); handle.rotation.z = Math.PI / 2; handle.position.set(0.2, 0.03, 0); E_POT.add(handle);
-  E_UFO = makeUfo(140, ENV_DAY); E_UFO.position.set(-80, 260, -380); E.add(E_UFO);
+  E_UFO = makeUfo(140, ENV_DAY); E_UFO.position.set(0, 260, -380); E.add(E_UFO);
 }
 
 return { group: E, update(t, shot, k, props) {

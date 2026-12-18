@@ -20,7 +20,7 @@ group.add(DOT_IM);
 const DOT_HALO = new THREE.InstancedMesh(new THREE.CircleGeometry(3.4, 20), new THREE.MeshBasicMaterial({ fog: false, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }), DOT.length);
 DOT.forEach(([, , col], i) => DOT_HALO.setColorAt(i, new THREE.Color(col)));
 group.add(DOT_HALO);
-const DOT_X0 = 0, DOT_Y0 = 330, DOT_Z = -480, DOT_S = 4.2;
+const DOT_X0 = 0, DOT_Y0 = 330, DOT_Z = -280, DOT_S = 4.2;
 function dotsAt(t) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qc = camera.quaternion;
   DOT.forEach(([r, c], i) => { const k = ease((t - (49.75 + r * 0.055)) / 0.18); const p = V3(DOT_X0 + (c - 11) * DOT_S, DOT_Y0 - r * DOT_S, DOT_Z);

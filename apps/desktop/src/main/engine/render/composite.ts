@@ -4,7 +4,7 @@ import { PassThrough } from 'node:stream'
 import type { JobContext } from '../handlers.ts'
 import type { NativeTools } from '../native-tools.ts'
 import { soundWavePath } from '../paths.ts'
-import { buildEffectBus } from './sound-effects.ts'
+import { buildEffectBus, effectAudioMix } from './sound-effects.ts'
 import type { TimedSoundCue } from './sound-effects.ts'
 import { renderFrames } from './frame-worker.ts'
 import type { CapturedFrame } from './frame-worker.ts'
@@ -125,7 +125,8 @@ export async function composite(
       let audioArgs = ['-c:a', 'copy']
       const soundInputs: string[] = []
       if (cues.length) {
-        const bus = buildEffectBus(cues, behind ? 3 : 2, options.setup.plan.source?.kind === 'whatif')
+        const duration = options.duration ?? options.count / options.fps
+        const bus = buildEffectBus(cues, behind ? 3 : 2, duration, options.setup.plan.source?.kind === 'whatif')
         for (const sound of bus.inputs) {
           const work = soundWavePath(ctx.jobDir, `sfx-${sound}`)
           const directory = sound.startsWith('reelycut-') ? options.importedSoundDirectory : options.soundDirectory
@@ -134,9 +135,7 @@ export async function composite(
         }
         const probe = await tools.ffprobe(['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=index',
           '-of', 'csv=p=0', options.source], { ...ctx, signal, cwd: ctx.jobDir })
-        const mix = probe.stdout.trim()
-          ? '[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad[scOriginal];[scOriginal][scFX]amix=inputs=2:normalize=0[audio]'
-          : '[scFX]anull[audio]'
+        const mix = effectAudioMix(duration, Boolean(probe.stdout.trim()))
         filters += ';\n' + [...bus.filters, mix].join(';\n')
         audioMap = '[audio]'
         audioArgs = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2']

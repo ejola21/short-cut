@@ -430,7 +430,7 @@ test('효과음이 한 프레임 안에 시작하고 음성 크기를 유지한�
   assert.ok(late < 32, `꺼 둔 신호 크기: ${late}`)
 
   const bus = buildEffectBus(Array.from({ length: 5 }, (_, index) =>
-    ({ time: 0.5 + index * 0.18, sound: 'correct', gain: 1 })), 0)
+    ({ time: 0.5 + index * 0.18, sound: 'correct', gain: 1 })), 0, 5)
   const wet = join(directory, 'fx.wav')
   const effectsSample = resolve(__dirname, '../../../packages/sounds/correct.wav')
   await tools.ffmpeg(['-y', '-v', 'error', '-i', effectsSample, '-filter_complex', bus.filters.join(';'),

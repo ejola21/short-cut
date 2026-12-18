@@ -199,3 +199,44 @@ test('장면·공용 모듈은 금지 API·CSS 움직임·JSON 가져오기를 �
   }
   await scan(new URL('../three/', import.meta.url))
 })
+
+test('여섯 반전의 시선 앞에 불투명 장애물이 없고 광화문 점 그림이 크게 드러난다', async t => {
+  const previous = globalThis.document
+  globalThis.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) }
+  t.after(() => { globalThis.document = previous })
+  for (const slug of slugs) {
+    const { buildSet } = await import(`../dist/three/_kit/set-${slug}.mjs`)
+    const manifest = await read(`../three/${slug}/scene.json`)
+    const paths = await read(`../three/${slug}/shots.json`)
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 9 / 16, 0.02, 9000)
+    scene.add(camera)
+    const kit = createBuilders(scene, camera, undefined, () => new THREE.Texture())
+    const set = buildSet(scene, camera, kit)
+    const cue = { name: 'reversal', start: 0, end: 7.5 }
+    for (const time of [0, 2.5, 5, 7.5]) {
+      const state = cameraAt(time, [cue], paths)
+      camera.position.set(...state.position); camera.lookAt(...state.target); camera.updateMatrixWorld(true)
+      set.update(time, state.shot, state.k, new Set(manifest.options.properties.props.items.enum))
+      scene.updateMatrixWorld(true)
+      scene.traverse(object => {
+        if (object.userData.pool && object.userData.core) assert.equal(object.visible, false, `${slug}: 반전 빛 기둥`)
+      })
+      const target = new THREE.Vector3(...(slug === 'underground-store' ? [0, 1.4, -0.62] : state.target))
+      const direction = target.clone().sub(camera.position)
+      const ray = new THREE.Raycaster(camera.position, direction.clone().normalize(), 0.02, direction.length() * 0.8)
+      const blockers = ray.intersectObjects(set.group.children, true).filter(hit => {
+        for (let object = hit.object; object; object = object.parent) if (!object.visible) return false
+        const material = hit.object.material
+        return !Array.isArray(material) && (!material.transparent || material.opacity > 0.5)
+      })
+      assert.equal(blockers.length, 0, `${slug}: t=${time}, blockers=${blockers.map(hit => `${hit.distance}:${hit.object.geometry.type}:${hit.object.parent.position.toArray()}`)}`)
+      if (slug === 'gwanghwamun') {
+        // Full dot image: 23 columns × 49 rows, at z=-280; safe area above captions.
+        const points = [[-46.2, 330, -280], [46.2, 128.4, -280]].map(p => new THREE.Vector3(...p).project(camera))
+        for (const point of points) assert.ok(Math.abs(point.x) < 0.9 && point.y > -0.15 && point.y < 0.95, point.toArray().join(','))
+        assert.ok(points[0].y - points[1].y > 0.65, '점 그림이 화면 높이의 32.5% 이상')
+      }
+    }
+    kit.dispose()
+  }
+})

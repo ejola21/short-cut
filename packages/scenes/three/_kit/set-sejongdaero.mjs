@@ -38,7 +38,7 @@ const people = []; for (let i = 0; i < 18; i++) people.push(person(B, i % 2 ? -7
 
 return { group: B, update(t, shot, k, props) {
 B_UFO.visible = props.has('ufo'); B_UFO.position.set(40, 240, -210); spinUfo(B_UFO, t);
-setBeam(B_BEAM, 9 - k * 20, -70, 4.6, 230, props.has('beam') ? 0.7 : 0);
+setBeam(B_BEAM, 9 - k * 20, -70, 4.6, 230, props.has('beam') && shot.id !== 'reversal' ? 0.7 : 0);
 people.forEach(p => { walk(p, t, Math.sin(t * 0.3)); p.g.visible = props.has('crowd') && !props.has('emptied'); });
 } };
 }

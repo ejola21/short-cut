@@ -66,10 +66,10 @@ A_PEOPLE.forEach((p, i) => { if (i < 30) { p.x0 = (rnd() - 0.5) * 20; p.z0 = 6 -
 const dots = createDotSky(A_DOTS, camera, kit);
 
 return { group: A, update(t, shot, k, props) {
-A_UFO.visible = props.has('ufo'); A_UFO.position.set(0, 125, -160); spinUfo(A_UFO, t);
+A_UFO.visible = props.has('ufo') && shot.id !== 'reversal'; A_UFO.position.set(0, 125, -160); spinUfo(A_UFO, t);
 A_GRASS.visible = props.has('grass'); A_DOTS.visible = props.has('dot-sky'); dots(shot.id === 'reversal' ? k * 3 : -1);
 A_PEOPLE.forEach(p => { walk(p, t, Math.sin(t * 0.2) * 1.5); p.g.visible = props.has('crowd') && !props.has('emptied'); });
-A_BEAMS.forEach((b, i) => setBeam(b, [-9, 9, -3, 13][i], [-26, -18, -46, -30][i], 3.2, 115, props.has('beam') ? 0.7 : 0));
+A_BEAMS.forEach((b, i) => setBeam(b, [-9, 9, -3, 13][i], [-26, -18, -46, -30][i], 3.2, 115, props.has('beam') && shot.id !== 'reversal' ? 0.7 : 0));
 A_PHONE.visible = props.has('phone') && shot.hand;
 camPlace(A_PHONE, CL(0.05, -0.17, -0.5), -0.28, -0.18, 0.06);
 } };

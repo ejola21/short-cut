@@ -102,11 +102,15 @@ try {
 
   async function preview(scene, input, preset) {
     const sample = scene.sample
-    const items = preset ? sample.items.map((item) => item.sceneId === scene.id
+    let items = preset ? sample.items.map((item) => item.sceneId === scene.id
       ? { ...item, ...(preset.options?.speed === 'fast' && { end: Math.min(item.end, item.start + 1.5) }),
         ...(preset.layer && item.params.part !== 'front' && { layer: preset.layer, behindMask: preset.behindMask }),
         params: { ...(preset.options ?? preset.params), ...(item.params.part && { part: item.params.part }) },
         presetId: preset.id } : item) : sample.items
+    if (whatifOnly) items = items.map(item => {
+      const { counter: _counter, captions: _captions, center: _center, ...params } = item.params
+      return { ...item, params }
+    })
     return renderJob(project.id, 'preview',
       { ...input, plan: { ...sample, items, source: { ...sample.source, durationSec: scene.kind === 'three' ? sample.source.durationSec : duration } } }, scene.id)
   }
