@@ -14,8 +14,9 @@ import { groups } from '../motion/copy.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const [mode, folder] = process.argv.slice(2)
-if (mode && (!['--preset-stills', '--motion-review'].includes(mode) || !folder || process.argv.length !== 4)) {
-  throw new Error('사용법: pnpm build:previews [--preset-stills <저장 폴더> | --motion-review <저장 폴더>]')
+const whatifOnly = mode === '--whatif-stills'
+if (mode && !(whatifOnly && !folder) && (!['--preset-stills', '--motion-review'].includes(mode) || !folder || process.argv.length !== 4)) {
+  throw new Error('사용법: pnpm build:previews [--whatif-stills | --preset-stills <저장 폴더> | --motion-review <저장 폴더>]')
 }
 const presetFolder = mode === '--preset-stills' ? folder : undefined
 const motionFolder = mode === '--motion-review' ? folder : undefined
@@ -54,33 +55,36 @@ try {
   const project = await request('projects', { kind: 'reel' })
   const analysis = join(dataDirectory, 'projects', project.id, 'analysis')
   await mkdir(analysis, { recursive: true })
-  const reelScenes = catalog.scenes.filter(({ kind, presets }) => kind !== 'card' && (!presetFolder || presets?.length))
-  const duration = Math.max(...reelScenes.map(({ sample }) => sample.source.durationSec))
+  const reelScenes = catalog.scenes.filter(({ kind, id, presets }) => (!whatifOnly || (kind === 'three' && id !== 'three.alien-seoul')) && kind !== 'card' && (!presetFolder || presets?.length))
+  // Keep the shared analysis and ordinary previews at their original length.
+  const duration = Math.max(0, ...reelScenes.filter(({ kind }) => kind !== 'three').map(({ sample }) => sample.source.durationSec))
   const fps = 30
-  const grid = 'drawgrid=w=45:h=45:t=1:c=0x354451'
-  const figure = 'drawbox=x=177:y=339:w=99:h=108:c=0x8B675B:t=fill,drawbox=x=128:y=447:w=197:h=215:c=0x546D7D:t=fill'
-  const colorSource = `color=c=0x24313D:s=540x960:r=${fps}:d=${duration}`
-  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
-    `${colorSource},${grid},drawbox=x=26:y=250:w=94:h=22:c=0xFFB98B:t=fill,drawbox=x=387:y=620:w=115:h=28:c=0x47A69E:t=fill,${figure}[base];color=c=0xE8AD6B:s=32x32:r=${fps}:d=${duration}[mark];[base][mark]overlay=x=20+50*t:y=840:eval=frame`,
-    '-c:v', 'mpeg4', '-q:v', '3', join(analysis, 'cut.mp4')], ctx)
-  await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
-    `color=black:s=540x960:r=${fps}:d=${duration},drawbox=x=177:y=339:w=99:h=108:c=white:t=fill,drawbox=x=128:y=447:w=197:h=215:c=white:t=fill`,
-    '-pix_fmt', 'gray', '-c:v', 'ffv1', join(analysis, 'mask.mkv')], ctx)
-  const track = { schemaVersion: 1, analysisWidth: 540, fps,
-    frames: Array.from({ length: Math.ceil(duration * fps) }, (_, frame) => ({ t: frame / fps,
-      face: { cx: 0.42, cy: 0.41, w: 0.18, h: 0.11, score: 1 } })) }
-  const phrase = (start, language, words, step) => ({
-    id: language, start, end: start + words.length * step, language, text: words.join(' '),
-    words: words.map((text, index) => ({ text, start: start + index * step, end: start + (index + 1) * step, p: 1 })),
-  })
-  const transcript = { schemaVersion: 1, language: 'ko', model: 'medium', durationSec: duration, segments: [
-    phrase(0.15, 'en', ['Practice', 'a', 'little', 'every', 'day.'], 0.24),
-    phrase(1.45, 'ko', ['매일', '조금씩', '연습해요.'], 0.22),
-  ] }
-  await Promise.all([
-    writeFile(join(analysis, 'track.json'), JSON.stringify(track)),
-    writeFile(join(analysis, 'transcript.json'), JSON.stringify(transcript)),
-  ])
+  if (duration > 0) {
+    const grid = 'drawgrid=w=45:h=45:t=1:c=0x354451'
+    const figure = 'drawbox=x=177:y=339:w=99:h=108:c=0x8B675B:t=fill,drawbox=x=128:y=447:w=197:h=215:c=0x546D7D:t=fill'
+    const colorSource = `color=c=0x24313D:s=540x960:r=${fps}:d=${duration}`
+    await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
+      `${colorSource},${grid},drawbox=x=26:y=250:w=94:h=22:c=0xFFB98B:t=fill,drawbox=x=387:y=620:w=115:h=28:c=0x47A69E:t=fill,${figure}[base];color=c=0xE8AD6B:s=32x32:r=${fps}:d=${duration}[mark];[base][mark]overlay=x=20+50*t:y=840:eval=frame`,
+      '-c:v', 'mpeg4', '-q:v', '3', join(analysis, 'cut.mp4')], ctx)
+    await tools.ffmpeg(['-y', '-v', 'error', '-f', 'lavfi', '-i',
+      `color=black:s=540x960:r=${fps}:d=${duration},drawbox=x=177:y=339:w=99:h=108:c=white:t=fill,drawbox=x=128:y=447:w=197:h=215:c=white:t=fill`,
+      '-pix_fmt', 'gray', '-c:v', 'ffv1', join(analysis, 'mask.mkv')], ctx)
+    const track = { schemaVersion: 1, analysisWidth: 540, fps,
+      frames: Array.from({ length: Math.ceil(duration * fps) }, (_, frame) => ({ t: frame / fps,
+        face: { cx: 0.42, cy: 0.41, w: 0.18, h: 0.11, score: 1 } })) }
+    const phrase = (start, language, words, step) => ({
+      id: language, start, end: start + words.length * step, language, text: words.join(' '),
+      words: words.map((text, index) => ({ text, start: start + index * step, end: start + (index + 1) * step, p: 1 })),
+    })
+    const transcript = { schemaVersion: 1, language: 'ko', model: 'medium', durationSec: duration, segments: [
+      phrase(0.15, 'en', ['Practice', 'a', 'little', 'every', 'day.'], 0.24),
+      phrase(1.45, 'ko', ['매일', '조금씩', '연습해요.'], 0.22),
+    ] }
+    await Promise.all([
+      writeFile(join(analysis, 'track.json'), JSON.stringify(track)),
+      writeFile(join(analysis, 'transcript.json'), JSON.stringify(transcript)),
+    ])
+  }
 
   async function renderJob(projectId, type, input, label) {
     const { id } = await request('jobs', { projectId, type, input })
@@ -104,7 +108,7 @@ try {
         params: { ...(preset.options ?? preset.params), ...(item.params.part && { part: item.params.part }) },
         presetId: preset.id } : item) : sample.items
     return renderJob(project.id, 'preview',
-      { ...input, plan: { ...sample, items, source: { ...sample.source, durationSec: duration } } }, scene.id)
+      { ...input, plan: { ...sample, items, source: { ...sample.source, durationSec: scene.kind === 'three' ? sample.source.durationSec : duration } } }, scene.id)
   }
 
   if (folder) await mkdir(folder, { recursive: true })
@@ -120,6 +124,15 @@ try {
       console.log(`미리보기 렌더 완료: ${scene.id} ${preset.id}`)
     }
     if (presetFolder) continue
+    if (whatifOnly || scene.kind === 'three') {
+      const [frame] = await preview(scene, { mode: 'stills', width: 360, times: [scene.sampleAt] })
+      const still = `${scene.directory}/preview.png`
+      await cp(frame.path, join(sceneDirectory, still))
+      await cp(frame.path, join(root, 'packages/scenes', still))
+      scene.preview = { still }
+      console.log(`장소 미리보기 완료: ${scene.name}`)
+      continue
+    }
     const still = `${scene.id}.png`
     if (scene.category === 'motion') {
       const [frame] = await preview(scene, { mode: 'stills', width: 360, times: [scene.sampleAt] })
@@ -142,7 +155,11 @@ try {
     scene.preview = { still: `_previews/${still}`, motion: `_previews/${scene.id}.webp` }
     console.log(`미리보기 렌더 완료: ${scene.id}`)
   }
-  if (!presetFolder) {
+  if (whatifOnly) {
+    await writeFile(catalogPath + '.part', JSON.stringify(catalog, null, 2) + '\n')
+    await rename(catalogPath + '.part', catalogPath)
+  }
+  if (!presetFolder && !whatifOnly) {
     const manifestPath = join(dataDirectory, 'webp.json')
     const sheets = groups.map((group, index) => ({ group, file: `motion-${String(index + 1).padStart(2, '0')}.png` }))
     const cardPreviews = (catalog.templates ?? []).map((template) => {

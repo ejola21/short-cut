@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 
 export async function validateSounds(directory = import.meta.dirname) {
   const sources = JSON.parse(await readFile(join(directory, 'sources.json'), 'utf8'))
-  const files = new Set(['sources.json', 'build.mjs'])
+  const files = new Set(['sources.json', 'build.mjs', 'LICENSE.whatif.txt'])
   for (const [id, entry] of Object.entries(sources)) {
     if (!/^[a-z][a-z0-9-]*$/.test(id) || !['own', 'CC0-1.0'].includes(entry.license) ||
         !entry.url || !/^[a-f0-9]{64}$/.test(entry.originalSha256) || !entry.processing) {

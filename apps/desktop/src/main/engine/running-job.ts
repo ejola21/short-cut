@@ -206,8 +206,10 @@ export class RunningJob {
           ...state, status: 'completed', timings: { ...timings, ...outcome.output.timings }, artifacts: outcome.output.artifacts,
           ...(outcome.output.exportPath && { exportPath: outcome.output.exportPath }),
           ...(outcome.output.planId && { planId: outcome.output.planId }),
+          ...(outcome.output.captions && { captions: outcome.output.captions }),
           ...(outcome.output.topics && { topics: outcome.output.topics }),
           ...(outcome.output.deckId && { deckId: outcome.output.deckId }),
+          ...(outcome.output.whatifChecks && { whatifChecks: outcome.output.whatifChecks }),
           ...(outcome.output.fontKey !== undefined && { fontKey: outcome.output.fontKey }),
           progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ??
             (state.warnings?.length ? `작업을 완료했습니다. 경고 ${state.warnings.length}건을 확인해 주세요.` : '작업을 완료했습니다.') },

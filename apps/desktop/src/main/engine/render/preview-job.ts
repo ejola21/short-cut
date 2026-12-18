@@ -1,3 +1,4 @@
+import { finishWhatifAudio } from './whatif-audio.ts'
 import { renderLane } from './worker-mode.ts'
 import type { Artifact } from '@short-cut/schema'
 import { dirname } from 'node:path'
@@ -80,9 +81,18 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
         await capture(path, Math.ceil(preparation.duration * fps - 1e-7))
         phase = performance.now()
         ctx.progress('finalize', 95, '미리보기 영상을 보관하는 중입니다.')
+        const whatifChecks = await finishWhatifAudio(tools, ctx, path, plan)
         const video = await fileArtifact(path, 'video', '미리보기 영상')
         timings.finalize = (performance.now() - phase) / 1000
-        return { artifacts: [video], timings, fontKey: setup.fontKey }
+        const artifacts: Artifact[] = [video]
+        if (plan.whatif) {
+          await tools.ffmpeg(['-nostdin', '-y', '-v', 'error', '-i', path, '-vf', 'fps=1,scale=135:240',
+            '-start_number', '0', artifact('second-%03d.jpg')], native)
+          for (let second = 0; second < Math.floor(preparation.duration); second++) {
+            artifacts.push({ ...await fileArtifact(artifact(`second-${String(second).padStart(3, '0')}.jpg`), 'image', `${second}초`), timeSec: second })
+          }
+        }
+        return { artifacts, timings, whatifChecks, fontKey: setup.fontKey }
       }
 
       const explicit = ctx.input.times as number[] | undefined

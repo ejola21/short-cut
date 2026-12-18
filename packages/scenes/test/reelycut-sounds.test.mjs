@@ -5,9 +5,9 @@ import { checkReelyCutSounds } from '../_sfx/check.mjs'
 import { reelycutCues } from '../_sfx/reelycut-cues.mjs'
 import catalog from '../dist/catalog.json' with { type: 'json' }
 
-test('릴리컷 효과음 원본 50개와 쇼트컷 효과음 12개를 함께 싣는다', async () => {
+test('릴리컷 효과음 원본 50개와 쇼트컷 효과음 32개를 함께 싣는다', async () => {
   const sources = await checkReelyCutSounds(fileURLToPath(new URL('../dist/_sfx/reelycut', import.meta.url)))
-  assert.equal(catalog.sounds.filter(({ group }) => group === 'original').length, 12)
+  assert.equal(catalog.sounds.filter(({ group }) => group === 'original').length, 32)
   assert.deepEqual(catalog.sounds.filter(({ group }) => group === 'reelycut').map(({ id, label }) => [id, label]),
     Object.entries(sources).map(([id, { label }]) => [id, label]))
   const motions = catalog.scenes.filter(({ category }) => category === 'motion')

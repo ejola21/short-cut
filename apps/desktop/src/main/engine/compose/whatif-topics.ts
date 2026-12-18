@@ -15,6 +15,7 @@ import { whatifSets } from './whatif.ts'
 export const topicsInputSchema = {
   type: 'object', additionalProperties: false,
   properties: {
+    provider: { enum: ['auto', 'rules'] },
     draft: { type: 'string', maxLength: 120 },
     recent: { type: 'array', maxItems: 10, items: { type: 'string', maxLength: 120 } },
   },
@@ -99,7 +100,7 @@ export async function generateWhatifTopics(input: WhatifTopicsInput, catalog: Sc
       excluded.add(normalizeTopic(item.question))
     }
   }
-  const { selected, model } = await selectWhatifProvider(config, context)
+  const { selected, model } = await selectWhatifProvider(input.provider === 'rules' ? undefined : config, context)
   let attempts = 0
   let usage: Usage | undefined
   if (selected) {
@@ -142,7 +143,7 @@ export function whatifTopicsHandler(store: Store, catalog: SceneCatalog, sceneDi
     },
     async run(ctx) {
       const input = ctx.input as WhatifTopicsInput
-      const resolved = { ...input, recent: input.recent ?? store.recentWhatifQuestions() }
+      const resolved = { ...input, recent: input.recent?.length ? [...store.recentWhatifQuestions(), ...input.recent] : input.recent ?? store.recentWhatifQuestions() }
       ctx.progress('topics', 20, '새로운 주제를 고르고 있어요.')
       const lists = await loadTopicLists(catalog, sceneDirectory)
       const result = await generateWhatifTopics(resolved, catalog, lists, config, ctx)

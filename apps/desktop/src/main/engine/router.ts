@@ -95,6 +95,8 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 200, body: {
           artifacts: job.artifacts ?? [],
           ...(job.planId && { planId: job.planId }), ...(job.deckId && { deckId: job.deckId }),
+          ...(job.captions && { captions: job.captions }),
+          ...(job.whatifChecks && { whatifChecks: job.whatifChecks }),
           ...(job.topics && { topics: job.topics }),
           ...(['compose', 'whatif-story', 'whatif-topics'].includes(job.type) && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }

@@ -118,5 +118,185 @@
     "durationSec": 0.36,
     "seed": 53,
     "processing": "자체 합성, 48 kHz 스테레오 PCM 16비트 WAV 원본"
+  },
+  "whatif-boo": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "3aa7be6ce04010fef3046be68d689876f413116bd5beab73088025092e20ccc7",
+    "sha256": "b8f01ab828715f119a32630cd3366f6b10988ce8e9ed6f0b94d04cc961bd0de5",
+    "bytes": 780040,
+    "durationSec": 4.062479,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-boom": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "57386d6a20f3ccb58b45a68f52f128c0caa28ffcd3dd4b6631cbf75db35e06c9",
+    "sha256": "c33f60d382add70c0a1d479cd8421b36196fe8f7060af47cfe1cb02f43df23bc",
+    "bytes": 70500,
+    "durationSec": 0.366958,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-city-wind": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "161fdc27949a91d1d11961abf443f8b4e2ebffd5088140ef21d5be82cb2f5333",
+    "sha256": "3fe7239a70f84ee2409f066702a5256fc52abb4edb84e1064a85377fe86de330",
+    "bytes": 1344044,
+    "durationSec": 7.0,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-crinkle": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "aee5f2c01bec177e69d735b7137b4f444b60d2e7db0d1486e22c79eb2f27d8d1",
+    "sha256": "a5e44b384da7d427e6c4f70bd19f583961082e40f7740759e902dd2f71ed786f",
+    "bytes": 486684,
+    "durationSec": 2.534583,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-drone": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "2be23465d0bd74c9b7d5ab587dfc8c7b0478d3185d2c227dbb45884526e844c6",
+    "sha256": "a68ab339eb0760e29733916aa4f5f8c6e8af4c760c84af12c7a9138e60f47a45",
+    "bytes": 6298620,
+    "durationSec": 32.805083,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-glass-thud": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "c49c13c49603a3607d453b6b49c0018390ce58fbdba19d6040d74f78219a94f0",
+    "sha256": "e0a209c229b0460b2d0f90de37ca4805bde05a8645d418106101d52712e6d414",
+    "bytes": 333472,
+    "durationSec": 1.736604,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-growl": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "c527771eafa50229990a02ff732138ac19c00852e9a5e020ec48e5ef6c6c80f6",
+    "sha256": "abeb206d0141190ea485fa32b6dc6f47cd3a78869e04727c7044bdbbf427b343",
+    "bytes": 1123684,
+    "durationSec": 5.852292,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-heartbeat": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "8c19dd1595406aea73c9f0f0d3c27dfc14253372590bea46a6def0d7431a3087",
+    "sha256": "294c779a3c79128d579d389517fde30dcc4d53c00082fddca5c66cadabeff77a",
+    "bytes": 779248,
+    "durationSec": 4.058354,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-light-flicker": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "3f6803f6022e20b0d6e4e7422a0d6aa13fb62400a7669152f70348f1e8f260e3",
+    "sha256": "bd913133668257ad35d46bac5479c1fb193771f7f25903510097086ee06cd227",
+    "bytes": 479532,
+    "durationSec": 2.497333,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-marker": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "eb9674726cdaa5c23357dbe0502b5e33caf37c1c36e685f3143aeb96ec0b8b69",
+    "sha256": "9ba2ca88be90765c0ded826faef826e6b0103bbf4eb11371d478eb36d61b2c46",
+    "bytes": 485160,
+    "durationSec": 2.526646,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-riser": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "c2d80203f7d476dd66c7cb18a6e8673a76e3157abb764a124cbafea426ff8915",
+    "sha256": "4b183019697f6f316666c5a76341278be74ea99c8c12e41b2870ac278fd48bb3",
+    "bytes": 389452,
+    "durationSec": 2.028167,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-river-night": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "36bf0806610925c82fc1ae4ebf407f1b8f3daf280557178e6c04947fe8fbaa1b",
+    "sha256": "e134664727dc797cd54d348603f35afb99a767e19d788d95cf67dde9ffa58eae",
+    "bytes": 2112044,
+    "durationSec": 11.0,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-rooftop-wind": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "5bff5e8a67636adbc7b584b5223ba6a4c3dd00c0c6832393f493e77ae212cb54",
+    "sha256": "9c47b74bb3ea2869e989de38642120a1eae8d28f6833c1e80975b5e619286e74",
+    "bytes": 1344044,
+    "durationSec": 7.0,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-room-tone": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "596e676694bfa58a3b01940b802c174e2d9940d73325d992cff002899763acb7",
+    "sha256": "c8fd17f92c0f622afdabdf8206fe1c61e2e2803fda30f505c1a580986b6f2717",
+    "bytes": 1344044,
+    "durationSec": 7.0,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-store-hum": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "9127c816e58e461a1448e85015762231fadc28849638bc866ded61246520fe35",
+    "sha256": "574fd6ae0f20d174395cce37956d9923d405d4a042c37ba76a0fe7a518379ec4",
+    "bytes": 1728044,
+    "durationSec": 9.0,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-subway-hum": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "8a43863b466b8fa96618670a68d6bfc129c03943d2696a53567fc8512a5d5889",
+    "sha256": "9f2bb5102b3b44e88dd1b5be9c5e987baf5ab55202ec68fe75ec3866e22bdacd",
+    "bytes": 2687120,
+    "durationSec": 13.995188,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-switch-on": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "3a5cf17675aea61224eda80ed1d6380acedf6613657f0ce157496c8a0ddbdf92",
+    "sha256": "38932db8a07fd6d04814867951214b3a6d89219722d15101895488b6c99b86f5",
+    "bytes": 511308,
+    "durationSec": 2.662833,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-train-brake": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "0088bac1de0661d24f8b6b3628480495457df4d55a7a5e85954c73315b17b4dc",
+    "sha256": "f0aab1d8720d593edbeb65cf5b3edf60d423b3e0335151967ac888471ff8f94f",
+    "bytes": 945964,
+    "durationSec": 4.926667,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-whoosh": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "2f19e5ace182b23fa26a670445f9fde0a092a2a0909483cf36a83d4baa5363bd",
+    "sha256": "87bb4166a800ddb9ad0985a1d90f43832ee37f7410e49509c27c6adbd28927e1",
+    "bytes": 107180,
+    "durationSec": 0.558,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "whatif-zombie-groan": {
+    "url": "https://github.com/Leonxlnx/earshot",
+    "license": "own",
+    "originalSha256": "f0799a3bb49cb43b3282619b7573a92ae05ab32be8930ce15f90fb3f45369459",
+    "sha256": "d0db9de739d9f74e94efd5b113dba9947e17341ca36f0e32b7ae7978a636dd59",
+    "bytes": 918360,
+    "durationSec": 4.782896,
+    "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
   }
 }

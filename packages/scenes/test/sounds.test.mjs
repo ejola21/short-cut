@@ -9,7 +9,7 @@ import { validateSounds } from '../../sounds/build.mjs'
 
 test('효과음 원본은 모두 검증되고 출처가 없는 파일을 추가하면 빌드가 실패한다', async (t) => {
   const sounds = fileURLToPath(new URL('../../sounds/', import.meta.url))
-  assert.equal(Object.keys(await validateSounds(sounds)).length, 12)
+  assert.equal(Object.keys(await validateSounds(sounds)).length, 32)
   const scratch = await mkdtemp(join(tmpdir(), 'shortcut-sounds-integrity-'))
   t.after(() => rm(scratch, { recursive: true, force: true }))
   await cp(sounds, scratch, { recursive: true })

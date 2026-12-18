@@ -1,0 +1,39 @@
+만약에 릴스 소리 20개의 원본 출처 기록
+이 묶음은 아래 원본 28개 중 피아노 낱음을 제외한 20개를 WAV로 변환해 포함합니다.
+
+# 기본 소리 출처
+
+이 폴더의 소리 28개는 모두 **earshot**(github.com/Leonxlnx/earshot, MIT, 1.0.0 커밋 7a7f7c5)으로 2026-12-15에 새로 만든 것이다. 좀비 예시(`example/zombie`)를 만들 때 쓴 것을 그대로 담았고, 크기를 줄이려고 wav를 mp3 128kbps로 바꿨다.
+
+## 재배포해도 되는 근거
+- earshot 라이선스 절(설치된 패키지 METADATA의 Licence): earshot이 만든 소리(`make`, `sfx`, `kit`, `forge`)는 만든 사람의 것이고, 상업용을 포함해 어떤 용도로든 출처 표기 없이 쓸 수 있다.
+- earshot이 배운 녹음·악기 낱음은 퍼블릭 도메인(CC0 1.0 또는 명시적 퍼블릭 도메인 선언) 녹음이다: BigSoundBank, Kenney, VCSL, VSCO-2 CE, Karoryfer, Freesound의 CC0 올림. 저장소에는 녹음 파일이 없고 숫자(모델)만 있다.
+- `earshot build`로 만든 `zombie_groan`은 earshot 안의 녹음 두 개를 겹쳐 만든 것이고, 둘 다 CC0다(아래). 남의 녹음을 가져와 만든 소리는 없다.
+- 그래서 이 스킬과 함께 나눠 주고, 이 소리를 넣은 영상을 수익 영상으로 올려도 된다. 출처 표기는 필요 없지만 이 표를 남겨 둔다.
+
+## 파일
+| 파일 | 무엇 | 만든 방법 |
+|---|---|---|
+| train_brake | 지하철 브레이크·쇳소리 | `earshot make` (spec.json) |
+| subway_hum | 지하철 안 낮은 웅웅 | make |
+| light_flicker | 형광등 깜빡이는 지지직 | make |
+| glass_thud | 손바닥으로 유리 두드림 | make |
+| boom | 깊은 쿵(시간 점프·사건) | make |
+| whoosh | 빠른 휙(전환) | make |
+| riser | 차오르는 긴장음(사건 0.5~2초 앞) | make |
+| heartbeat | 느린 심장 박동 | make |
+| city_wind | 빈 도시 거리 바람 | make |
+| store_hum | 조용한 가게 냉장고 웅웅 | make |
+| crinkle | 과자·라면 봉지 바스락 | make |
+| marker | 벽에 펜으로 줄 긋기 | make |
+| room_tone | 조용한 방 + 밖의 새 | make |
+| rooftop_wind | 옥상 바람 + 새 | make |
+| river_night | 저녁 강물 찰랑 + 풀벌레 | make |
+| switch_on | 큰 스위치 딸깍 + 전기 웅 | make |
+| boo, growl | 군중 야유·곰 으르렁(예시에서는 속도를 낮추고 저역 통과로 멀리서 들리는 '무리'처럼 씀) | make (spec.json 밖에서 따로 주문, 예시 결과물 메모 기준) |
+| drone | 어두운 낮은 지속음(배경 음악 자리) | make |
+| p_E3 … p_E4 (8개) | 피아노 낱음 E3·F3·G3·A3·B3·C4·D4·E4 (짧은 곡을 큐 표로 직접 짬) | earshot 낱음(felt_piano), 원 녹음은 VSCO-2 CE 등 CC0 |
+| zombie_groan | 낮고 거친 신음 | `earshot build` + `zombie_groan.recipe.json`: BigSoundBank "Yawn #1"(bigsoundbank.com/yawn-1-s1406.html, CC0) −8반음, "Man Snoring"(bigsoundbank.com/man-snoring-s0170.html, CC0) −3.2반음 |
+
+- `spec.json`: `earshot make --set` 로 같은 소리를 다시 만들 때 쓰는 주문표(영어 설명).
+- 새 소리가 필요하면 earshot을 깔아 만든다(SKILL.md '소리' 참고). earshot이 없으면 `mix.py`의 합성 소리(`sub` 낮은 쿵, `tick` 째깍)와 이 폴더 소리를 다시 쓴다.

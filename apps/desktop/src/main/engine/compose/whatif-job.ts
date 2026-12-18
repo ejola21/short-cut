@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+import { generateWhatifCaptions } from './whatif-captions.ts'
 import { performance } from 'node:perf_hooks'
 import type { SceneCatalog, WhatifStoryInput } from '@short-cut/schema'
 import { invalidInput } from '../errors.ts'
@@ -35,7 +37,7 @@ export async function selectWhatifProvider(config: ProviderConfiguration | undef
 export async function generateWhatif(input: WhatifStoryInput, catalog: SceneCatalog, config: ProviderConfiguration | undefined,
   context: ProviderContext, progress: (stage: string, percent: number, message: string) => void = () => {}) {
   const started = performance.now()
-  const { selected, model } = await selectWhatifProvider(config, context)
+  const { selected, model } = await selectWhatifProvider(input.provider === 'rules' ? undefined : config, context)
   let story: ReturnType<typeof validateWhatif> | undefined
   let attempts = 0
   let usage: Usage | undefined
@@ -86,10 +88,13 @@ export function whatifStoryHandler(paths: ReturnType<typeof enginePaths>, catalo
       ctx.signal.throwIfAborted()
       ctx.progress('save', 90, '이야기를 저장하고 있어요.')
       await ctx.warn(result.warnings)
+      const captions = await generateWhatifCaptions(result.story, ctx.input.provider === 'rules' || result.log.elapsedMs > 150_000 ? undefined : config, ctx)
+      const captionFile = join(paths.project(ctx.job.projectId).directory, 'whatif-captions.json')
+      await writeJson({ file: captionFile, temp: `${captionFile}.part` }, { story: result.story, captions })
       const planId = await savePlan(paths, ctx.job.projectId, result.plan)
       const file = paths.jobFile(ctx.job.projectId, ctx.job.id, 'whatif-log.json')
       await writeJson({ file, temp: `${file}.part` }, result.log)
-      return { planId, artifacts: [await fileArtifact(file, 'json', '이야기 생성 기록')] }
+      return { planId, captions, artifacts: [await fileArtifact(file, 'json', '이야기 생성 기록')] }
     },
   }
 }

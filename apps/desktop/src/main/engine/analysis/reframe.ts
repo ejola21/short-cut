@@ -10,7 +10,8 @@ const target = 0.27
 const head = 0.36
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const even = (value: number) => Math.round(value / 2) * 2
-export type ReframeDecision = { applied: boolean; reason: 'disabled' | 'portrait' | 'landscape' | 'close_face' }
+import type { ReframeDecision } from '../../../shared/workflow.ts'
+export type { ReframeDecision } from '../../../shared/workflow.ts'
 type Offset = { x: number; y: number }
 type Geometry = { width: number; height: number; offsets: Offset[]; frames: Track['frames'] }
 

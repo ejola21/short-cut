@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Deck, Job, Plan, Project, SceneCatalog } from '@short-cut/schema'
+import type { Deck, Job, Plan, Project, SceneCatalog, WhatifStory, WhatifStoryInput, WhatifTopic } from '@short-cut/schema'
 import type { ShortcutBridge } from '../shared/api.ts'
 import type { AnalysisSummary, DeckSnapshot, GraphicSelection, GuideState, PlanSnapshot, Settings, UserFontState } from '../shared/workflow.ts'
 import { SetupPanel, useSetup } from './setup.tsx'
 import { Preferences } from './settings.tsx'
 import { Cardnews } from './cardnews.tsx'
+import { Whatif } from './whatif.tsx'
+import { requestWhatifStory, saveWhatifEdits } from './whatif-workflow.ts'
 import { GraphicReel } from './graphic-reel.tsx'
 import { ReelDone, ReelReview } from './reel-review.tsx'
 import { Reels, Progress } from './reels.tsx'
@@ -34,6 +36,7 @@ export function App() {
   const [settings, setSettings] = useState<Settings>()
   const [fonts, setFonts] = useState<UserFontState>({ files: {}, key: '' })
   const [catalog, setCatalog] = useState(emptyCatalog)
+  const [topics, setTopics] = useState<WhatifTopic[]>([])
   const [project, setProject] = useState<Project>()
   const [state, setState] = useState(newGuide('reel'))
   const [progress, setProgress] = useState<Job>()
@@ -51,6 +54,7 @@ export function App() {
   const [error, setError] = useState<string>()
   const [consent, setConsent] = useState<{ guide: GuideState; project?: Project }>()
   const consentDialog = useRef<HTMLDialogElement>(null)
+  const pendingWhatif = useRef<((provider: 'auto' | 'rules') => void) | undefined>(undefined)
   const busyId = useRef<string | undefined>(undefined)
   const leaving = useRef(false)
   const current = useRef({ project, state })
@@ -140,7 +144,8 @@ export function App() {
       const prefs = allow ? await api.request<Settings>('PUT', '/v1/settings', { consentAt: 'accepted' }) : settings
       setSettings(prefs)
       setConsent(undefined)
-      if (guide.kind === 'cardnews') makeCards(project, guide, prefs, allow ? 'auto' : 'rules')
+      if (guide.kind === 'whatif') { pendingWhatif.current?.(allow ? 'auto' : 'rules'); pendingWhatif.current = undefined }
+      else if (guide.kind === 'cardnews') makeCards(project, guide, prefs, allow ? 'auto' : 'rules')
       else if (project) makeReel(project, guide, prefs, allow ? 'auto' : 'rules')
     } catch (cause) { setError(cause instanceof RequestError ? cause.code : 'internal'); setConsent(undefined) }
   }
@@ -204,6 +209,51 @@ export function App() {
       const result = await startJob(project.id, state, 'render', 'render', { planId: state.planId, outputName: ko.graphic })
       setRender(result.job)
       await save(project.id, { ...result.guide, step: 4 })
+    })
+  }
+  function suggestWhatif(draft: string, recent: string[], provider?: 'auto' | 'rules') {
+    if (!provider && !settings?.consentAt) {
+      pendingWhatif.current = (choice) => suggestWhatif(draft, recent, choice)
+      setConsent({ guide: state, project }); return
+    }
+    task(async () => {
+      const { jobId } = await api.request<{ jobId: string }>('POST', '/v1/whatif/topics', { draft, ...(recent.length && { recent }), provider: provider ?? 'auto' })
+      const job = await api.wait(jobId, display)
+      setTopics(job.topics ?? [])
+    })
+  }
+  function makeWhatif(input: WhatifStoryInput) {
+    if (!input.provider && !settings?.consentAt) {
+      pendingWhatif.current = (provider) => makeWhatif({ ...input, provider })
+      setConsent({ guide: state, project }); return
+    }
+    task(async () => {
+      const record = current.current.project ?? await api.project('reel', input.question.slice(0, 100))
+      setProject(record)
+      const result = await requestWhatifStory(api, record.id, { ...input, provider: input.provider ?? 'auto' }, display,
+        (jobId) => save(record.id, { ...current.current.state, topic: input.question.slice(0, 100), jobs: { compose: jobId } }))
+      setPlan(result.plan); setVideo(undefined); setRender(undefined)
+      await save(record.id, { ...current.current.state, step: 2, planId: result.job.planId, topic: input.question.slice(0, 100), jobs: { compose: result.job.id } })
+    })
+  }
+  function previewWhatif(story: WhatifStory) {
+    if (!project || !plan) return
+    task(async () => {
+      const { plan: draft, planId } = await saveWhatifEdits(api, project.id, story, plan.source.durationSec)
+      setPlan(draft); setVideo(undefined); setRender(undefined)
+      const next = { ...state, step: 3, planId, jobs: { compose: state.jobs.compose } }
+      const result = await startJob(project.id, next, 'video', 'preview', { planId, mode: 'video' })
+      setVideo(result.job)
+    })
+  }
+  function publishWhatif() {
+    if (!project || !state.planId || !plan?.whatif) return
+    task(async () => {
+      setRender(undefined)
+      const result = await startJob(project.id, { ...state, step: 4 }, 'render', 'render', {
+        planId: state.planId, outputName: safeOutputName(plan.whatif!.question, ko.whatif),
+      })
+      setRender(result.job)
     })
   }
   async function loadDeck(id: string) {
@@ -272,16 +322,33 @@ export function App() {
     setOpenWhatsNew(false); setError(undefined); setView('home')
   }
   function newProject(kind: GuideState['kind']) {
-    setProject(undefined); setStills(undefined); setVideo(undefined); setRender(undefined); setCards(undefined); setDeck(undefined); setPlan(undefined); setProgress(undefined); setError(undefined); setState(newGuide(kind)); setView('guide')
+    setProject(undefined); setStills(undefined); setVideo(undefined); setRender(undefined); setCards(undefined); setDeck(undefined); setPlan(undefined); setProgress(undefined); setError(undefined); setTopics([]); setState(newGuide(kind)); setView('guide')
   }
   function resume(record: Project) {
     task(async () => {
       const loaded = await api.request<GuideState | null>('GET', api.projectPath(record.id) + '/ui-state')
-      const savedGraphic = loaded?.kind === 'graphic' && loaded.planId
+      const savedGraphic = (loaded?.kind === 'graphic' || loaded?.kind === 'whatif') && loaded.planId
         ? await api.request<PlanSnapshot>('GET', api.projectPath(record.id) + '/plans/latest') : undefined
       setPlan(savedGraphic?.plan)
       setProject(record); setState(loaded ?? newGuide(record.kind)); setView('guide'); setStills(undefined)
       setCards(undefined); setDeck(undefined); setRender(undefined); setVideo(undefined)
+      if (loaded?.kind === 'whatif') {
+        if (loaded.jobs.compose && !loaded.planId) {
+          const job = await api.currentJob(loaded.jobs.compose)
+          const done = job.status === 'working' ? await api.wait(job.id, display) : job
+          if (done.status === 'completed' && done.planId) {
+            const snapshot = await api.request<PlanSnapshot>('GET', api.projectPath(record.id) + '/plans/latest')
+            setPlan(snapshot.plan)
+            await save(record.id, { ...loaded, planId: done.planId, step: 2 })
+          }
+        }
+        for (const slot of ['video', 'render'] as const) {
+          if (!loaded.jobs[slot]) continue
+          const job = await api.currentJob(loaded.jobs[slot]!)
+          const done = job.status === 'working' ? await api.wait(job.id, display) : job
+          if (done.status === 'completed') { if (slot === 'video') setVideo(done); else setRender(done) }
+        }
+      }
       if (loaded?.kind === 'graphic') {
         if (loaded.jobs.video) {
           const job = await api.currentJob(loaded.jobs.video)
@@ -372,6 +439,8 @@ export function App() {
         <button className="tile" disabled={!settings || requireSetup} onClick={() => newProject('reel')}><strong>{ko.reel}</strong><small>{ko.reelHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('graphic')}><strong>{ko.graphic}</strong><small>{ko.graphicHint}</small></button>
         <button className="tile" disabled={!settings} onClick={() => newProject('cardnews')}><strong>{ko.cardnews}</strong><small>{ko.cardHint}</small></button>
+        <button className="tile" disabled={!settings} onClick={() => newProject('whatif')}><span className="new-feature">{ko.newFeature}</span><strong>{ko.whatif}</strong><small>{ko.whatifHint}</small></button>
+        <button className="tile" disabled><strong>{ko.overseas}</strong><small>{ko.comingSoon}</small></button>
       </div><div className="panel stack"><h2>{ko.recent}</h2>{projects.length ? projects.map((record) =>
         <button className="tile" disabled={busy} key={record.id} onClick={() => resume(record)}>
           {posters[record.id] && <img className="recent-cover" alt="" src={window.shortcut.media.url(posters[record.id])}/>}
@@ -391,8 +460,12 @@ export function App() {
             })
           }}/>
         : <p>{ko.loading}</p>
-      : <><StepBar labels={state.kind === 'graphic' ? ko.graphicSteps : state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
-        {state.kind === 'graphic' ? <GraphicReel step={state.step} catalog={catalog} plan={plan} sfxDefault={settings?.sfx ?? true}
+      : <><StepBar labels={state.kind === 'whatif' ? ko.whatifSteps : state.kind === 'graphic' ? ko.graphicSteps : state.kind === 'reel' ? ko.reelSteps : ko.cardSteps} step={state.step}/>
+        {state.kind === 'whatif' ? <Whatif step={state.step} catalog={catalog} plan={plan} topics={topics}
+          busy={busy} progress={progress} preview={video} final={render} onTopics={suggestWhatif} onStory={makeWhatif}
+          onPreview={previewWhatif} onMake={publishWhatif} onAgain={() => newProject('whatif')}
+          onStep={(step) => { const next = { ...state, step }; if (project) task(() => save(project.id, next)); else setState(next) }}/>
+          : state.kind === 'graphic' ? <GraphicReel step={state.step} catalog={catalog} plan={plan} sfxDefault={settings?.sfx ?? true}
           busy={busy} progress={progress} preview={video} final={render} onPreview={previewGraphic} onMake={publishGraphic}
           onAgain={() => newProject('graphic')} onStep={(step) => {
             const next = { ...state, step }
@@ -434,7 +507,7 @@ export function App() {
               })}
               onPublish={() => project && task(() => previewCards(project, state, true))}
               again={() => newProject('cardnews')}/>}</>}
-      <dialog ref={consentDialog} onCancel={() => setConsent(undefined)}><section><h2>{ko.consentTitle}</h2><p>{ko.consentBody}</p>
+      <dialog ref={consentDialog} onCancel={() => setConsent(undefined)}><section><h2>{consent?.guide.kind === 'whatif' ? ko.whatifCopy.consentTitle : ko.consentTitle}</h2><p>{consent?.guide.kind === 'whatif' ? ko.whatifCopy.consentBody : ko.consentBody}</p>
         <div className="row"><button className="primary" onClick={() => void consentChoice(true)}>{ko.allow}</button>
           <button onClick={() => void consentChoice(false)}>{ko.local}</button><button onClick={() => setConsent(undefined)}>{ko.cancel}</button></div></section></dialog>
     </main>

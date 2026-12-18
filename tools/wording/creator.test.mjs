@@ -80,7 +80,7 @@ test('새 분위기와 효과음 이름은 쉬운 우리말을 쓴다', async ()
   ])
   const sounds = [...Object.values(original), ...Object.values(imported).map(({ label }) => label)]
   assert.equal(Object.keys(lookNames).length, 10)
-  assert.equal(sounds.length, 62)
+  assert.equal(sounds.length, 82)
   for (const label of [...Object.values(lookNames), ...sounds]) {
     check(label, '분위기와 효과음')
     assert.match(label, /^[가-힣0-9 ]+$/u)

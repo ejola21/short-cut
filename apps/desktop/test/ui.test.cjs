@@ -268,3 +268,39 @@ test('한눈에보기는 확인 화면 너비를 채우고 누른 칸의 시각�
   assert.equal(jobs.filter(({ type, input }) => type === 'preview' && input.mode === 'stills').length, 2)
   assert.equal(jobs.filter(({ type, input }) => type === 'preview' && input.mode === 'video').length, 1)
 })
+
+test('만약에 주제 추천부터 이야기 수정·엔진 검증·미리보기·완성까지 이어진다', { timeout: 40_000 }, async (t) => {
+  const { app, page, button, heading } = await setup(t)
+  await button(/만약에 3D 릴스/u).click()
+  await heading('어떤 ‘만약에’를 보여 줄까요?')
+  await button('주제 추천받기').click()
+  await heading('AI에 질문을 보내도 될까요?')
+  await button('AI 없이 만들기').click()
+  await button(/^만약 광화문광장에서 나만 그림자가 사라진다면\?/u).click()
+  await page.getByLabel('왼쪽 위 숫자판', { exact: true }).selectOption('survivors')
+  await button('이야기 만들기').click()
+  await button('AI 없이 만들기').click()
+  await heading('이야기를 확인해 주세요.')
+  await page.getByRole('textbox', { name: '2 자막', exact: true }).fill('창밖을 다시 바라봅니다.')
+  // A schema-only error must reach the engine, and must not start a preview.
+  await page.getByLabel('단위', { exact: true }).fill('가'.repeat(21))
+  await button('미리보기').click()
+  await page.getByRole('alert').waitFor()
+  assert.equal(await app.evaluate(() => globalThis.whatifValidationCalls), 1)
+  assert.equal(await page.evaluate(async () => (await window.shortcut.api.request('GET', '/v1/jobs')).body
+    .filter(({ type }) => type === 'preview').length), 0)
+  await page.getByLabel('단위', { exact: true }).fill('명')
+  await button('미리보기').click()
+  await heading('이대로 만들까요?')
+  await page.getByLabel('미리보기', { exact: true }).waitFor()
+  assert.equal(await app.evaluate(() => globalThis.whatifValidationCalls), 2)
+  await button('완성 만들기').click()
+  await heading('다 만들었어요.')
+  assert.equal(await page.getByRole('textbox', { name: /^올릴 글 /u }).count(), 3)
+  const { plan, jobs } = await page.evaluate(async () => ({
+    plan: (await window.shortcut.api.request('GET', '/v1/projects/test/plans/latest')).body.plan,
+    jobs: (await window.shortcut.api.request('GET', '/v1/jobs')).body,
+  }))
+  assert.equal(plan.whatif.beats[1].caption, '창밖을 다시 바라봅니다.')
+  assert.deepEqual(jobs.map(({ type }) => type), ['whatif-topics', 'whatif-story', 'preview', 'render'])
+})

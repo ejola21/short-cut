@@ -296,6 +296,7 @@ try {
     const folder = join(output, scene.directory)
     await cp(join(root, scene.directory), folder, { recursive: true })
     if (scene.kind === 'three') {
+      if (await readOptional(join(folder, 'preview.png'))) scene.preview = { still: `${scene.directory}/preview.png` }
       const shots = JSON.parse(await readFile(join(folder, 'shots.json'), 'utf8'))
       const topics = await readOptional(join(folder, 'topics.json'))
       if (topics) await writeFile(join(folder, 'topics.mjs'), `export default ${JSON.stringify(JSON.parse(topics))};\n`)

@@ -1,8 +1,8 @@
 import type { CutList, Deck, Job, Jumpcut, Plan, PlanTheme, Transcript } from '@short-cut/schema'
-import type { ReframeDecision } from '../main/engine/analysis/reframe.ts'
+export type ReframeDecision = { applied: boolean; reason: 'disabled' | 'portrait' | 'landscape' | 'close_face' }
 
 export type GuideState = {
-  kind: 'reel' | 'cardnews' | 'graphic'
+  kind: 'reel' | 'cardnews' | 'graphic' | 'whatif'
   step: number
   choices: { cut: boolean; auto: boolean; position: 'auto' | 'bottom' | 'top'; full: boolean; jumpcut?: Jumpcut }
   topic: string

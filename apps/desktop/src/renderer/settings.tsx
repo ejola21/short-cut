@@ -6,7 +6,7 @@ import type { ProviderStatus, Settings, UpdateStatus, UserFontId, UserFontState 
 import { LookPicker } from './reel-review.tsx'
 import { ko } from './strings.ko.ts'
 import type { WorkflowApi } from './workflow.ts'
-import desktop from '../../package.json'
+import { version as desktopVersion } from '../../package.json'
 
 type Props = {
   value: Settings; catalog: SceneCatalog; api: WorkflowApi; busy: boolean;
@@ -140,7 +140,7 @@ export function Preferences({ value, catalog, api, busy, openWhatsNew, fonts, se
     {fontMessage && <p className="error" role="alert">{fontMessage}</p>}
   </section>
   <section className="panel" aria-label={ko.about}><h2>{ko.about}</h2>
-    <div><h3>{ko.productVersion(health?.engineVersion ?? desktop.version)}</h3><p>{ko.productIntro}</p></div>
+    <div><h3>{ko.productVersion(health?.engineVersion ?? desktopVersion)}</h3><p>{ko.productIntro}</p></div>
     <div><h3 id="whats-new" tabIndex={-1}>{ko.whatsNew}</h3>
       {counts && <p>{ko.releaseFeatures(counts.motion, counts.effects, counts.sets, counts.looks, counts.templates, counts.sounds)}</p>}</div>
     <div className="row">

@@ -5,6 +5,21 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
+test('모든 장면의 견본 계획은 기본값이 있는 옵션을 명시한다', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../dist/catalog.json', import.meta.url), 'utf8'))
+  const scenes = new Map(catalog.scenes.map(scene => [scene.id, scene]))
+  for (const scene of catalog.scenes) {
+    for (const item of scene.sample?.items ?? []) {
+      const target = scenes.get(item.sceneId)
+      assert.ok(target, `${scene.id}/${item.id}: ${item.sceneId}`)
+      for (const [key, option] of Object.entries(target.options.properties ?? {})) {
+        if (!Object.hasOwn(option, 'default')) continue
+        assert.ok(Object.hasOwn(item.params, key), `${scene.id}/${item.id}: 옵션 ${key} 누락`)
+      }
+    }
+  }
+})
+
 test('장면과 중첩 공용 도구의 JSON 모듈 가져오기는 빌드를 실패시킨다', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'short-cut-json-import-'))
   t.after(() => rm(root, { recursive: true, force: true }))

@@ -26,9 +26,11 @@ export interface JobOutput {
   exportPath?: string
   planId?: string
   topics?: WhatifTopic[]
+  captions?: string[]
   deckId?: string
   completionMessage?: string
   timings?: Record<string, number>
+  whatifChecks?: import('../../shared/whatif-delivery.ts').WhatifChecks
   fontKey?: string
 }
 

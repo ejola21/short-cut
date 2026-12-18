@@ -72,7 +72,7 @@ export function bundledAssets(sceneDirectory: string) {
       const url = new URL(request.url)
       if (url.hostname !== 'bundle') return new Response(null, { status: 403 })
       const path = decodeURIComponent(url.pathname)
-      if (!/^\/_previews\/[a-z0-9.-]+\.(?:png|webp)$/u.test(path)) return new Response(null, { status: 403 })
+      if (!/^(?:\/_previews\/[a-z0-9.-]+\.(?:png|webp)|\/three\/[a-z0-9-]+\/preview\.png)$/u.test(path)) return new Response(null, { status: 403 })
       const root = await realpath(sceneDirectory)
       return await serve(request, root, join(root, path), mediaTypes[extname(path)])
     } catch { return new Response(null, { status: 404 }) }

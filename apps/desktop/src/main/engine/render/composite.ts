@@ -125,7 +125,7 @@ export async function composite(
       let audioArgs = ['-c:a', 'copy']
       const soundInputs: string[] = []
       if (cues.length) {
-        const bus = buildEffectBus(cues, behind ? 3 : 2)
+        const bus = buildEffectBus(cues, behind ? 3 : 2, options.setup.plan.source?.kind === 'whatif')
         for (const sound of bus.inputs) {
           const work = soundWavePath(ctx.jobDir, `sfx-${sound}`)
           const directory = sound.startsWith('reelycut-') ? options.importedSoundDirectory : options.soundDirectory

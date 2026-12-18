@@ -54,6 +54,7 @@ export interface Job extends JobStart {
   error?: ErrorBody['error']
   question?: { prompt: string; schema: Record<string, unknown> }
   timings?: Record<string, number>
+  whatifChecks?: { integratedLufs: number; truePeakDbtp: number; silence: boolean }
   fontKey?: string
   warnings?: string[]
   artifacts?: Artifact[]
@@ -61,13 +62,16 @@ export interface Job extends JobStart {
   planId?: Ulid
   deckId?: Ulid
   topics?: WhatifTopic[]
+  captions?: string[]
 }
 
 export interface JobResult {
+  whatifChecks?: { integratedLufs: number; truePeakDbtp: number; silence: boolean }
   artifacts: Artifact[]
   planId?: Ulid
   deckId?: Ulid
   topics?: WhatifTopic[]
+  captions?: string[]
   warnings?: string[]
 }
 
@@ -345,6 +349,7 @@ export interface WhatifStory {
   ending: string
 }
 export interface WhatifStoryInput {
+  provider?: 'auto' | 'rules'
   question: string
   firstSet: string
   seconds: 45 | 60 | 75
@@ -359,6 +364,7 @@ export interface WhatifTopic {
 }
 
 export interface WhatifTopicsInput {
+  provider?: 'auto' | 'rules'
   draft?: string
   recent?: string[]
 }

@@ -3,7 +3,7 @@ const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { projectMedia } = require('../src/main/electron/media.ts')
+const { projectMedia, bundledAssets } = require('../src/main/electron/media.ts')
 const { enginePaths } = require('../src/main/engine/paths.ts')
 const { workflowRoute, editTranscript } = require('../src/main/engine/workflow.ts')
 const { invokeEngineRoute } = require('../src/main/engine/transport.ts')
@@ -137,4 +137,32 @@ test('보관함이 늦게 열리면 2초 안에 안전하게 응답하고 늦은
   assert.doesNotMatch(await readFile(paths.composeCredentials.file, 'utf8'), /demo-retry-example-9876/u)
   assert.deepEqual((await call('PUT', route, { key: null })).body, { saved: false })
   assert.equal(await credentials.get('anthropic-api'), undefined)
+})
+
+
+test('장소 미리보기 PNG를 제공하며 다른 3D 자원과 외부 파일은 거절한다', async (t) => {
+  const temp = await mkdtemp(join(tmpdir(), 'shortcut-place-preview-'))
+  t.after(() => rm(temp, { recursive: true, force: true }))
+  const root = join(temp, 'scenes'), folder = join(root, 'three', 'gwanghwamun')
+  await mkdir(folder, { recursive: true })
+  await writeFile(join(folder, 'preview.png'), 'place-preview')
+  const handler = bundledAssets(root)
+  const call = (path, options) => handler(new Request(`sc-assets://bundle/${path}`, options))
+  const image = await call('three/gwanghwamun/preview.png')
+  assert.equal(image.status, 200)
+  assert.equal(image.headers.get('content-type'), 'image/png')
+  assert.equal(await image.text(), 'place-preview')
+  assert.equal((await call('three/gwanghwamun/preview.png', { method: 'HEAD' })).status, 200)
+  assert.equal((await call('three/missing/preview.png')).status, 404)
+  for (const path of ['three/gwanghwamun/scene.js', 'three/gwanghwamun/topics.json',
+    'three/gwanghwamun/other.png', 'three/gwanghwamun%2f..%2f..%2fsecret.png']) {
+    assert.equal((await call(path)).status, 403, path)
+  }
+  if (process.platform !== 'win32') {
+    await mkdir(join(root, 'three', 'linked'))
+    const outside = join(temp, 'private.png')
+    await writeFile(outside, 'private')
+    await symlink(outside, join(root, 'three', 'linked', 'preview.png'))
+    assert.equal((await call('three/linked/preview.png')).status, 403)
+  }
 })

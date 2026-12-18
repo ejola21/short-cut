@@ -257,6 +257,14 @@ if (renderWorkerMode) {
         }
         return { status: 200, body: updater.install() }
       }
+      if (method === 'POST' && (path === '/v1/whatif/topics' || path.endsWith('/whatif-story')) &&
+          body?.provider !== 'rules' && !uiSettings?.current.consentAt) {
+        return errorResponse(new ApiError(403, 'consent_required', 'AI 사용에 동의해 주세요.'))
+      }
+      if (method === 'POST' && path === '/v1/jobs' && ['whatif-story', 'whatif-topics'].includes(body?.type) &&
+          body.input?.provider !== 'rules' && !uiSettings?.current.consentAt) {
+        return errorResponse(new ApiError(403, 'consent_required', 'AI 사용에 동의해 주세요.'))
+      }
       if (method === 'POST' && path === '/v1/jobs' && body?.type === 'compose' &&
           body.input?.provider !== 'rules' && !uiSettings?.current.consentAt) {
         return errorResponse(new ApiError(403, 'consent_required', 'AI 사용에 동의해 주세요.'))

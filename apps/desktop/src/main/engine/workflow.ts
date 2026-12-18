@@ -1,3 +1,4 @@
+import { expandWhatif, validateWhatif } from './compose/whatif.ts'
 import { readTranscript } from './analysis/transcript.ts'
 import type { AnalysisInfo } from './analysis/analyze.ts'
 import { compositionSubmission } from './compose/submissions.ts'
@@ -22,7 +23,7 @@ type Paths = ReturnType<typeof enginePaths>
 const guideSchema = ajv.compile<GuideState>({
   type: 'object', additionalProperties: false, required: ['kind', 'step', 'choices', 'topic', 'keyword', 'template', 'jobs'],
   properties: {
-    kind: { enum: ['reel', 'cardnews', 'graphic'] }, step: { type: 'integer', minimum: 1, maximum: 6 },
+    kind: { enum: ['reel', 'cardnews', 'graphic', 'whatif'] }, step: { type: 'integer', minimum: 1, maximum: 6 },
     choices: { type: 'object', additionalProperties: false, required: ['cut', 'auto', 'position', 'full'],
       properties: { cut: { type: 'boolean' }, auto: { type: 'boolean' }, full: { type: 'boolean' },
         position: { enum: ['auto', 'bottom', 'top'] }, jumpcut: planSchema.properties.jumpcut } },
@@ -74,7 +75,7 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       if (!settings) throw notFound()
       return settings(request)
     }
-    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|graphic-plan|set-plan|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
+    const entry = /^\/v1\/projects\/([^/]+)\/(analysis|transcript|plans(?:\/latest)?|graphic-plan|whatif-validate|set-plan|decks(?:\/latest)?|composition\/(?:brief|submit)|ui-state)$/u.exec(pathname)
     if (!entry) throw notFound()
     const [, id, endpoint] = entry
     if (!isId(id)) throw invalidInput()
@@ -96,6 +97,14 @@ export function workflowRoute(paths: Paths, getProject: (id: string) => unknown,
       case 'GET plans/latest': return { status: 200, body: await readPlan(paths, id) }
       case 'GET decks/latest': return { status: 200, body: await readDeck(paths, id) }
       case 'POST plans': return { status: 201, body: { id: await savePlan(paths, id, body) } }
+      case 'POST whatif-validate': {
+        if (!catalog) throw notFound()
+        if (!body || typeof body !== 'object' || Array.isArray(body)) throw invalidInput()
+        const { story, seconds } = body as { story?: unknown; seconds?: unknown }
+        if (typeof seconds !== 'number') throw invalidInput()
+        const plan = expandWhatif(validateWhatif(story, catalog, seconds), seconds)
+        return { status: 200, body: { plan } }
+      }
       case 'POST set-plan': {
         if (!catalog) throw notFound()
         if (!setInputSchema(body)) throw invalidInput('세트 번호를 확인해 주세요.')

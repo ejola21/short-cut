@@ -62,7 +62,7 @@ export function createHud(stage, params, start) {
   Object.assign(value.style, { position: 'absolute', top: '350px', left: '72px', fontSize: '104px', fontWeight: '800', fontVariantNumeric: 'tabular-nums' });
   for (const element of [caption, center]) Object.assign(element.style, { position: 'absolute', left: '50px', width: '980px',
     textAlign: 'center', lineHeight: '1.32', fontWeight: '700', overflowWrap: 'break-word' });
-  Object.assign(caption.style, { top: '1150px', fontSize: '58px' });
+  Object.assign(caption.style, { top: '1150px', fontSize: '58px', background: '#000', padding: '12px 16px', borderRadius: '12px' });
   Object.assign(center.style, { top: '720px', fontSize: '76px' });
   label.textContent = params.counter?.label ?? '';
   overlay.append(label, value, caption, center); stage.append(overlay);

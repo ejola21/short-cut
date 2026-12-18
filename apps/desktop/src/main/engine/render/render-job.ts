@@ -1,3 +1,5 @@
+import { finishWhatifAudio } from './whatif-audio.ts'
+import { whatifCaptions } from '../../../shared/whatif-delivery.ts'
 import { renderLane } from './worker-mode.ts'
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises'
@@ -176,6 +178,7 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
     },
     async run(ctx) {
       const { projectId, id } = ctx.job
+      let captions: string[] | undefined
       const timings: Record<string, number> = {}
       let phase = performance.now()
       ctx.progress('validate', 0, '계획을 확인하는 중입니다.')
@@ -204,13 +207,14 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
         dependencies.onLayerFrame?.(ctx.job, frame / fps, layer, rgba)
         ctx.progress('frames', 5 + 90 * (frame + 1) / count, '영상과 장면을 합치는 중입니다.')
       })
+      const whatifChecks = await finishWhatifAudio(tools, ctx, final, preparation.setup.plan)
       timings.frames = (performance.now() - phase) / 1000
       phase = performance.now()
       ctx.progress('finalize', 95, '완성 영상을 보관하는 중입니다.')
       await writeJson(plan, { ...preparation.setup.plan, items: setup.plan.items })
       let exportPath: string | undefined
       try {
-        exportPath = await exportVideo(final, dependencies.outputDir, outputName(ctx.input.outputName, true), ctx.signal)
+        exportPath = await exportVideo(final, preparation.setup.plan.source.kind === 'whatif' ? join(dependencies.outputDir, outputName(ctx.input.outputName, true)) : dependencies.outputDir, outputName(ctx.input.outputName, true), ctx.signal)
       } catch {
         ctx.signal.throwIfAborted()
         await ctx.warn(['결과 폴더에 영상을 복사하지 못했습니다. 완성 영상은 작업 폴더에 남겼습니다.'])
@@ -218,8 +222,17 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
       const artifacts = await Promise.all([
         fileArtifact(final, 'video', '완성 영상'), fileArtifact(poster, 'image', '표지'), fileArtifact(plan.file, 'json', '사용한 계획'),
       ])
+      if (preparation.setup.plan.whatif) {
+        const caption = paths.artifact(projectId, id, 'captions.txt').file
+        const captionCache = join(paths.project(projectId).directory, 'whatif-captions.json')
+        const saved = await readJson<{ story: unknown; captions: string[] }>({ file: captionCache, temp: `${captionCache}.part` })
+        captions = saved && JSON.stringify(saved.story) === JSON.stringify(preparation.setup.plan.whatif) ? saved.captions : whatifCaptions(preparation.setup.plan.whatif)
+        await writeFile(caption, captions.join('\n\n——\n\n'))
+        artifacts.push(await fileArtifact(caption, 'text', '올릴 글 후보 3개'))
+        if (exportPath) await copyFile(caption, join(dependencies.outputDir, outputName(ctx.input.outputName, true), 'captions.txt'))
+      }
       timings.finalize = (performance.now() - phase) / 1000
-      return { artifacts, timings, exportPath, fontKey: setup.fontKey } satisfies JobOutput
+      return { artifacts, captions, timings, exportPath, whatifChecks, fontKey: setup.fontKey } satisfies JobOutput
     },
   }
 }

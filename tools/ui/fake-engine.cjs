@@ -3,6 +3,9 @@ const { resolve } = require('node:path')
 const desktop = resolve(__dirname, '../../apps/desktop')
 const catalog = require('../../packages/scenes/dist/catalog.json')
 const { buildGraphicPlan } = require('../../apps/desktop/src/main/engine/render/graphic-plan.ts')
+const { whatifByRules, validateWhatif, expandWhatif } = require('../../apps/desktop/src/main/engine/compose/whatif.ts')
+const { whatifCaptions } = require('../../apps/desktop/src/shared/whatif-delivery.ts')
+const topics = require('../../apps/desktop/test/fixtures/whatif/topics-good.json')
 const deck = require('../../packages/scenes/card/templates/tpl.today-expression.json')
 const id = '01' + 'A'.repeat(24)
 const project = { id, kind: 'reel', title: '시험 영상', createdAt: '2026-12-07', updatedAt: '2026-12-07' }
@@ -60,6 +63,22 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
     for (const { id, text } of input.segments) transcript.segments.find((item) => item.id === id).text = text
     return result(transcript)
   }
+  if (method === 'POST' && (path === '/v1/whatif/topics' || path.endsWith('/whatif-story'))) {
+    const job = { id: `job-${jobs.length}`, status: 'completed', progress: { stage: 'completed', percent: 100 }, projectId: id,
+      type: path.endsWith('/topics') ? 'whatif-topics' : 'whatif-story', input, artifacts: [] }
+    if (job.type === 'whatif-topics') job.topics = topics
+    else {
+      plan = expandWhatif(whatifByRules(input), input.seconds)
+      job.planId = 'saved-plan'
+    }
+    jobs.push(job)
+    return result({ jobId: job.id }, 202)
+  }
+  if (path.endsWith('/whatif-validate') && method === 'POST') {
+    globalThis.whatifValidationCalls = (globalThis.whatifValidationCalls ?? 0) + 1
+    try { return result({ plan: expandWhatif(validateWhatif(input.story, catalog, input.seconds), input.seconds) }) }
+    catch (error) { return result({ error: { code: error.code, message: error.message } }, error.status ?? 500) }
+  }
   if (path.endsWith('/plans') && method === 'POST') { plan = input; return result({ id: 'saved-plan' }, 201) }
   if (path.endsWith('/graphic-plan') && method === 'POST') {
     plan = buildGraphicPlan(input, catalog)
@@ -90,6 +109,11 @@ ipcMain.handle('shortcut:api:request', async (_event, method, path, input) => {
     } else if (job.type === 'cardnews') {
       job.artifacts = [...currentDeck.slides.map((_, index) => artifact('image', `/0${index + 1}.png`)),
         artifact('image', '/한눈에보기.jpg'), artifact('text', '/caption.txt')]
+    }
+    if (plan?.whatif && ['preview', 'render'].includes(job.type)) {
+      job.whatifChecks = { silence: true, integratedLufs: -14, truePeakDbtp: -1.2 }
+      job.captions = whatifCaptions(plan.whatif)
+      if (job.type === 'preview') job.artifacts.push(...[0, 1, 2].map((timeSec) => ({ ...artifact('image', `/still-${timeSec}.png`), timeSec })))
     }
     jobs.push(job)
     return result(job, 202)

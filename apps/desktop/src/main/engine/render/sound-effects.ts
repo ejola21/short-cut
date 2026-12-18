@@ -1,13 +1,15 @@
 import { reelycutCues } from '../../../../../../packages/scenes/_sfx/reelycut-cues.mjs'
 import type { Plan, SceneCatalog, SceneSoundCue, Transcript } from '@short-cut/schema'
+import whatifSounds from '../../../../../../packages/sounds/sources.json' with { type: 'json' }
 import { openingSound } from './look-opening.ts'
 
-export type TimedSoundCue = { time: number; sound: string; gain: number }
+export type TimedSoundCue = { time: number; sound: string; gain: number; duration?: number; loopSamples?: number }
 const dedupeSeconds = 0.08
 const sampleRate = 48_000
 
 export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: number, transcript?: Transcript): TimedSoundCue[] {
   if (plan.sfx === false) return []
+  if (plan.source?.kind === 'whatif' && plan.whatif) return whatifSoundCues(plan, duration)
   const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const sounds = new Set(catalog.sounds?.map(({ id }) => id))
   const items = plan.items.flatMap((item) => {
@@ -55,7 +57,7 @@ export function collectSoundCues(plan: Plan, catalog: SceneCatalog, duration: nu
   }).map(({ time, sound, gain }) => ({ time, sound, gain }))
 }
 
-export function buildEffectBus(cues: TimedSoundCue[], firstInput: number) {
+export function buildEffectBus(cues: TimedSoundCue[], firstInput: number, fullLevel = false) {
   const bySound = new Map<string, TimedSoundCue[]>()
   for (const cue of cues) {
     if (!bySound.has(cue.sound)) bySound.set(cue.sound, [])
@@ -70,12 +72,40 @@ export function buildEffectBus(cues: TimedSoundCue[], firstInput: number) {
     for (const [index, cue] of bucket.entries()) {
       const label = `[scCue${input}_${index}]`
       const source = bucket.length === 1 ? base : branches[index]
-      filters.push(`${source}adelay=${Math.round(cue.time * sampleRate)}S:all=1,volume=${cue.gain}${label}`)
+      filters.push(`${source}${cue.loopSamples ? `aloop=loop=-1:size=${cue.loopSamples},` : ''}${cue.duration ? `atrim=duration=${cue.duration},` : ''}adelay=${Math.round(cue.time * sampleRate)}S:all=1,volume=${cue.gain}${label}`)
       events.push(label)
     }
   }
   const summed = events.length > 1 ? `${events.join('')}amix=inputs=${events.length}:normalize=0,` : events[0]
   // 효과음 버스만 채널 피크 0.04로 제한한다. 보정 이득을 끄고 지연을 보상한다.
-  filters.push(`${summed}apad,alimiter=limit=0.0625:level=0:level_out=0.64:attack=0.5:release=15:latency=1[scFX]`)
+  filters.push(fullLevel ? `${summed}apad[scFX]` : `${summed}apad,alimiter=limit=0.0625:level=0:level_out=0.64:attack=0.5:release=15:latency=1[scFX]`)
   return { filters, inputs: [...bySound.keys()] }
+}
+
+const ambience: Record<string, string> = {
+  'three.gwanghwamun': 'city_wind', 'three.sejongdaero': 'city_wind',
+  'three.underground-store': 'store_hum', 'three.office': 'room_tone',
+  'three.cheonggyecheon': 'river_night', 'three.subway': 'subway_hum',
+}
+export function whatifSoundId(name: string) {
+  const key = name.replace(/\.(?:mp3|wav)$/u, '').replace(/^whatif-/, '').replaceAll('_', '-')
+  if (key === 'tick') return 'tick'
+  const id = `whatif-${key}`
+  return Object.hasOwn(whatifSounds, id) ? id : undefined
+}
+export function whatifSoundCues(plan: Plan, duration: number): TimedSoundCue[] {
+  const cues: TimedSoundCue[] = []
+  for (const item of plan.items) {
+    const sound = whatifSoundId(ambience[item.sceneId] ?? 'city_wind')!
+    const entry = whatifSounds[sound as keyof typeof whatifSounds]
+    cues.push({ time: item.start, sound, gain: 0.22, duration: item.end - item.start,
+      loopSamples: Math.round(entry.durationSec * sampleRate) })
+  }
+  const story = plan.whatif!
+  for (const [index, beat] of story.beats.entries()) {
+    const name = beat.sfx ?? (beat.t === story.reversal.at ? 'boom' : index > 0 && beat.centerTitle ? 'whoosh' : undefined)
+    const sound = name && whatifSoundId(name)
+    if (sound && beat.t < duration) cues.push({ time: beat.t, sound, gain: .6 })
+  }
+  return cues
 }
