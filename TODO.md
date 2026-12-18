@@ -1,4 +1,4 @@
-# 진행 상태 (2026-12-11 기준)
+# 진행 상태 (2026-12-18 기준)
 
 ## 현황
 
@@ -10,6 +10,8 @@
 - 출시 점검: [docs/release/0.1.0.md](docs/release/0.1.0.md). 맥은 통과, 정식 서명·공증·윈도우는 남음.
 - 쇼트컷은 릴리컷 업그레이드다. 사용자가 릴리컷 코드·자원 사용 권리를 확인했다(2026-12-07). 복사 금지 규칙을 없애고 INV-5 를 "릴리컷 계승"으로 바꿨다.
 - 사용자 촬영본 `sample_movie.MOV` 는 `.git/info/exclude` 로 커밋 제외.
+- [x] [‘만약에’ 3D 릴스 제작법](docs/what-if-3d-reels.md)에 영상 요약 2건 통합. 연출 규칙 6가지, 제작 6단계, 렌더링·전체 소요 시간, 게시 전 확인 3가지.
+- [x] [해외 쇼츠 한국어 자동 편집](docs/overseas-shorts-editing.md) 정리 완료. 템플릿 4종, 편집 5단계, 최종 점검 7항목을 사용자 제공 요약과 대조함.
 
 ## 남은 작업
 
@@ -298,6 +300,26 @@
   - 결정(2026-12-11 사용자): 주제가 길면 대본 단어로 돌아가지 않고 `fitPhrase`로 단어 경계에서 잘라 쓴다. 2번의 `effectCopyTooLong` 때문에 대본 단어로 바뀌는 경우도 막고, 잘린 주제를 넣는다. 자막 중복(`repeatsCaption`)일 때만 바꿀 수 있다.
   - 참고: 앞서 본 "모래달 스테" 잘림은 12월 7일에 만든 옛 앱(`/Applications/short-cut.app`) 탓이었다. 이 문제는 커밋 `79e3db5`에서 이미 고쳐졌다(옛 `effect-copy.ts:38,51`이 끝 글자 "이"를 조사로 지움). `release/`에 새로 빌드한 앱으로 확인했다.
 
+### 다음 — 새 형식 2종: ‘만약에’ 3D 릴스·해외 쇼츠 한국어판 (2026-12-18 사용자 지시)
+
+기준 문서: [새 형식 계획](_bmad-output/plan-new-formats/plan-what-if-and-overseas.md). 참고 결과물: `~/reels/alien-seoul/`(3D, `web/index.html`·`work/*.json`), `~/reels/overseas/macho-nacho/`(`plan.json`). 바코드랩 승인(2026-12-18)으로 스킬(`~/.claude/skills/what-if-3d-reels`, `barcode-overseas-shorts`)의 코드·자원을 가져와 개선한다. Q-NF1~4 확정됨.
+
+- [x] **NF-S5 — 시험 S-5: 렌더 워커에서 WebGL 3D 장면 속도** (2026-12-18 Claude 실행, Codex 격리 환경에서는 Electron이 죽어 측정 불가) — GPU 켠 워커로 63초를 34.6초에 렌더함(1분 33초, OKR-2 충족). 누락 0건, 같은 시점 화소 일치. 기존 가속 끈 워커와 SwiftShader에서는 WebGL이 없어 실패. [결과](docs/spike-s5-webgl-render.md)
+  - 할 일: `~/reels/alien-seoul/web/index.html`의 `window.render(t)`를 `seek(t)` 장면으로 감싸 `packages/scenes/_spike/three-alien/`에 둔다(커밋 제외 가능). 기존 렌더 워커(`apps/desktop/src/main/engine/render/frame-worker.ts`, 하드웨어 가속 꺼짐)로 1080×1920·30fps 63초를 뽑는다.
+  - 측정: 전체 시간, 프레임당 시간, 같은 t 두 번 찍은 픽셀 해시, 누락 프레임. 하드웨어 가속을 켠 별도 워커와 비교.
+  - 결과: `docs/spike-s5-webgl-render.md`. OKR-2(1분 5분 이내) 충족 여부와 못 맞추면 줄일 방법(해상도 낮춰 찍고 키우기, 그림자 끄기 등).
+  - 범위 밖: 세트 설계, UI.
+  - 진행(2026-12-18): `seek(t)` 시험 장면·기존 워커 측정 도구 작성. 5조건 모두 Electron 초기화 SIGABRT로 0프레임; 속도·해시·누락 미측정. [차단 근거·재실행](docs/spike-s5-webgl-render.md).
+- [x] **NF-S6 — 시험 S-6: 음성 공급자 비교** (2026-12-18 Claude 실행) — 내장 한국어 9종 63/63 생성, 기본 Yuna. 알리바바 Token Plan `qwen-audio-3.0-tts-plus`의 `longanlingxin`·`longanlufeng`에 `language_hints:["ko"]`를 주면 한국어를 정확히 읽음(코히어로 확인). 3.1 한국어 전용 목소리는 구독에 없음. [결과](docs/spike-s6-tts.md)
+  - 할 일: 내장 음성(macOS `AVSpeechSynthesizer`·`say` 한국어 목소리, Windows SAPI는 가능하면)과 알리바바 Model Studio Token Plan(기본 주소 `https://token-plan.ap-southeast-1.maas.aliyuncs.com`, 키 `TOKEN_PLAN_API_KEY`, 호출 예시 `~/alibaba-media-mcp/server.py`)에서 쓸 수 있는 음성 모델로 `~/reels/overseas/macho-nacho/plan.json`의 해설 7문장을 만든다. 키는 값을 출력·저장하지 않는다.
+  - 측정: Token Plan에 들어 있는 음성 모델 이름, 한국어 목소리 목록, 듣기 비교용 WAV, 문장 길이(초), 지연.
+  - 결과: `docs/spike-s6-tts.md`. 기본 목소리 추천 1개(내장·알리바바 각각).
+  - 진행(2026-12-18): 내장 한국어 9종×7문장 63회 모두 빈 음성, Token Plan 조회는 DNS 실패. 유효 WAV·추천 미완료로 체크 유지. [공식 모델·재실행](docs/spike-s6-tts.md).
+- [ ] **NF-D1 — E10·E11 arch-epic (Claude, Winston)** — S5·S6 결과 뒤. `plan.schema` 확장(3D 이야기 데이터, 해설 트랙, 권리 정보), 새 작업 종류, 화면 흐름, AD 번호(AD-87~), 이야기 단위 표.
+- [ ] **NF-E10 — ‘만약에’ 3D 릴스 구현 (Codex)** — NF-D1의 이야기 표를 따른다. 예상: 3D 장면 종류와 부품, 세트 6개, AI 이야기 데이터 작성·검사, 스킬 키트 효과음, 모아보기 점검, 첫 화면 버튼.
+- [ ] **NF-E11 — 해외 쇼츠 한국어판 구현 (Codex)** — 예상: 링크 라이선스 확인·권리 기록, 원어 받아쓰기, 번역·꾸밈 선택, 해설 음성(내장·알리바바), 스킬 배경음악·효과음·글꼴, 배치 2종, 올릴 글, 첫 화면 버튼.
+- [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
+
 ### Claude Code — 설계
 
 - [x] **D-1 — E1 arch-epic** (엔진 호스트와 작업 API)
@@ -317,6 +339,7 @@
 - [ ] **Q-2 — OpenAI:** 유료 앱이 사용자의 `codex exec` 로그인을 써도 되는가? "Sign in with ChatGPT – 요금제 사용" 신청이 필요한가? CLI 공급자 출시 전 필수.
 - [ ] **Q-3 — 법률 검토:** ffmpeg LGPL 고지 방식과 H.264 특허. 출시 전 필수.
 - [ ] **Q-4 — 제품 이름과 브랜드:** "short-cut" 을 그대로 쓸지 정한다.
+- [x] **Q-NF1~4 — 새 형식 결정** (2026-12-18 사용자): 해설 음성은 내장 음성 + 알리바바 구독 모델, 원본은 링크로 확인하고 파일은 사용자가 넣음, 바코드랩 승인(스킬 코드·자원 사용), 첫 범위는 3D 세트 6개와 영어·일본어. [계획](_bmad-output/plan-new-formats/plan-what-if-and-overseas.md)
 - [x] **Q-5 — 한글 글꼴:** (2026-12-06 닫힘: Pretendard, Black Han Sans, LINE Seed Sans KR, SUIT — E4 AD-50) 상업 사용과 앱 내장이 가능한 한글 글꼴을 고른다. E4 착수 전에 정한다.
 
 ## 검증·배포

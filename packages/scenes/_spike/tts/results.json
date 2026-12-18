@@ -1,0 +1,600 @@
+{
+  "voices": [
+    "Eddy (한국어(한국))",
+    "Flo (한국어(한국))",
+    "Grandma (한국어(한국))",
+    "Grandpa (한국어(한국))",
+    "Reed (한국어(한국))",
+    "Rocko (한국어(한국))",
+    "Sandy (한국어(한국))",
+    "Shelley (한국어(한국))",
+    "Yuna"
+  ],
+  "lines": [
+    {
+      "line": 1,
+      "text": "낮잠 자던 주인이, 강아지와 염소 때문에, 얼굴이 엉망이 됐다고 합니다",
+      "start": 0.4
+    },
+    {
+      "line": 2,
+      "text": "먼저 셰퍼드 마초가, 빨강 파랑 노랑, 물감 통을 물고 와서는",
+      "start": 4.8
+    },
+    {
+      "line": 3,
+      "text": "잠든 주인의 손바닥에, 물감을 몽땅 부었습니다",
+      "start": 8.9
+    },
+    {
+      "line": 4,
+      "text": "그러자 이번엔, 아기 염소 나초가, 깃털을 물고 다가옵니다",
+      "start": 12.0
+    },
+    {
+      "line": 5,
+      "text": "깃털로 코끝을, 살살 간지럽혔다고 합니다",
+      "start": 15.75
+    },
+    {
+      "line": 6,
+      "text": "결국 주인은, 물감 묻은 손으로, 얼굴을 비볐고",
+      "start": 19.6
+    },
+    {
+      "line": 7,
+      "text": "그 결과, 얼굴이 무지개색이 됐습니다",
+      "start": 23.0
+    }
+  ],
+  "builtin": [
+    {
+      "line": 1,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 6.606375,
+      "status": "ok",
+      "file": "macos-eddy-01.wav",
+      "latencySeconds": 0.7699
+    },
+    {
+      "line": 1,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 6.606375,
+      "status": "ok",
+      "file": "macos-flo-01.wav",
+      "latencySeconds": 0.6175
+    },
+    {
+      "line": 1,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 6.606208333333333,
+      "status": "ok",
+      "file": "macos-grandma-01.wav",
+      "latencySeconds": 0.624
+    },
+    {
+      "line": 1,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 6.60625,
+      "status": "ok",
+      "file": "macos-grandpa-01.wav",
+      "latencySeconds": 0.6206
+    },
+    {
+      "line": 1,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 6.606375,
+      "status": "ok",
+      "file": "macos-reed-01.wav",
+      "latencySeconds": 0.668
+    },
+    {
+      "line": 1,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 6.606208333333333,
+      "status": "ok",
+      "file": "macos-rocko-01.wav",
+      "latencySeconds": 0.688
+    },
+    {
+      "line": 1,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 6.606125,
+      "status": "ok",
+      "file": "macos-sandy-01.wav",
+      "latencySeconds": 0.699
+    },
+    {
+      "line": 1,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 6.60625,
+      "status": "ok",
+      "file": "macos-shelley-01.wav",
+      "latencySeconds": 0.6943
+    },
+    {
+      "line": 1,
+      "voice": "Yuna",
+      "durationSeconds": 5.210375,
+      "status": "ok",
+      "file": "macos-yuna-01.wav",
+      "latencySeconds": 0.9608
+    },
+    {
+      "line": 2,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 6.27025,
+      "status": "ok",
+      "file": "macos-eddy-02.wav",
+      "latencySeconds": 0.5947
+    },
+    {
+      "line": 2,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 6.270375,
+      "status": "ok",
+      "file": "macos-flo-02.wav",
+      "latencySeconds": 0.6068
+    },
+    {
+      "line": 2,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 6.270333333333333,
+      "status": "ok",
+      "file": "macos-grandma-02.wav",
+      "latencySeconds": 0.6199
+    },
+    {
+      "line": 2,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 6.270166666666666,
+      "status": "ok",
+      "file": "macos-grandpa-02.wav",
+      "latencySeconds": 0.6158
+    },
+    {
+      "line": 2,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 6.27025,
+      "status": "ok",
+      "file": "macos-reed-02.wav",
+      "latencySeconds": 0.6691
+    },
+    {
+      "line": 2,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 6.270125,
+      "status": "ok",
+      "file": "macos-rocko-02.wav",
+      "latencySeconds": 0.669
+    },
+    {
+      "line": 2,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 6.27025,
+      "status": "ok",
+      "file": "macos-sandy-02.wav",
+      "latencySeconds": 0.6825
+    },
+    {
+      "line": 2,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 6.270333333333333,
+      "status": "ok",
+      "file": "macos-shelley-02.wav",
+      "latencySeconds": 0.6995
+    },
+    {
+      "line": 2,
+      "voice": "Yuna",
+      "durationSeconds": 4.710666666666667,
+      "status": "ok",
+      "file": "macos-yuna-02.wav",
+      "latencySeconds": 0.9114
+    },
+    {
+      "line": 3,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 4.847625,
+      "status": "ok",
+      "file": "macos-eddy-03.wav",
+      "latencySeconds": 0.5803
+    },
+    {
+      "line": 3,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 4.846333333333333,
+      "status": "ok",
+      "file": "macos-flo-03.wav",
+      "latencySeconds": 0.5971
+    },
+    {
+      "line": 3,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 4.846333333333333,
+      "status": "ok",
+      "file": "macos-grandma-03.wav",
+      "latencySeconds": 0.6055
+    },
+    {
+      "line": 3,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 4.847,
+      "status": "ok",
+      "file": "macos-grandpa-03.wav",
+      "latencySeconds": 0.6101
+    },
+    {
+      "line": 3,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 4.847625,
+      "status": "ok",
+      "file": "macos-reed-03.wav",
+      "latencySeconds": 0.6796
+    },
+    {
+      "line": 3,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 4.846875,
+      "status": "ok",
+      "file": "macos-rocko-03.wav",
+      "latencySeconds": 0.6685
+    },
+    {
+      "line": 3,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 4.846416666666666,
+      "status": "ok",
+      "file": "macos-sandy-03.wav",
+      "latencySeconds": 0.6867
+    },
+    {
+      "line": 3,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 4.846333333333333,
+      "status": "ok",
+      "file": "macos-shelley-03.wav",
+      "latencySeconds": 0.6897
+    },
+    {
+      "line": 3,
+      "voice": "Yuna",
+      "durationSeconds": 3.6066666666666665,
+      "status": "ok",
+      "file": "macos-yuna-03.wav",
+      "latencySeconds": 0.9065
+    },
+    {
+      "line": 4,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 5.43175,
+      "status": "ok",
+      "file": "macos-eddy-04.wav",
+      "latencySeconds": 0.5797
+    },
+    {
+      "line": 4,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 5.431666666666667,
+      "status": "ok",
+      "file": "macos-flo-04.wav",
+      "latencySeconds": 0.5854
+    },
+    {
+      "line": 4,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 5.431666666666667,
+      "status": "ok",
+      "file": "macos-grandma-04.wav",
+      "latencySeconds": 0.6083
+    },
+    {
+      "line": 4,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 5.43175,
+      "status": "ok",
+      "file": "macos-grandpa-04.wav",
+      "latencySeconds": 0.6276
+    },
+    {
+      "line": 4,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 5.43175,
+      "status": "ok",
+      "file": "macos-reed-04.wav",
+      "latencySeconds": 0.6513
+    },
+    {
+      "line": 4,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 5.431666666666667,
+      "status": "ok",
+      "file": "macos-rocko-04.wav",
+      "latencySeconds": 0.6607
+    },
+    {
+      "line": 4,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 5.43175,
+      "status": "ok",
+      "file": "macos-sandy-04.wav",
+      "latencySeconds": 0.6866
+    },
+    {
+      "line": 4,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 5.431666666666667,
+      "status": "ok",
+      "file": "macos-shelley-04.wav",
+      "latencySeconds": 0.6977
+    },
+    {
+      "line": 4,
+      "voice": "Yuna",
+      "durationSeconds": 4.253166666666667,
+      "status": "ok",
+      "file": "macos-yuna-04.wav",
+      "latencySeconds": 0.9065
+    },
+    {
+      "line": 5,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 4.34375,
+      "status": "ok",
+      "file": "macos-eddy-05.wav",
+      "latencySeconds": 0.6053
+    },
+    {
+      "line": 5,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 4.343708333333334,
+      "status": "ok",
+      "file": "macos-flo-05.wav",
+      "latencySeconds": 0.5888
+    },
+    {
+      "line": 5,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 4.343708333333334,
+      "status": "ok",
+      "file": "macos-grandma-05.wav",
+      "latencySeconds": 0.6119
+    },
+    {
+      "line": 5,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 4.34375,
+      "status": "ok",
+      "file": "macos-grandpa-05.wav",
+      "latencySeconds": 0.6171
+    },
+    {
+      "line": 5,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 4.34375,
+      "status": "ok",
+      "file": "macos-reed-05.wav",
+      "latencySeconds": 0.662
+    },
+    {
+      "line": 5,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 4.343708333333334,
+      "status": "ok",
+      "file": "macos-rocko-05.wav",
+      "latencySeconds": 0.6645
+    },
+    {
+      "line": 5,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 4.34375,
+      "status": "ok",
+      "file": "macos-sandy-05.wav",
+      "latencySeconds": 0.6973
+    },
+    {
+      "line": 5,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 4.343708333333334,
+      "status": "ok",
+      "file": "macos-shelley-05.wav",
+      "latencySeconds": 0.6891
+    },
+    {
+      "line": 5,
+      "voice": "Yuna",
+      "durationSeconds": 3.4627083333333335,
+      "status": "ok",
+      "file": "macos-yuna-05.wav",
+      "latencySeconds": 0.9022
+    },
+    {
+      "line": 6,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 4.583833333333334,
+      "status": "ok",
+      "file": "macos-eddy-06.wav",
+      "latencySeconds": 0.5906
+    },
+    {
+      "line": 6,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 4.58375,
+      "status": "ok",
+      "file": "macos-flo-06.wav",
+      "latencySeconds": 0.6013
+    },
+    {
+      "line": 6,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 4.58375,
+      "status": "ok",
+      "file": "macos-grandma-06.wav",
+      "latencySeconds": 0.6017
+    },
+    {
+      "line": 6,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 4.583833333333334,
+      "status": "ok",
+      "file": "macos-grandpa-06.wav",
+      "latencySeconds": 0.6285
+    },
+    {
+      "line": 6,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 4.583833333333334,
+      "status": "ok",
+      "file": "macos-reed-06.wav",
+      "latencySeconds": 0.651
+    },
+    {
+      "line": 6,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 4.58375,
+      "status": "ok",
+      "file": "macos-rocko-06.wav",
+      "latencySeconds": 0.6683
+    },
+    {
+      "line": 6,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 4.583833333333334,
+      "status": "ok",
+      "file": "macos-sandy-06.wav",
+      "latencySeconds": 0.6761
+    },
+    {
+      "line": 6,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 4.583833333333334,
+      "status": "ok",
+      "file": "macos-shelley-06.wav",
+      "latencySeconds": 0.699
+    },
+    {
+      "line": 6,
+      "voice": "Yuna",
+      "durationSeconds": 3.5552083333333333,
+      "status": "ok",
+      "file": "macos-yuna-06.wav",
+      "latencySeconds": 0.9048
+    },
+    {
+      "line": 7,
+      "voice": "Eddy (한국어(한국))",
+      "durationSeconds": 3.63975,
+      "status": "ok",
+      "file": "macos-eddy-07.wav",
+      "latencySeconds": 0.5722
+    },
+    {
+      "line": 7,
+      "voice": "Flo (한국어(한국))",
+      "durationSeconds": 3.6397083333333335,
+      "status": "ok",
+      "file": "macos-flo-07.wav",
+      "latencySeconds": 0.6063
+    },
+    {
+      "line": 7,
+      "voice": "Grandma (한국어(한국))",
+      "durationSeconds": 3.6397083333333335,
+      "status": "ok",
+      "file": "macos-grandma-07.wav",
+      "latencySeconds": 0.6092
+    },
+    {
+      "line": 7,
+      "voice": "Grandpa (한국어(한국))",
+      "durationSeconds": 3.63975,
+      "status": "ok",
+      "file": "macos-grandpa-07.wav",
+      "latencySeconds": 0.6141
+    },
+    {
+      "line": 7,
+      "voice": "Reed (한국어(한국))",
+      "durationSeconds": 3.63975,
+      "status": "ok",
+      "file": "macos-reed-07.wav",
+      "latencySeconds": 0.6342
+    },
+    {
+      "line": 7,
+      "voice": "Rocko (한국어(한국))",
+      "durationSeconds": 3.6397083333333335,
+      "status": "ok",
+      "file": "macos-rocko-07.wav",
+      "latencySeconds": 0.6731
+    },
+    {
+      "line": 7,
+      "voice": "Sandy (한국어(한국))",
+      "durationSeconds": 3.63975,
+      "status": "ok",
+      "file": "macos-sandy-07.wav",
+      "latencySeconds": 0.6682
+    },
+    {
+      "line": 7,
+      "voice": "Shelley (한국어(한국))",
+      "durationSeconds": 3.6397083333333335,
+      "status": "ok",
+      "file": "macos-shelley-07.wav",
+      "latencySeconds": 0.6881
+    },
+    {
+      "line": 7,
+      "voice": "Yuna",
+      "durationSeconds": 2.7787083333333333,
+      "status": "ok",
+      "file": "macos-yuna-07.wav",
+      "latencySeconds": 0.8966
+    }
+  ],
+  "alibaba": [
+    {
+      "endpoint": "/compatible-mode/v1/models",
+      "models": [
+        "qwen3.7-max",
+        "qwen3.7-plus",
+        "qwen3.6-flash",
+        "glm-5.2",
+        "deepseek-v4-pro",
+        "wan2.7-image",
+        "wan2.7-image-pro",
+        "qwen-audio-3.0-tts-plus",
+        "deepseek-v4-flash-0731",
+        "qwen3.8-max",
+        "qwen-audio-3.0-realtime-plus",
+        "deepseek-v4-pro-0813",
+        "qwen3.8-flash",
+        "deepseek-v4.1-flash",
+        "glm-5.3",
+        "auto",
+        "wan3.0-video",
+        "deepseek-v4.1-flash-1017",
+        "qwen-image-3.0-pro",
+        "qwen-audio-3.0-asr-flash",
+        "qwen4-max",
+        "decision-model",
+        "glm-5.4",
+        "happywan",
+        "deepseek-v4.1-flash-1214"
+      ],
+      "status": "ok"
+    },
+    {
+      "endpoint": "/api/v1/models",
+      "status": "failed",
+      "error": "HTTPError",
+      "httpStatus": 404,
+      "latencySeconds": 0.3464
+    },
+    {
+      "status": "not_generated",
+      "reason": "Korean voice for included model must be confirmed; pass --voice"
+    }
+  ]
+}

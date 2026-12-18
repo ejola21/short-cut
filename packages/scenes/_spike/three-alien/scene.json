@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "spike.three-alien",
+  "name": "외계인 서울 렌더 시험",
+  "kind": "overlay",
+  "category": "full",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "defaultDuration": 63,
+  "module": "scene.js",
+  "directory": "_spike/three-alien"
+}

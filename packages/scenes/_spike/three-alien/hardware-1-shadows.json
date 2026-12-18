@@ -1,0 +1,131 @@
+{
+  "trial": "hardware-1-shadows",
+  "count": 1890,
+  "frames": 1890,
+  "dropped": 0,
+  "retries": 0,
+  "totalSeconds": 34.631736624999995,
+  "msPerFrame": 18.32367017195767,
+  "normalized60Seconds": 32.9826063095238,
+  "peakRss": 365527040,
+  "gpu": {
+    "features": {
+      "2d_canvas": "disabled_software",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "disabled_software",
+      "multiple_raster_threads": "enabled_on",
+      "opengl": "disabled_off",
+      "rasterization": "disabled_software",
+      "raw_draw": "disabled_off_ok",
+      "skia_graphite": "disabled_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "disabled_software",
+      "video_encode": "disabled_software",
+      "webgl": "disabled_off",
+      "webgpu": "disabled_off",
+      "webnn": "disabled_off"
+    },
+    "info": {
+      "auxAttributes": {
+        "amdSwitchable": false,
+        "canSupportThreadedTextureMailbox": false,
+        "glImplementationParts": "(gl=none,angle=none)",
+        "glResetNotificationStrategy": 0,
+        "inProcessGpu": true,
+        "initializationTime": 0,
+        "isAsan": false,
+        "isClangCoverage": false,
+        "jpegDecodeAcceleratorSupported": false,
+        "optimus": false,
+        "passthroughCmdDecoder": false,
+        "sandboxed": false,
+        "skiaBackendType": "None",
+        "subpixelFontRendering": true,
+        "targetCpuBits": 64,
+        "visibilityCallbackCallCount": 0
+      },
+      "gpuDevice": [
+        {
+          "active": true,
+          "deviceId": 0,
+          "gpuPreference": 0,
+          "vendorId": 4203
+        }
+      ],
+      "machineModelName": "MacBookPro",
+      "machineModelVersion": "18.4"
+    }
+  },
+  "hashes": [
+    {
+      "frame": 0,
+      "hash": "788ae0147bdf979a6575938ca2d7d4403788588f7be2010f03776c968fd1ab49"
+    },
+    {
+      "frame": 300,
+      "hash": "54c696db6b9746b5624ec5fd75f0ec0bf076ea8f16db4a5de04b3d48a48e6d1e"
+    },
+    {
+      "frame": 600,
+      "hash": "3c13180acf1d4f6074131c3d765d3eaf37afc37e85850f0f8176388b77fc3924"
+    },
+    {
+      "frame": 900,
+      "hash": "f9f73d9c292d219b43fbecee16b178e8d3ce6822be8b3e4adacdc76989b6b7bc"
+    },
+    {
+      "frame": 1200,
+      "hash": "a4a8d39ac201ce1dfee1f090ae1cd793e5481bada5eb234cb8ae4a89b54f5207"
+    },
+    {
+      "frame": 1500,
+      "hash": "a3ad7ec2c66142c5635059edbdc95781bc2f4df2b0fc9c5f95fcb97dfd47fb05"
+    },
+    {
+      "frame": 1800,
+      "hash": "135ae49af81719a30adec7129a44c2f8d8b3fc204d7a75770ae9010cd5e8a935"
+    }
+  ],
+  "repeats": [
+    {
+      "time": 1,
+      "hashes": [
+        "2e317378eea3f12b065cdf136b66963d3b4e15c5375c4e4eb3bc8912d6977807",
+        "2e317378eea3f12b065cdf136b66963d3b4e15c5375c4e4eb3bc8912d6977807"
+      ],
+      "equal": true,
+      "sequentialHash": "2e317378eea3f12b065cdf136b66963d3b4e15c5375c4e4eb3bc8912d6977807",
+      "matchesSequential": true
+    },
+    {
+      "time": 18,
+      "hashes": [
+        "ecceaf2efaf50c80ae26ca090c0c6453560c16da602044b3406cfc70b67a9dab",
+        "ecceaf2efaf50c80ae26ca090c0c6453560c16da602044b3406cfc70b67a9dab"
+      ],
+      "equal": true,
+      "sequentialHash": "ecceaf2efaf50c80ae26ca090c0c6453560c16da602044b3406cfc70b67a9dab",
+      "matchesSequential": true
+    },
+    {
+      "time": 42,
+      "hashes": [
+        "f91b62abc492ba4607f29d78f10a021e5486e2cc0deb8c96d22487cf9d843e93",
+        "f91b62abc492ba4607f29d78f10a021e5486e2cc0deb8c96d22487cf9d843e93"
+      ],
+      "equal": true,
+      "sequentialHash": "f91b62abc492ba4607f29d78f10a021e5486e2cc0deb8c96d22487cf9d843e93",
+      "matchesSequential": true
+    },
+    {
+      "time": 55,
+      "hashes": [
+        "94a68c868419fc8725eb654abd95fc38ea206b80dafa286671863a9ae5ea4173",
+        "94a68c868419fc8725eb654abd95fc38ea206b80dafa286671863a9ae5ea4173"
+      ],
+      "equal": true,
+      "sequentialHash": "94a68c868419fc8725eb654abd95fc38ea206b80dafa286671863a9ae5ea4173",
+      "matchesSequential": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "trial": "swiftshader-1-shadows",
+  "requestedFrames": 300,
+  "capturedFrames": 0,
+  "status": "blocked",
+  "elapsedSeconds": 0.6020212500000001,
+  "errorCode": "scene_load_failed",
+  "error": "불러올 수 있는 장면이 없습니다."
+}
