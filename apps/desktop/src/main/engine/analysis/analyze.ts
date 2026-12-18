@@ -9,6 +9,7 @@ import type { NativeTools } from '../native-tools.ts'
 import { isAsciiPath, isReadableFile } from '../paths.ts'
 import type { WhisperModel } from '../paths.ts'
 import type { Store } from '../store.ts'
+import { assertSourceDecodable } from './codecs.ts'
 import { detectSilences, extractAudio } from './audio.ts'
 import type { Span } from './audio.ts'
 import { analysisParams, cutParamSchema } from './cut-params.ts'
@@ -166,6 +167,9 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
       const selected = steps(ctx.input)
       const total = selected.reduce((sum, step) => sum + weights[step], 0)
       const nativeCtx = { signal: ctx.signal, log: ctx.log, trackChild: ctx.trackChild, cwd: ctx.jobDir }
+      if (selected.includes('audio') || selected.includes('apply_cuts')) {
+        await assertSourceDecodable(tools, source, nativeCtx)
+      }
       const audio = paths.analysisFile(projectId, files.audio).file
       const silenceFile = paths.analysisFile(projectId, files.silences).file
       const artifacts = new Map<string, Artifact>()

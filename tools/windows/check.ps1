@@ -282,6 +282,11 @@ try {
             throw 'FFmpeg의 LGPL 라이선스 또는 빌드 플래그 검증에 실패했습니다.'
         }
         if ($conf -notmatch '\b8\.1\.4\b' -or $conf -notmatch '--enable-shared\b') { throw 'FFmpeg 8.1.4 공유 빌드가 필요합니다.' }
+        # 사전 빌드만 사용한다. dav1d가 없으면 위 assets의 LGPL 공유 ZIP URL과 SHA-256을
+        # libdav1d 포함 빌드로 함께 갱신해야 한다. GPL/nonfree 빌드로 대체하지 않는다.
+        # DLL은 ffmpeg.exe 옆에 모두 보관한다. 소스·dav1d 버전·COPYING도 배포 출처에 보관한다.
+        $node = (Get-Command node -ErrorAction Stop).Source
+        Invoke-Tool $Step $node @((Join-Path $repo 'tools\native\check-ffmpeg.mjs'), $binary.FullName) | Out-Null
         $encoders = (Invoke-Tool $Step $binary.FullName @('-hide_banner', '-encoders')).output
         if ($encoders -match '(?m)^\s*V\S*\s+libx264') { throw 'GPL libx264 인코더가 발견되었습니다.' }
         $Step.data.h264_mf = $encoders -match '(?m)^\s*V\S*\s+h264_mf\s'

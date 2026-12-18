@@ -1,3 +1,4 @@
+const { readFileSync } = require('node:fs')
 const { execFileSync } = require('node:child_process')
 const { readFile, readdir, writeFile, mkdir, rename } = require('node:fs/promises')
 const { join, resolve, dirname } = require('node:path')
@@ -14,6 +15,8 @@ function documentNotices({ fonts, photos, sounds, importedSounds = {}, native, d
   function entry(title, content, details) {
     blocks.push(`<section><h2>${escape(title)}</h2><p>${lines(content)}</p>${details ? `<pre>${escape(details)}</pre>` : ''}</section>`)
   }
+  entry('dav1d', ['BSD-2-Clause', 'https://code.videolan.org/videolan/dav1d'],
+    readFileSync(join(root, 'tools/native/licenses/dav1d-COPYING.txt'), 'utf8'))
   for (const [name, font] of Object.entries(fonts)) {
     if (![font.family, font.version, font.copyright, font.license?.id, font.license?.url, font.text].every(present)) incomplete(name)
     entry(font.family, [font.version, font.copyright, font.license.id, font.license.url], font.text)
@@ -47,7 +50,7 @@ function documentNotices({ fonts, photos, sounds, importedSounds = {}, native, d
     for (const name of ['ffmpeg', 'ffprobe', 'whisper-cli']) {
       const tool = native[platform][name]
       if (!tool || ![tool.version, tool.source].every(present) || !tool.flags?.length || !sha.test(tool.sha256)) incomplete(name)
-      if (tool.flags.some((flag) => /^--enable-(?:gpl|nonfree|libx264)(?:\s|$)/u.test(flag))) incomplete(name)
+      if (tool.flags.some((flag) => /^--enable-(?:gpl|nonfree|libx264|libx265)(?:\s|$)/u.test(flag))) incomplete(name)
       entry(`${name} (${platform})`, [tool.version, name.startsWith('ff') ? 'LGPL-2.1-or-later' : 'MIT', tool.source, tool.sha256], tool.flags.join(' '))
     }
   }

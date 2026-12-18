@@ -2,12 +2,16 @@ import { createHash } from 'node:crypto'
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-const [directory, platform, whisperVersion, whisperSource, whisperFlags, ffmpegVersion, ffmpegSource, ffmpegFlags] =
+const [directory, platform, whisperVersion, whisperSource, whisperFlags, ffmpegVersion, ffmpegSource, ffmpegFlags, dav1dVersion, dav1dSource, dav1dSha256] =
   process.argv.slice(2)
 const files = {
   'whisper-cli': { version: whisperVersion, source: whisperSource, flags: whisperFlags.split(' ') },
   ffmpeg: { version: ffmpegVersion, source: ffmpegSource, flags: ffmpegFlags.split(' ') },
   ffprobe: { version: ffmpegVersion, source: ffmpegSource, flags: ffmpegFlags.split(' ') },
+}
+if (dav1dVersion) {
+  if (!/^[a-f0-9]{64}$/u.test(dav1dSha256 ?? '')) throw new Error('dav1d SHA-256이 필요합니다.')
+  files.ffmpeg.dependencies = { dav1d: { version: dav1dVersion, source: dav1dSource, sha256: dav1dSha256, license: 'BSD-2-Clause' } }
 }
 const extension = platform.startsWith('win32-') ? '.exe' : ''
 for (const [name, entry] of Object.entries(files)) {
