@@ -13,9 +13,9 @@ export async function beginRightsCheck(store: Store, projectId: string, jobId: s
   })
 }
 export async function guardOverseasJob(store: Store, job: JobStart) {
-  if (!['analyze', 'compose', 'overseas-script', 'preview', 'render', 'cardnews'].includes(job.type)) return
+  if (!['narrate', 'analyze', 'compose', 'overseas-script', 'preview', 'render', 'cardnews'].includes(job.type)) return
   const project = store.getProject(job.projectId)
-  let overseas = job.type === 'overseas-script' || project.flow === 'overseas'
+  let overseas = ['overseas-script', 'narrate'].includes(job.type) || project.flow === 'overseas'
   if (!overseas && ['preview', 'render'].includes(job.type)) {
     const raw = typeof job.input.planId === 'string' ? (await readPlan(store.paths, project.id, job.input.planId)).plan : job.input.plan
     overseas = (raw as { source?: { kind?: string } } | undefined)?.source?.kind === 'overseas'

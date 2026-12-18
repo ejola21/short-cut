@@ -113,6 +113,7 @@ async function startEngineHost(): Promise<void> {
   const installation = setup
   startup = startEngine({
     nativeEnvironment, modelInstalling: installation.installing,
+    narration: { getKey: () => credentials.get('alibaba-tts'), provider: () => settings.current.voiceProvider ?? 'builtin' },
     rights: { getKey: () => credentials.get('youtube-data-api'), outputDir: () => settings.current.outputDir },
     composition: settings.composition, settings: settings.route, openResult: openRenderedResult,
     dataDirectory, engineVersion: app.getVersion(),

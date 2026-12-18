@@ -1,3 +1,4 @@
+import { listVoices } from './overseas/voices.ts'
 import { expandWhatif, validateWhatif } from './compose/whatif.ts'
 import { readTranscript } from './analysis/transcript.ts'
 import type { AnalysisInfo } from './analysis/analyze.ts'
@@ -67,6 +68,7 @@ export function editTranscript(original: Transcript, edits: { id: string; text: 
 export function workflowRoute(paths: Paths, getProject: (id: string) => unknown, catalog?: SceneCatalog, settings?: Route, sceneDirectory?: string): Route {
   return async (request) => {
     const { method, body, url: { pathname } } = request
+    if (method === 'GET' && pathname === '/v1/voices') return { status: 200, body: await listVoices(paths.dataDirectory) }
     if (method === 'GET' && pathname === '/v1/catalog') {
       if (!catalog) throw notFound()
       return { status: 200, body: catalog }

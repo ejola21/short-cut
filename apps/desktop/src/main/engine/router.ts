@@ -63,9 +63,9 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
       const job = await queue.start({ projectId: project.id, type: 'whatif-topics', input: body as Record<string, unknown> })
       return { status: 202, body: { jobId: job.id } }
     }
-    const rights = /^\/v1\/projects\/([^/]+)\/(rights-check|overseas-script)$/.exec(path)
+    const rights = /^\/v1\/projects\/([^/]+)\/(rights-check|overseas-script|narrate)$/.exec(path)
     if (method === 'POST' && rights) {
-      const job = await queue.start({ projectId: requireId(rights[1]), type: rights[2] as 'rights-check' | 'overseas-script', input: body as Record<string, unknown> })
+      const job = await queue.start({ projectId: requireId(rights[1]), type: rights[2] as 'rights-check' | 'overseas-script' | 'narrate', input: body as Record<string, unknown> })
       return { status: 202, body: { jobId: job.id } }
     }
     const whatif = /^\/v1\/projects\/([^/]+)\/whatif-story$/.exec(path)
@@ -106,7 +106,7 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
           ...job.rightsCheck,
           ...(job.overseasScript && { overseasScript: job.overseasScript }),
           ...(job.topics && { topics: job.topics }),
-          ...(['compose', 'whatif-story', 'whatif-topics', 'overseas-script'].includes(job.type) && { warnings: job.warnings ?? [] }),
+          ...(['compose', 'whatif-story', 'whatif-topics', 'overseas-script', 'narrate'].includes(job.type) && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }
       }
       if (method === 'POST' && operation === 'open' && openResult) {

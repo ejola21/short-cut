@@ -33,9 +33,10 @@ test('작업 API 요청과 응답 예제가 OpenAPI 스키마를 따른다', () 
     Health: { apiVersion: 'v1', engineVersion: '0.0.0', runtime: { tools: { ffmpeg: 'ready', whisper: 'missing' }, models: { whisperSmall: 'installing', whisperMedium: 'missing' } } },
     ProjectCreate: { kind: 'reel', sourcePath: '/input.mp4' },
     Project: { id, kind: 'reel', title: '제목 없는 프로젝트', createdAt: time, updatedAt: time },
-    JobStart: { projectId: id, type: 'selftest', input: {} },
+    JobStart: { projectId: id, type: 'narrate', input: {} },
     Job: job,
-    Artifact: artifact,
+    Artifact: { ...artifact, kind: 'audio', path: '/jobs/narration.wav' },
+    Voice: { provider: 'builtin', id: 'Yuna', name: '내장 한국어', default: true, previewPath: '/voice-previews/builtin-Yuna.wav', previewAvailable: false },
     ErrorBody: { error: { code: 'worker_crashed', message: '작업을 다시 시도해 주세요.', retryable: true } },
   }
   for (const [name, value] of Object.entries(samples)) {

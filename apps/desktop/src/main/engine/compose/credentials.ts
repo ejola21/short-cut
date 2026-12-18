@@ -1,7 +1,7 @@
 import { readJson, writeJson } from '../files.ts'
 import type { JsonFile } from '../files.ts'
 import type { ApiProviderId } from './providers.ts'
-export type KeySlot = ApiProviderId | 'youtube-data-api'
+export type KeySlot = ApiProviderId | 'youtube-data-api' | 'alibaba-tts'
 
 export type KeyCipher = {
   usable(): boolean | Promise<boolean>

@@ -1,4 +1,4 @@
-# 진행 상태 (2026-12-18 기준)
+# 진행 상태 (2026-12-19 기준)
 
 ## 현황
 
@@ -335,7 +335,10 @@
   - [x] E11-S2 원어 분석과 대본 (2026-12-18): 해외 원어 자동 감지(ko·en·ja, 20초 조각), AD-97 대본표·꾸밈 추천, `overseas-script` 작업·스키마·단어 경계 검사·한 번 재시도·규칙 대체(`ko` 빈칸, `translation_missing`), 권리 재확인 잠금, 결과·생성 기록 저장.
     - 검증: typecheck·lint 통과, S2·받아쓰기·권리 시험 33/33(영어 2·일본어 1 고정 입력, 외부 호출 없음). 격리 밖 전체 `pnpm test`(Claude 재실행): desktop 266 통과·2 건너뜀, scenes 48, schema 9, MCP 6, 안전 영역 2, 문구 4 모두 통과.
   - [ ] E11-S2 후속: 실제 일본어 음성의 받아쓰기 품질은 고정 입력 시험 범위 밖 → E11-S4 실제 원본 비교 때 확인.
-  - [ ] E11-S3 해설 음성(다음): AD-91, 실제 음성 길이 측정·원어 대사 겹침 조정. 빈 `ko`의 화면 잠금은 E11-S5에서 AD-97에 따라 구현.
+  - [x] E11-S3 해설 음성 (2026-12-18): `narrate` 작업·내장 기본/알리바바 설정·AD-14 키 보관·실패 시 내장 대체, 48kHz WAV 실측·AI 한 번 조정·±3초 무음 이동/제외로 겹침 0, `Narration.audio`·결과 보존, `GET /v1/voices`와 로컬 미리 듣기 경로 구현.
+    - 검증: typecheck·lint 통과. 격리 밖 전체 `pnpm test`(Claude 재실행): desktop 283 통과·3 건너뜀, scenes 48, schema 9, MCP 6, 안전 영역 2, 문구 4 모두 통과. 맥 실제 내장 음성(`SHORTCUT_REAL_BUILTIN_VOICE=1`) 해설 시험 18/18 통과.
+  - [ ] E11-S3 후속: Windows SAPI 한국어 음성은 E2-S8에서 실기 확인. 알리바바 실제 호출은 사용자 키 등록 후 확인(자동 시험은 모의 호출).
+  - [ ] E11-S5 연결: 음성 공급자 설정(`voiceProvider`)·알리바바 키(`/v1/keys/alibaba-tts`)·목소리 선택과 미리 듣기 연결. 미리 듣기는 생성한 해설을 캐시하며 첫 생성 전 `previewAvailable:false`. 빈 `ko`의 화면 잠금은 AD-97에 따라 구현.
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 
 ### Claude Code — 설계

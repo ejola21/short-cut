@@ -10,6 +10,7 @@ import { ajv } from './validation.ts'
 
 const minute = 60_000
 export const workingLimits = {
+  narrate: 10 * minute,
   'rights-check': minute,
   'overseas-script': 3 * minute,
   analyze: 30 * minute,

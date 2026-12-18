@@ -1,6 +1,6 @@
 export type Ulid = string
 export type Timestamp = string
-export type JobType = 'rights-check' | 'overseas-script' | 'analyze' | 'whatif-topics' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
+export type JobType = 'narrate' | 'rights-check' | 'overseas-script' | 'analyze' | 'whatif-topics' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
 export type JobStatus = 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
 export type RuntimeStatus = 'ready' | 'missing' | 'installing'
 
@@ -28,7 +28,7 @@ export interface Project extends ProjectCreate {
 }
 
 export interface Artifact {
-  kind: 'video' | 'image' | 'json' | 'text'
+  kind: 'video' | 'image' | 'json' | 'text' | 'audio'
   path: string
   bytes: number
   label: string

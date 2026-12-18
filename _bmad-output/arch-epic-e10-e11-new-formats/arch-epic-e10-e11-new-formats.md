@@ -100,6 +100,11 @@ sources: ["_bmad-output/plan-new-formats/plan-what-if-and-overseas.md", "docs/sp
     - `alibaba`: Token Plan 키, `qwen-audio-3.0-tts-plus`, 목소리 `longanlingxin`·`longanlufeng`, `language_hints:["ko"]`.
   - 키는 AI 공급자 키와 같은 저장소(AD-14)에 둔다. 알리바바 실패 시 내장 음성으로 바꾸고 경고 한 줄을 남긴다.
   - `narrate` 결과는 실제 길이를 재서 해설 시각을 다시 맞춘다. 원어 대사와 겹치면 해설을 뒤로 밀거나 문장을 줄이라고 AI에 한 번 되묻는다.
+  - **내장 음성 구현(2026-12-18 확정):** 맥은 S-6에서 잰 `say -v Yuna -o <ASCII 임시>.aiff`를 쓰고 ffmpeg로 48kHz WAV로 바꾼다. `AVSpeechSynthesizer` 네이티브 도우미는 만들지 않는다. 윈도우는 PowerShell `System.Speech` SAPI 한국어 목소리로 WAV를 쓴다(실기 확인은 E2-S8 묶음).
+  - **겹침이 끝내 안 풀릴 때(2026-12-18 확정):** AI 되묻기 뒤에도 겹치거나 AI가 없으면 규칙으로 푼다.
+    1. 그 해설을 같은 문장 앞뒤에서 가장 가까운, 음성 길이 이상인 무음 틈으로 옮긴다(원래 시각에서 ±3초 안).
+    2. 그런 틈이 없으면 그 해설을 뺀다.
+    - 작업은 성공으로 끝내고, 옮기거나 뺀 해설마다 경고 `narration_moved`·`narration_dropped`(해설 `t`·문장)를 남긴다. 결과에 겹침은 0이어야 한다.
 
 ### AD-92 — 꾸밈 4종은 장면 세트로 옮긴다
 - **Binds:** E4, E11

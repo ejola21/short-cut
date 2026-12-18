@@ -15,6 +15,41 @@ servers:
 security:
   - bearer: []
 paths:
+  /v1/voices:
+    get:
+      operationId: listVoices
+      summary: 내장·알리바바 목소리와 로컬 미리 듣기 경로
+      responses:
+        "200":
+          description: 미리 듣기는 해당 목소리로 만든 해설을 보관하며 previewAvailable로 준비 여부를 표시한다.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Voice" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/projects/{projectId}/narrate:
+    post:
+      operationId: narrate
+      summary: 저장된 해외 대본의 해설 음성 생성·겹침 조정
+      parameters:
+        - { $ref: "#/components/parameters/projectId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "202":
+          description: 음성 생성 작업 번호
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId]
+                properties:
+                  jobId: { $ref: "#/components/schemas/Ulid" }
+        default: { $ref: "#/components/responses/Error" }
   /v1/health:
     get:
       operationId: getHealth
@@ -480,9 +515,19 @@ components:
     JobStatus:
       type: string
       enum: [working, input_required, completed, failed, cancelled]
+    Voice:
+      type: object
+      required: [provider, id, name, default, previewPath, previewAvailable]
+      properties:
+        provider: { type: string, enum: [builtin, alibaba] }
+        id: { type: string }
+        name: { type: string }
+        default: { type: boolean }
+        previewPath: { type: string, description: 로컬 WAV 절대 경로 }
+        previewAvailable: { type: boolean }
     JobType:
       type: string
-      enum: [analyze, compose, preview, render, cardnews, selftest]
+      enum: [analyze, compose, preview, render, cardnews, selftest, narrate]
     ErrorBody:
       type: object
       required: [error]
@@ -610,7 +655,7 @@ components:
       type: object
       required: [kind, path, bytes, label]
       properties:
-        kind: { type: string, enum: [video, image, json, text] }
+        kind: { type: string, enum: [video, image, json, text, audio] }
         path: { type: string, description: 절대 경로 }
         bytes: { type: integer, minimum: 0 }
         label: { type: string, description: 한국어 이름 }

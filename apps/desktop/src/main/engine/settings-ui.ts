@@ -13,6 +13,7 @@ import planSchema from '../../../../../packages/schema/plan.schema.json' with { 
 const themeSchema = planSchema.properties.theme.properties
 const validate = ajv.compile<Partial<Settings>>({
   type: 'object', additionalProperties: false, properties: {
+    voiceProvider: { enum: ['builtin', 'alibaba'] },
     outputDir: { type: 'string', maxLength: 2000 }, fps: { enum: [30, 60] }, look: { enum: themeSchema.preset.enum },
     accent: { ...themeSchema.overrides.properties.accent, type: ['string', 'null'] },
     sfx: { type: 'boolean' }, model: { enum: ['small', 'medium'] }, consentAt: { enum: [null, 'accepted'] },
@@ -27,7 +28,7 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
   credentials: ReturnType<typeof composeCredentials>, cliAllowed: boolean, showRelease020?: boolean) {
   const compose = await loadComposeSettings(paths.composeSettings).catch((): import('./compose/settings.ts').ComposeSettings => ({}))
   const saved = await readJson<Settings>(paths.uiSettings).catch(() => undefined)
-  const current = { outputDir, fps: 30, look: 'clean', sfx: true, model: 'medium', consentAt: null,
+  const current = { voiceProvider: 'builtin', outputDir, fps: 30, look: 'clean', sfx: true, model: 'medium', consentAt: null,
     priority: makeProviders(compose, credentials, cliAllowed).priority,
     ...saved } as Settings
   if (showRelease020 !== undefined && saved?.showRelease020 === undefined) {
@@ -85,7 +86,7 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
       })) }
     }
     const id = url.pathname.split('/').at(-1)
-    if (method === 'PUT' && (id === 'anthropic-api' || id === 'openai-api' || id === 'youtube-data-api')) {
+    if (method === 'PUT' && (id === 'anthropic-api' || id === 'openai-api' || id === 'youtube-data-api' || id === 'alibaba-tts')) {
       if (!validateKey(body)) throw invalidInput()
       try { await credentials.set(id, body.key?.trim() || undefined) } catch {
         throw new ApiError(503, 'storage_unavailable', '키를 저장할 수 없습니다.')
