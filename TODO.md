@@ -338,6 +338,10 @@
   - [x] E11-S3 해설 음성 (2026-12-18): `narrate` 작업·내장 기본/알리바바 설정·AD-14 키 보관·실패 시 내장 대체, 48kHz WAV 실측·AI 한 번 조정·±3초 무음 이동/제외로 겹침 0, `Narration.audio`·결과 보존, `GET /v1/voices`와 로컬 미리 듣기 경로 구현.
     - 검증: typecheck·lint 통과. 격리 밖 전체 `pnpm test`(Claude 재실행): desktop 283 통과·3 건너뜀, scenes 48, schema 9, MCP 6, 안전 영역 2, 문구 4 모두 통과. 맥 실제 내장 음성(`SHORTCUT_REAL_BUILTIN_VOICE=1`) 해설 시험 18/18 통과.
   - [ ] E11-S3 후속: Windows SAPI 한국어 음성은 E2-S8에서 실기 확인. 알리바바 실제 호출은 사용자 키 등록 후 확인(자동 시험은 모의 호출).
+  - [x] E11-S4 꾸밈 4종과 배치 구현 (2026-12-19): full·square·tall1350, 제목·화자색·출처·강조·순간 확대(기본 1.45배), 원본 시각 `keep` 펼치기·음량/duck·글꼴 6종·음원 출처 기록. typecheck·lint·장면 빌드 통과, 장면 50/50·펼치기 9/9·기존 구성 15/15 통과(렌더 미실행). 효과음 목록 42개, 자원 검증은 배경음악 3곡 포함 45개.
+  - [x] E11-S4 안전 영역 시험 후속 (2026-12-19): 전체 프레임인 `overseas.daesa`·`overseas.banung`·`overseas.haeseol`·`overseas.haeseol-daesa`만 일반 오버레이 경계 검사에서 제외. 내부 대사·해설·강조는 3개 배치와 칸 틀 전후의 스킬 좌표 시험 유지. typecheck·lint, 장면 51/51·스키마 9/9·펼치기 9/9 통과; Electron 미실행. 추가 MCP 시험은 listen EPERM으로 1/6 통과.
+  - [x] E11-S4 세트 감사·음원 이름 후속 (2026-12-19): 기존 세트 23+해외 4=27개, 음원 이름 45(효과음 42+배경음악 3)+릴리컷 50=95개로 검사. 해외 이름 13개 한국어 수정. 감사에 짧은/긴 대사·해설·강조와 등장/고정·띠 전후 표본 추가. AD-92 예외는 제목·출처 띠, 4종 내부 글자의 오른쪽 여백, 해설+대사 칸 틀 해설의 등장 확대 시 실제 높이만큼 아래 돌출만 허용. typecheck·lint, 장면 51/51·스키마 9/9·문구 4/4·해외 감사/펼치기 12/12 통과. 격리 밖 전체 `pnpm test`(Claude 재실행, Electron 포함): desktop 295 통과·3 건너뜀, scenes 51, schema 9, MCP 6, 안전 영역 2, 문구 4 모두 통과.
+  - [ ] Claude: macho-nacho 원본으로 스킬 결과와 나란히 비교
   - [ ] E11-S5 연결: 음성 공급자 설정(`voiceProvider`)·알리바바 키(`/v1/keys/alibaba-tts`)·목소리 선택과 미리 듣기 연결. 미리 듣기는 생성한 해설을 캐시하며 첫 생성 전 `previewAvailable:false`. 빈 `ko`의 화면 잠금은 AD-97에 따라 구현.
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 

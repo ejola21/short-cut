@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "overseas.haeseol",
+  "name": "해설",
+  "description": "제목 띠와 화자별 한국어 자막으로 해외 영상을 꾸며요.",
+  "kind": "overlay",
+  "category": "overseas",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": "end",
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "titleBand": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2
+      },
+      "titleSec": {
+        "type": "number",
+        "minimum": 0
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "credit": {
+        "type": "string"
+      },
+      "layout": {
+        "enum": [
+          "full",
+          "square",
+          "tall1350"
+        ]
+      },
+      "boxAll": {
+        "type": "boolean"
+      }
+    }
+  },
+  "license": "own",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "source": {
+      "kind": "analysis",
+      "path": "sample.mp4",
+      "durationSec": 10
+    },
+    "seed": 0,
+    "sfx": false,
+    "items": [
+      {
+        "id": "sample",
+        "sceneId": "overseas.haeseol",
+        "start": 0,
+        "end": 10,
+        "layer": "front",
+        "params": {
+          "titleBand": [
+            "해외 영상 이야기",
+            "한국어로 만나요"
+          ],
+          "titleSec": 10,
+          "events": [],
+          "credit": "출처: 바코드랩 · CC BY",
+          "layout": "square",
+          "boxAll": false
+        }
+      }
+    ]
+  },
+  "sampleAt": 0.8
+}

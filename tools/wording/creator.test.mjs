@@ -74,13 +74,19 @@ test('장면과 카드 만들기 예시는 제목과 짧은 설명을 함께 제
   }
 })
 
-test('새 분위기와 효과음 이름은 쉬운 우리말을 쓴다', async () => {
-  const [original, imported] = await Promise.all([
+test('새 분위기와 음원 이름은 쉬운 우리말을 쓴다', async () => {
+  const [original, imported, sources] = await Promise.all([
     json('packages/scenes/_sfx/labels.json'), json('packages/scenes/_sfx/reelycut/sources.json'),
+    json('packages/sounds/sources.json'),
   ])
   const sounds = [...Object.values(original), ...Object.values(imported).map(({ label }) => label)]
   assert.equal(Object.keys(lookNames).length, 10)
-  assert.equal(sounds.length, 82)
+  assert.equal(Object.keys(original).length, 45) // WAV effects 42 + MP3 music 3.
+  assert.deepEqual(Object.keys(original).sort(), Object.keys(sources).sort())
+  assert.equal(Object.values(sources).filter(({ kind }) => kind !== 'bgm').length, 42)
+  assert.equal(Object.values(sources).filter(({ kind }) => kind === 'bgm').length, 3)
+  assert.equal(Object.keys(imported).length, 50)
+  assert.equal(sounds.length, 95)
   for (const label of [...Object.values(lookNames), ...sounds]) {
     check(label, '분위기와 효과음')
     assert.match(label, /^[가-힣0-9 ]+$/u)

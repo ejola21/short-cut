@@ -298,5 +298,128 @@
     "bytes": 918360,
     "durationSec": 4.782896,
     "processing": "earshot 1.0.0 생성 소리, 48 kHz 스테레오 PCM 16비트 WAV 변환"
+  },
+  "overseas-hon-bgm-3": {
+    "url": "barcode-overseas-shorts/assets/bgm/hon_bgm_3.mp3",
+    "license": "own",
+    "originalSha256": "bfe15f25c9bf72d4acace1c6dbb561f7e3d0bee65911fae9973dd9e96453e66f",
+    "sha256": "bfe15f25c9bf72d4acace1c6dbb561f7e3d0bee65911fae9973dd9e96453e66f",
+    "bytes": 4320906,
+    "durationSec": 180.0359375,
+    "processing": "바코드랩 제작 연주곡, 원본 MP3 그대로 동봉. 사용 승인 2026-12-18. LICENSE.overseas.txt 참조.",
+    "file": "overseas-hon-bgm-3.mp3",
+    "kind": "bgm"
+  },
+  "overseas-hon-bgm-2": {
+    "url": "barcode-overseas-shorts/assets/bgm/hon_bgm_2.mp3",
+    "license": "own",
+    "originalSha256": "457997f161b78e4af51e9f281cc4d79acf71bb857904bac5511129eb86d1a9e3",
+    "sha256": "457997f161b78e4af51e9f281cc4d79acf71bb857904bac5511129eb86d1a9e3",
+    "bytes": 4320906,
+    "durationSec": 180.0359375,
+    "processing": "바코드랩 제작 연주곡, 원본 MP3 그대로 동봉. 사용 승인 2026-12-18. LICENSE.overseas.txt 참조.",
+    "file": "overseas-hon-bgm-2.mp3",
+    "kind": "bgm"
+  },
+  "overseas-hon-bgm-1": {
+    "url": "barcode-overseas-shorts/assets/bgm/hon_bgm_1.mp3",
+    "license": "own",
+    "originalSha256": "b945357fd0ebee0725ba3afc4891ad1f72a5ce62932e8c36c2d187c6ecb7a882",
+    "sha256": "b945357fd0ebee0725ba3afc4891ad1f72a5ce62932e8c36c2d187c6ecb7a882",
+    "bytes": 4320906,
+    "durationSec": 180.0359375,
+    "processing": "바코드랩 제작 연주곡, 원본 MP3 그대로 동봉. 사용 승인 2026-12-18. LICENSE.overseas.txt 참조.",
+    "file": "overseas-hon-bgm-1.mp3",
+    "kind": "bgm"
+  },
+  "overseas-sparkle": {
+    "url": "barcode-overseas-shorts/assets/sfx/sparkle.wav",
+    "license": "own",
+    "originalSha256": "f1c319e30c093d33848154341df16e1dacb8bb8fb14f120ab60746bfbed564cf",
+    "sha256": "30776ea07797d50f4322316c347565f6bb792892a1200b44f1cc76605f3cc8fb",
+    "bytes": 134444,
+    "durationSec": 0.7,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-riser": {
+    "url": "barcode-overseas-shorts/assets/sfx/riser.wav",
+    "license": "own",
+    "originalSha256": "3c8761ee7a373ad6a50bfa90360b0540f72b6889f4ce405d770e9a18217aa6f6",
+    "sha256": "e12359ddce0e70a757e807ac4c0faede401740e1b7e36e132eace474154a74ab",
+    "bytes": 96044,
+    "durationSec": 0.5,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-bloop": {
+    "url": "barcode-overseas-shorts/assets/sfx/bloop.wav",
+    "license": "own",
+    "originalSha256": "449d6ff6e390ef092747f458ac569e3a074eb9cb4264669687e9903e517f334c",
+    "sha256": "4be47fb8bf5268df21097583c6eb964047810da547a608a57004f536ee446735",
+    "bytes": 61308,
+    "durationSec": 0.31908333333333333,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-k-ppyong": {
+    "url": "https://kenney.nl/assets/interface-sounds",
+    "license": "CC0-1.0",
+    "originalSha256": "175b540c050ee9383ed1eafcaccb1c3983d62ab150d241345f7cee5f7865ba86",
+    "sha256": "05ebec70d8b876c7433ac58f2b47e2888c20abd512aebce1f30661c408b25002",
+    "bytes": 36176,
+    "durationSec": 0.1881875,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-boom": {
+    "url": "barcode-overseas-shorts/assets/sfx/boom.wav",
+    "license": "own",
+    "originalSha256": "f4cf68adadecfc382820a2b175c08ae0524304a3b550d7c5847b4ecee4e66360",
+    "sha256": "611549cf3a79d25f4d6ec520a430ec60d3860f330377d2d930d5fb11aa22c583",
+    "bytes": 59632,
+    "durationSec": 0.31035416666666665,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-k-ting": {
+    "url": "https://kenney.nl/assets/interface-sounds",
+    "license": "CC0-1.0",
+    "originalSha256": "5b7d0b970a473414d37e76807b47d3af01b2e5896e1f6b3feb79f54d6c28243a",
+    "sha256": "1921ce5ec1e6b822c7739ff4566c1b56c3665004aeaf5d673af7dba4e6d091fe",
+    "bytes": 132960,
+    "durationSec": 0.6922708333333333,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-k-dung": {
+    "url": "https://kenney.nl/assets/interface-sounds",
+    "license": "CC0-1.0",
+    "originalSha256": "7c7877a9dc9d593f7795fe6e3cab831eeab6e5c1cd08947f71f70059beaf5ae1",
+    "sha256": "0564c6eae1626c3210cafcefce10bc169cb4411992005083d82f0e6304a063c3",
+    "bytes": 109320,
+    "durationSec": 0.5691458333333334,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-whoosh": {
+    "url": "barcode-overseas-shorts/assets/sfx/whoosh.wav",
+    "license": "own",
+    "originalSha256": "4937f177bd9d51c8aeb056e9f73cde17b741fbe6daebb9f3afb20a13edb49641",
+    "sha256": "b94561f6b6b2c17b8423d9dfe0ac5c70b1e1f9b340866d45c706b97671f2ad02",
+    "bytes": 63404,
+    "durationSec": 0.33,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-pop": {
+    "url": "barcode-overseas-shorts/assets/sfx/pop.wav",
+    "license": "own",
+    "originalSha256": "6380bc1a8d1d22490a566588f90d643c270307d68926925f3170a96611011f5f",
+    "sha256": "71c1fd5ad61abfd3398ff6dad43faf8f56cca79ebb6adfe72648f0d50b987ed0",
+    "bytes": 32684,
+    "durationSec": 0.17,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
+  },
+  "overseas-ding": {
+    "url": "barcode-overseas-shorts/assets/sfx/ding.wav",
+    "license": "own",
+    "originalSha256": "d6e00f643fcea414f45b31376242578bc28216f7d1f99e0f4527cf8c904d14eb",
+    "sha256": "747b01d94a556dd1b7250d64c0d06048e68a675ca49f0506282067a834e75e12",
+    "bytes": 92204,
+    "durationSec": 0.48,
+    "processing": "원본 변경 없이 48 kHz 스테레오 PCM 16비트 WAV 변환. 바코드랩 사용 승인 2026-12-18. LICENSE.overseas.txt 참조."
   }
 }

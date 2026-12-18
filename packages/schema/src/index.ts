@@ -234,7 +234,7 @@ export interface SceneSet {
   name: string
   description: string
   baseDurationSec: number
-  items: { legacyId: string; start: number; end: number; params: Record<string, unknown> }[]
+  items: { legacyId?: string; sceneId?: string; start: number; end: number; params: Record<string, unknown> }[]
 }
 
 export type ComposeBeat = 'hook' | 'expression' | 'example' | 'compare' | 'number' | 'list' | 'emphasis' | 'cta'
@@ -321,7 +321,7 @@ export interface Plan {
     { kind: 'graphic'; background: string; durationSec: number } |
     { kind: 'whatif'; durationSec: number } |
     { kind: 'overseas'; path: string; durationSec: number }
-  overseas?: { rights: Rights }
+  overseas?: { rights: Rights } & Partial<OverseasPlan>
   whatif?: WhatifStory
   seed: number
   theme?: PlanTheme
@@ -410,4 +410,23 @@ export interface OverseasScript {
   titleBand: [string, string] | []
   lines: OverseasLine[]
   narration: { t: number; text: string; voice: string; audio?: string }[]
+}
+
+/** All input times refer to source seconds (AD-97). */
+export interface OverseasPlan extends OverseasScript {
+  rights: Rights
+  keep: [number, number, number?][]
+  bgm: 'none' | 'hon_bgm_1' | 'hon_bgm_2' | 'hon_bgm_3'
+  layout: 'full' | 'square' | 'tall1350'
+  speakers?: Record<string, string>
+  titleSec?: number
+  boxAll?: boolean
+  cropX?: number
+  cropY?: number
+  orig?: 'on' | 'off'
+  bgmLufs?: number
+  origLufs?: number
+  duck?: number
+  sfx?: { t: number; name: string }[]
+  zoom?: { t0: number; t1: number; k?: number; x?: number; y?: number }[]
 }

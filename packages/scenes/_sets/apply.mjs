@@ -22,7 +22,7 @@ export function applySet(plan, set, scenes) {
   const duration = plan.source.durationSec
   const scale = duration / set.baseDurationSec
   const items = set.items.flatMap((item, index) => {
-    const scene = scenes.find(({ kind, legacyId, presets }) => kind !== 'card' &&
+    const scene = item.sceneId ? scenes.find((s) => s.id === item.sceneId) : scenes.find(({ kind, legacyId, presets }) => kind !== 'card' &&
       (legacyId === item.legacyId || presets?.some(({ legacyId }) => legacyId === item.legacyId)))
     if (!scene) throw new Error(`세트에 쓸 효과를 찾을 수 없어요. ${set.id} ${item.legacyId}`)
     const preset = scene.presets?.find(({ legacyId }) => legacyId === item.legacyId)

@@ -54,6 +54,14 @@
           "file": "OFL-ReelyCut.txt",
           "sha256": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a"
         }
+      },
+      {
+        "file": "Pretendard-Medium.otf",
+        "weight": 500,
+        "bytes": 1584068,
+        "sha256": "d39e50e4bb52b4993b6a4eeb821a171254745bd824446af01e1f616b89fface0",
+        "source": "barcode-overseas-shorts/assets/fonts (바코드랩 승인 2026-12-18)",
+        "upstream": "https://github.com/orioncactus/pretendard"
       }
     ]
   },
@@ -228,6 +236,111 @@
         "sha256": "1f638e72c7e0be249017d5630f39a0d3215c0cee016f4cb6b07a957cd04d4958",
         "source": "ReelyCut 0.2.7 (권리자 허락) / upstream OFL",
         "upstream": "https://github.com/notofonts/noto-cjk/releases/tag/Serif2.002"
+      }
+    ]
+  },
+  "paperlogy": {
+    "family": "Paperlogy",
+    "version": "Version 1.000",
+    "copyright": "Copyright © 2024 PT&",
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://github.com/fonts-archive/Paperlogy",
+      "bundled": true,
+      "sha256": "2ac587598bb43a94937cda9860e26ad8eab3e79c06ddf765243aea797d767677"
+    },
+    "files": [
+      {
+        "file": "Paperlogy-9Black.ttf",
+        "weight": 900,
+        "bytes": 674456,
+        "sha256": "9570493ab4f9ab961979af822b1626aefd4ed3ac9b9c2a8e24a8d1138de17b49",
+        "source": "barcode-overseas-shorts/assets/fonts (바코드랩 승인 2026-12-18)",
+        "upstream": "https://github.com/fonts-archive/Paperlogy"
+      }
+    ]
+  },
+  "s-core-dream": {
+    "family": "S-Core Dream",
+    "version": "Version 1.000;PS 1.000;hotconv 1.0.38",
+    "copyright": "Copyright (c) 2018 by S-Core Co., Ltd.. All rights reserved.",
+    "license": {
+      "id": "S-Core-Dream",
+      "url": "https://s-core.co.kr/company/font2/",
+      "bundled": true,
+      "sha256": "fd1b8c7d5c8b598da107d1a09d0114a5d45e6484d41ec04f9f574fa4858414d4"
+    },
+    "files": [
+      {
+        "file": "SCDream9.otf",
+        "weight": 900,
+        "bytes": 742664,
+        "sha256": "5c246f2a17dd1eca7ecebcae1d180e8c27108533c4ad098702904bea5aee331a",
+        "source": "barcode-overseas-shorts/assets/fonts (바코드랩 승인 2026-12-18)",
+        "upstream": "https://s-core.co.kr/company/font2/"
+      }
+    ]
+  },
+  "cafe24-ohsquare": {
+    "family": "Cafe24 Ohsquare",
+    "version": "Version 1.000",
+    "copyright": "Copyright (c) 2020 by Cafe24. All rights reserved.",
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://fonts.cafe24.com/",
+      "bundled": true,
+      "sha256": "a1029b855103ed6ee9e7f16cdfc44fc2e48cfe17fd286b347c6b238b4b66cfc4"
+    },
+    "files": [
+      {
+        "file": "Cafe24Ohsquare.ttf",
+        "weight": 700,
+        "bytes": 1753088,
+        "sha256": "f82d4fd0e81f96e6cee342c32707252603f040a71b696c6b4e7c26d5b6103bde",
+        "source": "barcode-overseas-shorts/assets/fonts (바코드랩 승인 2026-12-18)",
+        "upstream": "https://fonts.cafe24.com/"
+      }
+    ]
+  },
+  "bm-dohyeon": {
+    "family": "BM DoHyeon",
+    "version": "Version 1.000;PS 1;hotconv 1.0.86;makeotf.lib2.5.63406",
+    "copyright": "Copyright ®œ 2015 Sandoll Communications Inc. All rights reserved.",
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://www.woowahan.com/fonts",
+      "bundled": true,
+      "sha256": "0a43eec86b279c4ffb82b1facf81701f18348d17639fc4887595026632e2ba3b"
+    },
+    "files": [
+      {
+        "file": "BMDOHYEON.otf",
+        "weight": 400,
+        "bytes": 651836,
+        "sha256": "7d056916a8f67af5c6b098422a101b29713c66023a237c9b18efade3d6bec19e",
+        "source": "barcode-overseas-shorts/assets/fonts (바코드랩 승인 2026-12-18)",
+        "upstream": "https://www.woowahan.com/fonts"
+      }
+    ]
+  },
+  "nanum-square-round": {
+    "family": "NanumSquareRound",
+    "version": "Version 1.000;PS 1;hotconv 16.6.51;makeotf.lib2.5.65220",
+    "copyright": "Copyright ®œ 2017 NAVER Corporation. All rights reserved. Font designed by Sandoll Communications Inc.",
+    "license": {
+      "id": "OFL-1.1",
+      "url": "https://hangeul.naver.com/font",
+      "bundled": true,
+      "sha256": "8ac73bcdf21034a3102f06d4d064cff85cce1585ea414a49e0324c539d7578f6"
+    },
+    "files": [
+      {
+        "file": "NanumSquareRoundB.ttf",
+        "weight": 700,
+        "bytes": 1030948,
+        "sha256": "61fd37816a1ee1a9336876742392d80bdafd340e5124a088aeda20446e2e15de",
+        "source": "barcode-overseas-shorts/assets/fonts (바코드랩 승인 2026-12-18)",
+        "upstream": "https://hangeul.naver.com/font"
       }
     ]
   }

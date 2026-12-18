@@ -180,7 +180,7 @@ if (resolve(root) === import.meta.dirname) {
   if (missing.length || unexpected.length) {
     throw new Error(`릴리컷 효과 번호를 확인해 주세요. 누락: ${missing.join(', ')}. 추가: ${unexpected.join(', ')}`)
   }
-  const files = (await readdir(setDirectory)).filter((file) => file.endsWith('.json')).sort()
+  const files = (await readdir(setDirectory)).filter((file) => /^s\d+\.json$/u.test(file)).sort()
   const setNumbers = Array.from({ length: 24 }, (_, i) => i + 1).filter((i) => i !== 23)
   if (files.join() !== setNumbers.map((i) => `s${String(i).padStart(2, '0')}.json`).join()) {
     throw new Error('세트 파일 23개의 번호를 확인해 주세요.')
@@ -205,6 +205,15 @@ if (resolve(root) === import.meta.dirname) {
       if (!ajv.compile(reelScenes.get(item.sceneId).options)(item.params)) {
         throw new Error(`세트에서 쓸 효과 옵션을 확인해 주세요. ${file} ${item.sceneId}`)
       }
+    }
+    sets.push(set)
+  }
+  for (const file of (await readdir(setDirectory)).filter((file) => file.startsWith('overseas-') && file.endsWith('.json')).sort()) {
+    const set = JSON.parse(await readFile(join(setDirectory, file), 'utf8'))
+    if (set.id !== file.slice(0, -5) || set.baseDurationSec !== 10 || set.items.length !== 1) throw new Error(`해외 꾸밈 세트를 확인해 주세요. ${file}`)
+    for (const item of set.items) {
+      const scene = reelScenes.get(item.sceneId)
+      if (!scene || !ajv.compile(scene.options)(item.params)) throw new Error(`해외 꾸밈 옵션을 확인해 주세요. ${file}`)
     }
     sets.push(set)
   }
@@ -234,7 +243,8 @@ if (grades.length) {
   }
 }
 const shared = await readdir(root)
-const sounds = Object.keys(ownSounds).map((id) => {
+// The effect catalogue uses WAV cues. Looping MP3 music is selected by overseas.bgm.
+const sounds = Object.keys(ownSounds).filter((id) => ownSounds[id].kind !== 'bgm').map((id) => {
   if (!ownSoundLabels[id]) throw new Error(`효과음 이름을 확인해 주세요. ${id}`)
   return { id, label: ownSoundLabels[id], group: 'original' }
 })

@@ -1,4 +1,6 @@
 import Ajv from 'ajv'
+import { expandOverseas } from '../overseas/expand.ts'
+import type { OverseasPlan } from '@short-cut/schema'
 import { expandWhatif, validateWhatif } from '../compose/whatif.ts'
 import { unsupportedEmoji } from '../../../../../../packages/scenes/_kit/emoji/index.mjs'
 import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
@@ -26,7 +28,7 @@ function slotValues(value: unknown, slots: string[]): string[] {
   return Array.isArray(entries) ? entries.flatMap((entry) => slotValues(entry, rest)) : []
 }
 
-export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean; mask?: boolean }
+export type PlanAnalysis = { durationSec: number; transcript: boolean; track: boolean; mask?: boolean; narrationDurations?: Record<string, number> }
 
 export function parsePlan(raw: unknown): Plan {
   const plan = structuredClone(raw)
@@ -77,6 +79,11 @@ export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: Plan
   if (plan.source.kind === 'whatif') {
     const story = validateWhatif(plan.whatif, catalog, plan.source.durationSec)
     plan.items = expandWhatif(story, plan.source.durationSec).items
+  }
+  if (plan.source.kind === 'overseas' && plan.overseas?.template) {
+    const expanded = expandOverseas(plan.overseas as OverseasPlan, plan.source.durationSec, analysis.narrationDurations)
+    plan.items = expanded.items
+    analysis = { ...analysis, durationSec: expanded.duration }
   }
   checkGraphicPlan(plan, catalog)
   const warnings: string[] = []

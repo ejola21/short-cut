@@ -125,7 +125,8 @@ test('동봉한 세트가 있으면 자료 배포 추천과 숫자 보호가 요
   const { scriptBeats } = require(root + 'beats.ts')
   const catalog = require('../../../packages/scenes/dist/catalog.json')
   if (!catalog.sets?.length) return
-  assert.equal(catalog.sets.length, 23)
+  assert.equal(catalog.sets.filter(({ id }) => /^S\d+$/u.test(id)).length, 23)
+  assert.equal(catalog.sets.filter(({ id }) => id.startsWith('overseas-')).length, 4)
   const inputs = require('../../../tools/compose/fixtures.json')
   const giveaway = inputs.find(({ id }) => id === 'feat-kw-01')
   const numeric = inputs.find(({ id }) => id === 'feat-num-01')

@@ -1,3 +1,6 @@
+import { readNarrationDurations, prepareOverseasMedia } from '../overseas/media.ts'
+import { expandOverseas } from '../overseas/expand.ts'
+import type { OverseasPlan, Project } from '@short-cut/schema'
 import { requireRights } from '../overseas/rights.ts'
 import { finishWhatifAudio } from './whatif-audio.ts'
 import { whatifCaptions } from '../../../shared/whatif-delivery.ts'
@@ -51,7 +54,7 @@ export async function checkRenderSource(paths: Paths, projectId: string, input: 
   const plan = parsePlan(raw)
   if (plan.source.kind === 'overseas') await requireRights(paths, projectId)
   checkGraphicPlan(plan, catalog)
-  if ((plan.source.kind === 'analysis' || plan.source.kind === 'overseas') && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
+  if ((plan.source.kind === 'analysis' || plan.source.kind === 'overseas' && !plan.overseas?.template) && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
     throw invalidInput('먼저 분석을 끝내 주세요')
   }
   return plan
@@ -78,28 +81,39 @@ export async function prepareComposite(
   const { projectId, id } = ctx.job
   const native = { ...ctx, cwd: ctx.jobDir }
   const proposed = await checkRenderSource(paths, projectId, ctx.input, dependencies.catalog)
-  const media = !['analysis', 'overseas'].includes(proposed.source.kind) ? undefined : await renderMedia(paths, projectId)
-  const source = media?.source ?? paths.jobFile(projectId, id, 'graphic-base.mp4')
+  const overseas = proposed.source.kind === 'overseas' && proposed.overseas?.template ? proposed.overseas as OverseasPlan : undefined
+  const project = overseas && await readJson<Project>(paths.project(projectId).info)
+  if (overseas && !project?.sourcePath) throw invalidInput('프로젝트에 원본 영상이 없습니다.')
+  const media = overseas ? { source: paths.source(projectId, project!.sourcePath!), trackFile: paths.analysisFile(projectId, 'track.json'), maskFile: '' }
+    : !['analysis', 'overseas'].includes(proposed.source.kind) ? undefined : await renderMedia(paths, projectId)
+  let source = media?.source ?? paths.jobFile(projectId, id, 'graphic-base.mp4')
   const video = media && await probeVideo(tools, source, native)
-  const duration = video?.duration ?? proposed.source.durationSec
+  const narration = overseas ? await readNarrationDurations(tools, overseas, paths.project(projectId).directory, ctx.jobDir, native) : undefined
+  const duration = overseas ? expandOverseas(overseas, proposed.source.durationSec, narration!.durations).duration : video?.duration ?? proposed.source.durationSec
+  if (overseas && video && Math.abs(video.duration - proposed.source.durationSec) > 1 / video.fps) throw invalidInput('계획의 원본 길이를 확인해 주세요.')
   const [transcript, track, hasMask] = media ? await Promise.all([
     readTranscript(paths, projectId), readJson<Track>(media.trackFile), isReadableFile(media.maskFile),
   ]) : []
   const validated = await prepareRenderPlan(paths, ctx, type, dependencies.catalog, {
-    durationSec: duration, transcript: Boolean(transcript), track: Boolean(track), mask: Boolean(hasMask),
+    durationSec: duration, transcript: Boolean(transcript), track: !overseas && Boolean(track), mask: !overseas && Boolean(hasMask), narrationDurations: narration?.durations,
   })
   const plan = withLookOpening(validated.plan)
-  const cuts = video && plan.jumpcut && plan.jumpcut !== 'none'
+  if (overseas) {
+    const prepared = paths.jobFile(projectId, id, 'overseas-base.mp4')
+    await prepareOverseasMedia(tools, overseas, proposed.source.durationSec, source, prepared, dependencies.soundDirectory, narration!, native, plan.sfx !== false)
+    source = prepared
+  }
+  const cuts = !overseas && video && plan.jumpcut && plan.jumpcut !== 'none'
     ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), video.fps)
     : []
   if (plan.source.kind !== 'analysis' && plan.source.kind !== 'overseas') await createGraphicBase(tools, plan.source, source, native)
   const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx, dependencies.openEyeWindow)
   const panels = await prepareVideoPanels(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal)
   return {
-    setup: { plan, transcript, track }, stills, source, mask: hasMask ? media?.maskFile : undefined, duration, cuts, panels,
+    setup: { plan, transcript: overseas ? undefined : transcript, track: overseas ? undefined : track }, stills, source, mask: !overseas && hasMask ? media?.maskFile : undefined, duration, cuts, panels,
     gradeFilters: await buildGradeFilters(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal, ctx.jobDir, track, width),
     soundDirectory: dependencies.soundDirectory, importedSoundDirectory: join(dependencies.sceneDirectory, '_sfx', 'reelycut'),
-    cues: collectSoundCues(plan, dependencies.catalog, duration, transcript),
+    cues: overseas ? [] : collectSoundCues(plan, dependencies.catalog, duration, transcript),
   }
 }
 

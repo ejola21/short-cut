@@ -147,7 +147,11 @@ app.whenReady().then(async () => {
     const overlays = compositor.catalog.scenes.filter(({ kind, category }) => kind === 'overlay' && category !== 'motion')
     const fullFrame = new Set(['fx.dot-reveal', 'fx.face-lock', 'fx.film-frame', 'fx.flash', 'fx.freeze', 'fx.light-leak',
       'fx.spotlight', 'fx.tunnel', 'fx.vhs-frame', 'fx.wipe-handle', 'prop.broll-split', 'title.headline-card',
-      'ui.delete-glitch', 'ui.profile-grid', 'ui.reel-frame'])
+      'ui.delete-glitch', 'ui.profile-grid', 'ui.reel-frame',
+      // AD-92: these four scenes include the frame/title band and bottom credit.
+      // Their dialogue/narration/emphasis are internal elements, not separate scenes.
+      // Do not exempt future overseas caption scenes by prefix.
+      'overseas.daesa', 'overseas.banung', 'overseas.haeseol', 'overseas.haeseol-daesa'])
     const stillSample = '/scenes/_media/photos/001.jpg'
     assert.ok(overlays.length)
     async function capture(scene, time, checkBounds = false, bitmapOnly = false,

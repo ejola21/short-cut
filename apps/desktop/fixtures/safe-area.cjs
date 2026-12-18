@@ -8,6 +8,7 @@ const { validatePlan } = require('../src/main/engine/render/validate-plan.ts')
 const { frameHeads, resolveLayouts } = require('../src/main/engine/render/layout.ts')
 const { artwork, inspectMotionOverlap } = require('./motion-overlap.cjs')
 const { generatedMotionText } = require('../../../packages/scenes/_kit/motion-safe.mjs')
+const { frameIds: overseasFrames, overseasLimits, auditOverseasPlan, auditTimes: overseasTimes } = require('./overseas-safe-area.cjs')
 const { applySet } = require('../../../packages/scenes/_sets/apply.mjs')
 
 const [profile, report] = process.argv.slice(2)
@@ -67,6 +68,7 @@ function inspect(dense) {
       const parent = node.parentElement
       if (!node.data.trim() || !parent || parent.closest('style,script') ||
           !parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+      const overseas = parent.closest('[data-overseas-part]')
       const slot = parent.closest('[data-slot],[data-card-text],[data-motion-text]')
       const clips = []
       for (let ancestor = parent; ancestor; ancestor = ancestor.parentElement) {
@@ -83,7 +85,9 @@ function inspect(dense) {
           if (y) { top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom) }
         }
         if (right - left < 1 || bottom - top < 1) continue
-        found.push({ asset: host.dataset.auditAsset, slot: slot?.dataset.slot ?? (slot ? 'editable' : ''),
+        found.push({ asset: host.dataset.auditAsset, overseasPart: overseas?.dataset.overseasPart,
+          overseasTextHeight: overseas?.offsetHeight, overseasScale: Number(overseas?.dataset.overseasScale),
+          overseasBoxed: overseas?.dataset.overseasBoxed === 'true', overseasEntering: overseas?.dataset.overseasEntering === 'true', slot: slot?.dataset.slot ?? (slot ? 'editable' : ''),
           owner: parent.closest('[id]')?.id ?? parent.className.baseVal ?? parent.className,
           text: node.data.trim(), left, top, right, bottom })
       }
@@ -166,6 +170,8 @@ async function audit(size, card, results, extra) {
     if (overlapMode) await evaluate(`globalThis.inspectOverlapForTest = (${inspectMotionOverlap}); void 0`)
     const byId = new Map(browser.catalog.scenes.map((scene) => [scene.id, scene]))
     async function render(scene, label, plan, variant, setContext) {
+      plan = auditOverseasPlan(plan, variant)
+      const hasOverseas = plan.items.some(({ sceneId }) => overseasFrames.has(sceneId))
       const setup = await browser.setup({ ...plan, output: size }, setContext?.transcript, setContext?.track)
       assert.deepEqual(setup.warnings, [], label)
       if (setContext) {
@@ -193,6 +199,7 @@ async function audit(size, card, results, extra) {
       const times = setContext?.times ?? (card ? [0, 0.5] : motion && dense
         ? Array.from({ length: Math.ceil((end - start) * 30) }, (_, index) => start + index / 30)
         : motion ? [start + (end - start) / 4, (start + end) / 2, last] : [(start + end) / 2, last])
+      if (hasOverseas) times.push(...overseasTimes.filter((t) => t >= start && t < end && !times.includes(t)))
       const collisions = new Map()
       if (overlapMode) {
         const samples = overlapMode.endsWith('dense')
@@ -227,7 +234,8 @@ async function audit(size, card, results, extra) {
           const limits = card ? { top: 0, right: size.width, bottom: size.height * .92 }
             : { top: size.height * .08, right: size.width * .88, bottom: size.height * .8 }
           for (const box of boxes) {
-            if (box.top >= limits.top - 1 && box.bottom <= limits.bottom + 1 && box.right <= limits.right + 1) continue
+            const allowed = card ? limits : overseasLimits({ ...box, asset: box.asset ?? scene?.id }, size, limits)
+            if (box.top >= allowed.top - 1 && box.bottom <= allowed.bottom + 1 && box.right <= allowed.right + 1) continue
             const key = (box.asset ?? '') + '/' + box.slot + '/' + box.owner + '/' + box.text
             const prior = byOwner.get(key)
             if (prior) {
@@ -300,7 +308,9 @@ async function audit(size, card, results, extra) {
       }
       if (!motionOnly) {
         const { sets, scenes } = browser.catalog
-        assert.equal(sets.length, 23)
+        assert.equal(sets.length, 27)
+        assert.equal(sets.filter(({ id }) => /^S\d+$/u.test(id)).length, 23)
+        assert.equal(sets.filter(({ items }) => items.some(({ sceneId }) => overseasFrames.has(sceneId))).length, 4)
         const fps = 30
         const durationSec = 10
         const base = { schemaVersion: 1, kind: 'reel', seed: 42, sfx: false,
@@ -370,5 +380,5 @@ app.whenReady().then(async () => {
       .map(({ asset, slot, owner, text, time }) => `${label} ${asset ?? ''} ${variant} ${time.toFixed(2)}s ${slot || owner} ${text}`))
   assert.equal(failures.length, 0, failures.slice(0, 60).join('\n'))
   console.log(JSON.stringify({ renders: results.length, motion: results.filter(({ label }) => /^M\d+$/u.test(label)).length,
-    sets: results.filter(({ label }) => /^S\d+$/u.test(label)).length / 2 }))
+    sets: results.filter(({ label }) => /^(?:S\d+|overseas-(?:daesa|banung|haeseol|haeseol-daesa))$/u.test(label)).length / 2 }))
 }).then(() => app.exit(0), (error) => { console.error(error); app.exit(1) })

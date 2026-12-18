@@ -153,6 +153,7 @@ export function shortlist(catalog: SceneCatalog, beats: BeatLine[], input: Compo
       !(id === 'S11' && legacyId === 'R66' && !numbers.length)).map((entry) =>
       id === 'S21' && entry.legacyId === 'R95' ? { ...entry, legacyId: 'R13' } : entry) }
     const resolved = adjusted.items.map(({ legacyId: ref }) => {
+      if (!ref) return
       const draft = metadata.get(ref)
       if (draft?.tier === 'excluded' && ['R95', 'R16', 'R42', 'R107'].includes(ref)) return
       return resolve(draft && draft.tier !== 'excluded' ? draft :

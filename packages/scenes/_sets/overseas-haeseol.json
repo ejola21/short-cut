@@ -1,0 +1,24 @@
+{
+  "id": "overseas-haeseol",
+  "name": "해설",
+  "description": "해외 영상 한국어 꾸밈",
+  "baseDurationSec": 10,
+  "items": [
+    {
+      "sceneId": "overseas.haeseol",
+      "start": 0,
+      "end": 10,
+      "params": {
+        "titleBand": [
+          "해외 영상 이야기",
+          "한국어로 만나요"
+        ],
+        "titleSec": 10,
+        "events": [],
+        "credit": "출처: 바코드랩 · CC BY",
+        "layout": "square",
+        "boxAll": false
+      }
+    }
+  ]
+}

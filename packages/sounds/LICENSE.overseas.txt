@@ -1,0 +1,27 @@
+barcode-overseas-shorts/assets: 바코드랩 코드·자원 사용 승인 (AGENTS.md, 2026-12-18).
+hon_bgm_1~3: 바코드랩 제작 연주곡. 나머지 효과음도 승인된 스킬 자원 그대로 계승.
+원본과 변환본 SHA-256: sources.json.
+k_dung / k_ppyong / k_ting: Kenney Interface Sounds 1.0, CC0. 원본 고지:
+	
+
+	Interface Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 11-02-2020
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
