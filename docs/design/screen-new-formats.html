@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쇼트컷 새 만들기 2종 — 화면 시안</title>
+<style>
+@font-face{font-family:Pretendard;src:url("../../packages/scenes/_fonts/pretendard/Pretendard-Regular.otf") format("opentype")}
+@font-face{font-family:Pretendard;src:url("../../packages/scenes/_fonts/pretendard/Pretendard-Bold.otf") format("opentype");font-weight:700}
+:root{font-family:Pretendard,system-ui,sans-serif;color:#161f2d;background:#e9edf2;--paper:#fff;--ink:#161f2d;--muted:#506175;--line:#d5dce6;--accent:#184a9e;--tint:#eaf1ff;--ok:#1d6b45;--okbg:#e7f5ee;--warn:#8a5a00;--warnbg:#fff6df;--error:#922828;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}
+h1{font-size:2rem;line-height:1.15;letter-spacing:-.04em;margin-bottom:.4rem}h2{font-size:1.2rem;margin-bottom:.5rem}
+button,input,textarea,select{font:inherit}
+button{white-space:nowrap;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .9rem;font-weight:700;min-height:40px}
+button.primary,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.doc{max-width:1180px;margin:auto;padding:2rem 1.2rem 5rem}
+.doc>header{margin-bottom:1.5rem}.doc>header p{color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 2rem}.toc a{background:#fff;border:1px solid var(--line);border-radius:2rem;padding:.3rem .8rem;color:var(--accent);text-decoration:none;font-weight:700;font-size:.9rem}
+.flow-title{margin:3rem 0 1rem;font-size:1.5rem}
+.win{background:#f6f7f9;border:1px solid #c9d1dc;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px #15223822;margin-bottom:1.2rem}
+.win>.bar{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem;background:#dfe4ea;font-size:.8rem;color:var(--muted)}
+.dot{width:11px;height:11px;border-radius:50%;background:#f25f57}.dot+.dot{background:#f9be2f}.dot+.dot+.dot{background:#2bc840}
+.app-head{background:#fff;border-bottom:1px solid var(--line)}.app-head nav{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.4rem}
+.brand{font-size:1.15rem;color:var(--accent);font-weight:700}
+.app{padding:1.6rem 1.6rem 2rem;display:grid;gap:1rem}
+.steps{display:flex;gap:.4rem;list-style:none;padding:0;margin:0 0 .6rem;flex-wrap:wrap}
+.steps li{padding:.4rem .6rem;background:#fff;border:1px solid var(--line);border-radius:.55rem;color:var(--muted);font-size:.92rem}
+.steps li.on{background:var(--tint);font-weight:700;color:var(--accent);border-color:var(--accent)}
+.steps li.done{color:var(--ink)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:1.1rem}
+.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.stack{display:grid;gap:.8rem}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.tile{text-align:left;padding:1.2rem;display:grid;gap:.3rem;position:relative}.tile strong{font-size:1.3rem}
+.new{position:absolute;top:.7rem;right:.7rem;background:#ffe14d;color:#3a2c00;border-radius:1rem;font-size:.72rem;padding:.1rem .5rem}
+.muted,small{color:var(--muted)}
+label{display:grid;gap:.3rem;font-weight:700}
+input,select,textarea{width:100%;min-height:40px;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.55rem;background:#fff;font-weight:400}
+.big-q{font-size:1.35rem;font-weight:700}
+.cards{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.card{padding:.45rem;display:grid;gap:.35rem;text-align:left;font-weight:700}
+.card .ph{aspect-ratio:9/12;border-radius:.4rem;background:#c9d6e8 center/cover;display:grid;place-items:center;color:#506175;font-size:.8rem}
+.card[aria-pressed=true]{outline:3px solid var(--accent);background:var(--tint);color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:.6rem;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:.82rem}
+td input{min-height:34px;padding:.3rem .45rem}
+.tag{display:inline-block;border-radius:.4rem;padding:.05rem .45rem;font-size:.78rem;font-weight:700}
+.t-narr{background:var(--tint);color:var(--accent)}.t-line{background:#f1e8ff;color:#5b2aa0}.t-center{background:#fff1d6;color:#7a4b00}.t-rev{background:#ffe3e3;color:#922828}
+.ok{background:var(--okbg);border:1px solid #b8e0c9;color:var(--ok);border-radius:.7rem;padding:.7rem .9rem}
+.warn{background:var(--warnbg);border:1px solid #f0d48a;color:var(--warn);border-radius:.7rem;padding:.7rem .9rem}
+.lock{background:#fff4f3;border:1px solid #f1c4c0;color:var(--error);border-radius:.7rem;padding:.7rem .9rem}
+.drop{border:2px dashed var(--line);border-radius:.9rem;padding:1.4rem;text-align:center;background:#fff}
+.filmstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.filmstrip figure{margin:0}.filmstrip img{width:100%;border-radius:.4rem;display:block}.filmstrip figcaption{font-size:.78rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:1rem;align-items:start}
+.phone{width:100%;aspect-ratio:9/16;border-radius:.8rem;background:#000 center/cover;position:relative}
+.play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:2.4rem;text-shadow:0 2px 8px #0008}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}.checks li{display:flex;gap:.5rem;align-items:baseline}
+.checks .y{color:var(--ok);font-weight:700}.checks .n{color:var(--warn);font-weight:700}
+pre.caption{white-space:pre-wrap;background:#f6f7f9;border:1px solid var(--line);border-radius:.6rem;padding:.8rem;margin:0;font-family:inherit;font-size:.93rem}
+.tpl{display:grid;gap:.6rem;grid-template-columns:repeat(4,1fr)}
+.tpl button{display:grid;gap:.35rem;text-align:left;padding:.6rem;align-content:start}.tpl button[aria-pressed=true] small{color:#dbe6ff}.rec{z-index:2}
+.mini{aspect-ratio:9/16;border-radius:.4rem;background:#11161f;position:relative;overflow:hidden}
+.mini .band{position:absolute;left:0;right:0;top:0;height:22%;background:#000;color:#fff;font-size:.6rem;display:grid;place-items:center;text-align:center}
+.mini .vid{position:absolute;left:0;right:0;background:#4a6a8f center/cover}
+.mini .sub{position:absolute;left:8%;right:8%;bottom:14%;background:#ffe14d;color:#000;font-size:.55rem;text-align:center;border-radius:.2rem}
+.rec{position:absolute;top:.5rem;left:.5rem;background:#ffe14d;color:#3a2c00;border-radius:1rem;font-size:.7rem;padding:0 .45rem}
+.note{font-size:.85rem;color:var(--muted);margin:-.4rem 0 1.4rem .2rem}
+.voice{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem;align-items:center;padding:.6rem;border:1px solid var(--line);border-radius:.6rem;background:#fff}
+.voice[aria-pressed=true]{outline:3px solid var(--accent);background:var(--tint)}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}.chips button{min-height:32px;padding:.2rem .7rem;border-radius:2rem;font-size:.88rem}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line)}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted)}.tabs button[aria-pressed=true]{background:none;color:var(--accent);border-bottom-color:var(--accent)}
+.results{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.res{background:#fff;border:1px solid var(--line);border-radius:.7rem;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.res .th{aspect-ratio:9/16;background:#2a3445 center/cover;position:relative;display:grid;place-items:center;color:#9fb0c6;font-size:.8rem}
+.res .len{position:absolute;right:.4rem;bottom:.4rem;background:#000c;color:#fff;font-size:.72rem;border-radius:.3rem;padding:0 .35rem}
+.res .lic{position:absolute;left:.4rem;top:.4rem;background:var(--okbg);color:var(--ok);font-size:.7rem;font-weight:700;border-radius:.3rem;padding:0 .4rem}
+.res .used{position:absolute;right:.4rem;top:.4rem;background:#fff;color:var(--muted);font-size:.7rem;font-weight:700;border-radius:.3rem;padding:0 .4rem}
+.res .meta{padding:.55rem .6rem .7rem;display:flex;flex-direction:column;gap:.2rem}.res .meta strong{font-size:.9rem;line-height:1.3}.res .meta small{font-size:.78rem}
+.res .meta button{margin-top:auto;min-height:34px;padding:.3rem .6rem}
+.hot{color:#b4361f;font-weight:700}
+.topics{display:grid;gap:.5rem}
+.topic{display:grid;gap:.15rem;text-align:left;font-weight:400;white-space:normal}.topic strong{font-size:1rem}
+.topic[aria-pressed=true]{background:var(--tint);color:var(--ink);outline:2px solid var(--accent)}.topic[aria-pressed=true] small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="doc">
+<header>
+  <h1>쇼트컷 새 만들기 2종 — 화면 시안</h1>
+  <p>‘만약에’ 3D 릴스(4단계)와 해외 쇼츠 한국어판(5단계). 앱의 실제 색·글꼴·버튼 모양을 그대로 썼다. 그림은 이번에 실제로 만든 두 영상의 장면이다. 설계: <code>_bmad-output/arch-epic-e10-e11-new-formats/</code></p>
+  <nav class="toc">
+    <a href="#home">첫 화면</a><a href="#w1">3D ① 주제</a><a href="#w2">3D ② 이야기 확인</a><a href="#w3">3D ③ 미리보기</a><a href="#w4">3D ④ 완성</a>
+    <a href="#o0">해외 ① 원본 찾기</a><a href="#o1">해외 ① 링크 확인</a><a href="#o2">해외 ② 꾸밈</a><a href="#o3">해외 ③ 대본 확인</a><a href="#o4">해외 ④ 미리보기</a><a href="#o5">해외 ⑤ 완성</a><a href="#set">설정 · 해설 음성 · 찾기 키</a>
+  </nav>
+</header>
+
+<!-- 첫 화면 -->
+<div class="win" id="home"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;쇼트컷</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <h1>무엇을 만들까요?</h1><p class="muted">말하는 영상, 장면, 카드에서 릴스를 만들어요.</p>
+  <div class="grid">
+    <button class="tile"><strong>릴스 만들기</strong><small>말하는 영상에서 짧은 릴스를 만들어요.</small></button>
+    <button class="tile"><strong>영상 없이 만들기</strong><small>움직이는 장면을 골라 글자를 바꾸고 릴스로 만들어요.</small></button>
+    <button class="tile"><strong>카드뉴스 만들기</strong><small>표현과 예문을 저장하기 좋은 카드로 정리해요.</small></button>
+    <button class="tile"><span class="new">새 기능</span><strong>만약에 3D 릴스</strong><small>“만약 ~라면?” 한 줄로 내 눈높이 3D 이야기 영상을 만들어요.</small></button>
+    <button class="tile"><span class="new">새 기능</span><strong>해외 쇼츠 한국어판</strong><small>재사용이 허용된 해외 쇼츠에 한국어 자막과 해설을 붙여요.</small></button>
+  </div>
+</div></div>
+<p class="note">기존 타일 3개 뒤에 2개를 더한다. 최근에 만든 것 목록은 그대로다.</p>
+
+<h2 class="flow-title">① 만약에 3D 릴스</h2>
+
+<div class="win" id="w1"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;만약에 3D 릴스 — 주제</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="on">주제</li><li>이야기 확인</li><li>미리보기</li><li>완성</li></ol>
+  <h1>어떤 ‘만약에’를 보여 줄까요?</h1>
+  <div class="panel stack">
+    <label>질문 <div class="row" style="flex-wrap:nowrap"><input class="big-q" value="만약 외계인 침공 후 서울에 나만 남았다면?"><button>주제 추천받기</button></div></label>
+    <small>한 번에 이해되는 가정이 좋아요. 막막하면 ‘주제 추천받기’를 누르세요.</small>
+    <div class="topics">
+      <button class="topic" aria-pressed="true"><strong>만약 외계인 침공 후 서울에 나만 남았다면?</strong><small>광화문광장 · 숫자판: 서울에 남은 사람 · 반전: 하늘에 뜬 글자</small></button>
+      <button class="topic"><strong>만약 내가 탄 2호선이 철교 위에서 멈춘다면?</strong><small>지하철 · 숫자판: 멈춘 시간 · 반전: 창밖 불빛이 꺼짐</small></button>
+      <button class="topic"><strong>만약 지하 편의점에 일주일 갇힌다면?</strong><small>지하 편의점 · 숫자판: 남은 물·식량 · 반전: 위층 발소리</small></button>
+      <button class="topic"><strong>만약 회사 12층에서 나만 시간이 멈추지 않는다면?</strong><small>사무실 · 숫자판: 멈춘 지 지난 시간 · 반전: 시계가 거꾸로</small></button>
+      <button class="topic"><strong>만약 청계천 물이 하룻밤에 다 사라진다면?</strong><small>청계천 · 숫자판: 마른 길이(km) · 반전: 바닥에 드러난 문</small></button>
+    </div>
+    <div class="row"><button>다른 주제 5개</button><small>고르면 질문·장소·숫자판이 채워져요. 고쳐 써도 돼요.</small></div>
+  </div>
+  <div class="panel stack"><h2>장소</h2>
+    <div class="cards">
+      <button class="card" aria-pressed="true"><span class="ph" style="background-image:url(new-formats/w1.jpg)"></span>광화문광장</button>
+      <button class="card"><span class="ph" style="background-image:url(new-formats/w2.jpg)"></span>세종대로</button>
+      <button class="card"><span class="ph">지하 편의점</span>지하 편의점</button>
+      <button class="card"><span class="ph">12층 사무실</span>사무실</button>
+      <button class="card"><span class="ph" style="background-image:url(new-formats/w3.jpg)"></span>청계천</button>
+      <button class="card"><span class="ph">지하철 2호선</span>지하철</button>
+    </div>
+    <small>첫 장소를 고르면 이야기에 맞게 나머지 장소를 AI가 이어 붙여요. 최대 5곳.</small>
+  </div>
+  <div class="grid">
+    <div class="panel stack"><h2>길이</h2><div class="seg"><button>45초</button><button aria-pressed="true">60초</button><button>75초</button></div></div>
+    <div class="panel stack"><h2>왼쪽 위 숫자판</h2>
+      <select><option>서울에 남은 사람 수 (AI 추천)</option><option>지난 시간</option><option>남은 물·식량</option><option>직접 쓰기…</option></select>
+      <small>처음 값은 실제 통계로 시작해요. 출처는 완성 단계에 표시돼요.</small></div>
+  </div>
+  <div class="row"><button>처음으로</button><button class="primary">이야기 만들기</button><small>AI가 30초쯤 걸려요</small></div>
+</div></div>
+
+<div class="win" id="w2"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;만약에 3D 릴스 — 이야기 확인</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">주제</li><li class="on">이야기 확인</li><li>미리보기</li><li>완성</li></ol>
+  <h1>이야기를 확인해 주세요.</h1>
+  <p class="muted">글자를 바로 고칠 수 있어요. 시간과 장소는 그대로 두면 AI가 맞춘 대로 나와요.</p>
+  <div class="panel">
+    <table>
+      <thead><tr><th style="width:4.5rem">시간</th><th style="width:8rem">장소</th><th>자막</th><th style="width:9rem">숫자판</th></tr></thead>
+      <tbody>
+        <tr><td>0:00</td><td>광화문광장</td><td><input value="만약 외계인 침공 후 서울에 나만 남았다면?"> <span class="tag t-center">제목</span></td><td>9,281,625명</td></tr>
+        <tr><td>0:04</td><td>광화문광장</td><td><input value="오후 3시, 휴대폰에 재난 문자가 옵니다."></td><td>9,281,625명</td></tr>
+        <tr><td>0:11</td><td>세종대로</td><td><input value="빛이 지나갈 때마다 버스 뒤에 숨습니다."> <span class="tag t-center">3시간 뒤</span></td><td>164,049명</td></tr>
+        <tr><td>0:21</td><td>지하 편의점</td><td><input value="생수 유통기한은 6개월. 계산은 아무도 안 합니다."></td><td>2,310명</td></tr>
+        <tr><td>0:32</td><td>사무실</td><td><input value="12층 라디오에서는 잡음만 나옵니다."></td><td>12명</td></tr>
+        <tr><td>0:42</td><td>청계천</td><td><input value="복원 구간 5.84km, 이제 나 혼자 걷습니다."> <span class="tag t-center">6개월 뒤</span></td><td>1명</td></tr>
+        <tr><td>0:48</td><td>—</td><td class="muted">소리 비움 2초</td><td></td></tr>
+        <tr><td>0:50</td><td>광화문광장</td><td><input value="실제로는 1974년, 인류가 먼저 우주로 그림을 보냈습니다."> <span class="tag t-rev">반전</span></td><td>1명</td></tr>
+        <tr><td>0:57</td><td>광화문광장</td><td><input value="답장을 보낼까요, 계속 숨을까요?"> <span class="tag t-center">마지막 질문</span></td><td>1명</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ok">숫자 3개 출처 확인됨 · 서울 인구 9,281,625명(행안부 2026-08) · 생수 유통기한 6개월(먹는물관리법) · 청계천 5.84km(서울시설공단)</div>
+  <div class="row"><button>뒤로</button><button>다시 만들기</button><button class="primary">미리보기</button></div>
+</div></div>
+
+<div class="win" id="w3"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;만약에 3D 릴스 — 미리보기</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">주제</li><li class="done">이야기 확인</li><li class="on">미리보기</li><li>완성</li></ol>
+  <h1>이대로 만들까요?</h1>
+  <div class="two">
+    <div class="phone" style="background-image:url(new-formats/w1.jpg)"><span class="play">▶</span></div>
+    <div class="stack">
+      <div class="panel stack"><h2>장면 모아보기</h2>
+        <div class="filmstrip">
+          <figure><img src="new-formats/w1.jpg" alt=""><figcaption>0:01 광화문광장</figcaption></figure>
+          <figure><img src="new-formats/w2.jpg" alt=""><figcaption>0:18 세종대로</figcaption></figure>
+          <figure><img src="new-formats/w3.jpg" alt=""><figcaption>0:42 청계천</figcaption></figure>
+          <figure><img src="new-formats/w4.jpg" alt=""><figcaption>0:55 반전</figcaption></figure>
+        </div><small>장면을 누르면 그 자막으로 바로 가서 고칠 수 있어요.</small></div>
+      <div class="panel stack"><h2>자동 점검</h2>
+        <ul class="checks">
+          <li><span class="y">✓</span>첫 1초 안에 질문이 보여요</li>
+          <li><span class="y">✓</span>자막과 배경 명암 차이 충분</li>
+          <li><span class="y">✓</span>숫자판이 장면마다 바뀌어요</li>
+          <li><span class="y">✓</span>반전 전 2초 동안 소리를 비웠어요</li>
+          <li><span class="y">✓</span>음량 −14.1 LUFS · 최대 −1.3 dB</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="row"><button>뒤로</button><button class="primary">완성 만들기</button><small>1분 영상은 약 35초 걸려요</small></div>
+</div></div>
+
+<div class="win" id="w4"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;만약에 3D 릴스 — 완성</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">주제</li><li class="done">이야기 확인</li><li class="done">미리보기</li><li class="on">완성</li></ol>
+  <h1>다 만들었어요.</h1>
+  <div class="two">
+    <div class="phone" style="background-image:url(new-formats/w4.jpg)"><span class="play">▶</span></div>
+    <div class="stack">
+      <div class="panel stack"><h2>올릴 글</h2>
+<pre class="caption">1년 만에 하늘에 그림이 떴습니다. 답장을 보내실 건가요, 계속 숨어 계실 건가요? 댓글로 골라 주세요.
+#만약에 #3D시뮬레이션 #외계인</pre>
+        <div class="row"><button class="primary">글 복사</button><small>질문으로 끝내면 댓글이 늘어요.</small></div></div>
+      <div class="panel stack"><h2>숫자 출처</h2><small>서울 인구 9,281,625명 — 행정안전부 주민등록 인구통계(2026-08) 외 2건</small></div>
+      <div class="row"><button>폴더 열기</button><button>같은 형식으로 다음 편</button><button>처음으로</button></div>
+    </div>
+  </div>
+</div></div>
+
+<h2 class="flow-title">② 해외 쇼츠 한국어판</h2>
+
+<div class="win" id="o0"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;해외 쇼츠 한국어판 — 원본 찾기</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="on">원본</li><li>꾸밈</li><li>대본 확인</li><li>미리보기</li><li>완성</li></ol>
+  <h1>재사용해도 되는 해외 쇼츠를 찾아요.</h1>
+  <div class="tabs"><button aria-pressed="true">찾기</button><button>링크 넣기</button></div>
+  <div class="panel stack">
+    <div class="row" style="flex-wrap:nowrap"><input value="dog prank" aria-label="검색어"><button class="primary" style="white-space:nowrap">찾기</button></div>
+    <div class="chips"><button aria-pressed="true">동물</button><button>장난</button><button>요리</button><button>과학 실험</button><button>스포츠</button><button>여행</button><button>일본</button></div>
+    <div class="row"><div class="seg"><button aria-pressed="true">터진 순</button><button>최신 순</button></div>
+      <select style="width:auto"><option>조회수 100만 이상</option><option selected>조회수 300만 이상</option><option>제한 없음</option></select>
+      <small>재사용 허용(CC BY) · 1분 이하 영상만 보여요</small></div>
+  </div>
+  <div class="results">
+      <div class="res"><div class="th" style="background-image:url(new-formats/raw.jpg)"><span class="lic">CC BY</span><span class="len">0:30</span></div>
+        <div class="meta"><strong>Macho &amp; Nacho prank their owner</strong><small>@squiggoverse</small><small class="hot">조회수 1,240만 · 터짐</small><button class="primary">이 영상으로 만들기</button></div></div>
+      <div class="res"><div class="th">썸네일<span class="lic">CC BY</span><span class="len">0:22</span></div>
+        <div class="meta"><strong>Cat steals the whole pizza</strong><small>@pawsdaily</small><small class="hot">조회수 820만 · 터짐</small><button class="primary">이 영상으로 만들기</button></div></div>
+      <div class="res"><div class="th">썸네일<span class="lic">CC BY</span><span class="len">0:41</span></div>
+        <div class="meta"><strong>Husky argues about bath time</strong><small>@northpups</small><small class="hot">조회수 510만 · 터짐</small><button class="primary">이 영상으로 만들기</button></div></div>
+      <div class="res"><div class="th">썸네일<span class="lic">CC BY</span><span class="used">이미 씀</span><span class="len">0:18</span></div>
+        <div class="meta"><strong>Parrot orders food in English</strong><small>@birdbrain</small><small>조회수 330만</small><button>이 영상으로 만들기</button></div></div>
+
+  </div>
+  <div class="row"><button>결과 더 보기</button><small>영상은 내려받지 않아요. 고르면 링크가 채워지고 재사용 허용을 한 번 더 확인해요.</small></div>
+  <details class="panel"><summary><strong>유튜브 검색 키가 없으면?</strong></summary>
+    <div class="stack" style="margin-top:.6rem">
+      <div class="warn">설정에 유튜브 검색 키를 넣으면 앱 안에서 찾을 수 있어요. 키가 없으면 아래 버튼으로 유튜브를 ‘재사용 허용’ 거름망이 켜진 채로 열어 드려요.</div>
+      <div class="row"><button>유튜브에서 직접 찾기</button><button>설정 열기</button></div>
+    </div></details>
+</div></div>
+<p class="note">‘원본’ 단계의 첫 탭. 고른 영상은 ‘링크 넣기’ 탭으로 넘어가 링크 확인(아래)부터 이어진다. ‘이미 씀’은 권리기록에 있는 영상이다.</p>
+
+<div class="win" id="o1"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;해외 쇼츠 한국어판 — 원본</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="on">원본</li><li>꾸밈</li><li>대본 확인</li><li>미리보기</li><li>완성</li></ol>
+  <h1>원본 영상을 알려 주세요.</h1>
+  <div class="tabs"><button>찾기</button><button aria-pressed="true">링크 넣기</button></div>
+  <div class="panel stack">
+    <label>원본 링크<div class="row" style="flex-wrap:nowrap"><input value="https://www.youtube.com/watch?v=l75qs341tWw"><button>확인</button></div></label>
+    <div class="ok"><strong>재사용 허용(CC BY) 확인됨</strong> · 원작자 @squiggoverse · “Macho & Nacho prank their owner” · 30초</div>
+  </div>
+  <div class="panel stack"><h2>영상 파일</h2>
+    <div class="drop"><strong>macho-nacho.mp4</strong><br><small>30.2초 · 링크 정보와 길이가 같아요</small></div>
+  </div>
+  <div class="warn">원본에 배경음악이 깔려 있으면 저작권 표시가 뜰 수 있어요. 그럴 땐 다음 단계에서 배경음악을 끄세요.</div>
+  <details class="panel"><summary><strong>재사용 허용이 아니면?</strong></summary>
+    <div class="stack" style="margin-top:.6rem">
+      <div class="lock">이 영상은 재사용이 허용되지 않아 만들 수 없어요. (표준 유튜브 라이선스)</div>
+      <label class="row" style="display:flex;font-weight:400"><input type="checkbox" style="width:auto;min-height:0"> 직접 찍었거나 원작자에게 허락받은 영상이에요</label>
+      <input placeholder="근거 한 줄 (예: 2026-12-18 원작자 메일로 허락)">
+    </div></details>
+  <div class="row"><button>처음으로</button><button class="primary">다음</button></div>
+</div></div>
+
+<div class="win" id="o2"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;해외 쇼츠 한국어판 — 꾸밈</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">원본</li><li class="on">꾸밈</li><li>대본 확인</li><li>미리보기</li><li>완성</li></ol>
+  <h1>어떻게 꾸밀까요?</h1>
+  <p class="muted">말이 거의 없는 영상이라 <strong>해설</strong>을 추천해요.</p>
+  <div class="tpl">
+    <button><span class="mini"><span class="vid" style="top:0;bottom:0;background-image:url(new-formats/raw.jpg)"></span><span class="sub">“거기 서!”</span></span>대사<small>대화와 표정으로 전달. 화자마다 자막 색.</small></button>
+    <button><span class="mini"><span class="band">해외 반응 제목</span><span class="vid" style="top:30%;height:45%;background-image:url(new-formats/raw.jpg)"></span><span class="sub">반응 자막</span></span>해외 반응<small>배경을 먼저 설명. 가운데 정사각 영상.</small></button>
+    <button aria-pressed="true"><span class="mini"><span class="rec">추천</span><span class="band">강아지와 염소 때문에<br>얼굴이 망가진 주인</span><span class="vid" style="top:22%;height:70%;background-image:url(new-formats/raw.jpg)"></span><span class="sub">한국어 해설 자막</span></span>해설<small>한국어 해설이 이야기를 끌어요.</small></button>
+    <button><span class="mini"><span class="band">제목 띠</span><span class="vid" style="top:22%;height:70%;background-image:url(new-formats/raw.jpg)"></span><span class="sub">해설 + 원어 대사</span></span>해설 + 대사<small>중요한 한마디는 원어 그대로.</small></button>
+  </div>
+  <div class="grid">
+    <div class="panel stack"><h2>해설 목소리</h2>
+      <div class="voice" aria-pressed="true"><span>🔊</span><span><strong>유나</strong> <small>· 컴퓨터 내장 · 무료</small></span><button>듣기</button></div>
+      <div class="voice"><span>🔊</span><span><strong>링신(여)</strong> <small>· 알리바바</small></span><button>듣기</button></div>
+      <div class="voice"><span>🔊</span><span><strong>루펑(남)</strong> <small>· 알리바바</small></span><button>듣기</button></div>
+      <small>알리바바 목소리는 설정에서 키를 넣으면 쓸 수 있어요.</small></div>
+    <div class="panel stack"><h2>소리</h2>
+      <label>배경음악<select><option>잔잔한 1 (작게)</option><option>밝은 2</option><option>경쾌한 3</option><option>끄기 — 원본에 음악이 있을 때</option></select></label>
+      <label class="row" style="display:flex;font-weight:400"><input type="checkbox" checked style="width:auto;min-height:0"> 강조 순간에 효과음</label></div>
+  </div>
+  <div class="row"><button>뒤로</button><button class="primary">대본 만들기</button><small>받아쓰기와 번역에 1분쯤 걸려요</small></div>
+</div></div>
+
+<div class="win" id="o3"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;해외 쇼츠 한국어판 — 대본 확인</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">원본</li><li class="done">꾸밈</li><li class="on">대본 확인</li><li>미리보기</li><li>완성</li></ol>
+  <h1>대본을 확인해 주세요.</h1>
+  <div class="panel stack"><h2>위 제목 띠</h2><div class="grid"><input value="강아지와 염소 때문에"><input value="얼굴이 망가진 주인"></div></div>
+  <div class="panel">
+    <table>
+      <thead><tr><th style="width:4.5rem">시간</th><th style="width:6rem">종류</th><th style="width:30%">원문</th><th>한국어</th><th style="width:4rem">길이</th></tr></thead>
+      <tbody>
+        <tr><td>0:00.4</td><td><span class="tag t-narr">해설</span></td><td class="muted">—</td><td><input value="낮잠 자던 주인이, 강아지와 염소 때문에, 얼굴이 엉망이 됐다고 합니다"></td><td>5.2초</td></tr>
+        <tr><td>0:04.8</td><td><span class="tag t-narr">해설</span></td><td class="muted">—</td><td><input value="먼저 셰퍼드 마초가, 빨강 파랑 노랑, 물감 통을 물고 와서는"></td><td>4.0초</td></tr>
+        <tr><td>0:08.9</td><td><span class="tag t-narr">해설</span></td><td class="muted">—</td><td><input value="잠든 주인의 손바닥에, 물감을 몽땅 부었습니다"></td><td>3.1초</td></tr>
+        <tr><td>0:12.0</td><td><span class="tag t-narr">해설</span></td><td class="muted">—</td><td><input value="그러자 이번엔, 아기 염소 나초가, 깃털을 물고 다가옵니다"></td><td>4.3초</td></tr>
+        <tr><td>0:23.0</td><td><span class="tag t-narr">해설</span></td><td class="muted">—</td><td><input value="그 결과, 얼굴이 무지개색이 됐습니다"></td><td>2.8초</td></tr>
+        <tr><td>0:26.6</td><td><span class="tag t-center">큰 글자</span></td><td class="muted">—</td><td><input value="작전 성공"></td><td>—</td></tr>
+      </tbody>
+    </table>
+    <small>“해설 + 대사” 꾸밈이면 원문 칸에 원어 대사가 나오고, 한국어 칸이 자막이 돼요.</small>
+  </div>
+  <div class="ok">해설과 원어 대사 겹침 0 · 초당 글자 수 모두 7자 이하</div>
+  <div class="row"><button>뒤로</button><button>목소리 다시 만들기</button><button class="primary">미리보기</button></div>
+</div></div>
+
+<div class="win" id="o4"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;해외 쇼츠 한국어판 — 미리보기</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">원본</li><li class="done">꾸밈</li><li class="done">대본 확인</li><li class="on">미리보기</li><li>완성</li></ol>
+  <h1>이대로 만들까요?</h1>
+  <div class="two">
+    <div class="phone" style="background-image:url(new-formats/o1.jpg)"><span class="play">▶</span></div>
+    <div class="stack">
+      <div class="panel stack"><h2>장면 모아보기</h2>
+        <div class="filmstrip">
+          <figure><img src="new-formats/o1.jpg" alt=""><figcaption>0:01</figcaption></figure>
+          <figure><img src="new-formats/o2.jpg" alt=""><figcaption>0:09</figcaption></figure>
+          <figure><img src="new-formats/o3.jpg" alt=""><figcaption>0:17</figcaption></figure>
+          <figure><img src="new-formats/o4.jpg" alt=""><figcaption>0:27</figcaption></figure>
+        </div></div>
+      <div class="panel stack"><h2>자동 점검</h2>
+        <ul class="checks">
+          <li><span class="y">✓</span>목표 길이 29.7초</li>
+          <li><span class="y">✓</span>음악 위로 해설이 또렷해요</li>
+          <li><span class="y">✓</span>최대 음량 −1.4 dB (상한 −1)</li>
+          <li><span class="y">✓</span>자막과 배경 명암 차이 충분</li>
+          <li><span class="y">✓</span>제목 띠·자막이 얼굴을 가리지 않아요</li>
+          <li><span class="y">✓</span>자막을 끝까지 읽을 시간이 있어요</li>
+          <li><span class="n">!</span>0:21 장면이 1.1초로 짧아요 (최소 1.2초) — <a href="#o3">고치기</a></li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="row"><button>뒤로</button><button class="primary">완성 만들기</button></div>
+</div></div>
+
+<div class="win" id="o5"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;해외 쇼츠 한국어판 — 완성</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button>설정</button></span></nav></div>
+<div class="app">
+  <ol class="steps"><li class="done">원본</li><li class="done">꾸밈</li><li class="done">대본 확인</li><li class="done">미리보기</li><li class="on">완성</li></ol>
+  <h1>다 만들었어요.</h1>
+  <div class="two">
+    <div class="phone" style="background-image:url(new-formats/o4.jpg)"><span class="play">▶</span></div>
+    <div class="stack">
+      <div class="panel stack"><h2>올릴 글</h2>
+<pre class="caption">물감 담당이랑 깃털 담당이 따로 있는 거 너무 치밀한데 (AI 애니메이션)
+#마초와나초 #동물장난
+──────────
+원본 @squiggoverse (https://www.youtube.com/watch?v=l75qs341tWw)
+원작자의 재사용 허용(CC BY) 영상에 한국어 해설과 자막을 붙여 다시 구성했습니다.</pre>
+        <div class="row"><button class="primary">글 복사</button><button>고정 댓글 복사</button></div></div>
+      <div class="warn">원본이 AI로 만든 영상이에요. 올릴 때 <strong>AI 레이블</strong>을 켜 주세요.</div>
+      <div class="ok">권리 기록에 저장했어요 · 권리기록.csv</div>
+      <div class="row"><button>폴더 열기</button><button>처음으로</button></div>
+    </div>
+  </div>
+</div></div>
+
+<h2 class="flow-title">③ 설정 — 해설 음성 · 찾기 키</h2>
+<div class="win" id="set"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp;설정</div>
+<div class="app-head"><nav><span class="brand">쇼트컷</span><span class="row"><button>처음으로</button><button aria-pressed="true">설정</button></span></nav></div>
+<div class="app">
+  <h1>설정</h1>
+  <div class="panel stack"><h2>해설 음성</h2>
+    <div class="seg"><button aria-pressed="true">컴퓨터 내장 (무료)</button><button>알리바바</button></div>
+    <label>내장 목소리<select><option>유나 (추천)</option><option>에디</option><option>플로</option><option>리드</option></select></label>
+    <label>알리바바 키<div class="row" style="flex-wrap:nowrap"><input type="password" placeholder="sk-sp-… 키를 붙여 넣으세요"><button>저장</button></div></label>
+    <small>키는 이 컴퓨터의 안전한 저장소에만 보관해요. 알리바바가 안 될 때는 내장 목소리로 대신 만들어요.</small>
+  </div>
+  <div class="panel stack"><h2>해외 쇼츠 찾기</h2>
+    <label>유튜브 검색 키 (선택)<div class="row" style="flex-wrap:nowrap"><input type="password" placeholder="AIza… 키를 붙여 넣으세요"><button>저장</button></div></label>
+    <small>구글 클라우드에서 무료로 받는 키예요. 하루 약 100번 찾을 수 있어요. 없어도 ‘유튜브에서 직접 찾기’는 쓸 수 있어요.</small>
+  </div>
+</div></div>
+</div>
+</body>
+</html>

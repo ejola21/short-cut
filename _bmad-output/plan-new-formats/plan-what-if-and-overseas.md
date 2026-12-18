@@ -32,7 +32,7 @@
   - 가져오는 것: three.js(MIT), 3D 키트 효과음(earshot), 해외쇼츠 효과음(Kenney CC0), 배경음악 `hon_bgm_1~3`, 글꼴.
   - 기록: 글꼴은 각 무료 조건을 적고, 출처 안내는 `packages/scenes/_media/sources.json` 방식으로 남긴다.
   - 이유: 바코드랩이 승인했다.
-- **영상 찾기(`bos find`)와 SNS 올리기는 범위 밖.** 앱은 올릴 글과 권리 기록까지만 만든다.
+- **영상 찾기는 앱 안에 넣는다(2026-12-18 추가, 설계 AD-95).** 공식 YouTube Data API로 CC BY 쇼츠만 찾고 내려받지 않는다. SNS 올리기는 범위 밖.
 
 ## 순서 (TODO.md NF-*)
 
