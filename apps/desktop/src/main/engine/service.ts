@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, rm } from 'node:fs/promises'
 import type { OpenTrackingWindow } from './analysis/track-video.ts'
 import { analyzeHandler } from './analysis/analyze.ts'
+import { whatifTopicsHandler } from './compose/whatif-topics.ts'
 import { whatifStoryHandler } from './compose/whatif-job.ts'
 import { composeHandler } from './compose/compose-job.ts'
 import type { ProviderConfiguration } from './compose/compose-job.ts'
@@ -50,7 +51,9 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
     ? [composeHandler(paths, rendering.catalog, rendering.sceneDirectory, composition, settings)] : []
   const whatif = rendering && !handlers.some(({ type }) => type === 'whatif-story')
     ? [whatifStoryHandler(paths, rendering.catalog, composition)] : []
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...whatif, ...handlers], timing })
+  const topicJobs = rendering && !handlers.some(({ type }) => type === 'whatif-topics')
+    ? [whatifTopicsHandler(store, rendering.catalog, rendering.sceneDirectory, composition)] : []
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...whatif, ...topicJobs, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, async () => {

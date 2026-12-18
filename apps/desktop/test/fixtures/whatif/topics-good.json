@@ -1,0 +1,32 @@
+[
+  {
+    "question": "만약 광화문광장에서 나만 그림자가 사라진다면?",
+    "set": "three.gwanghwamun",
+    "counter": "남은 그림자 0개 (가정)",
+    "twist": "그때, 내 그림자가 하늘에서 손을 흔듭니다."
+  },
+  {
+    "question": "만약 세종대로에서 나만 움직일 수 있다면?",
+    "set": "three.sejongdaero",
+    "counter": "멈춘 시간 30초 (가정)",
+    "twist": "그때, 빈 버스가 내 앞에서 문을 엽니다."
+  },
+  {
+    "question": "만약 12층 사무실에서 나만 시간이 흐른다면?",
+    "set": "three.office",
+    "counter": "멈춘 시간 30초 (가정)",
+    "twist": "그때, 책상 위 시계가 거꾸로 갑니다."
+  },
+  {
+    "question": "만약 청계천에서 내 앞의 물이 사라진다면?",
+    "set": "three.cheonggyecheon",
+    "counter": "드러난 바닥 10m² (가정)",
+    "twist": "그때, 바닥에서 닫힌 문을 찾습니다."
+  },
+  {
+    "question": "만약 내가 탄 지하철 2호선이 철교 위에서 멈춘다면?",
+    "set": "three.subway",
+    "counter": "멈춘 시간 30초 (가정)",
+    "twist": "그때, 반대편 빈 열차가 문을 엽니다."
+  }
+]

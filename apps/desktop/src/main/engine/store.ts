@@ -121,6 +121,12 @@ export class Store {
       .slice(0, 100)
   }
 
+  recentWhatifQuestions() {
+    return [...this.jobs.values()]
+      .filter((job) => job.type === 'whatif-story' && job.status === 'completed' && typeof job.input.question === 'string')
+      .sort(newestFirst).slice(0, 10).map((job) => job.input.question as string)
+  }
+
   updateProgress(id: string, progress: Job['progress']) {
     return this.updateJob(id, (current) => {
       const now = performance.now()

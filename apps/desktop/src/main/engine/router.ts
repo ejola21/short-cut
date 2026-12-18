@@ -5,7 +5,10 @@ import type { JobQueue } from './queue.ts'
 import type { Store } from './store.ts'
 import type { Health, Job, JobResult, JobStart, ProjectCreate } from '@short-cut/schema'
 import { isId, jobStatuses, jobTypes, ulidPattern } from './types.ts'
+import { topicsInputSchema } from './compose/whatif-topics.ts'
 import { ajv } from './validation.ts'
+
+const validateTopics = ajv.compile(topicsInputSchema)
 
 const validateProject = ajv.compile<ProjectCreate>({
   type: 'object', required: ['kind'], additionalProperties: false,
@@ -52,6 +55,13 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 201, body: await store.createProject(body) }
       }
     }
+    if (method === 'POST' && path === '/v1/whatif/topics') {
+      if (!validateTopics(body)) throw invalidInput()
+      // This first-step API has no project yet. The queue still needs a durable owner.
+      const project = await store.createProject({ kind: 'reel', title: '주제 추천' })
+      const job = await queue.start({ projectId: project.id, type: 'whatif-topics', input: body as Record<string, unknown> })
+      return { status: 202, body: { jobId: job.id } }
+    }
     const whatif = /^\/v1\/projects\/([^/]+)\/whatif-story$/.exec(path)
     if (method === 'POST' && whatif) {
       const job = await queue.start({ projectId: requireId(whatif[1]), type: 'whatif-story', input: body as Record<string, unknown> })
@@ -85,7 +95,8 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 200, body: {
           artifacts: job.artifacts ?? [],
           ...(job.planId && { planId: job.planId }), ...(job.deckId && { deckId: job.deckId }),
-          ...(['compose', 'whatif-story'].includes(job.type) && { warnings: job.warnings ?? [] }),
+          ...(job.topics && { topics: job.topics }),
+          ...(['compose', 'whatif-story', 'whatif-topics'].includes(job.type) && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }
       }
       if (method === 'POST' && operation === 'open' && openResult) {

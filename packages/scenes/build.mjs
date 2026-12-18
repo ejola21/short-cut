@@ -297,6 +297,8 @@ try {
     await cp(join(root, scene.directory), folder, { recursive: true })
     if (scene.kind === 'three') {
       const shots = JSON.parse(await readFile(join(folder, 'shots.json'), 'utf8'))
+      const topics = await readOptional(join(folder, 'topics.json'))
+      if (topics) await writeFile(join(folder, 'topics.mjs'), `export default ${JSON.stringify(JSON.parse(topics))};\n`)
       await writeFile(join(folder, 'shots.mjs'), `export default ${JSON.stringify(shots)};\n`)
     }
     if (hasKit && scene.kind !== 'three') {

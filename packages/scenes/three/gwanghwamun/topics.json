@@ -1,0 +1,32 @@
+[
+  {
+    "question": "만약 광화문광장에서 나만 그림자가 사라진다면?",
+    "set": "three.gwanghwamun",
+    "counter": "남은 그림자 0개 (가정)",
+    "twist": "그때, 내 그림자가 하늘에서 손을 흔듭니다."
+  },
+  {
+    "question": "만약 광화문광장에 나만 남고 소리가 사라진다면?",
+    "set": "three.gwanghwamun",
+    "counter": "떠오른 발자국 10개 (가정)",
+    "twist": "그때, 내 발자국들이 공중으로 떠오릅니다."
+  },
+  {
+    "question": "만약 광화문광장의 시간이 나만 빼고 멈춘다면?",
+    "set": "three.gwanghwamun",
+    "counter": "멈춘 시간 30초 (가정)",
+    "twist": "그때, 동상 뒤에서 누군가 걸어 나옵니다."
+  },
+  {
+    "question": "만약 광화문광장에서 내 발자국만 빛난다면?",
+    "set": "three.gwanghwamun",
+    "counter": "빛나는 발자국 12개 (가정)",
+    "twist": "그때, 아직 걷지 않은 길이 빛납니다."
+  },
+  {
+    "question": "만약 광화문광장에서 나만 하늘의 문을 본다면?",
+    "set": "three.gwanghwamun",
+    "counter": "문이 닫힐 때까지 10초 (가정)",
+    "twist": "그때, 문 너머에 내가 서 있습니다."
+  }
+]

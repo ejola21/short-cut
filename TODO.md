@@ -321,7 +321,9 @@
   - [x] E10-S2 세트 6개 (2026-12-18): 광화문광장·세종대로·지하 편의점·사무실·청계천·지하철, 세트마다 경로 5개(arrive·look-up·walk·hands·reversal)와 이동 경계. 매개변수 설명 `packages/scenes/three/README.md`. `pnpm test` 전체 통과. 격리 밖 실측: 세트별 1초 모아보기 10장×2회 해시 일치, 지하철·편의점 구도 한 번 고침.
   - [x] E10-S3 이야기 생성과 검사 (2026-12-18): `whatif-story` 작업, 스키마, 검사(자막 간격·40자·끝 질문·반전 위치·숫자 출처/(가정)), 한 번 되묻기, 규칙 기반 대체, `whatif`→`items` 펼치기. `pnpm test` 전체 통과. 실제 공급자 평가 `tools/compose/whatif-eval.mjs`: codex-cli 5/5 첫 시도 통과(20~34초). 
   - [ ] E10-S3 남은 확인(사용자 확인 필요): anthropic-api·openai-api는 이 맥에 키가 없어, claude-cli는 로그인 상태가 아니라 평가 못 함. 키 등록 또는 `claude` 로그인 후 `node --experimental-strip-types tools/compose/whatif-eval.mjs --provider=<id> [--allow-cli]`.
-  - [ ] E10-S3b 주제 추천 (다음) → S4 화면
+  - [x] E10-S3b 주제 추천 (2026-12-18): `POST /v1/whatif/topics`, 세트별 `topics.json` 5개+ 대체, 최근 주제 중복 제거, 장소 이름·군더더기·숫자판 표현 검사. `pnpm test` 전체 통과. codex-cli 평가 5회 통과(12~27초). 참고: 반전 문구가 세트에 없는 그림(물고기가 걸어 나옴 등)을 말할 수 있음 → S4에서 이야기 생성이 세트 소품(props)만 쓰는지 확인.
+  - [ ] 흔들리는 시험: `apps/desktop/test/scenes.test.cjs`의 `title.bubble/warm` 픽셀 해시가 전체 실행 중 1번 달랐고 단독 재실행 2회 통과(2026-12-18). 다시 나오면 원인 조사.
+  - [ ] E10-S4 화면·점검·올릴 글 (다음)
 - [ ] **NF-E11 — 해외 쇼츠 한국어판 구현 (Codex)** — 설계 이야기 표 E11-S0(AV1 해독)→S5 순서, 이어서 E11-S6(원본 찾기, AD-95). 화면은 시안 `#o0`~`#o5`, `#set`. 예상: 링크 라이선스 확인·권리 기록, 원본 찾기(YouTube Data API, CC BY·60초 이하·조회수 거름, 키 없으면 브라우저 열기), 원어 받아쓰기, 번역·꾸밈 선택, 해설 음성(내장·알리바바), 스킬 배경음악·효과음·글꼴, 배치 2종, 올릴 글, 첫 화면 버튼.
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 

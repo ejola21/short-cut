@@ -1,6 +1,6 @@
 export type Ulid = string
 export type Timestamp = string
-export type JobType = 'analyze' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
+export type JobType = 'analyze' | 'whatif-topics' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
 export type JobStatus = 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
 export type RuntimeStatus = 'ready' | 'missing' | 'installing'
 
@@ -60,12 +60,14 @@ export interface Job extends JobStart {
   exportPath?: string
   planId?: Ulid
   deckId?: Ulid
+  topics?: WhatifTopic[]
 }
 
 export interface JobResult {
   artifacts: Artifact[]
   planId?: Ulid
   deckId?: Ulid
+  topics?: WhatifTopic[]
   warnings?: string[]
 }
 
@@ -347,4 +349,16 @@ export interface WhatifStoryInput {
   firstSet: string
   seconds: 45 | 60 | 75
   counter?: 'survivors' | 'countdown' | WhatifCounter
+}
+
+export interface WhatifTopic {
+  question: string
+  set: string
+  counter: string
+  twist: string
+}
+
+export interface WhatifTopicsInput {
+  draft?: string
+  recent?: string[]
 }

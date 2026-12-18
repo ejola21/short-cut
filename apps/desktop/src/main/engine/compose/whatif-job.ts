@@ -11,10 +11,7 @@ import type { ComposeProvider, ProviderContext, Usage } from './providers.ts'
 import { providerTokenLimit } from './providers.ts'
 import { expandWhatif, validateWhatif, whatifByRules, whatifInputSchema, whatifPrompt, whatifSets } from './whatif.ts'
 
-// Uses the same configured providers, discovery deadline, retry budget and AI lane as compose.
-export async function generateWhatif(input: WhatifStoryInput, catalog: SceneCatalog, config: ProviderConfiguration | undefined,
-  context: ProviderContext, progress: (stage: string, percent: number, message: string) => void = () => {}) {
-  const started = performance.now()
+export async function selectWhatifProvider(config: ProviderConfiguration | undefined, context: ProviderContext) {
   const available = new Map(config?.providers.map((provider) => [provider.id, provider]))
   const discovery = AbortSignal.any([context.signal, AbortSignal.timeout(12_000)])
   let selected: ComposeProvider | undefined
@@ -31,6 +28,14 @@ export async function generateWhatif(input: WhatifStoryInput, catalog: SceneCata
     } catch { context.signal.throwIfAborted() }
   }
   context.signal.throwIfAborted()
+  return { selected, model }
+}
+
+// Uses the same configured providers, discovery deadline, retry budget and AI lane as compose.
+export async function generateWhatif(input: WhatifStoryInput, catalog: SceneCatalog, config: ProviderConfiguration | undefined,
+  context: ProviderContext, progress: (stage: string, percent: number, message: string) => void = () => {}) {
+  const started = performance.now()
+  const { selected, model } = await selectWhatifProvider(config, context)
   let story: ReturnType<typeof validateWhatif> | undefined
   let attempts = 0
   let usage: Usage | undefined

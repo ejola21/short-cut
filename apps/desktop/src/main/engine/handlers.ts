@@ -1,5 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
-import type { Artifact, Job, JobType, Project } from '@short-cut/schema'
+import type { Artifact, Job, JobType, Project, WhatifTopic } from '@short-cut/schema'
 
 export type Lane = 'analysis' | 'render' | 'ai' | 'gpu'
 export type JSONSchema = Record<string, unknown>
@@ -25,6 +25,7 @@ export interface JobOutput {
   artifacts: Artifact[]
   exportPath?: string
   planId?: string
+  topics?: WhatifTopic[]
   deckId?: string
   completionMessage?: string
   timings?: Record<string, number>

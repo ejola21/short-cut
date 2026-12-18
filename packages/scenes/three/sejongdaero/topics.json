@@ -1,0 +1,32 @@
+[
+  {
+    "question": "만약 세종대로에서 나만 움직일 수 있다면?",
+    "set": "three.sejongdaero",
+    "counter": "멈춘 시간 30초 (가정)",
+    "twist": "그때, 빈 버스가 내 앞에서 문을 엽니다."
+  },
+  {
+    "question": "만약 세종대로에서 내 앞의 차들이 사라진다면?",
+    "set": "three.sejongdaero",
+    "counter": "남은 차 3대 (가정)",
+    "twist": "그때, 사라진 차들이 하늘에 나타납니다."
+  },
+  {
+    "question": "만약 세종대로에서 내 걸음마다 신호가 바뀐다면?",
+    "set": "three.sejongdaero",
+    "counter": "바뀐 신호 5번 (가정)",
+    "twist": "그때, 멈춰도 신호는 계속 바뀝니다."
+  },
+  {
+    "question": "만약 세종대로에서 나만 거꾸로 걷게 된다면?",
+    "set": "three.sejongdaero",
+    "counter": "되돌아간 거리 20m (가정)",
+    "twist": "그때, 앞사람도 나를 따라 돌아섭니다."
+  },
+  {
+    "question": "만약 세종대로의 모든 사람이 나를 따라 멈춘다면?",
+    "set": "three.sejongdaero",
+    "counter": "멈춘 사람 10명 (가정)",
+    "twist": "그때, 유리창 속 나는 계속 걷습니다."
+  }
+]

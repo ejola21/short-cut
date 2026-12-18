@@ -206,6 +206,7 @@ export class RunningJob {
           ...state, status: 'completed', timings: { ...timings, ...outcome.output.timings }, artifacts: outcome.output.artifacts,
           ...(outcome.output.exportPath && { exportPath: outcome.output.exportPath }),
           ...(outcome.output.planId && { planId: outcome.output.planId }),
+          ...(outcome.output.topics && { topics: outcome.output.topics }),
           ...(outcome.output.deckId && { deckId: outcome.output.deckId }),
           ...(outcome.output.fontKey !== undefined && { fontKey: outcome.output.fontKey }),
           progress: { stage: 'completed', percent: 100, message: outcome.output.completionMessage ??
