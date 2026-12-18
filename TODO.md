@@ -330,6 +330,8 @@
   - [x] E11-S0 AV1 해독 (2026-12-18): 맥 빌드에 dav1d 1.5.3 정적 연결(`--enable-libdav1d`, `--disable-gpl` 유지), `tools/native/check-ffmpeg.mjs` 검사, 미지원 코덱은 `unsupported_codec`("이 영상 형식은 열 수 없어요."). 격리 밖 빌드 2분 54초(meson 필요: `brew install meson`), `macho-nacho/src/원본.mp4`(AV1) 해독 통과, `pnpm test` 전체 통과.
   - [ ] E11-S0 Windows: 지금 LGPL 사전 빌드(8.1.4)에 dav1d가 있는지 `tools/windows/check.ps1`로 확인 필요. 없으면 dav1d 포함 LGPL 공유 빌드로 URL·SHA-256 교체.
   - [x] E11-S1 권리 확인 (2026-12-18): `rights-check` 작업(키 있으면 YouTube Data API, 없으면 공개 페이지 표시만 읽음, 영상 내려받지 않음), CC BY 아니면 분석·대본·렌더 잠금, `own`은 근거 필수, 길이 3초 차이 경고, `rights.json`과 `~/Movies/short-cut/권리기록.csv`(중복 방지). `pnpm test` 전체 통과. 실제 확인: macho-nacho(watch·shorts 주소) CC BY 허용, 일반 라이선스 영상 잠금.
+  - [x] 서버 배포 (2026-12-18): 오라클 `~/.local/share/farmpogu/short-cut`을 3592cea 엔진으로 교체. 새 폴더에 풀고 기존 실행 부품 복사 → 지난 여행 릴스 작업으로 시험 렌더(27~28초, 1080×1920·450프레임·15초) → 교체. 되돌리기: `short-cut.prev-20261218`을 원래 이름으로. 서버는 GPU가 없어 3D(만약에)·AV1은 쓰지 않음(여행 릴스만).
+  - [ ] sns 저장소 `app/short_cut/package-engine.sh` 묶음 목록에 `packages/sounds/sources.json` 추가 필요(이번엔 따로 보냄). 새 엔진이 이 파일을 읽음. 업데이트용 절차(새 폴더 → 실행 부품 복사 → `pod-data`는 시험 때만 비켜 두기 → 교체)도 sns `docs/short_cut_arm_check.md`에 적을 것.
   - [ ] E11-S2 원어 분석과 대본 (다음)
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 
