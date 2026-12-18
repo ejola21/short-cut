@@ -65,7 +65,7 @@ _bmad-output/          조사·설계 문서 (BMad 산출물)
 
 색 보정 필터와 미리보기를 빌드하려면 LGPL FFmpeg와 ffprobe가 필요하다. Windows 점검 키트는 한글 계정에서도 ASCII 임시 폴더를 지정한다.
 
-macOS 네이티브 빌드에는 Xcode 명령줄 도구와 CMake가 필요하다. 개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
+macOS 네이티브 빌드에는 Xcode 명령줄 도구, CMake, meson·ninja(dav1d AV1 해독기용)가 필요하다. 개발 앱은 저장소의 `native/darwin-arm64/`에서 도구를 찾는다. 필요하면 `SHORTCUT_FFMPEG`, `SHORTCUT_FFPROBE`, `SHORTCUT_WHISPER`로 실행 파일을 지정한다. `SHORTCUT_MODELS_DIR`로 `ggml-small.bin`, `ggml-medium.bin`을 둔 폴더를 지정한다.
 
 한·영 확률을 함께 출력하는 whisper.cpp는 위 네이티브 빌드 명령으로 준비한다. 이전 도구를 쓰는 개발 환경에서는 도구를 다시 빌드한다.
 

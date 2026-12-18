@@ -16,6 +16,7 @@ const validateProject = ajv.compile<ProjectCreate>({
     kind: { enum: ['reel', 'cardnews'] },
     title: { type: 'string', maxLength: 100 },
     sourcePath: { type: 'string' },
+    flow: { const: 'overseas' },
   },
 })
 
@@ -62,6 +63,11 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
       const job = await queue.start({ projectId: project.id, type: 'whatif-topics', input: body as Record<string, unknown> })
       return { status: 202, body: { jobId: job.id } }
     }
+    const rights = /^\/v1\/projects\/([^/]+)\/(rights-check|overseas-script)$/.exec(path)
+    if (method === 'POST' && rights) {
+      const job = await queue.start({ projectId: requireId(rights[1]), type: rights[2] as 'rights-check' | 'overseas-script', input: body as Record<string, unknown> })
+      return { status: 202, body: { jobId: job.id } }
+    }
     const whatif = /^\/v1\/projects\/([^/]+)\/whatif-story$/.exec(path)
     if (method === 'POST' && whatif) {
       const job = await queue.start({ projectId: requireId(whatif[1]), type: 'whatif-story', input: body as Record<string, unknown> })
@@ -97,6 +103,7 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
           ...(job.planId && { planId: job.planId }), ...(job.deckId && { deckId: job.deckId }),
           ...(job.captions && { captions: job.captions }),
           ...(job.whatifChecks && { whatifChecks: job.whatifChecks }),
+          ...job.rightsCheck,
           ...(job.topics && { topics: job.topics }),
           ...(['compose', 'whatif-story', 'whatif-topics'].includes(job.type) && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }

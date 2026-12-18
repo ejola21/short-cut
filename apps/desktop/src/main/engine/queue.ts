@@ -1,4 +1,5 @@
 import type { ValidateFunction } from 'ajv'
+import { guardOverseasJob, beginRightsCheck } from './overseas/guard.ts'
 import { ApiError, invalidInput } from './errors.ts'
 import type { JobHandler } from './handlers.ts'
 import { engineLogger } from './logger.ts'
@@ -9,6 +10,8 @@ import { ajv } from './validation.ts'
 
 const minute = 60_000
 export const workingLimits = {
+  'rights-check': minute,
+  'overseas-script': 3 * minute,
   analyze: 30 * minute,
   compose: 3 * minute,
   'whatif-topics': 3 * minute,
@@ -53,6 +56,7 @@ export class JobQueue {
   }
 
   async start(input: JobStart) {
+    await guardOverseasJob(this.store, input)
     const entry = this.handlers.get(input.type)
     if (!entry) throw new ApiError(400, 'job_type_unavailable', '이 종류의 작업 처리기를 사용할 수 없습니다.')
     if (!entry.validate(input.input)) throw invalidInput()
@@ -63,6 +67,7 @@ export class JobQueue {
       if (this.closed) throw new ApiError(503, 'internal', '엔진을 종료하는 중입니다.', true)
       const lane = this.lanes[selected ?? entry.handler.lane]
       const job = await this.store.createJob(input)
+      if (input.type === 'rights-check') await beginRightsCheck(this.store, input.projectId, job.id)
       lane.pending.push(job.id)
       this.schedule(lane)
       return job
@@ -96,7 +101,11 @@ export class JobQueue {
           inputMs: configured?.inputMs ?? 60 * minute,
           cancelGraceMs: configured?.cancelGraceMs ?? 5000,
         })
-        const done = run.execute(entry.handler).catch(async () => {
+        const guarded = { ...entry.handler, run: async (ctx: Parameters<typeof entry.handler.run>[0]) => {
+          await guardOverseasJob(this.store, job)
+          return entry.handler.run(ctx)
+        } }
+        const done = run.execute(guarded).catch(async () => {
           const log = engineLogger(this.store.paths, id)
           log.error('job_execution_failed')
           try {

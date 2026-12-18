@@ -1,6 +1,7 @@
 import { readJson, writeJson } from '../files.ts'
 import type { JsonFile } from '../files.ts'
 import type { ApiProviderId } from './providers.ts'
+export type KeySlot = ApiProviderId | 'youtube-data-api'
 
 export type KeyCipher = {
   usable(): boolean | Promise<boolean>
@@ -25,8 +26,8 @@ async function beforeDeadline<T>(work: Promise<T>, signal: AbortSignal) {
 
 export function composeCredentials(location: JsonFile, cipher: KeyCipher) {
   let pending = Promise.resolve()
-  type Keys = Partial<Record<ApiProviderId, StoredKey>>
-  const unreadable = new Set<ApiProviderId>()
+  type Keys = Partial<Record<KeySlot, StoredKey>>
+  const unreadable = new Set<KeySlot>()
   function update(change: () => Promise<void>) {
     const operation = pending.then(change)
     pending = operation.catch(() => undefined)
@@ -36,12 +37,12 @@ export function composeCredentials(location: JsonFile, cipher: KeyCipher) {
     if (!await cipher.usable()) throw new Error('키 보관함을 사용할 수 없습니다.')
     return run()
   }
-  async function keyStatus(id: ApiProviderId) {
+  async function keyStatus(id: KeySlot) {
     const entry = (await readJson<Keys>(location).catch(() => undefined))?.[id]
     return { masked: typeof entry === 'string' ? '…' : entry?.masked, unreadable: unreadable.has(id) }
   }
   return {
-    async get(id: ApiProviderId) {
+    async get(id: KeySlot) {
       const entry = (await readJson<Keys>(location).catch(() => undefined))?.[id]
       if (!entry) return undefined
       try {
@@ -64,7 +65,7 @@ export function composeCredentials(location: JsonFile, cipher: KeyCipher) {
         return await beforeDeadline(read, AbortSignal.timeout(keychainWaitMs))
       } catch { return undefined }
     },
-    async set(id: ApiProviderId, key?: string) {
+    async set(id: KeySlot, key?: string) {
       const signal = AbortSignal.timeout(keychainWaitMs)
       try {
         await beforeDeadline(update(async () => {
@@ -80,10 +81,10 @@ export function composeCredentials(location: JsonFile, cipher: KeyCipher) {
         }), signal)
       } catch { throw new Error('운영체제의 암호화 저장소에 API 키를 보관하지 못했어요.') }
     },
-    async has(id: ApiProviderId) {
+    async has(id: KeySlot) {
       return Boolean((await keyStatus(id)).masked)
     },
-    async masked(id: ApiProviderId) {
+    async masked(id: KeySlot) {
       return (await keyStatus(id)).masked
     },
     keyStatus,

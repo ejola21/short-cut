@@ -73,7 +73,7 @@ export async function prepareRenderPlan(
   }
   ctx.signal.throwIfAborted()
   const { plan, warnings } = validatePlan(raw, catalog, analysis)
-  if (plan.source.kind === 'analysis' && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
+  if ((plan.source.kind === 'analysis' || plan.source.kind === 'overseas') && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
     throw invalidInput('먼저 분석을 끝내 주세요')
   }
   if (!planId) planId = await savePlan(paths, projectId, raw)

@@ -1,3 +1,5 @@
+import { requireRights, lengthWarning } from '../overseas/rights.ts'
+import { probeVideo } from './cut-video.ts'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -197,6 +199,11 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
         if (step === 'audio') {
           inputsHash = await hashInputs(source, ctx.signal)
           await extractAudio(tools, source, staged, nativeCtx)
+          if (store.getProject(projectId).flow === 'overseas') {
+            const video = await probeVideo(tools, source, nativeCtx)
+            const warning = lengthWarning(video.duration, await requireRights(paths, projectId))
+            if (warning) await ctx.warn([warning])
+          }
         } else if (step === 'silences') {
           const { silenceDb, silenceMinSec } = analysisParams
           inputsHash = await hashInputs(audio, ctx.signal, { silenceDb, silenceMinSec })

@@ -207,6 +207,7 @@ export class RunningJob {
           ...(outcome.output.exportPath && { exportPath: outcome.output.exportPath }),
           ...(outcome.output.planId && { planId: outcome.output.planId }),
           ...(outcome.output.captions && { captions: outcome.output.captions }),
+          ...(outcome.output.rightsCheck && { rightsCheck: outcome.output.rightsCheck }),
           ...(outcome.output.topics && { topics: outcome.output.topics }),
           ...(outcome.output.deckId && { deckId: outcome.output.deckId }),
           ...(outcome.output.whatifChecks && { whatifChecks: outcome.output.whatifChecks }),

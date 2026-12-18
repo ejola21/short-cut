@@ -85,7 +85,7 @@ export async function createDesktopSettings(paths: ReturnType<typeof enginePaths
       })) }
     }
     const id = url.pathname.split('/').at(-1)
-    if (method === 'PUT' && (id === 'anthropic-api' || id === 'openai-api')) {
+    if (method === 'PUT' && (id === 'anthropic-api' || id === 'openai-api' || id === 'youtube-data-api')) {
       if (!validateKey(body)) throw invalidInput()
       try { await credentials.set(id, body.key?.trim() || undefined) } catch {
         throw new ApiError(503, 'storage_unavailable', '키를 저장할 수 없습니다.')

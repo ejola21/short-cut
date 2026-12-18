@@ -1,6 +1,6 @@
 export type Ulid = string
 export type Timestamp = string
-export type JobType = 'analyze' | 'whatif-topics' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
+export type JobType = 'rights-check' | 'overseas-script' | 'analyze' | 'whatif-topics' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
 export type JobStatus = 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
 export type RuntimeStatus = 'ready' | 'missing' | 'installing'
 
@@ -17,6 +17,7 @@ export interface ProjectCreate {
   kind: 'reel' | 'cardnews'
   title?: string
   sourcePath?: string
+  flow?: 'overseas'
 }
 
 export interface Project extends ProjectCreate {
@@ -61,11 +62,12 @@ export interface Job extends JobStart {
   exportPath?: string
   planId?: Ulid
   deckId?: Ulid
+  rightsCheck?: RightsCheckResult
   topics?: WhatifTopic[]
   captions?: string[]
 }
 
-export interface JobResult {
+export interface JobResult extends Partial<RightsCheckResult> {
   whatifChecks?: { integratedLufs: number; truePeakDbtp: number; silence: boolean }
   artifacts: Artifact[]
   planId?: Ulid
@@ -315,7 +317,9 @@ export interface Plan {
   output: { width: number; height: number; fps: 30 | 60 }
   source: { kind: 'analysis'; path: string; durationSec: number } |
     { kind: 'graphic'; background: string; durationSec: number } |
-    { kind: 'whatif'; durationSec: number }
+    { kind: 'whatif'; durationSec: number } |
+    { kind: 'overseas'; path: string; durationSec: number }
+  overseas?: { rights: Rights }
   whatif?: WhatifStory
   seed: number
   theme?: PlanTheme
@@ -367,4 +371,23 @@ export interface WhatifTopicsInput {
   provider?: 'auto' | 'rules'
   draft?: string
   recent?: string[]
+}
+
+export interface Rights {
+  url: string
+  license: 'CC BY' | 'own'
+  author: string
+  title: string
+  checkedAt: string
+  method: string
+  durationSec?: number
+  channelUrl?: string
+  note?: string
+}
+export interface RightsCheckResult {
+  source?: Pick<Rights, 'url' | 'author' | 'title' | 'durationSec' | 'channelUrl'>
+  allowed: boolean
+  license: 'CC BY' | 'own' | null
+  reason: string
+  rights?: Rights
 }

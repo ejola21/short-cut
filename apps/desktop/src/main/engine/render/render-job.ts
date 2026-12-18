@@ -1,3 +1,4 @@
+import { requireRights } from '../overseas/rights.ts'
 import { finishWhatifAudio } from './whatif-audio.ts'
 import { whatifCaptions } from '../../../shared/whatif-delivery.ts'
 import { renderLane } from './worker-mode.ts'
@@ -48,8 +49,9 @@ export type RenderDependencies = {
 export async function checkRenderSource(paths: Paths, projectId: string, input: Record<string, unknown>, catalog: SceneCatalog) {
   const raw = typeof input.planId === 'string' ? (await readPlan(paths, projectId, input.planId)).plan : input.plan
   const plan = parsePlan(raw)
+  if (plan.source.kind === 'overseas') await requireRights(paths, projectId)
   checkGraphicPlan(plan, catalog)
-  if (plan.source.kind === 'analysis' && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
+  if ((plan.source.kind === 'analysis' || plan.source.kind === 'overseas') && !await isReadableFile(paths.analysisFile(projectId, 'cut.mp4').file)) {
     throw invalidInput('먼저 분석을 끝내 주세요')
   }
   return plan
@@ -76,7 +78,7 @@ export async function prepareComposite(
   const { projectId, id } = ctx.job
   const native = { ...ctx, cwd: ctx.jobDir }
   const proposed = await checkRenderSource(paths, projectId, ctx.input, dependencies.catalog)
-  const media = proposed.source.kind !== 'analysis' ? undefined : await renderMedia(paths, projectId)
+  const media = !['analysis', 'overseas'].includes(proposed.source.kind) ? undefined : await renderMedia(paths, projectId)
   const source = media?.source ?? paths.jobFile(projectId, id, 'graphic-base.mp4')
   const video = media && await probeVideo(tools, source, native)
   const duration = video?.duration ?? proposed.source.durationSec
@@ -90,7 +92,7 @@ export async function prepareComposite(
   const cuts = video && plan.jumpcut && plan.jumpcut !== 'none'
     ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), video.fps)
     : []
-  if (plan.source.kind !== 'analysis') await createGraphicBase(tools, plan.source, source, native)
+  if (plan.source.kind !== 'analysis' && plan.source.kind !== 'overseas') await createGraphicBase(tools, plan.source, source, native)
   const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx, dependencies.openEyeWindow)
   const panels = await prepareVideoPanels(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal)
   return {

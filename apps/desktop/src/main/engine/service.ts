@@ -1,3 +1,5 @@
+import { rightsCheckHandler } from './overseas/rights.ts'
+import type { RightsDependencies } from './overseas/rights.ts'
 import { workflowRoute } from './workflow.ts'
 import type { Job } from '@short-cut/schema'
 import type { Route } from './transport.ts'
@@ -25,7 +27,7 @@ import { renderHandler } from './render/render-job.ts'
 import type { RenderDependencies } from './render/render-job.ts'
 import { Store } from './store.ts'
 
-export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings, modelInstalling, openResult }: {
+export async function startEngine({ dataDirectory, engineVersion, handlers = [], timing, resourcesDirectory, nativeEnvironment, openTrackingWindow, rendering, composition, settings, rights, modelInstalling, openResult }: {
   dataDirectory: string
   engineVersion: string
   resourcesDirectory?: string
@@ -33,6 +35,7 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
   openTrackingWindow?: OpenTrackingWindow
   rendering?: RenderDependencies
   composition?: ProviderConfiguration
+  rights?: RightsDependencies
   settings?: Route
   modelInstalling?: (model: WhisperModel) => boolean
   openResult?: (job: Job) => string | undefined
@@ -53,7 +56,8 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
     ? [whatifStoryHandler(paths, rendering.catalog, composition)] : []
   const topicJobs = rendering && !handlers.some(({ type }) => type === 'whatif-topics')
     ? [whatifTopicsHandler(store, rendering.catalog, rendering.sceneDirectory, composition)] : []
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...analyze, ...render, ...preview, ...cardnews, ...compose, ...whatif, ...topicJobs, ...handlers], timing })
+  const rightsJobs = handlers.some(({ type }) => type === 'rights-check') ? [] : [rightsCheckHandler(store, rights)]
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...rightsJobs, ...analyze, ...render, ...preview, ...cardnews, ...compose, ...whatif, ...topicJobs, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, async () => {

@@ -329,7 +329,8 @@
 - [ ] **NF-E11 — 해외 쇼츠 한국어판 구현 (Codex)** — 설계 이야기 표 E11-S0(AV1 해독)→S5 순서, 이어서 E11-S6(원본 찾기, AD-95). 화면은 시안 `#o0`~`#o5`, `#set`. 예상: 링크 라이선스 확인·권리 기록, 원본 찾기(YouTube Data API, CC BY·60초 이하·조회수 거름, 키 없으면 브라우저 열기), 원어 받아쓰기, 번역·꾸밈 선택, 해설 음성(내장·알리바바), 스킬 배경음악·효과음·글꼴, 배치 2종, 올릴 글, 첫 화면 버튼.
   - [x] E11-S0 AV1 해독 (2026-12-18): 맥 빌드에 dav1d 1.5.3 정적 연결(`--enable-libdav1d`, `--disable-gpl` 유지), `tools/native/check-ffmpeg.mjs` 검사, 미지원 코덱은 `unsupported_codec`("이 영상 형식은 열 수 없어요."). 격리 밖 빌드 2분 54초(meson 필요: `brew install meson`), `macho-nacho/src/원본.mp4`(AV1) 해독 통과, `pnpm test` 전체 통과.
   - [ ] E11-S0 Windows: 지금 LGPL 사전 빌드(8.1.4)에 dav1d가 있는지 `tools/windows/check.ps1`로 확인 필요. 없으면 dav1d 포함 LGPL 공유 빌드로 URL·SHA-256 교체.
-  - [ ] E11-S1 권리 확인 (다음)
+  - [x] E11-S1 권리 확인 (2026-12-18): `rights-check` 작업(키 있으면 YouTube Data API, 없으면 공개 페이지 표시만 읽음, 영상 내려받지 않음), CC BY 아니면 분석·대본·렌더 잠금, `own`은 근거 필수, 길이 3초 차이 경고, `rights.json`과 `~/Movies/short-cut/권리기록.csv`(중복 방지). `pnpm test` 전체 통과. 실제 확인: macho-nacho(watch·shorts 주소) CC BY 허용, 일반 라이선스 영상 잠금.
+  - [ ] E11-S2 원어 분석과 대본 (다음)
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 
 ### Claude Code — 설계

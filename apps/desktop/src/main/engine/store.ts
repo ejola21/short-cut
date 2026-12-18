@@ -82,6 +82,12 @@ export class Store {
     return project
   }
 
+  async markOverseas(id: string) {
+    const project = { ...this.getProject(id), flow: 'overseas' as const, updatedAt: new Date().toISOString() }
+    await writeJson(this.paths.project(id).info, { schemaVersion: 1, ...project })
+    this.projects.set(id, project)
+  }
+
   listProjects() {
     return [...this.projects.values()].sort(newestFirst).slice(0, 50)
   }
