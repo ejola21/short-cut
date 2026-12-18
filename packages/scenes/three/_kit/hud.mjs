@@ -29,3 +29,50 @@ export function paintCaption(element, t, lines) {
   paintCenterText(element, line?.[2] ?? '', line
     ? Math.min(clamp((t - line[0]) / 0.12), clamp((line[1] - t) / 0.12)) : 0)
 }
+
+// 전체 영상 시각을 쓰므로 항목 경계에서도 같은 숫자와 문구가 이어진다.
+export function timelineValue(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t < keys[i][0]) {
+      const [a, va] = keys[i - 1], [b, vb] = keys[i];
+      return va + (vb - va) * (t - a) / (b - a);
+    }
+  }
+  return keys.at(-1)[1];
+}
+
+export function textAt(t, cues = []) {
+  return cues.findLast(cue => cue.t <= t)?.text ?? '';
+}
+
+export function hudAt(t, start, params) {
+  const time = t + start;
+  return { value: params.counter ? timelineValue(time, params.counter.values) : null,
+    caption: textAt(time, params.captions), center: textAt(time, params.center) };
+}
+
+export function createHud(stage, params, start) {
+  const overlay = document.createElement('div');
+  Object.assign(overlay.style, { position: 'absolute', inset: '0', pointerEvents: 'none', color: '#fff',
+    fontFamily: 'Pretendard, sans-serif', textShadow: '0 3px 18px #000, 0 0 5px #000' });
+  const label = document.createElement('div'), value = document.createElement('div');
+  const caption = document.createElement('div'), center = document.createElement('div');
+  Object.assign(label.style, { position: 'absolute', top: '300px', left: '72px', fontSize: '30px', fontWeight: '600' });
+  Object.assign(value.style, { position: 'absolute', top: '350px', left: '72px', fontSize: '104px', fontWeight: '800', fontVariantNumeric: 'tabular-nums' });
+  for (const element of [caption, center]) Object.assign(element.style, { position: 'absolute', left: '50px', width: '980px',
+    textAlign: 'center', lineHeight: '1.32', fontWeight: '700', overflowWrap: 'break-word' });
+  Object.assign(caption.style, { top: '1150px', fontSize: '58px' });
+  Object.assign(center.style, { top: '720px', fontSize: '76px' });
+  label.textContent = params.counter?.label ?? '';
+  overlay.append(label, value, caption, center); stage.append(overlay);
+  return { seek(t) {
+    const state = hudAt(t, start, params);
+    value.hidden = state.value === null;
+    if (state.value !== null) {
+      paintCounter(value, state.value, params.counter.unit);
+      Object.assign(value.lastElementChild.style, { fontSize: '44px', marginLeft: '8px' });
+    }
+    paintCenterText(caption, state.caption); paintCenterText(center, state.center);
+  } };
+}

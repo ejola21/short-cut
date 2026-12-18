@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "id": "three.gwanghwamun",
+  "name": "광화문광장",
+  "description": "동상과 광화문이 보이는 넓은 광장이에요. 이름 붙은 시선을 골라 이야기를 만들어요.",
+  "kind": "three",
+  "category": "three",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 10,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "shots"
+    ],
+    "properties": {
+      "shots": {
+        "description": "항목 안의 초 단위 구간. 이름만 고르며 겹치지 않게 시간순으로 배치합니다. 빈 구간은 직전 경로의 마지막 화면을 유지합니다.",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "enum": [
+                "arrive",
+                "look-up",
+                "walk",
+                "hands",
+                "reversal"
+              ]
+            },
+            "start": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      },
+      "props": {
+        "description": "표시할 소품 이름. 생략하면 소품 없이 시작합니다. emptied는 사람이나 상품을 비웁니다.",
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "ufo",
+            "beam",
+            "crowd",
+            "grass",
+            "dot-sky",
+            "phone",
+            "emptied"
+          ]
+        }
+      },
+      "time": {
+        "type": "string",
+        "enum": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "default": "day"
+      },
+      "counter": {
+        "description": "전체 영상 기준 [초, 값]을 시간순으로 전달합니다. 모든 항목에 같은 표를 넣으면 숫자가 이어집니다. 값 사이는 직선으로 바뀝니다.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "unit",
+          "values"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "captions": {
+        "description": "전체 영상 기준 초. 다음 문구까지 유지하며 빈 글자로 비웁니다.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "t",
+            "text"
+          ],
+          "properties": {
+            "t": {
+              "type": "number",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 240
+            }
+          }
+        }
+      },
+      "center": {
+        "description": "전체 영상 기준 초. 제목과 시간 점프를 다음 문구까지 유지하며 빈 글자로 비웁니다.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "t",
+            "text"
+          ],
+          "properties": {
+            "t": {
+              "type": "number",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 240
+            }
+          }
+        }
+      }
+    }
+  },
+  "license": "MIT",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "graphic",
+      "background": "#000000",
+      "durationSec": 10
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "seed": 0,
+    "sfx": false,
+    "items": [
+      {
+        "id": "gwanghwamun",
+        "sceneId": "three.gwanghwamun",
+        "start": 0,
+        "end": 10,
+        "layer": "front",
+        "params": {
+          "shots": [
+            {
+              "name": "arrive",
+              "start": 0,
+              "end": 2
+            },
+            {
+              "name": "look-up",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "name": "walk",
+              "start": 4,
+              "end": 6
+            },
+            {
+              "name": "hands",
+              "start": 6,
+              "end": 8
+            },
+            {
+              "name": "reversal",
+              "start": 8,
+              "end": 10
+            }
+          ],
+          "props": [
+            "ufo",
+            "beam",
+            "crowd",
+            "grass",
+            "dot-sky"
+          ],
+          "time": "day",
+          "counter": {
+            "label": "남은 시간 (가정)",
+            "unit": "초",
+            "values": [
+              [
+                0,
+                10
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          },
+          "captions": [
+            {
+              "t": 2,
+              "text": "광화문광장을 둘러봅니다."
+            },
+            {
+              "t": 5,
+              "text": "손을 뻗어 봅니다."
+            },
+            {
+              "t": 8,
+              "text": "그때, 풍경이 달라집니다."
+            }
+          ],
+          "center": [
+            {
+              "t": 0,
+              "text": "광화문광장"
+            },
+            {
+              "t": 1.8,
+              "text": ""
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "sampleAt": 5
+}

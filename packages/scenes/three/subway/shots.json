@@ -1,0 +1,207 @@
+[
+  {
+    "id": "arrive",
+    "start": 0,
+    "end": 1,
+    "to": [
+      0,
+      1.6,
+      5
+    ],
+    "targetFrom": [
+      0,
+      1.6,
+      -12
+    ],
+    "targetTo": [
+      0,
+      1.6,
+      -12
+    ],
+    "fov": 62,
+    "hand": false,
+    "bob": false,
+    "from": [
+      0,
+      1.6,
+      5
+    ],
+    "indoor": true,
+    "bounds": {
+      "min": [
+        -0.35,
+        1.1,
+        -19
+      ],
+      "max": [
+        0.35,
+        1.75,
+        19
+      ]
+    }
+  },
+  {
+    "id": "look-up",
+    "start": 0,
+    "end": 1,
+    "to": [
+      0,
+      1.6,
+      5
+    ],
+    "targetFrom": [
+      0,
+      1.6,
+      -12
+    ],
+    "targetTo": [
+      0,
+      1.85,
+      -6
+    ],
+    "fov": 62,
+    "hand": false,
+    "bob": false,
+    "from": [
+      0,
+      1.6,
+      5
+    ],
+    "indoor": true,
+    "bounds": {
+      "min": [
+        -0.35,
+        1.1,
+        -19
+      ],
+      "max": [
+        0.35,
+        1.75,
+        19
+      ]
+    }
+  },
+  {
+    "id": "walk",
+    "start": 0,
+    "end": 1,
+    "to": [
+      0,
+      1.6,
+      2
+    ],
+    "targetFrom": [
+      0,
+      1.6,
+      -12
+    ],
+    "targetTo": [
+      0,
+      1.6,
+      -12
+    ],
+    "fov": 62,
+    "hand": true,
+    "bob": true,
+    "from": [
+      0,
+      1.6,
+      5
+    ],
+    "indoor": true,
+    "bounds": {
+      "min": [
+        -0.35,
+        1.1,
+        -19
+      ],
+      "max": [
+        0.35,
+        1.75,
+        19
+      ]
+    }
+  },
+  {
+    "id": "hands",
+    "start": 0,
+    "end": 1,
+    "to": [
+      0,
+      1.6,
+      2
+    ],
+    "targetFrom": [
+      0,
+      1.6,
+      -12
+    ],
+    "targetTo": [
+      0,
+      1.6,
+      -12
+    ],
+    "fov": 62,
+    "hand": true,
+    "bob": false,
+    "from": [
+      0,
+      1.6,
+      2
+    ],
+    "indoor": true,
+    "bounds": {
+      "min": [
+        -0.35,
+        1.1,
+        -19
+      ],
+      "max": [
+        0.35,
+        1.75,
+        19
+      ]
+    }
+  },
+  {
+    "id": "reversal",
+    "start": 0,
+    "end": 1,
+    "to": [
+      0,
+      1.6,
+      -1
+    ],
+    "targetFrom": [
+      0,
+      1.5,
+      14
+    ],
+    "targetTo": [
+      0,
+      1.5,
+      14
+    ],
+    "fov": 62,
+    "hand": false,
+    "bob": false,
+    "from": [
+      0,
+      1.6,
+      -0.5
+    ],
+    "indoor": true,
+    "bounds": {
+      "min": [
+        -0.35,
+        1.1,
+        -19
+      ],
+      "max": [
+        0.35,
+        1.75,
+        19
+      ]
+    }
+  }
+]
