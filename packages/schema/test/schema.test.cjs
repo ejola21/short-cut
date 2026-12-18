@@ -67,12 +67,12 @@ test('계획 v1은 정상 예제를 받고 잘못된 예제를 거부한다', ()
   assert.ok(validate({ ...valid, items: [{ ...valid.items[0], start: 60, end: 30 }] }))
 })
 
-test('대본 구간은 한국어 또는 영어 언어 코드를 저장한다', () => {
+test('대본 구간은 한국어·영어·일본어 언어 코드를 저장한다', () => {
   const validate = new Ajv().compile(readJson('transcript.schema.json'))
   const core = { id: 's0', start: 0, end: 1, text: '', words: [] }
   const transcript = { schemaVersion: 1, language: 'ko', model: 'medium', durationSec: 1 }
   const withSegment = (segment) => ({ ...transcript, segments: [segment] })
-  for (const language of ['ko', 'en']) assert.ok(validate(withSegment({ ...core, language })))
+  for (const language of ['ko', 'en', 'ja']) assert.ok(validate({ ...withSegment({ ...core, language }), language }))
   assert.equal(validate(withSegment({ ...core, language: 'de' })), false)
   assert.equal(validate(withSegment(core)), false)
 })

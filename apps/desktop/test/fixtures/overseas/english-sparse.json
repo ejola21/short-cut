@@ -1,0 +1,60 @@
+{
+  "transcript": {
+    "schemaVersion": 1,
+    "language": "en",
+    "model": "medium",
+    "durationSec": 20,
+    "segments": [
+      {
+        "id": "s0",
+        "language": "en",
+        "start": 9,
+        "end": 10,
+        "text": "Look!",
+        "words": [
+          {
+            "start": 9.0,
+            "end": 10.0,
+            "text": "Look!",
+            "p": 0.95
+          }
+        ]
+      }
+    ]
+  },
+  "silences": [
+    {
+      "start": 0,
+      "end": 9
+    },
+    {
+      "start": 10,
+      "end": 20
+    }
+  ],
+  "script": {
+    "template": "haeseol",
+    "titleBand": [
+      "깜짝 한마디",
+      "무슨 일이길래"
+    ],
+    "lines": [
+      {
+        "id": "l1",
+        "t0": 9,
+        "t1": 10,
+        "lang": "en",
+        "original": "Look!",
+        "who": "화자1",
+        "ko": "여기 봐!"
+      }
+    ],
+    "narration": [
+      {
+        "t": 0,
+        "text": "여기를 보라고 하네요",
+        "voice": "Yuna"
+      }
+    ]
+  }
+}

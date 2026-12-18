@@ -42,6 +42,7 @@ type AnalyzeInput = {
 export type AnalysisInfo = {
   schemaVersion: 1
   steps: Partial<Record<Step, { jobId: string; finishedAt: string; inputsHash: string }>>
+  silences?: Span[]
   reframe?: ReframeDecision
 }
 
@@ -209,12 +210,14 @@ export function analyzeHandler(store: Store, tools: NativeTools, modelFile: (mod
           inputsHash = await hashInputs(audio, ctx.signal, { silenceDb, silenceMinSec })
           const silences = await detectSilences(tools, audio, nativeCtx)
           await writeFile(staged, JSON.stringify(silences))
+          metadata.silences = silences
         } else if (step === 'transcribe') {
           const model = ctx.input.model ?? 'medium'
           const silences: Span[] = JSON.parse(await readFile(silenceFile, 'utf8'))
-          inputsHash = await hashInputs(audio, ctx.signal, { model, silences, ...analysisParams })
+          const sourceLanguage = store.getProject(projectId).flow === 'overseas'
+          inputsHash = await hashInputs(audio, ctx.signal, { model, silences, sourceLanguage, ...analysisParams })
           const transcript = await transcribeAudio(tools, paths, ctx, audio, silences, model, modelFile(model), staged,
-            (fraction) => ctx.progress(step, (done + fraction * weights[step]) / total * 100, messages[step]))
+            (fraction) => ctx.progress(step, (done + fraction * weights[step]) / total * 100, messages[step]), sourceLanguage)
           if (!transcript.segments.length) completionMessage = '말소리를 찾지 못했어요'
         } else if (step === 'plan_cuts') {
           const override = ctx.input.cutListOverride

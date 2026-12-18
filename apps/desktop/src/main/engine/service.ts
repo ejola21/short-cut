@@ -1,3 +1,4 @@
+import { overseasScriptHandler } from './overseas/script-job.ts'
 import { rightsCheckHandler } from './overseas/rights.ts'
 import type { RightsDependencies } from './overseas/rights.ts'
 import { workflowRoute } from './workflow.ts'
@@ -56,8 +57,9 @@ export async function startEngine({ dataDirectory, engineVersion, handlers = [],
     ? [whatifStoryHandler(paths, rendering.catalog, composition)] : []
   const topicJobs = rendering && !handlers.some(({ type }) => type === 'whatif-topics')
     ? [whatifTopicsHandler(store, rendering.catalog, rendering.sceneDirectory, composition)] : []
+  const scriptJobs = handlers.some(({ type }) => type === 'overseas-script') ? [] : [overseasScriptHandler(paths, composition)]
   const rightsJobs = handlers.some(({ type }) => type === 'rights-check') ? [] : [rightsCheckHandler(store, rights)]
-  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...rightsJobs, ...analyze, ...render, ...preview, ...cardnews, ...compose, ...whatif, ...topicJobs, ...handlers], timing })
+  const queue = new JobQueue(store, { handlers: [selftestHandler(paths), ...rightsJobs, ...scriptJobs, ...analyze, ...render, ...preview, ...cardnews, ...compose, ...whatif, ...topicJobs, ...handlers], timing })
   const token = randomBytes(32).toString('base64url')
   const apiVersion = 'v1'
   const route = createRouter(store, queue, engineVersion, async () => {

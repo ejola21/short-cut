@@ -1,0 +1,94 @@
+{
+  "transcript": {
+    "schemaVersion": 1,
+    "language": "ja",
+    "model": "medium",
+    "durationSec": 12,
+    "segments": [
+      {
+        "id": "s0",
+        "language": "ja",
+        "start": 2,
+        "end": 4,
+        "text": "これおいしい！",
+        "words": [
+          {
+            "start": 2.0,
+            "end": 3.0,
+            "text": "これ",
+            "p": 0.95
+          },
+          {
+            "start": 3.0,
+            "end": 4.0,
+            "text": "おいしい！",
+            "p": 0.95
+          }
+        ]
+      },
+      {
+        "id": "s1",
+        "language": "ja",
+        "start": 7,
+        "end": 9,
+        "text": "本当にありがとう。",
+        "words": [
+          {
+            "start": 7.0,
+            "end": 8.0,
+            "text": "本当に",
+            "p": 0.95
+          },
+          {
+            "start": 8.0,
+            "end": 9.0,
+            "text": "ありがとう。",
+            "p": 0.95
+          }
+        ]
+      }
+    ]
+  },
+  "silences": [
+    {
+      "start": 0,
+      "end": 2
+    },
+    {
+      "start": 4,
+      "end": 7
+    },
+    {
+      "start": 9,
+      "end": 12
+    }
+  ],
+  "script": {
+    "template": "banung",
+    "titleBand": [
+      "깜짝 한마디",
+      "무슨 일이길래"
+    ],
+    "lines": [
+      {
+        "id": "l1",
+        "t0": 2,
+        "t1": 4,
+        "lang": "ja",
+        "original": "これおいしい！",
+        "who": "화자1",
+        "ko": "이거 맛있어!"
+      },
+      {
+        "id": "l2",
+        "t0": 7,
+        "t1": 9,
+        "lang": "ja",
+        "original": "本当にありがとう。",
+        "who": "화자2",
+        "ko": "정말 고마워."
+      }
+    ],
+    "narration": []
+  }
+}

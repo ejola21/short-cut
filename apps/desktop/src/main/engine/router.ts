@@ -104,8 +104,9 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
           ...(job.captions && { captions: job.captions }),
           ...(job.whatifChecks && { whatifChecks: job.whatifChecks }),
           ...job.rightsCheck,
+          ...(job.overseasScript && { overseasScript: job.overseasScript }),
           ...(job.topics && { topics: job.topics }),
-          ...(['compose', 'whatif-story', 'whatif-topics'].includes(job.type) && { warnings: job.warnings ?? [] }),
+          ...(['compose', 'whatif-story', 'whatif-topics', 'overseas-script'].includes(job.type) && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }
       }
       if (method === 'POST' && operation === 'open' && openResult) {

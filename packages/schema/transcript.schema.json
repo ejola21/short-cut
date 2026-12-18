@@ -5,7 +5,7 @@
   "required": ["schemaVersion", "language", "model", "durationSec", "segments"],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "language": { "const": "ko" },
+    "language": { "enum": ["ko", "en", "ja"] },
     "model": { "enum": ["small", "medium"] },
     "durationSec": { "$ref": "#/definitions/time" },
     "segments": {
@@ -16,7 +16,7 @@
         "required": ["id", "language", "start", "end", "text", "words"],
         "properties": {
           "id": { "type": "string" },
-          "language": { "enum": ["ko", "en"] },
+          "language": { "enum": ["ko", "en", "ja"] },
           "start": { "$ref": "#/definitions/time" },
           "end": { "$ref": "#/definitions/time" },
           "text": { "type": "string" },

@@ -25,6 +25,7 @@ export interface JobOutput {
   artifacts: Artifact[]
   exportPath?: string
   planId?: string
+  overseasScript?: import('@short-cut/schema').OverseasScript
   rightsCheck?: import('@short-cut/schema').RightsCheckResult
   topics?: WhatifTopic[]
   captions?: string[]

@@ -12,12 +12,12 @@ import { rmsCurve, sampleRate, withPcm, writePcm } from './wav.ts'
 const maxChunkSamples = analysisParams.chunkMaxSec * sampleRate
 type Chunk = { start: number; end: number; joined?: true }
 
-export function chunkAudio(samples: number, silences: Span[]): Chunk[] {
+export function chunkAudio(samples: number, silences: Span[], maxSamples = maxChunkSamples): Chunk[] {
   const chunks: Chunk[] = []
   let start = 0
   function append(end: number) {
     while (start < end) {
-      const next = Math.min(end, start + maxChunkSamples)
+      const next = Math.min(end, start + maxSamples)
       chunks.push({ start, end: next })
       start = next
     }
@@ -35,7 +35,7 @@ export function chunkAudio(samples: number, silences: Span[]): Chunk[] {
   })
 }
 
-export function mergeShortChunks(chunks: Chunk[], silences: Span[]): Chunk[] {
+export function mergeShortChunks(chunks: Chunk[], silences: Span[], maxSamples = maxChunkSamples): Chunk[] {
   const minSamples = analysisParams.minChunkSec * sampleRate
   const maxGap = analysisParams.chunkMergeGapSec * sampleRate
   const silenceAtBoundary = new Map(silences.map(({ start, end }) => [
@@ -48,12 +48,12 @@ export function mergeShortChunks(chunks: Chunk[], silences: Span[]): Chunk[] {
       const next = chunks[index + 1]
       // 조각 경계는 침묵의 가운데다. 인접 파일의 시간 차이보다 실제 침묵 길이를 쓴다.
       const gap = Math.max(next.start - chunk.end, silenceAtBoundary.get(chunk.end) ?? 0, silenceAtBoundary.get(next.start) ?? 0)
-      if (gap >= maxGap || next.end - chunk.start > maxChunkSamples) break
+      if (gap >= maxGap || next.end - chunk.start > maxSamples) break
       chunk = { start: chunk.start, end: next.end, joined: true }
       index++
     }
     const previous = result.at(-1)
-    if (previous && chunk.end - chunk.start < minSamples && chunk.end - previous.start <= maxChunkSamples) {
+    if (previous && chunk.end - chunk.start < minSamples && chunk.end - previous.start <= maxSamples) {
       result[result.length - 1] = { start: previous.start, end: chunk.end, joined: true }
     } else {
       result.push(chunk)
@@ -180,11 +180,11 @@ export function cleanTranscript(raw: Transcript, rms: number[]): Transcript {
   return { ...corrected, segments }
 }
 
-export function collectWhisperLanguage(line: string, choices: (TranscriptLanguage | undefined)[]) {
+export function collectWhisperLanguage(line: string, choices: (TranscriptLanguage | undefined)[], sourceLanguage = false) {
   const detected = /auto-detected language: ([a-z]+) \(p = /.exec(line)?.[1]
-  if (detected) choices.push(detected === 'ko' || detected === 'en' ? detected : undefined)
+  if (detected) choices.push(detected === 'ko' || detected === 'en' || (sourceLanguage && detected === 'ja') ? detected as TranscriptLanguage : undefined)
   const pair = /^shortcut_languages: ko=([\d.]+) en=([\d.]+)/.exec(line)
-  if (pair && choices.length) choices[choices.length - 1] = Number(pair[2]) > Number(pair[1]) ? 'en' : 'ko'
+  if (!sourceLanguage && pair && choices.length) choices[choices.length - 1] = Number(pair[2]) > Number(pair[1]) ? 'en' : 'ko'
 }
 
 export async function transcribeAudio(
@@ -197,12 +197,14 @@ export async function transcribeAudio(
   modelPath: string,
   target: string,
   progress: (fraction: number) => void,
+  sourceLanguage = false,
 ) {
   if (!isAsciiPath(modelPath) || !await isReadableFile(modelPath)) {
     throw new ApiError(503, 'runtime_missing', '받아쓰기 모델을 내려받아 주세요.', true)
   }
   const transcript = await withPcm(audio, async (pcm) => {
-    const chunks = mergeShortChunks(chunkAudio(pcm.samples, silences), silences)
+    const maxSamples = sourceLanguage ? 20 * sampleRate : maxChunkSamples
+    const chunks = mergeShortChunks(chunkAudio(pcm.samples, silences, maxSamples), silences, maxSamples)
     const segments: TranscriptSegment[] = []
     if (chunks.length) {
       const inputs: string[] = []
@@ -220,18 +222,18 @@ export async function transcribeAudio(
       await tools.whisper(['-m', modelPath, '-dl', ...inputs.flatMap((input) => ['-f', input])], {
         ...native,
         onStderrLine(line) {
-          collectWhisperLanguage(line, choices)
+          collectWhisperLanguage(line, choices, sourceLanguage)
           if (line.includes('auto-detected language:')) progress(detectionShare * choices.length / chunks.length)
         },
       })
       if (choices.length !== chunks.length || choices.some((language) => language === undefined)) {
-        throw new ApiError(503, 'runtime_missing', '한국어·영어를 비교할 수 있는 받아쓰기 도구를 다시 빌드해 주세요.', true)
+        throw new ApiError(503, 'runtime_missing', sourceLanguage ? '영어·일본어·한국어 원어를 감지하지 못했어요.' : '한국어·영어를 비교할 수 있는 받아쓰기 도구를 다시 빌드해 주세요.', true)
       }
 
       let processed = 0
       const total = chunks.reduce((sum, chunk) => sum + chunk.end - chunk.start, 0)
       const reportDecode = (samples: number) => progress(detectionShare + (1 - detectionShare) * samples / total)
-      for (const language of ['ko', 'en'] as const) {
+      for (const language of (sourceLanguage ? ['ko', 'en', 'ja'] : ['ko', 'en']) as TranscriptLanguage[]) {
         const indices = choices.flatMap((selected, index) => selected === language ? [index] : [])
         if (!indices.length) continue
         let current = -1
@@ -263,7 +265,7 @@ export async function transcribeAudio(
       }
     }
     const raw: Transcript = {
-      schemaVersion: 1, language: 'ko', model, durationSec: pcm.samples / sampleRate, segments,
+      schemaVersion: 1, language: sourceLanguage ? segments[0]?.language ?? 'en' : 'ko', model, durationSec: pcm.samples / sampleRate, segments,
     }
     return segments.length ? cleanTranscript(raw, await rmsCurve(pcm, signal)) : raw
   })

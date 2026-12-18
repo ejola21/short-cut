@@ -332,7 +332,10 @@
   - [x] E11-S1 권리 확인 (2026-12-18): `rights-check` 작업(키 있으면 YouTube Data API, 없으면 공개 페이지 표시만 읽음, 영상 내려받지 않음), CC BY 아니면 분석·대본·렌더 잠금, `own`은 근거 필수, 길이 3초 차이 경고, `rights.json`과 `~/Movies/short-cut/권리기록.csv`(중복 방지). `pnpm test` 전체 통과. 실제 확인: macho-nacho(watch·shorts 주소) CC BY 허용, 일반 라이선스 영상 잠금.
   - [x] 서버 배포 (2026-12-18): 오라클 `~/.local/share/farmpogu/short-cut`을 3592cea 엔진으로 교체. 새 폴더에 풀고 기존 실행 부품 복사 → 지난 여행 릴스 작업으로 시험 렌더(27~28초, 1080×1920·450프레임·15초) → 교체. 되돌리기: `short-cut.prev-20261218`을 원래 이름으로. 서버는 GPU가 없어 3D(만약에)·AV1은 쓰지 않음(여행 릴스만).
   - [ ] sns 저장소 `app/short_cut/package-engine.sh` 묶음 목록에 `packages/sounds/sources.json` 추가 필요(이번엔 따로 보냄). 새 엔진이 이 파일을 읽음. 업데이트용 절차(새 폴더 → 실행 부품 복사 → `pod-data`는 시험 때만 비켜 두기 → 교체)도 sns `docs/short_cut_arm_check.md`에 적을 것.
-  - [ ] E11-S2 원어 분석과 대본 (다음)
+  - [x] E11-S2 원어 분석과 대본 (2026-12-18): 해외 원어 자동 감지(ko·en·ja, 20초 조각), AD-97 대본표·꾸밈 추천, `overseas-script` 작업·스키마·단어 경계 검사·한 번 재시도·규칙 대체(`ko` 빈칸, `translation_missing`), 권리 재확인 잠금, 결과·생성 기록 저장.
+    - 검증: typecheck·lint 통과, S2·받아쓰기·권리 시험 33/33(영어 2·일본어 1 고정 입력, 외부 호출 없음). 격리 밖 전체 `pnpm test`(Claude 재실행): desktop 266 통과·2 건너뜀, scenes 48, schema 9, MCP 6, 안전 영역 2, 문구 4 모두 통과.
+  - [ ] E11-S2 후속: 실제 일본어 음성의 받아쓰기 품질은 고정 입력 시험 범위 밖 → E11-S4 실제 원본 비교 때 확인.
+  - [ ] E11-S3 해설 음성(다음): AD-91, 실제 음성 길이 측정·원어 대사 겹침 조정. 빈 `ko`의 화면 잠금은 E11-S5에서 AD-97에 따라 구현.
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 
 ### Claude Code — 설계

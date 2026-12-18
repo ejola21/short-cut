@@ -62,12 +62,14 @@ export interface Job extends JobStart {
   exportPath?: string
   planId?: Ulid
   deckId?: Ulid
+  overseasScript?: OverseasScript
   rightsCheck?: RightsCheckResult
   topics?: WhatifTopic[]
   captions?: string[]
 }
 
 export interface JobResult extends Partial<RightsCheckResult> {
+  overseasScript?: OverseasScript
   whatifChecks?: { integratedLufs: number; truePeakDbtp: number; silence: boolean }
   artifacts: Artifact[]
   planId?: Ulid
@@ -84,7 +86,7 @@ export interface TranscriptWord {
   p: number
 }
 
-export type TranscriptLanguage = 'ko' | 'en'
+export type TranscriptLanguage = 'ko' | 'en' | 'ja'
 
 export interface TranscriptSegment {
   id: string
@@ -97,7 +99,7 @@ export interface TranscriptSegment {
 
 export interface Transcript {
   schemaVersion: 1
-  language: 'ko'
+  language: TranscriptLanguage
   model: 'small' | 'medium'
   durationSec: number
   segments: TranscriptSegment[]
@@ -390,4 +392,22 @@ export interface RightsCheckResult {
   license: 'CC BY' | 'own' | null
   reason: string
   rights?: Rights
+}
+
+export type OverseasTemplate = 'daesa' | 'banung' | 'haeseol' | 'haeseol_daesa'
+export interface OverseasLine {
+  id: string
+  t0: number
+  t1: number
+  lang: TranscriptLanguage | 'other'
+  original: string
+  who: string
+  ko: string
+  emphasis?: { text: string; d: number; sfx?: string }
+}
+export interface OverseasScript {
+  template: OverseasTemplate
+  titleBand: [string, string] | []
+  lines: OverseasLine[]
+  narration: { t: number; text: string; voice: string; audio?: string }[]
 }
