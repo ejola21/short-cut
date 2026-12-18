@@ -25,7 +25,7 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
     async preflight(input, project) {
       const plan = await checkRenderSource(paths, project.id, input, dependencies.catalog)
       if (Array.isArray(input.times)) {
-        const duration = plan.source.kind === 'graphic' ? plan.source.durationSec : (await probeVideo(tools, (await renderMedia(paths, project.id)).source, {
+        const duration = plan.source.kind !== 'analysis' ? plan.source.durationSec : (await probeVideo(tools, (await renderMedia(paths, project.id)).source, {
           cwd: paths.project(project.id).analysis, signal: AbortSignal.timeout(1_000), trackChild: () => () => {},
           log: { info: () => {}, error: () => {} },
         })).duration

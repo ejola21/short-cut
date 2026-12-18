@@ -1,6 +1,6 @@
 export type Ulid = string
 export type Timestamp = string
-export type JobType = 'analyze' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
+export type JobType = 'analyze' | 'whatif-story' | 'compose' | 'preview' | 'render' | 'cardnews' | 'selftest'
 export type JobStatus = 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
 export type RuntimeStatus = 'ready' | 'missing' | 'installing'
 
@@ -308,10 +308,43 @@ export interface Plan {
   kind: 'reel'
   output: { width: number; height: number; fps: 30 | 60 }
   source: { kind: 'analysis'; path: string; durationSec: number } |
-    { kind: 'graphic'; background: string; durationSec: number }
+    { kind: 'graphic'; background: string; durationSec: number } |
+    { kind: 'whatif'; durationSec: number }
+  whatif?: WhatifStory
   seed: number
   theme?: PlanTheme
   sfx?: boolean
   jumpcut?: Jumpcut
   items: PlanItem[]
+}
+
+export interface WhatifCounter {
+  label: string
+  unit: string
+  start: number
+  end: number
+  curve: 'linear' | 'ease-in' | 'ease-out'
+  source?: string
+}
+export interface WhatifBeat {
+  t: number
+  setShot: string
+  caption: string
+  centerTitle?: string
+  sfx?: string
+  counterValue?: number
+}
+export interface WhatifStory {
+  set: string
+  question: string
+  counter: WhatifCounter
+  beats: WhatifBeat[]
+  reversal: { at: number; kind: string; text: string }
+  ending: string
+}
+export interface WhatifStoryInput {
+  question: string
+  firstSet: string
+  seconds: 45 | 60 | 75
+  counter?: 'survivors' | 'countdown' | WhatifCounter
 }

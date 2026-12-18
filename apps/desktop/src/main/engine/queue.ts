@@ -11,6 +11,7 @@ const minute = 60_000
 export const workingLimits = {
   analyze: 30 * minute,
   compose: 3 * minute,
+  'whatif-story': 3 * minute,
   preview: 5 * minute,
   render: 60 * minute,
   cardnews: 10 * minute,

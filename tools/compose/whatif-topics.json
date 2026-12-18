@@ -1,0 +1,7 @@
+[
+  {"question":"만약 외계인 침공 후 서울에 나만 남았다면?","firstSet":"three.gwanghwamun","seconds":60},
+  {"question":"만약 내가 탄 2호선이 철교 위에서 멈춘다면?","firstSet":"three.subway","seconds":45},
+  {"question":"만약 세종대로의 모든 차가 사라진다면?","firstSet":"three.sejongdaero","seconds":75},
+  {"question":"만약 편의점 밖으로 나갈 수 없다면?","firstSet":"three.underground-store","seconds":60},
+  {"question":"만약 사무실 창밖에 다른 서울이 보인다면?","firstSet":"three.office","seconds":45}
+]

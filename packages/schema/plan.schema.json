@@ -53,7 +53,7 @@
       ],
       "properties": {
         "kind": {
-          "enum": ["analysis", "graphic"]
+          "enum": ["analysis", "graphic", "whatif"]
         },
         "path": {
           "type": "string"
@@ -69,7 +69,11 @@
       },
       "if": { "properties": { "kind": { "const": "analysis" } } },
       "then": { "required": ["path"], "properties": { "path": true, "background": false } },
-      "else": { "required": ["background"], "properties": { "background": true, "path": false } }
+      "else": {
+        "if": { "properties": { "kind": { "const": "graphic" } } },
+        "then": { "required": ["background"], "properties": { "background": true, "path": false } },
+        "else": { "properties": { "background": false, "path": false } }
+      }
     },
     "seed": {
       "type": "integer",
@@ -101,6 +105,7 @@
         }
       }
     },
+    "whatif": { "$ref": "#/definitions/whatif" },
     "items": {
       "type": "array",
       "items": {
@@ -159,6 +164,178 @@
           "crop": { "const": "face" }
         }
       }
+    },
+    "whatif": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "set",
+        "question",
+        "counter",
+        "beats",
+        "reversal",
+        "ending"
+      ],
+      "properties": {
+        "set": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "counter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "unit",
+            "start",
+            "end",
+            "curve"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "curve": {
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        "beats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "t",
+              "setShot",
+              "caption"
+            ],
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "setShot": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[^\\r\\n]+$"
+              },
+              "centerTitle": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "sfx": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "counterValue": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "reversal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "kind",
+            "text"
+          ],
+          "properties": {
+            "at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "ending": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "const": "whatif"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "whatif"
+        ],
+        "properties": {
+          "whatif": {
+            "$ref": "#/definitions/whatif"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "whatif": false
+        }
+      }
+    }
+  ]
 }

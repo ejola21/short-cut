@@ -112,3 +112,22 @@ test('three 장면과 영상 없는 견본 계획이 스키마를 따른다', ()
   assert.equal(validate({ ...scene, category: 'full' }), false)
   assert.equal(validate({ ...scene, layerHint: 'behind' }), false)
 })
+
+test('whatif 계획은 이야기·숫자판·반전을 포함하고 기존 계획과 구분한다', () => {
+  const validate = new Ajv({ strict: true, allErrors: true }).compile(readJson('plan.schema.json'))
+  const story = {
+    set: 'three.subway', question: '만약 열차가 멈춘다면?',
+    counter: { label: '남은 시간 (가정)', unit: '초', start: 45, end: 0, curve: 'linear' },
+    beats: [{ t: 0, setShot: 'three.subway/arrive', caption: '열차가 멈춥니다.', centerTitle: '만약 열차가 멈춘다면?' }],
+    reversal: { at: 40, kind: 'signal', text: '그때, 신호가 들어옵니다.' }, ending: '나갈까요, 기다릴까요?',
+  }
+  const plan = { schemaVersion: 1, kind: 'reel', output: { width: 1080, height: 1920 }, seed: 0,
+    source: { kind: 'whatif', durationSec: 45 }, whatif: story, items: [] }
+  assert.ok(validate(plan), JSON.stringify(validate.errors))
+  assert.equal(validate({ ...plan, whatif: undefined }), false)
+  assert.equal(validate({ ...plan, source: { kind: 'graphic', durationSec: 45, background: '#000000' } }), false)
+  for (const patch of [{ code: 'render()' }, { counter: { ...story.counter, curve: 'random' } },
+    { beats: [{ ...story.beats[0], caption: '여러\n줄' }] }, { reversal: undefined }]) {
+    assert.equal(validate({ ...plan, whatif: { ...story, ...patch } }), false)
+  }
+})

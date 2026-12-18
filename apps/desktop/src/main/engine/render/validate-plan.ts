@@ -1,4 +1,5 @@
 import Ajv from 'ajv'
+import { expandWhatif, validateWhatif } from '../compose/whatif.ts'
 import { unsupportedEmoji } from '../../../../../../packages/scenes/_kit/emoji/index.mjs'
 import type { Plan, PlanItem, SceneCatalog, SceneCatalogEntry } from '@short-cut/schema'
 import schema from '../../../../../../packages/schema/plan.schema.json' with { type: 'json' }
@@ -73,6 +74,10 @@ export function normalizeOptions(item: { params: Record<string, unknown> }, scen
 
 export function validatePlan(raw: unknown, catalog: SceneCatalog, analysis: PlanAnalysis) {
   const plan = parsePlan(raw)
+  if (plan.source.kind === 'whatif') {
+    const story = validateWhatif(plan.whatif, catalog, plan.source.durationSec)
+    plan.items = expandWhatif(story, plan.source.durationSec).items
+  }
   checkGraphicPlan(plan, catalog)
   const warnings: string[] = []
   const scenes = new Map(catalog.scenes.map((entry) => [entry.id, entry]))

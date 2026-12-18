@@ -52,6 +52,11 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 201, body: await store.createProject(body) }
       }
     }
+    const whatif = /^\/v1\/projects\/([^/]+)\/whatif-story$/.exec(path)
+    if (method === 'POST' && whatif) {
+      const job = await queue.start({ projectId: requireId(whatif[1]), type: 'whatif-story', input: body as Record<string, unknown> })
+      return { status: 202, body: { jobId: job.id } }
+    }
     const project = /^\/v1\/projects\/([^/]+)$/.exec(path)
     if (method === 'GET' && project) return { status: 200, body: store.getProject(requireId(project[1])) }
     if (path === '/v1/jobs') {
@@ -80,7 +85,7 @@ export function createRouter(store: Store, queue: JobQueue, engineVersion: strin
         return { status: 200, body: {
           artifacts: job.artifacts ?? [],
           ...(job.planId && { planId: job.planId }), ...(job.deckId && { deckId: job.deckId }),
-          ...(job.type === 'compose' && { warnings: job.warnings ?? [] }),
+          ...(['compose', 'whatif-story'].includes(job.type) && { warnings: job.warnings ?? [] }),
         } satisfies JobResult }
       }
       if (method === 'POST' && operation === 'open' && openResult) {

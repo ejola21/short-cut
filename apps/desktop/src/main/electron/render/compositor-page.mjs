@@ -32,7 +32,7 @@ async function setup({ plan, catalog, transcript, track }) {
     previous.host.remove()
   }
   instances = []
-  graphic = plan.source?.kind === 'graphic'
+  graphic = plan.source?.kind === 'graphic' || plan.source?.kind === 'whatif'
   for (const container of Object.values(containers)) container.hidden = false
   const theme = applyTheme(document.documentElement.style, plan.theme)
   const userFontFamilies = Object.fromEntries(await Promise.all((plan.userFonts ?? []).map(async ({ id, hash, base64 }) => {

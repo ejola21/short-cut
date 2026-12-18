@@ -74,7 +74,7 @@ export async function prepareComposite(
   const { projectId, id } = ctx.job
   const native = { ...ctx, cwd: ctx.jobDir }
   const proposed = await checkRenderSource(paths, projectId, ctx.input, dependencies.catalog)
-  const media = proposed.source.kind === 'graphic' ? undefined : await renderMedia(paths, projectId)
+  const media = proposed.source.kind !== 'analysis' ? undefined : await renderMedia(paths, projectId)
   const source = media?.source ?? paths.jobFile(projectId, id, 'graphic-base.mp4')
   const video = media && await probeVideo(tools, source, native)
   const duration = video?.duration ?? proposed.source.durationSec
@@ -88,7 +88,7 @@ export async function prepareComposite(
   const cuts = video && plan.jumpcut && plan.jumpcut !== 'none'
     ? jumpcutBoundaries(await readJson<CutList>(paths.analysisFile(projectId, 'cutlist.json')), video.fps)
     : []
-  if (plan.source.kind === 'graphic') await createGraphicBase(tools, plan.source, source, native)
+  if (plan.source.kind !== 'analysis') await createGraphicBase(tools, plan.source, source, native)
   const stills = await prepareStills(plan, dependencies.catalog, dependencies.sceneDirectory, source, duration, track, tools, ctx, dependencies.openEyeWindow)
   const panels = await prepareVideoPanels(plan, dependencies.catalog, dependencies.sceneDirectory, ctx.signal)
   return {

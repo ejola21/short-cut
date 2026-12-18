@@ -1,0 +1,24 @@
+{
+  "set": "three.gwanghwamun",
+  "question": "만약 외계인 침공 후 서울에 나만 남았다면?",
+  "counter": {
+    "label": "남은 시간 (가정)",
+    "unit": "초",
+    "start": 60,
+    "end": 0,
+    "curve": "linear"
+  },
+  "beats": [
+    {
+      "t": 4,
+      "setShot": "three.missing/fly",
+      "caption": "인구 100명입니다."
+    }
+  ],
+  "reversal": {
+    "at": 3,
+    "kind": "signal",
+    "text": "잘못된 반전"
+  },
+  "ending": "신호를 보낼까요, 기다릴까요?"
+}

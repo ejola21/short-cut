@@ -40,7 +40,7 @@ export function buildGraphicPlan(raw: unknown, catalog: SceneCatalog): Plan {
 }
 
 export function checkGraphicPlan(plan: Plan, catalog: SceneCatalog) {
-  if (plan.source.kind !== 'graphic') return
+  if (plan.source.kind === 'analysis') return
   if (plan.items.some(({ sceneId }) => sceneId.startsWith('three.'))) {
     const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
     if (!plan.items.length || plan.items.some(({ sceneId, start, end, layer }) => {
@@ -65,8 +65,8 @@ export function checkGraphicPlan(plan: Plan, catalog: SceneCatalog) {
   }
 }
 
-export async function createGraphicBase(tools: NativeTools, source: Extract<Plan['source'], { kind: 'graphic' }>, file: string, ctx: ToolContext) {
-  const color = `0x${source.background.slice(1)}`
+export async function createGraphicBase(tools: NativeTools, source: Exclude<Plan['source'], { kind: 'analysis' }>, file: string, ctx: ToolContext) {
+  const color = `0x${(source.kind === 'graphic' ? source.background : '#000000').slice(1)}`
   await tools.ffmpeg(['-nostdin', '-y', '-v', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=1080x1920:r=30`,
     '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', source.durationSec.toFixed(9), '-c:v', 'mpeg4', '-q:v', '15',
     '-pix_fmt', 'yuv420p', '-c:a', 'aac', file], ctx)
