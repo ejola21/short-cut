@@ -1,3 +1,4 @@
+import { workerMode } from './engine/render/worker-mode.ts'
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, safeStorage, shell, Tray } from 'electron'
@@ -148,9 +149,10 @@ async function startEngineHost(): Promise<void> {
   else openWindow()
 }
 
-if (process.argv.includes('--shortcut-render-worker')) {
-  app.disableHardwareAcceleration()
-  void import('./electron/render/worker-entry.ts').then(({ startRenderWorker }) => startRenderWorker())
+const renderWorkerMode = workerMode(process.argv)
+if (renderWorkerMode) {
+  if (renderWorkerMode === 'cpu') app.disableHardwareAcceleration()
+  void import('./electron/render/worker-entry.ts').then(({ startRenderWorker }) => startRenderWorker(renderWorkerMode))
 } else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {

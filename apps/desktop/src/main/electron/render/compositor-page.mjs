@@ -68,7 +68,7 @@ async function setup({ plan, catalog, transcript, track }) {
   ])
   const manifests = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
   const kind = plan.kind === 'card' ? 'card' : 'overlay'
-  const overlay = plan.items.flatMap((item, index) => manifests.get(item.sceneId)?.kind === kind
+  const overlay = plan.items.flatMap((item, index) => (manifests.get(item.sceneId)?.kind === kind || (kind === 'overlay' && manifests.get(item.sceneId)?.kind === 'three'))
     ? [{ item, spans: plan.layouts?.[index] }] : [])
   const warningByIndex = []
   const loaded = await Promise.all(overlay.map(async ({ item, spans }, index) => {
@@ -147,7 +147,7 @@ async function setup({ plan, catalog, transcript, track }) {
       })())
       host.hidden = true
       host.style.removeProperty('visibility')
-      return { item, host, instance, spans, setLayout(box) {
+      return { item, host, instance, spans, isThree: scene.kind === 'three', setLayout(box) {
         if (layout === box && host.style.width) return
         layout = box
         if (box) Object.assign(host.style, {
@@ -182,7 +182,7 @@ function graphicOffset(time, duration) {
 function seek({ time, layer, frame, height }) {
   const warnings = []
   for (const [name, container] of Object.entries(containers)) container.hidden = name !== layer
-  for (const { item, host, instance, spans, setLayout } of instances) {
+  for (const { item, host, instance, spans, isThree, setLayout } of instances) {
     const span = spans?.find((entry) => entry.start <= time && time < entry.end)
     const active = item.start <= time && time < item.end && (!spans || !!span)
     host.hidden = !active
@@ -190,7 +190,7 @@ function seek({ time, layer, frame, height }) {
     if (span) setLayout(span.box)
     try {
       const local = time - item.start
-      if (graphic) host.style.transform = `translateY(${graphicOffset(local, item.end - item.start)}%)`
+      if (graphic && !isThree) host.style.transform = `translateY(${graphicOffset(local, item.end - item.start)}%)`
       instance.seek(local)
       if (instance.warnings) warnings.push(...instance.warnings)
     } catch {

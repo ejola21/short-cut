@@ -1,3 +1,4 @@
+import { renderLane } from './worker-mode.ts'
 import type { Artifact } from '@short-cut/schema'
 import { dirname } from 'node:path'
 import { mkdir } from 'node:fs/promises'
@@ -30,6 +31,7 @@ export function previewHandler(paths: ReturnType<typeof enginePaths>, tools: Nat
         })).duration
         checkTimes(input.times, duration)
       }
+      return renderLane(plan)
     },
     async run(ctx) {
       const { projectId, id } = ctx.job

@@ -1,3 +1,5 @@
+import { renderLane, workerFlags } from './worker-mode.ts'
+import type { WorkerMode } from './worker-mode.ts'
 import { spawn } from 'node:child_process'
 import type { Deck } from '@short-cut/schema'
 import { ApiError, invalidInput } from '../errors.ts'
@@ -14,12 +16,12 @@ type Success = Extract<FrameResponse, { ok: true }>
 type Reply = { response: Success; pixels: Buffer }
 type Send = (message: FrameRequest, bytes: number, timeout: number) => Promise<Reply>
 
-async function withFrameWorker(command: Command, context: Context, run: (send: Send) => Promise<void>) {
+async function withFrameWorker(command: Command, context: Context, run: (send: Send) => Promise<void>, mode: WorkerMode = 'cpu') {
   const { jobDir, signal } = context
   signal.throwIfAborted()
   const args = [
     ...(command.appPath ? [command.appPath] : []),
-    '--shortcut-render-worker', '--disable-gpu', '--force-device-scale-factor=1',
+    ...workerFlags(mode), '--force-device-scale-factor=1',
     `--user-data-dir=${renderProfilePath(jobDir)}`,
   ]
   const child = spawn(command.executable, args, { cwd: jobDir, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true })
@@ -78,7 +80,7 @@ async function withFrameWorker(command: Command, context: Context, run: (send: S
   child.on('message', (message: FrameResponse) => {
     if (!pending || pending.id !== message.id) return
     if (!message.ok) {
-      fail(new ApiError(500, message.error.code, message.error.message, message.error.retryable))
+      fail(new ApiError(message.error.code === 'gpu_unavailable' ? 503 : 500, message.error.code, message.error.message, message.error.retryable))
       return
     }
     pending.response = message
@@ -139,7 +141,7 @@ export async function renderFrames(
         await consume({ frame, layer, rgba: reply.pixels, retries: reply.response.retries ?? 0, rss: reply.response.rss ?? 0 })
       }
     }
-  })
+  }, renderLane(setup.plan) === 'gpu' ? 'gpu' : 'cpu')
 }
 
 export async function renderCardStills(command: Command, ctx: Context, deck: Deck, files: string[], sheet?: string) {

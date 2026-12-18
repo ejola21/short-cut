@@ -1,3 +1,5 @@
+import { probeWebGLFrame, requireWebGL } from '../../engine/render/webgl-probe.ts'
+import type { WorkerMode } from '../../engine/render/worker-mode.ts'
 import { join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { app } from 'electron'
@@ -38,13 +40,14 @@ function rgba(image: NativeImage, width: number, height: number) {
   return bytes
 }
 
-export function startRenderWorker() {
+export function startRenderWorker(mode: WorkerMode = 'cpu') {
   if (!process.send) {
     app.exit(1)
     return
   }
   const controller = new AbortController()
   let compositor: Awaited<ReturnType<typeof openCompositor>> | undefined
+  let gpuChecked = false
   let size: { width: number; height: number } | undefined
   app.on('window-all-closed', () => {})
   process.once('disconnect', () => {
@@ -65,6 +68,12 @@ export function startRenderWorker() {
         const resources = app.isPackaged ? process.resourcesPath : devResourcesPath(app.getAppPath())
         size = command.data.plan.output
         compositor ??= await openCompositor(resources, size, controller.signal, true, app.isPackaged, join(process.cwd(), 'stills'))
+        if (mode === 'gpu' && !gpuChecked) {
+          const available = await compositor.window.webContents.executeJavaScript(`(${probeWebGLFrame.toString()})()`)
+            .catch(() => false)
+          requireWebGL(available)
+          gpuChecked = true
+        }
         compositor.window.webContents.setFrameRate(60)
         const setup = await compositor.setup(command.data.plan, command.data.transcript, command.data.track)
         send({ id: command.id, ok: true, ...setup })

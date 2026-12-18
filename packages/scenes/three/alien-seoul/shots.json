@@ -1,0 +1,50 @@
+[
+  {
+    "id": "square-day",
+    "start": 0,
+    "end": 13,
+    "set": "A",
+    "look": "A",
+    "label": "광화문광장 · 오후 3시"
+  },
+  {
+    "id": "avenue",
+    "start": 13,
+    "end": 20,
+    "set": "B",
+    "look": "B",
+    "label": "세종대로 · 오후 6시"
+  },
+  {
+    "id": "store",
+    "start": 20,
+    "end": 29,
+    "set": "C",
+    "look": "C",
+    "label": "광화문역 지하 · 1일째"
+  },
+  {
+    "id": "office",
+    "start": 29,
+    "end": 36,
+    "set": "D",
+    "look": "D",
+    "label": "광화문 빌딩 12층 · 7일째"
+  },
+  {
+    "id": "stream",
+    "start": 36,
+    "end": 44,
+    "set": "E",
+    "look": "E",
+    "label": "청계천 · 6개월째"
+  },
+  {
+    "id": "square-sky",
+    "start": 44,
+    "end": 58,
+    "set": "A",
+    "look": "F",
+    "label": "광화문광장 · 1년째"
+  }
+]

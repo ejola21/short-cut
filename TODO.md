@@ -317,6 +317,8 @@
   - 진행(2026-12-18): 내장 한국어 9종×7문장 63회 모두 빈 음성, Token Plan 조회는 DNS 실패. 유효 WAV·추천 미완료로 체크 유지. [공식 모델·재실행](docs/spike-s6-tts.md).
 - [x] **NF-D1 — E10·E11 arch-epic** (2026-12-18 Claude) — [설계](_bmad-output/arch-epic-e10-e11-new-formats/arch-epic-e10-e11-new-formats.md) AD-87~AD-94, [화면 시안](docs/design/screen-new-formats.html). 이야기 표: E10-S1~S4, E11-S0~S5, E9-S5.
 - [ ] **NF-E10 — ‘만약에’ 3D 릴스 구현 (Codex)** — 설계 이야기 표 E10-S1→S4 순서(S3 뒤에 S3b 주제 추천, AD-96). 화면은 시안 `#w1`~`#w4`와 같게. 렌더 실측은 격리 밖에서(AGENTS.md 함정). 예상: 3D 장면 종류와 부품, 세트 6개, AI 이야기 데이터 작성·검사, 주제 추천 5개(세트별 `topics.json` 대체), 스킬 키트 효과음, 모아보기 점검, 첫 화면 버튼.
+  - [x] E10-S1 GPU 워커·`three` 장면 종류·`gpu` 차선·WebGL 점검 (2026-12-18). `pnpm test` 전체 통과. 격리 밖 실측: `three.alien-seoul` 정지 화면 3장 두 번 렌더 해시 일치, 63초 미리보기 영상(15fps, 945장) 20.6초. 주의: 장면 모듈은 `.json` import 금지(합성 화면 CSP `connect-src 'none'`), 빌드가 `shots.json`→`shots.mjs`로 만든다.
+  - [ ] E10-S2 세트 6개 (다음)
 - [ ] **NF-E11 — 해외 쇼츠 한국어판 구현 (Codex)** — 설계 이야기 표 E11-S0(AV1 해독)→S5 순서, 이어서 E11-S6(원본 찾기, AD-95). 화면은 시안 `#o0`~`#o5`, `#set`. 예상: 링크 라이선스 확인·권리 기록, 원본 찾기(YouTube Data API, CC BY·60초 이하·조회수 거름, 키 없으면 브라우저 열기), 원어 받아쓰기, 번역·꾸밈 선택, 해설 음성(내장·알리바바), 스킬 배경음악·효과음·글꼴, 배치 2종, 올릴 글, 첫 화면 버튼.
 - [ ] **NF-E9 — MCP 도구 `whatif_new`·`overseas_new` (Codex)** — AD-85 질문 순서에 맞춘다. 3D 자유 코드 장면은 여기서만 검토한다.
 

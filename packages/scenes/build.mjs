@@ -54,6 +54,21 @@ async function noSymlinks(directory) {
   }
 }
 
+async function checkModuleImports(directory, label) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = join(directory, entry.name)
+    const name = `${label}/${entry.name}`
+    if (entry.isDirectory()) await checkModuleImports(file, name)
+    else if (/\.(?:mjs|js)$/u.test(entry.name)) {
+      const source = (await readFile(file, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
+      const jsonImport = /\b(?:import|export)\s+(?:[^;'"`]*?\bfrom\s*)?['"][^'"\n]+\.json(?:[?#][^'"\n]*)?['"]|\bimport\s*\(\s*['"`][^'"`\n]+\.json(?:[?#][^'"`\n]*)?['"`]/iu
+      if (jsonImport.test(source)) {
+        throw new Error(`장면과 도구 모음에서 JSON 모듈을 불러올 수 없습니다. JavaScript 모듈로 변환해 주세요. ${name}`)
+      }
+    }
+  }
+}
+
 async function checkScene(root, category, name) {
   const id = `${category}.${name}`
   const directory = join(root, category, name)
@@ -61,12 +76,20 @@ async function checkScene(root, category, name) {
   const checkGlyphs = (value, file) => checkSceneGlyphs(
     category === 'motion' ? value.replace(/[−▲✓※○✔▶]/gu, '') : stripSupportedEmoji(value), file)
   await noSymlinks(directory)
+  await checkModuleImports(directory, id)
   const manifestSource = await readFile(join(directory, 'scene.json'), 'utf8')
   checkGlyphs(manifestSource, `${id}/scene.json`)
   const manifest = JSON.parse(manifestSource)
   if (!validate(manifest) || manifest.id !== id || manifest.category !== category ||
       (category === 'motion' ? manifest.legacyId.toLowerCase() !== name : manifest.legacyId?.startsWith('M'))) {
     throw new Error(`장면 매니페스트가 올바르지 않습니다. ${id} ${ajv.errorsText(validate.errors)}`)
+  }
+  if ((manifest.kind === 'three') !== (category === 'three')) throw new Error(`3D 장면 종류를 확인해 주세요. ${id}`)
+  if (manifest.kind === 'three') {
+    const shots = JSON.parse(await readFile(join(directory, 'shots.json'), 'utf8'))
+    if (!Array.isArray(shots) || !shots.length || new Set(shots.map(({ id }) => id)).size !== shots.length ||
+        shots.some(({ id, start, end }) => !identifier.test(id ?? '') || !Number.isFinite(start) ||
+          !Number.isFinite(end) || start < 0 || end <= start)) throw new Error(`3D 카메라 경로를 확인해 주세요. ${id}`)
   }
   const optionsValid = ajv.compile(manifest.options)
   const sampleItem = manifest.sample?.items.find(({ sceneId }) => sceneId === id)
@@ -103,11 +126,11 @@ async function checkScene(root, category, name) {
   if (manifest.kind === 'card' && !manifest.textSlots.includes(manifest.summaryKey.replace(/\[\d+\]/gu, '[]'))) {
     throw new Error(`카드 요약 칸이 없습니다. ${id}/${manifest.summaryKey}`)
   }
-  const module = { overlay: 'scene.js', card: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
+  const module = { overlay: 'scene.js', three: 'scene.js', card: 'scene.js', camera: 'camera.js', grade: 'grade.js' }[manifest.kind]
   const js = (await readFile(join(directory, module), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
   const syntax = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: js, encoding: 'utf8' })
   if (syntax.status !== 0) throw new Error(`장면 모듈의 문법을 확인해 주세요. ${id}\n${syntax.stderr}`)
-  const entrypoint = { overlay: 'create', card: 'create', camera: 'keyframes', grade: 'filters' }[manifest.kind]
+  const entrypoint = { overlay: 'create', three: 'create', card: 'create', camera: 'keyframes', grade: 'filters' }[manifest.kind]
   if (!new RegExp(`\\bexport\\s+function\\s+${entrypoint}\\s*\\(`).test(js) ||
       (js.match(/\bexport\s+(?:default\b|function\b|(?:const|let|var|class)\b|[{*])/g) ?? []).length !== 1) {
     throw new Error(`장면은 ${entrypoint} 함수 하나를 내보내야 합니다. ${id}`)
@@ -247,6 +270,7 @@ try {
   if (hasKit) {
     const kit = join(root, '_kit')
     await noSymlinks(kit)
+    await checkModuleImports(kit, '_kit')
     for (const file of await readdir(kit)) {
       if (!file.endsWith('.mjs')) continue
       const source = await readFile(join(kit, file), 'utf8')
@@ -256,10 +280,26 @@ try {
     }
     await cp(kit, join(output, '_kit'), { recursive: true })
   }
+  if (scenes.some(({ kind }) => kind === 'three')) {
+    const kit = join(root, 'three', '_kit')
+    await noSymlinks(kit)
+    await checkModuleImports(kit, 'three/_kit')
+    for (const file of await readdir(kit)) {
+      if (!file.endsWith('.mjs')) continue
+      const source = await readFile(join(kit, file), 'utf8')
+      checkSceneGlyphs(source, `three/_kit/${file}`)
+      if (forbiddenJs.some((pattern) => pattern.test(source))) throw new Error(`3D 도구 모음에 금지 API가 있습니다. ${file}`)
+    }
+    await cp(kit, join(output, 'three', '_kit'), { recursive: true })
+  }
   for (const scene of scenes) {
     const folder = join(output, scene.directory)
     await cp(join(root, scene.directory), folder, { recursive: true })
-    if (hasKit) {
+    if (scene.kind === 'three') {
+      const shots = JSON.parse(await readFile(join(folder, 'shots.json'), 'utf8'))
+      await writeFile(join(folder, 'shots.mjs'), `export default ${JSON.stringify(shots)};\n`)
+    }
+    if (hasKit && scene.kind !== 'three') {
       await cp(join(root, '_kit'), join(folder, '_kit'), { recursive: true })
       const entry = join(folder, scene.module)
       const source = await readFile(entry, 'utf8')

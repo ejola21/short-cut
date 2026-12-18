@@ -15,7 +15,7 @@ import faceModule from '../../../shared/scene-face.mjs?asset'
 const document = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>장면 합성</title><link rel="stylesheet" href="/scenes/_fonts/fonts.css"><style>html,body{margin:0;overflow:hidden;background:transparent}.layer,.item{position:absolute;inset:0}.item{overflow:hidden}#behind,#head{--sc-safe-top:0%;--sc-safe-bottom:0%;--sc-safe-right:0%;--sc-safe-left:0%}#tag{position:absolute;left:0;z-index:2147483647}</style><div class="layer" id="behind"></div><div class="layer" id="head"></div><div class="layer" id="front"></div><canvas hidden id="tag" width="1" height="2"></canvas><script type="module" src="/compositor.mjs"></script></html>'
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'"
 const types: Record<string, string> = {
-  '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.png': 'image/png', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
 }
@@ -40,7 +40,7 @@ export async function openCompositor(
   signal.throwIfAborted()
   const root = await realpath(compositorAssetsPath(resources, packaged))
   const catalog: SceneCatalog = JSON.parse(await readFile(join(root, 'catalog.json'), 'utf8'))
-  const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts', '_kit', '_media'])
+  const allow = new Set([...catalog.scenes.map(({ directory }) => directory), '_fonts', '_kit', '_media', 'three/_kit'])
   const server = createServer((request, response) => {
     const send = (file: string, type: string) => {
       response.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' })

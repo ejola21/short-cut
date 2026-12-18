@@ -41,6 +41,15 @@ export function buildGraphicPlan(raw: unknown, catalog: SceneCatalog): Plan {
 
 export function checkGraphicPlan(plan: Plan, catalog: SceneCatalog) {
   if (plan.source.kind !== 'graphic') return
+  if (plan.items.some(({ sceneId }) => sceneId.startsWith('three.'))) {
+    const scenes = new Map(catalog.scenes.map((scene) => [scene.id, scene]))
+    if (!plan.items.length || plan.items.some(({ sceneId, start, end, layer }) => {
+      const scene = scenes.get(sceneId)
+      return !scene || !['three', 'overlay', 'camera', 'grade'].includes(scene.kind) || layer === 'behind' ||
+        start >= end || end > plan.source.durationSec
+    })) throw invalidInput('3D 장면의 종류와 시간을 확인해 주세요.')
+    return
+  }
   const scenes = new Map(motionScenes(catalog).map((scene) => [scene.id, scene.defaultDuration]))
   let frames = 0
   const incorrect = plan.items.some(({ sceneId, start, end, layer }) => {

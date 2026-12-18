@@ -267,7 +267,7 @@ async function audit(size, card, results, extra) {
         }
       }
     } else {
-      for (const scene of browser.catalog.scenes.filter(({ kind, category }) => category === 'motion' || (!motionOnly && kind !== 'card'))) {
+      for (const scene of browser.catalog.scenes.filter(({ kind, category }) => category === 'motion' || (!motionOnly && kind !== 'card' && kind !== 'three'))) {
         if (reviewIds && !reviewIds.includes(scene.legacyId)) continue
         if (overlapMode && !artwork[scene.legacyId]) continue
         const cases = scene.category === 'motion' ? [undefined, ...(motionOnly ? [] : scene.presets ?? [])]

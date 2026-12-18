@@ -100,3 +100,15 @@ test('장면 번호는 M01~M100과 R01~R119를 받고 릴리컷 프리셋 옵션
   assert.equal(validate({ ...base, presets: [{ ...presets[0], options: undefined }] }), false)
   assert.ok(validate({ ...base, presets: [{ id: 'original', name: '기본', params: {} }] }))
 })
+
+
+test('three 장면과 영상 없는 견본 계획이 스키마를 따른다', () => {
+  const ajv = new Ajv().addSchema(readJson('plan.schema.json'), 'plan.schema.json')
+  const validate = ajv.compile(readJson('scene.schema.json'))
+  const scene = readJson('../scenes/three/alien-seoul/scene.json')
+  assert.ok(validate(scene), JSON.stringify(validate.errors))
+  assert.ok(ajv.getSchema('plan.schema.json')(scene.sample))
+  assert.equal(validate({ ...scene, kind: 'webgl' }), false)
+  assert.equal(validate({ ...scene, category: 'full' }), false)
+  assert.equal(validate({ ...scene, layerHint: 'behind' }), false)
+})

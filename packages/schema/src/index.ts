@@ -177,7 +177,7 @@ export interface SceneCatalogEntry {
   id: string
   name: string
   description?: string
-  kind: 'overlay' | 'camera' | 'grade' | 'card'
+  kind: 'overlay' | 'camera' | 'grade' | 'card' | 'three'
   category: string
   legacyId?: string
   group?: string

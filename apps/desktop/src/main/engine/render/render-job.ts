@@ -1,3 +1,4 @@
+import { renderLane } from './worker-mode.ts'
 import { constants } from 'node:fs'
 import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -169,8 +170,9 @@ export function renderHandler(paths: Paths, tools: NativeTools, dependencies: Re
   return {
     type: 'render', lane: 'render', inputSchema: renderInputSchema,
     async preflight(input, project) {
-      await checkRenderSource(paths, project.id, input, dependencies.catalog)
+      const plan = await checkRenderSource(paths, project.id, input, dependencies.catalog)
       outputName(input.outputName, true)
+      return renderLane(plan)
     },
     async run(ctx) {
       const { projectId, id } = ctx.job

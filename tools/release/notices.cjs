@@ -98,6 +98,9 @@ async function generate() {
     }
   }
   await walk(desktop)
+  packages.set('three', { name: 'three', version: '0.187.0', license: 'MIT',
+    source: 'https://github.com/mrdoob/three.js/tree/r187',
+    text: await readFile(join(root, 'packages/scenes/three/_kit/lib/LICENSE'), 'utf8') })
   const electronDir = join(root, 'apps/desktop/node_modules/electron')
   const electron = JSON.parse(await readFile(join(electronDir, 'package.json'), 'utf8'))
   packages.set('electron', { ...electron, text: await readFile(join(electronDir, 'LICENSE'), 'utf8'),

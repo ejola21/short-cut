@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "three.alien-seoul",
+  "name": "외계인이 찾아온 서울",
+  "description": "서울에 나만 남았다면? 숫자판과 반전이 있는 3D 이야기예요.",
+  "kind": "three",
+  "category": "three",
+  "uses": [
+    "any"
+  ],
+  "defaultDuration": 63,
+  "needs": [],
+  "layerHint": "front",
+  "textSlots": [],
+  "options": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "shadows": {
+        "type": "boolean",
+        "default": true
+      }
+    }
+  },
+  "license": "MIT",
+  "sample": {
+    "schemaVersion": 1,
+    "kind": "reel",
+    "source": {
+      "kind": "graphic",
+      "background": "#000000",
+      "durationSec": 63
+    },
+    "output": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30
+    },
+    "seed": 0,
+    "sfx": false,
+    "items": [
+      {
+        "id": "alien",
+        "sceneId": "three.alien-seoul",
+        "start": 0,
+        "end": 63,
+        "layer": "front",
+        "params": {}
+      }
+    ]
+  },
+  "sampleAt": 18
+}

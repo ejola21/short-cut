@@ -33,7 +33,7 @@ function alreadyFinished() {
 export class JobQueue {
   private readonly store: Store
   private readonly options: QueueOptions
-  private readonly lanes = { analysis: newLane(), render: newLane(), ai: newLane() }
+  private readonly lanes = { analysis: newLane(), render: newLane(), ai: newLane(), gpu: newLane() }
   private readonly handlers = new Map<JobType, Registration>()
   private readonly active = new Map<string, { run: RunningJob; done: Promise<void> }>()
   private readonly cancellingQueued = new Map<string, Promise<Job>>()
@@ -54,16 +54,18 @@ export class JobQueue {
     const entry = this.handlers.get(input.type)
     if (!entry) throw new ApiError(400, 'job_type_unavailable', '이 종류의 작업 처리기를 사용할 수 없습니다.')
     if (!entry.validate(input.input)) throw invalidInput()
-    const lane = this.lanes[entry.handler.lane]
-    const insertion = lane.accepting.then(async () => {
+    const admission = this.lanes[entry.handler.lane]
+    const insertion = admission.accepting.then(async () => {
       if (this.closed) throw new ApiError(503, 'internal', '엔진을 종료하는 중입니다.', true)
-      await entry.handler.preflight?.(input.input, this.store.getProject(input.projectId))
+      const selected = await entry.handler.preflight?.(input.input, this.store.getProject(input.projectId))
+      if (this.closed) throw new ApiError(503, 'internal', '엔진을 종료하는 중입니다.', true)
+      const lane = this.lanes[selected ?? entry.handler.lane]
       const job = await this.store.createJob(input)
       lane.pending.push(job.id)
       this.schedule(lane)
       return job
     })
-    lane.accepting = insertion.catch(() => {})
+    admission.accepting = insertion.catch(() => {})
     return insertion
   }
 
@@ -124,8 +126,8 @@ export class JobQueue {
 
     const existing = this.cancellingQueued.get(id)
     if (existing) return existing
-    const lane = this.lanes[this.handlers.get(job.type)!.handler.lane]
-    if (!lane.pending.includes(id)) throw alreadyFinished()
+    const lane = Object.values(this.lanes).find((lane) => lane.pending.includes(id))
+    if (!lane) throw alreadyFinished()
     const cancelled = this.store.updateJob(id, (current) => ({
       ...current, status: 'cancelled',
       progress: { ...current.progress, stage: 'cancelled', message: '작업이 취소되었습니다.' },

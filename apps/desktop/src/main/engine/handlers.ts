@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import type { Artifact, Job, JobType, Project } from '@short-cut/schema'
 
-export type Lane = 'analysis' | 'render' | 'ai'
+export type Lane = 'analysis' | 'render' | 'ai' | 'gpu'
 export type JSONSchema = Record<string, unknown>
 
 export interface Logger {
@@ -36,6 +36,7 @@ export interface JobHandler<I = Record<string, unknown>, O extends JobOutput = J
   type: JobType
   lane: Lane
   inputSchema: JSONSchema
-  preflight?(input: I, project: Project): Promise<void>
+  // A render preflight may select the GPU lane after resolving a saved plan.
+  preflight?(input: I, project: Project): Promise<void | Lane>
   run(ctx: JobContext<I>): Promise<O>
 }
